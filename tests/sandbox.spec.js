@@ -23,14 +23,21 @@ test('Zona Cero opens a passage, simulates debris, pauses and restores both maps
   await page.click('#closeSettings');
   await page.click('#start');
   const initial=await read();
-  await page.waitForFunction(()=>window.inspectRange().position[0]===0);
-  const timing=await page.evaluate(async()=>{
+  await page.waitForFunction(()=>window.inspectRange().position[1]<2);
+  const sample=()=>page.evaluate(async()=>{
     const times=[];
     for(let i=0;i<21;i++) times.push(await new Promise(requestAnimationFrame));
     const delta=times.slice(1).map((t,i)=>t-times[i]).sort((a,b)=>a-b);
     return {fps:20000/(times[20]-times[0]),p95Ms:delta[18]};
   });
-  console.log('RANGE_READY',startup,JSON.stringify(timing));
+  console.log('RANGE_READY',startup,JSON.stringify(await sample()));
+  await page.keyboard.press('p');
+  await page.click('#settingsButton');
+  await page.check('#low');
+  await page.click('#closeSettings');
+  await page.click('#start');
+  await page.waitForFunction(()=>document.getElementById('game').width<800);
+  console.log('RANGE_LOW',JSON.stringify(await sample()));
   await snapshot('port');
   await page.mouse.click(400,225);
   await page.waitForFunction(()=>window.inspectRange().destroyed>0,null,{timeout:10000});
@@ -55,11 +62,19 @@ test('Zona Cero opens a passage, simulates debris, pauses and restores both maps
   await page.selectOption('#scenario','yard');
   await page.waitForFunction(()=>window.inspectRange().colliders<200);
   await page.click('#start');
-  await page.mouse.move(470,245);
+  await page.mouse.move(435,227);
   if(!await page.evaluate(()=>!!document.pointerLockElement)){
     await page.mouse.down();await page.mouse.move(550,260);await page.mouse.up();
   }
   await page.waitForFunction(()=>Math.abs(window.inspectRange().direction[0])>.01);
+  await page.keyboard.press('r');
+  await page.waitForFunction(()=>Math.abs(window.inspectRange().direction[0])<.001);
   await snapshot('yard');
+  await page.keyboard.down('c');
+  await page.waitForFunction(()=>window.inspectRange().position[1]<1.2);
+  await page.keyboard.up('c');
+  await page.waitForFunction(()=>window.inspectRange().position[1]>1.5);
+  await page.keyboard.press('Space');
+  await page.waitForFunction(()=>window.inspectRange().position[1]>2);
   expect(errors).toEqual([]);
 });

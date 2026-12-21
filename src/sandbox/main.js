@@ -28,12 +28,14 @@ async function boot(){
   app.scene.fog.color=new pc.Color(.67,.82,.88);
   app.scene.fog.density=.012;
   let low;
+  app.autoRender=false;
   function resize(){
     low=settings.low;
     app.graphicsDevice.maxPixelRatio=Math.min(window.devicePixelRatio,low?.72:1.4);
     app.setCanvasFillMode(pc.FILLMODE_FILL_WINDOW);
     app.setCanvasResolution(pc.RESOLUTION_AUTO);
     app.resizeCanvas();
+    app.renderNextFrame=true;
   }
   resize();
   window.addEventListener('resize',resize);
@@ -59,15 +61,20 @@ async function boot(){
   const mount=camera.findByName('Impulse projector');
   mount.enabled=false;
   app.on('update',dt=>{
-    if(input.reset) reset();
+    if(input.reset){reset();app.renderNextFrame=true;}
     if(low!==settings.low) resize();
     if(paused!==input.paused){
       paused=input.paused;
       effects.pause(paused);
       if(paused) input.fire=false;
     }
-    sun.light.castShadows=settings.shadows&&!low;
-    camera.camera.fov=settings.fov;
+    const shadows=settings.shadows&&!low;
+    if(sun.light.castShadows!==shadows||camera.camera.fov!==settings.fov){
+      sun.light.castShadows=shadows;
+      camera.camera.fov=settings.fov;
+      app.renderNextFrame=true;
+    }
+    if(!paused) app.renderNextFrame=true;
     const {player,stats,world}=scene;
     if(preview&&paused){
       camera.setPosition(16,8,20);
@@ -102,6 +109,7 @@ async function boot(){
       direction:camera.forward.toArray(),colliders:scene.world.colliders.len(),
       settings:{...settings},fps});
   }
+  app.renderNextFrame=true;
   app.start();
   ui.ready();
 }
