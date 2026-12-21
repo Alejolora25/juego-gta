@@ -1,0 +1,64 @@
+import * as pc from 'playcanvas';
+import {tuning} from './config.js';
+
+export function createPlayer(world,R,camera){
+  const body=world.createRigidBody(R.RigidBodyDesc.kinematicPositionBased()
+    .setTranslation(0,tuning.start.y,tuning.start.z));
+  const collider=world.createCollider(R.ColliderDesc.capsule(.54,.34),body);
+  const controller=world.createCharacterController(.018);
+  controller.enableSnapToGround(.2);
+  controller.enableAutostep(.28,.18,false);
+  controller.setApplyImpulsesToDynamicBodies(true);
+  const drone=new pc.Vec3();
+  let yaw=0,pitch=0,vy=0,flight=false,short=false,eye=.72;
+  const bound=v=>pc.math.clamp(v,-tuning.bounds,tuning.bounds);
+  function look(input,settings){
+    const gain=settings.sensitivity*.115;
+    yaw=(yaw-input.lookX*gain)%360;
+    pitch=pc.math.clamp(pitch-input.lookY*gain,-87,87);
+    input.lookX=input.lookY=0;
+    camera.setEulerAngles(pitch,yaw,0);
+  }
+  function tick(input,dt,gravity){
+    const a=yaw*Math.PI/180;
+    const speed=(input.run?9:input.crouch?2.3:4.8)*dt/Math.max(1,Math.hypot(input.x,input.z));
+    const dx=(input.x*Math.cos(a)-input.z*Math.sin(a))*speed;
+    const dz=(-input.z*Math.cos(a)-input.x*Math.sin(a))*speed;
+    if(input.fly&&!flight) drone.copy(camera.getPosition());
+    flight=input.fly;
+    if(flight){
+      drone.x=bound(drone.x+dx);
+      drone.z=bound(drone.z+dz);
+      drone.y=pc.math.clamp(drone.y+speed*(input.z*Math.sin(pitch*Math.PI/180)+(input.jump?1:0)-(input.crouch?1:0)),.4,55);
+      input.jump=false;
+      return;
+    }
+    const p=body.translation();
+    if(short!==!!input.crouch){
+      const diff=short?.35:-.35;
+      const target={x:p.x,y:p.y+diff,z:p.z};
+      if(!short||!world.intersectionWithShape(target,body.rotation(),new R.Capsule(.54,.34),undefined,undefined,collider)){
+        short=!short;
+        collider.setHalfHeight(short?.19:.54);
+        body.setTranslation(target,true);
+        p.y=target.y;
+        eye-=diff;
+      }
+    }
+    eye+=((short?.36:.72)-eye)*.32;
+    if(input.jump&&controller.computedGrounded()) vy=7;
+    input.jump=false;
+    vy-=gravity*dt;
+    controller.computeColliderMovement(collider,{x:bound(p.x+dx)-p.x,y:vy*dt,z:bound(p.z+dz)-p.z});
+    const m=controller.computedMovement();
+    if(controller.computedGrounded()&&vy<0||vy>0&&m.y<vy*dt-.001) vy=0;
+    body.setNextKinematicTranslation({x:p.x+m.x,y:p.y+m.y,z:p.z+m.z});
+  }
+  function position(shake=0){
+    const p=flight?drone:body.translation();
+    camera.setPosition(p.x,p.y+(flight?0:eye)+shake,p.z);
+  }
+  position();
+  camera.setEulerAngles(0,0,0);
+  return {body,collider,look,tick,position};
+}
