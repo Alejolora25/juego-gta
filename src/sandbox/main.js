@@ -1,0 +1,100 @@
+import * as pc from 'playcanvas';
+import {PhysicsWorld} from '../infrastructure/physics/PhysicsWorld.js';
+import {configureStage4Lighting} from '../infrastructure/rendering/Stage4Lighting.js';
+import {createUI} from './ui.js';
+import {createEffects} from './effects.js';
+import {createWorld} from './world.js';
+import {launcher} from './launcher.js';
+import {tuning} from './config.js';
+
+const ui=createUI();
+const {input,settings}=ui;
+
+async function boot(){
+  const canvas=document.getElementById('game');
+  const app=new pc.Application(canvas,{graphicsDeviceOptions:{antialias:true,alpha:false}});
+  const camera=new pc.Entity('View');
+  camera.addComponent('camera',{nearClip:.025,farClip:240,clearColor:new pc.Color(.52,.79,.92)});
+  app.root.addChild(camera);
+  const {sun,fill,rim}=configureStage4Lighting(app,{mobile:settings.low});
+  sun.setEulerAngles(48,-32,0);
+  sun.light.intensity=1.65;
+  sun.light.shadowDistance=48;
+  sun.light.shadowResolution=1024;
+  sun.light.normalOffsetBias=.035;
+  fill.light.intensity=.52;
+  rim.light.intensity=.22;
+  app.scene.ambientLight.set(.52,.57,.64);
+  app.scene.fog.color=new pc.Color(.67,.82,.88);
+  app.scene.fog.density=.012;
+  let low;
+  function resize(){
+    low=settings.low;
+    app.graphicsDevice.maxPixelRatio=Math.min(window.devicePixelRatio,low?.72:1.4);
+    app.setCanvasFillMode(pc.FILLMODE_FILL_WINDOW);
+    app.setCanvasResolution(pc.RESOLUTION_AUTO);
+    app.resizeCanvas();
+  }
+  resize();
+  window.addEventListener('resize',resize);
+  const effects=createEffects(app,camera,settings);
+  document.addEventListener('pointerdown',()=>effects.unlock(),{once:true});
+  const physics=await new PhysicsWorld().init();
+  let scene,gun,paused,accumulator=0,frames=0,fps=0,start=performance.now();
+  function reset(){
+    if(scene){
+      gun.destroy();
+      scene.destroy();
+      physics.world=new physics.rapier.World({x:0,y:-settings.gravity,z:0});
+    }
+    effects.reset();
+    scene=createWorld(app,camera,physics,settings,effects);
+    gun=launcher(scene,camera,settings,effects);
+    accumulator=0;
+    input.reset=input.fire=input.jump=input.fly=input.slow=false;
+    input.lookX=input.lookY=0;
+  }
+  reset();
+  app.on('update',dt=>{
+    if(input.reset) reset();
+    if(low!==settings.low) resize();
+    if(paused!==input.paused){
+      paused=input.paused;
+      effects.pause(paused);
+      if(paused) input.fire=false;
+    }
+    sun.light.castShadows=settings.shadows&&!low;
+    camera.camera.fov=settings.fov;
+    const {player,stats,world}=scene;
+    if(!paused){
+      player.look(input,settings);
+      if(input.fire) gun.fire();
+      input.fire=false;
+      const elapsed=Math.min(dt,.15)*(input.slow?.25:1);
+      accumulator+=elapsed;
+      world.gravity.y=-settings.gravity;
+      while(accumulator>=tuning.step){
+        player.tick(input,tuning.step,settings.gravity);
+        physics.step(tuning.step);
+        gun.tick(tuning.step);
+        accumulator-=tuning.step;
+      }
+      scene.sync(elapsed);
+      effects.update(elapsed,{reload:stats.reload,moving:!input.fly&&!!(input.x||input.z)});
+    }
+    frames++;
+    const now=performance.now();
+    if(now-start>=500){
+      fps=Math.round(frames*1000/(now-start));start=now;frames=0;
+    }
+    ui.update({...stats,fps});
+  });
+  if(new URLSearchParams(location.search).has('qa')){
+    window.inspectRange=()=>({...scene.stats,position:camera.getPosition().toArray(),
+      direction:camera.forward.toArray(),colliders:scene.world.colliders.len(),
+      settings:{...settings},fps});
+  }
+  app.start();
+  ui.ready();
+}
+boot().catch(error=>{console.error(error);ui.error(error.message);});

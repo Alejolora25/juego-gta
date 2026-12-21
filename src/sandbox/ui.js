@@ -1,0 +1,185 @@
+const byId = id => document.getElementById(id);
+const touch = matchMedia('(any-pointer:coarse)').matches;
+
+export function createUI() {
+  const canvas = byId('game');
+  const input = {x:0,z:0,lookX:0,lookY:0,jump:false,crouch:false,run:false,fire:false,
+    reset:false,paused:true,fly:false,slow:false};
+  const settings = {scenario:'port'};
+  const keys = new Set();
+  let started = false;
+  let drag = null;
+  let stick = null;
+  const held = new Set();
+
+  byId('shadows').checked = !touch;
+  for (const el of document.querySelectorAll('#options input')) {
+    const sync = () => {
+      settings[el.id] = el.type === 'checkbox' ? el.checked : +el.value;
+      byId('fps').hidden = !settings.showFps;
+    };
+    el.oninput = sync;
+    sync();
+  }
+  for (const hint of document.querySelectorAll('.hint')) {
+    hint.textContent = touch
+      ? 'Mueve la palanca y arrastra por la escena para apuntar. En vuelo, usa Saltar y Bajar para cambiar de altura.'
+      : 'WASD mover · Ratón o arrastre para apuntar · Clic disparar · Espacio saltar · C agacharse · Shift correr · F vuelo · T cámara lenta · R reiniciar · P pausa';
+  }
+  function show(state) {
+    document.body.dataset.state = state;
+    byId('overlay').hidden = state === 'playing';
+    byId('hud').hidden = state !== 'playing';
+    byId('status').hidden = !['error','loading'].includes(state);
+    byId('menu').hidden = !['menu','paused'].includes(state);
+    byId('options').hidden = state !== 'settings';
+    byId('stats').hidden = byId('reset').hidden = !started;
+    byId('summary').hidden = started;
+    byId('title').innerHTML = started ? 'Pausa' : 'ZONA <em>CERO</em>';
+    byId('start').firstElementChild.textContent = started ? 'Continuar' : 'Entrar al distrito';
+  }
+  function move() {
+    if (!stick) {
+      input.x = Number(keys.has('KeyD')) - Number(keys.has('KeyA'));
+      input.z = Number(keys.has('KeyW')) - Number(keys.has('KeyS'));
+    }
+    input.run = held.has('run') || keys.has('ShiftLeft') || keys.has('ShiftRight');
+    input.crouch = held.has('crouch') || keys.has('KeyC') || keys.has('ControlLeft');
+  }
+  function stop() {
+    drag = stick = null;
+    keys.clear();
+    held.clear();
+    byId('stick').firstElementChild.style.transform = '';
+    input.fire = input.jump = false;
+    input.lookX = input.lookY = 0;
+    move();
+  }
+  function pause() {
+    if (input.paused) return;
+    stop();
+    input.paused = true;
+    if (document.pointerLockElement) document.exitPointerLock();
+    show('paused');
+  }
+  function begin() {
+    started = true;
+    input.paused = false;
+    show('playing');
+    if (!touch && canvas.requestPointerLock) {
+      try { canvas.requestPointerLock()?.catch(() => {}); }
+      catch { /* Mouse drag remains available in embedded browsers. */ }
+    }
+  }
+  function toggle(id, next = !input[id]) {
+    input[id] = next;
+    byId(id).setAttribute('aria-pressed', String(next));
+  }
+  function reset() {
+    stop();
+    input.reset = true;
+    toggle('fly',false);
+    toggle('slow',false);
+  }
+  byId('start').onclick = begin;
+  byId('pause').onclick = pause;
+  byId('reset').onclick = () => {reset(); begin();};
+  byId('settingsButton').onclick = () => show('settings');
+  byId('closeSettings').onclick = () => show(started ? 'paused' : 'menu');
+  byId('scenario').onchange = e => {
+    settings.scenario = e.target.value;
+    reset();
+  };
+  byId('fly').onclick = () => toggle('fly');
+  byId('slow').onclick = () => toggle('slow');
+  document.addEventListener('pointerlockchange', () => {
+    if (!document.pointerLockElement) pause();
+    else if (input.paused) document.exitPointerLock();
+  });
+  window.addEventListener('blur', pause);
+  document.addEventListener('visibilitychange', () => {if (document.hidden) pause();});
+  window.addEventListener('keydown', e => {
+    if (input.paused || e.altKey || e.metaKey || e.ctrlKey) return;
+    if (e.code === 'Space') e.preventDefault();
+    keys.add(e.code);
+    move();
+    if (e.repeat) return;
+    switch (e.code) {
+      case 'KeyP': case 'Escape': pause(); break;
+      case 'Space': input.jump = true; break;
+      case 'KeyF': toggle('fly'); break;
+      case 'KeyT': toggle('slow'); break;
+      case 'KeyR': reset(); break;
+    }
+  });
+  window.addEventListener('keyup', e => {keys.delete(e.code); move();});
+  document.addEventListener('mousemove', e => {
+    if (input.paused || document.pointerLockElement !== canvas) return;
+    input.lookX += e.movementX;
+    input.lookY += e.movementY;
+  });
+  canvas.onpointerdown = e => {
+    if (e.button !== 0 || drag || input.paused) return;
+    if (document.pointerLockElement === canvas) input.fire = true;
+    else {
+      canvas.setPointerCapture(e.pointerId);
+      drag = {id:e.pointerId,x:e.clientX,y:e.clientY,distance:0};
+    }
+  };
+  canvas.onpointermove = e => {
+    if (e.pointerId !== drag?.id) return;
+    const dx = e.clientX-drag.x, dy = e.clientY-drag.y;
+    drag.distance += Math.hypot(dx,dy);
+    input.lookX += dx;
+    input.lookY += dy;
+    drag.x = e.clientX;
+    drag.y = e.clientY;
+  };
+  canvas.onpointerup = e => {
+    if (drag?.id !== e.pointerId) return;
+    if (drag.distance < 6) input.fire = true;
+    drag = null;
+  };
+  canvas.onlostpointercapture = e => {if (drag?.id === e.pointerId) drag = null;};
+  const pad = byId('stick');
+  pad.onpointerdown = e => {
+    if (stick) return;
+    const rect = pad.getBoundingClientRect();
+    pad.setPointerCapture(e.pointerId);
+    stick = {id:e.pointerId,x:rect.left+rect.width/2,y:rect.top+rect.height/2};
+    pad.onpointermove(e);
+  };
+  pad.onpointermove = e => {
+    if (stick?.id !== e.pointerId) return;
+    const dx = e.clientX-stick.x, dy = e.clientY-stick.y;
+    const length = Math.max(34,Math.hypot(dx,dy));
+    input.x = dx/length;
+    input.z = -dy/length;
+    pad.firstElementChild.style.transform = 'translate('+34*input.x+'px,'+-34*input.z+'px)';
+  };
+  pad.onlostpointercapture = () => {stick = null;pad.firstElementChild.style.transform = '';move();};
+  for (const id of ['run','crouch','fire','jump']) {
+    const button = byId(id);
+    button.onpointerdown = e => {
+      button.setPointerCapture(e.pointerId);
+      held.add(id);
+      if (id === 'jump' || id === 'fire') input[id] = true;
+      move();
+    };
+    button.onlostpointercapture = () => {held.delete(id); move();};
+  }
+  function update(stats) {
+    for (const id of ['destroyed','shots','collapses','debris','ammo','fps']) {
+      const value = id === 'ammo' && settings.infinite ? '∞'
+        : id === 'fps' ? Math.round(stats.fps)+' FPS' : String(stats[id]);
+      if (byId(id).textContent !== value) byId(id).textContent = value;
+    }
+    byId('reload').value = 1-stats.reload;
+    if (input.fly && (keys.has('Space') || held.has('jump'))) input.jump = true;
+  }
+  return {
+    input, settings, update,
+    ready: () => show('menu'),
+    error(message) {stop(); input.paused = true; byId('message').textContent = message; show('error');}
+  };
+}
