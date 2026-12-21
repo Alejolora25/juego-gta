@@ -55,6 +55,9 @@ async function boot(){
     input.lookX=input.lookY=0;
   }
   reset();
+  let preview=true;
+  const mount=camera.findByName('Impulse projector');
+  mount.enabled=false;
   app.on('update',dt=>{
     if(input.reset) reset();
     if(low!==settings.low) resize();
@@ -66,7 +69,7 @@ async function boot(){
     sun.light.castShadows=settings.shadows&&!low;
     camera.camera.fov=settings.fov;
     const {player,stats,world}=scene;
-    if(!paused){
+    if(preview&&paused){\n      camera.setPosition(16,8,20);\n      camera.lookAt(-7,3,0);\n    }\n    if(!paused){\n      if(preview){preview=false;mount.enabled=true;player.position();}
       player.look(input,settings);
       if(input.fire) gun.fire();
       input.fire=false;

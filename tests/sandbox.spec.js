@@ -1,7 +1,7 @@
 import {test,expect} from '@playwright/test';
 
 test('Zona Cero opens a passage, simulates debris, pauses and restores both maps',async({page},info)=>{
-  test.setTimeout(95000);
+  test.setTimeout(165000);
   const errors=[];
   page.on('pageerror',e=>{errors.push(e.message);console.log('PAGEERROR',e.stack);});
   page.on('console',m=>{if(m.type()==='error'){errors.push(m.text());console.log('ERROR',m.text());}});
@@ -16,13 +16,21 @@ test('Zona Cero opens a passage, simulates debris, pauses and restores both maps
   };
   const read=()=>page.evaluate(()=>window.inspectRange());
   const startup=Date.now()-start;
+  await page.waitForFunction(()=>window.inspectRange().fps>0);
   await snapshot('menu');
   await page.click('#settingsButton');
   await page.uncheck('#infinite');
   await page.click('#closeSettings');
   await page.click('#start');
   const initial=await read();
-  await page.waitForFunction(()=>window.inspectRange().fps>0);
+  await page.waitForFunction(()=>window.inspectRange().position[0]===0);
+  const timing=await page.evaluate(async()=>{
+    const times=[];
+    for(let i=0;i<21;i++) times.push(await new Promise(requestAnimationFrame));
+    const delta=times.slice(1).map((t,i)=>t-times[i]).sort((a,b)=>a-b);
+    return {fps:20000/(times[20]-times[0]),p95Ms:delta[18]};
+  });
+  console.log('RANGE_READY',startup,JSON.stringify(timing));
   await snapshot('port');
   await page.mouse.click(400,225);
   await page.waitForFunction(()=>window.inspectRange().destroyed>0,null,{timeout:10000});

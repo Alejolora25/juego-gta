@@ -14,6 +14,8 @@ function instrument(app, camera) {
   camera.addChild(mount);
   const mat = new pc.StandardMaterial();
   mat.useLighting = false;
+  mat.useFog = false;
+  mat.diffuse.set(0,0,0);
   mat.emissive = new pc.Color(1,1,1);
   mat.emissiveVertexColor = true;
   mat.cull = pc.CULLFACE_NONE;
@@ -151,6 +153,7 @@ function plume(app,camera,settings) {
   const texture=new pc.Texture(app.graphicsDevice,{width:64,height:64});
   texture.setSource(canvas);
   const material=new pc.StandardMaterial();
+  material.diffuse.set(0,0,0);
   material.useLighting=false;material.emissiveVertexColor=true;
   material.emissive=new pc.Color(1,1,1);
   material.opacityMap=texture;material.opacityMapChannel='a';
