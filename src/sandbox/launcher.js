@@ -21,7 +21,7 @@ export function launcher(scene,camera,settings,effects){
       const s=shots[i], distance=Math.min(s.left,dt*tuning.speed);
       const ray=new R.Ray(s.pos,s.dir);
       const hit=world.castRay(ray,distance,true,undefined,undefined,player.collider);
-      s.pos.addScaledVector(s.dir,hit?.timeOfImpact??distance);
+      s.pos.add(s.dir.clone().mulScalar(hit?.timeOfImpact??distance));
       s.left-=distance;
       s.node.setPosition(s.pos);
       effects.trail(s.pos);
