@@ -16,16 +16,34 @@ jobs:
     timeout-minutes: 10
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
       - name: Setup Node
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v6
         with:
           node-version: '22'
       - name: Install browser test dependency
-        run: npm install
+        run: npm ci
+      - name: Check the static application
+        run: npm run lint
+      - name: Build browser files
+        run: npm run build
       - name: Run regression suite
         run: npm test
       - name: Install Chromium
         run: npx playwright install --with-deps chromium
       - name: Run real browser smoke test
         run: npm run test:browser
+
+      - name: Keep browser captures
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: chromium-evidence
+          path: test-results/
+          retention-days: 7
+      - name: Store static build
+        uses: actions/upload-artifact@v4
+        with:
+          name: urban-legacy
+          path: dist/
+          retention-days: 7
