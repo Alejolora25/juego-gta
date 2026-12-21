@@ -7,6 +7,7 @@ test('campaign reference at 800x450', async ({page}, info) => {
   page.on('pageerror',error=>errors.push(error.message));
   const start=Date.now();
   await page.goto('http://127.0.0.1:4173/');
+  await expect(page.locator('#loading')).toBeHidden({timeout:45000});
   await page.locator('#play').click({timeout:45000});
   await expect(page.locator('#intro')).toBeHidden();
   const startupMs=Date.now()-start;
