@@ -19,7 +19,12 @@ test('the yard loses supports, drops one compound roof, fractures and resets',as
   expect(release.maxCompound).toBe(9);
   expect(release.sections[0][1]).toBeGreaterThan(3);
   await page.screenshot({path:info.outputPath('fall.jpg')});
-  await page.waitForFunction(()=>window.inspectRange().secondary>0,null,{timeout:25000});
+  try{
+    await page.waitForFunction(()=>window.inspectRange().secondary>0,null,{timeout:25000});
+  }catch(error){
+    console.log('SECTION_TIMEOUT',await page.evaluate(()=>window.inspectRange()),errors);
+    throw error;
+  }
   const end=await page.evaluate(()=>window.inspectRange());
   console.log('SECTION',JSON.stringify(end));
   expect(end.groups).toBe(0);

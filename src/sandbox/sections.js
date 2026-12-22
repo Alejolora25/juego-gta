@@ -25,7 +25,7 @@ export function sections({world,R,geometry,effects,stats,settings,random,scatter
         .setDensity(.65).setFriction(.8),body);
     }
     body.setAngvel({x:random()-.5,y:.12,z:random()-.5},true);
-    active.push({node,body,center,parts,vy:0,age:0});
+    active.push({node,body,center,parts,peakFall:0,age:0});
     stats.groupsCreated++;
     stats.maxCompound=Math.max(stats.maxCompound,parts.length);
     effects.explode(center,parts.length,'collapse');
@@ -42,8 +42,12 @@ export function sections({world,R,geometry,effects,stats,settings,random,scatter
       node.setRotation(q.x,q.y,q.z,q.w);
       section.age+=dt;
       const vy=body.linvel().y;
-      if(section.vy < -4 && vy-section.vy>2){
-        // Query contacts only on abrupt deceleration. Do not mutate the solver in a callback.
+      // A wide roof can brake over several successive contacts with loose debris.
+      // Keep the approach speed until a contact confirms the accumulated slowdown.
+      section.peakFall=Math.max(section.peakFall,-vy);
+      const slowdown=section.peakFall+vy;
+      if(section.peakFall>2.5 && slowdown>1.5){
+        // Do not mutate the solver in a callback.
         let contact=null;
         for(let i=0;i<body.numColliders()&&!contact;i++){
           const collider=body.collider(i);
@@ -69,7 +73,6 @@ export function sections({world,R,geometry,effects,stats,settings,random,scatter
           continue;
         }
       }
-      section.vy=vy;
       if(section.age>18)retire(section);
     }
     stats.groups=active.length;
