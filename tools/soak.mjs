@@ -18,14 +18,31 @@ try{
   // Count handles without retaining objects or requesting synchronous GPU reads.
   await page.addInitScript(()=>{
     const gl=WebGL2RenderingContext.prototype;
-    const counts={};
+    // Explicit deletes alone miss single-buffer VAOs reclaimed by Chromium.
+    // WeakRefs are sampled only across separate CDP tasks after forced GC.
+    const counts={},arrays=new Set();
+    window.sampleArrays=()=>{
+      let live=0;
+      for(const ref of arrays){
+        const obj=ref.deref();
+        if(!obj||!arrayHandles.has(obj))arrays.delete(ref);
+        else live++;
+      }
+      return live;
+    };
+    let arrayHandles;
     for(const type of ['Buffer','Texture','Program','VertexArray','Framebuffer','Renderbuffer']){
       const active=new WeakSet();
       counts[type]=0;
+      if(type==='VertexArray')arrayHandles=active;
       const create=gl['create'+type],remove=gl['delete'+type];
       gl['create'+type]=function(...args){
         const handle=create.apply(this,args);
-        if(handle){active.add(handle);counts[type]++;}
+        if(handle){
+          active.add(handle);
+          counts[type]++;
+          if(type==='VertexArray')arrays.add(new WeakRef(handle));
+        }
         return handle;
       };
       gl['delete'+type]=function(handle){
@@ -72,7 +89,10 @@ try{
     const t=(performance.now()-begin)/1000;
     // Force collection at sparse checkpoints only. This is a lifetime test, not an FPS test.
     const checkpoint=i===5||i>5&&(i%12===5||t>=seconds);
-    if(checkpoint)await session.send('HeapProfiler.collectGarbage');
+    if(checkpoint){
+      await session.send('HeapProfiler.collectGarbage');
+      restored.liveArrays=await page.evaluate(()=>window.sampleArrays());
+    }
     const heap=await session.send('Runtime.getHeapUsage');
     samples.push({i,t,collapse,hit,restored,checkpoint,heap});
     if(checkpoint||i===0){
@@ -89,6 +109,7 @@ try{
   result.elapsedSeconds=(performance.now()-begin)/1000;
   result.summary={cycles:i,collapses:samples.filter(x=>x.collapse).length,
     first:samples[5]?.restored.gl,last:samples.at(-1).restored.gl,
+    liveArrays:samples.filter(x=>x.checkpoint).map(x=>x.restored.liveArrays),
     heap:samples.filter(x=>x.checkpoint).map(x=>x.heap.usedSize)};
   console.log('SOAK_COMPLETE',result.elapsedSeconds,JSON.stringify(result.summary));
 }finally{
