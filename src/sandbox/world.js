@@ -1,5 +1,6 @@
 import * as pc from 'playcanvas';
 import {buildCity} from './city.js';
+import {rubbleField} from './rubble.js';
 import {sections} from './sections.js';
 import {damage,integrityClock,structureIndex,spatialIndex} from './destruction.js';
 import {createGeometry,primitives} from './geometry.js';
@@ -69,7 +70,8 @@ export function createWorld(app,camera,physics,settings,effects,random=Math.rand
   }
   const limit=()=>settings.debrisLimit??(settings.low?tuning.mobileDebris:tuning.debris);
   // Leave a cheap, non-blocking pile after a collapse even when Rapier debris expires.
-  const piles=[];
+  const rubble=rubbleField(parts,geometry,stats);
+  rubble.clear();
   function settle(parts,center,node){
     // Decouple the long-lived silhouette from the active Rapier budget.
     // Map the fallen pieces into the footprint of the landed group.
@@ -85,13 +87,14 @@ export function createWorld(app,camera,physics,settings,effects,random=Math.rand
       const x=point.x+random()*1.7-.85,z=point.z+random()*1.7-.85;
       const h=(.16+random()*.61)*(glass?.4:1);
       const w=size*(.45+random()*.65),d=size*(.32+random()*.65);
-      chips.push({kind:'rubble',x,z,y:.06,w,h,d,turn:random()*6.28,
+      chips.push({kind:'rubble',x,z,y:point.y,w,h,d,turn:random()*6.28,
         color:glass?'#759da5':['#655f55','#c5ad8b',p.color,'#8d867a'][i%4]});
-      if(i%10===0)effects.explode(new pc.Vec3(x,.18,z),4,'settle');
     }
-    piles.push(geometry.batch(chips));
-    if(piles.length>12)piles.shift().destroy();
-    stats.piles=piles.length;
+    rubble.add(chips);
+    for(let i=0;i<chips.length;i+=10){
+      const {x,y,z}=chips[i];
+      effects.explode(new pc.Vec3(x,y+.12,z),4,'settle');
+    }
   }
   function scatter(p,point){
     if(debris.length>=limit()) remove(debris.shift());
@@ -115,6 +118,7 @@ export function createWorld(app,camera,physics,settings,effects,random=Math.rand
     stats.score+=removed.length*10+collapses.length*250+broken.filter(p=>p.kind==='car').length*50;
     const start=performance.now();
     geometry.flush();
+    if(removed.some(p=>p.kind==='floor'||p.kind==='roof'))rubble.refresh();
     for(const c of collapses)falling.release(c.pieces);
     stats.meshMs=(stats.meshMs??0)+performance.now()-start;
     for(const piece of debris){
@@ -185,7 +189,8 @@ export function createWorld(app,camera,physics,settings,effects,random=Math.rand
   function restore(nextRandom){
     falling.clear();
     while(debris.length)remove(debris.pop());
-    for(const nodes of [piles,marks])while(nodes.length)nodes.pop().destroy();
+    rubble.clear();
+    while(marks.length)marks.pop().destroy();
     let repaired=0;
     for(const p of parts){
       if(!p.dead)continue;
@@ -213,7 +218,7 @@ export function createWorld(app,camera,physics,settings,effects,random=Math.rand
   return {budget:limit,activeDebris:()=>debris.length,wheels:()=>debris.filter(p=>p.kind==='tyre').length,scenario,restore,wrecks,player,stats,sync,blast,objects,world,R,afterStep,positions:falling.positions,destroy(){
     falling.destroy();
     for(const p of debris) p.node.destroy();
-    for(const node of piles)node.destroy();
+    rubble.clear();
     for(const node of marks) node.destroy();
     geometry.destroy();
     objects.destroy();

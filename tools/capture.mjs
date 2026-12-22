@@ -65,6 +65,15 @@ try{
   for(let i=0;i<4;i++)await view('drop'+i,[12,6,17],[0,3,-3]);
   await page.waitForFunction(()=>window.inspectRange().secondary>0);
   await view('rubble',[12,6,17],[0,3,-3]);
+  if(version==='v3'){
+    await page.keyboard.press('r');
+    await page.waitForFunction(()=>window.inspectRange().destroyed===0);
+    await page.evaluate(()=>{
+      for(const [x,z] of [[0,.14],[0,-9],[-4,-8],[4,-8],[-4,-2]])window.qaHit(x,6.4,z);
+    });
+    await page.waitForFunction(()=>window.inspectRange().elevatedPiles>0);
+    await view('upper',[7,12,12],[0,3,-4]);
+  }
   await page.close();
   const mobile=await scene('yard',true);
   await mobile.tap('#start');

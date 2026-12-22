@@ -1,0 +1,49 @@
+// Visual rubble follows the highest surviving tile below each sample.
+// A pile owns one batch. Rebuild only piles whose supports were removed.
+export function rubbleField(parts,geometry,stats){
+  const decks=parts.filter(p=>p.kind==='floor'||p.kind==='roof');
+  const piles=[];
+  function place(chip,ceiling){
+    let height=.06,support=null;
+    for(const p of decks){
+      if(p.dead||Math.abs(p.x-chip.x)>p.w*.5||Math.abs(p.z-chip.z)>p.d*.5)continue;
+      const top=p.y+p.h*.5;
+      if(top>ceiling+.04||top<=height)continue;
+      height=top;
+      support=p;
+    }
+    chip.support=support;
+    chip.y=height+.008;
+  }
+  function count(){
+    stats.piles=piles.length;
+    stats.elevatedPiles=piles.filter(p=>p.chips.some(c=>c.support)).length;
+  }
+  function add(chips){
+    if(!chips.length)return;
+    for(const chip of chips)place(chip,chip.y);
+    piles.push({chips,node:geometry.batch(chips)});
+    if(piles.length>12)piles.shift().node.destroy();
+    count();
+  }
+  function refresh(){
+    for(const pile of piles){
+      let changed=false;
+      for(const chip of pile.chips){
+        if(!chip.support?.dead)continue;
+        place(chip,chip.y);
+        changed=true;
+      }
+      if(changed){
+        pile.node.destroy();
+        pile.node=geometry.batch(pile.chips);
+      }
+    }
+    count();
+  }
+  function clear(){
+    while(piles.length)piles.pop().node.destroy();
+    count();
+  }
+  return {add,refresh,clear};
+}

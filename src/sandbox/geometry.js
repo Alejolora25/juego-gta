@@ -289,7 +289,7 @@ function appendPart(b,p,origin){
     patch(b,cap,p.color,1);
     for(let j=0;j<4;j++){
       const k=(j+1)%4;
-      patch(b,[ring[k],ring[j],cap[j],cap[k]],p.color,5,.78);
+      patch(b,[ring[j],ring[k],cap[k],cap[j]],p.color,5,.78);
     }
     return;
   }

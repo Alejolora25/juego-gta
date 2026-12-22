@@ -1,0 +1,35 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {rubbleField} from '../src/sandbox/rubble.js';
+
+test('fragments settle on intact elevated tiles and follow later breaches',()=>{
+  let builds=0,releases=0;
+  const geometry={batch(){builds++;return {destroy(){releases++;}};}};
+  const stats={};
+  const lower={kind:'floor',x:1,y:3.48,z:0,w:3,d:3,h:.24};
+  const upper={...lower,y:7.08};
+  const roof={...lower,y:10.68,kind:'roof'};
+  const field=rubbleField([lower,upper,roof],geometry,stats);
+  const chips=[{x:1,y:8,z:0},{x:1,y:5,z:0},{x:6,y:6,z:0}];
+  field.add(chips);
+  field.add([{x:8,y:9,z:0}]);
+  assert.equal(chips[0].support,upper);
+  assert.equal(chips[1].support,lower);
+  assert.equal(chips[2].support,null);
+  assert.equal(stats.elevatedPiles,1);
+  upper.dead=true;
+  field.refresh();
+  assert.equal(chips[0].support,lower);
+  assert.equal(builds,3);
+  assert.equal(releases,1);
+  lower.dead=true;
+  field.refresh();
+  assert.equal(stats.elevatedPiles,0);
+  assert.ok(chips.every(p=>p.y<.1));
+  for(let i=0;i<16;i++)field.add([{x:0,y:0,z:0}]);
+  assert.equal(stats.piles,12);
+  assert.equal(builds-releases,12);
+  field.clear();
+  assert.equal(stats.piles,0);
+  assert.equal(builds,releases);
+});

@@ -47,3 +47,25 @@ test('a connected remnant releases, settles and can be rebuilt twice',async({pag
   expect(samples.some(s=>!s.loop&&s.signal)).toBeTruthy();
   expect(errors).toEqual([]);
 });
+
+
+test('an upper group leaves rubble on the surviving floor, then resets cleanly',async({page},info)=>{
+  test.setTimeout(85000);
+  await page.setViewportSize({width:560,height:320});
+  await page.goto(site+'?qa&profile=low&seed=25&matrix=1');
+  await page.click('#start');
+  await page.evaluate(()=>{
+    for(const [x,z] of [[0,.14],[0,-9],[-4,-8],[4,-8],[-4,-2]])window.qaHit(x,6.4,z);
+  });
+  await page.waitForFunction(()=>{
+    const s=window.inspectRange();
+    return s.cascades>0&&s.secondary>0&&s.elevatedPiles>0;
+  },null,{timeout:40000});
+  const s=await page.evaluate(()=>window.inspectRange());
+  expect(s.maxCompound).toBeGreaterThan(1);
+  console.log('UPPER_GROUP',s.maxCompound,s.secondary,s.chains,s.elevatedPiles);
+  await page.screenshot({path:info.outputPath('upper-floor.jpg')});
+  await page.keyboard.press('r');
+  await page.waitForFunction(()=>window.inspectRange().destroyed===0);
+  expect(await page.evaluate(()=>window.inspectRange())).toMatchObject({colliders:790,piles:0,elevatedPiles:0,groups:0});
+});
