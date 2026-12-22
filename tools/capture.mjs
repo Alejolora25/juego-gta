@@ -83,6 +83,16 @@ try{
   await mobile.tap('#start');
   await mobile.waitForFunction(()=>window.inspectRange().position[1]<2);
   await snap(mobile,'mobile');
+  if(version==='v3'){
+    await mobile.tap('#pause');
+    await mobile.tap('#settingsButton');
+    await mobile.check('#leftHand');
+    await mobile.locator('#padInset').fill('40');
+    await mobile.locator('#padSize').fill('115');
+    await mobile.tap('#closeSettings');
+    await mobile.tap('#start');
+    await snap(mobile,'southpaw');
+  }
   await mobile.close();
   assert.deepEqual(errors,[]);
 }finally{await browser.close();}

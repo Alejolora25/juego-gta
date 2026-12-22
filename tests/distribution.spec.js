@@ -35,6 +35,11 @@ test('three concurrent touch pointers drive, look and fire in a single gesture',
   const page=await browser.newPage({viewport:{width:740,height:360},isMobile:true,hasTouch:true});
   try{
     await page.goto(site+'?qa&map=yard&profile=low');
+    await page.tap('#settingsButton');
+    await page.check('#leftHand');
+    await page.locator('#padInset').fill('45');
+    await page.locator('#padSize').fill('125');
+    await page.tap('#closeSettings');
     await page.tap('#start');
     const cdp=await page.context().newCDPSession(page);
     const send=(type,...touchPoints)=>cdp.send('Input.dispatchTouchEvent',{type,touchPoints});
@@ -43,10 +48,12 @@ test('three concurrent touch pointers drive, look and fire in a single gesture',
       return {x:b.x+b.width/2,y:b.y+b.height/2,id};
     };
     const stick=await center('#stick',1),fire=await center('#fire',3);
-    const look={x:400,y:150,id:2};
+    expect(stick.x).toBeGreaterThan(580);
+    expect(fire.x).toBeLessThan(160);
+    const look={x:365,y:135,id:2};
     await send('touchStart',stick);
     await send('touchStart',stick,look);
-    stick.y-=36;
+    stick.y-=45;
     look.x+=95;
     await send('touchMove',stick,look);
     await send('touchStart',stick,look,fire);
@@ -75,4 +82,35 @@ test('seeded resets release bodies and preserve settings for the new session',as
   await page.keyboard.up('Space');
   await page.keyboard.press('f');
   await page.waitForFunction(()=>window.inspectRange().position[1]<2);
+});
+
+
+test('touch zones remain separate after rotation at maximum size and inset',async({browser})=>{
+  const page=await browser.newPage({viewport:{width:800,height:420},hasTouch:true,isMobile:true});
+  try{
+    await page.goto(site+'?qa&profile=low');
+    await page.tap('#settingsButton');
+    await page.locator('#padInset').fill('60');
+    await page.locator('#padSize').fill('125');
+    await page.check('#challenge');
+    await page.tap('#closeSettings');
+    await page.tap('#start');
+    for(const [width,height] of [[800,420],[640,360],[480,270],[360,740]]){
+      await page.setViewportSize({width,height});
+      const overlaps=await page.evaluate(()=>{
+        const zones=['#stick','#run','#crouch','#jump','#fire','.weapon','#pause','.reticle','#objective'];
+        const boxes=zones.map(s=>document.querySelector(s).getBoundingClientRect());
+        const bad=[];
+        for(const [i,r] of boxes.entries()){
+          if(r.left<0||r.top<0||r.right>innerWidth||r.bottom>innerHeight)bad.push(zones[i]);
+          for(let j=0;j<i;j++){
+            const b=boxes[j];
+            if(r.left<b.right&&r.right>b.left&&r.top<b.bottom&&r.bottom>b.top)bad.push(zones[i]+' '+zones[j]);
+          }
+        }
+        return bad;
+      });
+      expect(overlaps,width+'×'+height).toEqual([]);
+    }
+  }finally{await page.close();}
 });

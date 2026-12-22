@@ -18,7 +18,9 @@ export function createUI() {
     const sync = () => {
       settings[el.id] = el.type === 'checkbox' ? el.checked : +el.value;
       if(el.type==='range') byId(el.id+'Value').value=el.value;
-      if(el.id==='padSize')byId('hud').style.setProperty('--pad',settings.padSize/100);
+      if(el.id==='padSize')byId('hud').style.setProperty('--requested',settings.padSize/100);
+      if(el.id==='padInset')byId('hud').style.setProperty('--inset',settings.padInset+'px');
+      if(el.id==='leftHand')byId('hud').classList.toggle('left-hand',settings.leftHand);
       byId('fps').hidden = !settings.showFps;
     };
     el.oninput = sync;
@@ -181,14 +183,14 @@ export function createUI() {
     if (stick) return;
     const rect = pad.getBoundingClientRect();
     pad.setPointerCapture(e.pointerId);
-    stick = {id:e.pointerId,x:rect.left+rect.width/2,y:rect.top+rect.height/2};
+    stick = {id:e.pointerId,radius:rect.width/2,x:rect.left+rect.width/2,y:rect.top+rect.height/2};
     pad.onpointermove(e);
   };
   pad.onpointermove = e => {
     if (stick?.id !== e.pointerId) return;
     const dx = e.clientX-stick.x, dy = e.clientY-stick.y;
     const distance=Math.hypot(dx,dy);
-    const gain=Math.min(1,Math.max(0,distance-4)/(30*settings.padSize/100));
+    const gain=Math.min(1,Math.max(0,distance-4)/(stick.radius*30/57));
     input.x = gain*dx/(distance||1);
     input.z = -gain*dy/(distance||1);
     pad.firstElementChild.style.transform = 'translate('+34*input.x+'px,'+-34*input.z+'px)';
