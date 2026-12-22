@@ -14,6 +14,8 @@ test('local HTML opens without HTTP and navigates to the series tool',async({pag
   await page.click('#go');
   await expect(page.frameLocator('iframe').locator('#hud')).toBeVisible({timeout:30000});
   await page.click('#stop');
+  await expect(page.locator('iframe')).toHaveCount(0);
+  await expect(page.locator('#go')).toBeEnabled();
   await page.click('a[href="#diagnostic"]');
   await expect(page.locator('#start')).toBeVisible({timeout:30000});
   expect(errors).toEqual([]);

@@ -154,7 +154,15 @@ export function diagnostics(app,options,seed){
   }
   window.rangeReport=report;
   window.benchmarkDone=()=>done;
-  window.releaseBenchmark=()=>app.destroy();
+  function clearQueries(){
+    for(const q of queue)gl.deleteQuery(q);
+    queue.length=0;
+  }
+  window.releaseBenchmark=()=>{
+    clearQueries();
+    app.destroy();
+    window.releaseBenchmark=null;
+  };
   panel.hidden=true;
   return {
     pause(){previous=null;submitted=0;},
@@ -197,7 +205,10 @@ export function diagnostics(app,options,seed){
       rows.push(row);
       resetEvent=false;
       resetMs=0;
-      if(rows.length>12000||label!=='manual'&&ticks>=limit)done=true;
+      if(rows.length>=12000||label!=='manual'&&ticks>=limit){
+        done=true;
+        clearQueries();
+      }
       if(done||rows.length%10===1){
         const s=summary(rows.slice(-60));
         labelNode.textContent=label+' '+device.width+'×'+device.height+' · '+s.fps.toFixed(1)+' FPS · p95 '+Math.round(s.p95)+' ms'+(done?' · FIN':'');

@@ -90,8 +90,12 @@ async function boot(){
       app.renderNextFrame=true;
     }
     if(low!==settings.low||quality!==settings.profile||scale!==settings.scale) resize();
-    camera.camera.farClip=settings.far;
-    sun.light.intensity=1.65*settings.exposure;
+    const intensity=1.65*settings.exposure;
+    if(camera.camera.farClip!==settings.far||sun.light.intensity!==intensity){
+      camera.camera.farClip=settings.far;
+      sun.light.intensity=intensity;
+      app.renderNextFrame=true;
+    }
     if(paused!==input.paused){
       paused=input.paused;
       frames=0;

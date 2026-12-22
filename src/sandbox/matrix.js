@@ -21,7 +21,9 @@ let results=[],active=false,frame,interval;
 function finish(message){
   active=false;
   clearInterval(interval);
+  frame?.contentWindow?.releaseBenchmark?.();
   frame?.remove();
+  frame=null;
   $('message').textContent=message;
   $('running').hidden=true;
   $('go').disabled=false;
@@ -52,6 +54,7 @@ $('form').onsubmit=e=>{
   const plan=selected('profiles').flatMap(profile=>queue.map(bench=>({profile,bench})));
   if(!plan.length)return finish('Elige al menos un perfil y un ensayo.');
   const minutes=+$('duration').value;
+  const scenario=$('map').value;
   const start=performance.now(),end=start+minutes*60000;
   const total=plan.length*Number($('repeat').value);
   results=[];
@@ -61,7 +64,7 @@ $('form').onsubmit=e=>{
   document.querySelector('tbody').replaceChildren();
   function next(){
     const i=results.length,{profile,bench}=plan[i%plan.length];
-    const params=new URLSearchParams({matrix:'1',map:$('map').value,profile,bench,seed:25,ticks:600,warmup:60});
+    const params=new URLSearchParams({matrix:'1',map:scenario,profile,bench,seed:25,ticks:600,warmup:60});
     frame=document.createElement('iframe');
     frame.title='Zona Cero · '+bench;
     if(window.portableGame){
@@ -92,6 +95,7 @@ $('form').onsubmit=e=>{
       clearInterval(interval);
       win.releaseBenchmark?.();
       frame.remove();
+      frame=null;
       if(minutes?performance.now()>=end:results.length>=total)
         finish('Serie terminada · '+results.length+' ensayos. Descarga los resultados antes de salir.');
       else next();
