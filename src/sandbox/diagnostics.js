@@ -67,6 +67,7 @@ export function diagnostics(app,options,seed){
   const rows=[];
   const menuMs=performance.now();
   let previous=null, ticks=0, done=false, first=true, initial;
+  let resets=0;
   const panel=document.createElement('aside');
   panel.style.cssText='position:fixed;z-index:80;bottom:6px;left:50%;transform:translateX(-50%);background:#071c21ed;color:white;padding:6px 10px;border-radius:8px;font:12px monospace;white-space:nowrap';
   const labelNode=document.createElement('span');
@@ -96,8 +97,12 @@ export function diagnostics(app,options,seed){
   panel.hidden=true;
   return {
     pause(){previous=null;submitted=0;},
+    reset(){resets++;},
     step(scene,gun,input){
-      if(done||label!=='manual'&&ticks>=limit)return;
+      if(done||label!=='manual'&&ticks>=limit){
+        if(label==='walk') input.x=input.z=0;
+        return;
+      }
       if(label!=='manual')script(label,ticks,scene,gun,input);
       ticks++;
     },
@@ -119,6 +124,7 @@ export function diagnostics(app,options,seed){
         profile:settings.profile,low:settings.low,scenario:settings.scenario,
         draws:app.stats.drawCalls.total??null,triangles,renderCpuMs:frame.renderTime??null,
         awake,sleeping,particles:effects.activeParticles?.()??null,
+        resets,colliders:scene.world.colliders.len(),shots:scene.stats.shots,secondary:scene.stats.secondary,
         debris:scene.stats.debris,broken:scene.stats.destroyed,groups:scene.stats.groups??0,
         heapBytes:performance.memory?.usedJSHeapSize??null};
       rows.push(row);

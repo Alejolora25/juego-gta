@@ -56,6 +56,33 @@ function islands(building,broken){
   return loose;
 }
 
+// Insert each box in every 8 m column it overlaps, so even long panels
+// touching a cell boundary are candidates. Retain generation order for seeds.
+export function spatialIndex(parts){
+  const columns=new Map();
+  function visit(x,z,w,d,callback){
+    for(let a=Math.floor((x-w)/8);a<=Math.floor((x+w)/8);a++){
+      for(let b=Math.floor((z-d)/8);b<=Math.floor((z+d)/8);b++)callback(a+'/'+b);
+    }
+  }
+  const order=new Map();
+  for(const [i,p] of parts.entries()){
+    if(p.kind==='decor'||p.kind==='solid')continue;
+    order.set(p,i);
+    visit(p.x,p.z,p.w/2,p.d/2,key=>{
+      if(!columns.has(key))columns.set(key,[]);
+      columns.get(key).push(p);
+    });
+  }
+  return (point,radius)=>{
+    const bag=new Set();
+    visit(point.x,point.z,radius*1.3,radius*1.3,key=>{
+      for(const p of columns.get(key)??[])bag.add(p);
+    });
+    return Array.from(bag).sort((a,b)=>order.get(a)-order.get(b));
+  };
+}
+
 export function damage(parts,groups,point,radius){
   const broken=new Set(),affected=new Set(),collapses=[];
   for(const part of parts){

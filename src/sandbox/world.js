@@ -1,7 +1,7 @@
 import * as pc from 'playcanvas';
 import {buildCity} from './city.js';
 import {sections} from './sections.js';
-import {damage,structureIndex} from './destruction.js';
+import {damage,structureIndex,spatialIndex} from './destruction.js';
 import {createGeometry,primitives} from './geometry.js';
 import {createPlayer} from './player.js';
 import {tuning} from './config.js';
@@ -14,7 +14,7 @@ export function createWorld(app,camera,physics,settings,effects,random=Math.rand
   physics.addFloor(420);
   parts.push({kind:'decor',x:0,y:-.12,z:0,w:400,h:.22,d:400,color:'#657477'});
   buildCity(part=>parts.push(part),settings.scenario);
-  const groups=structureIndex(parts);
+  const groups=structureIndex(parts),near=spatialIndex(parts);
   const fixed=new Map();
   for(const p of parts){
     if(p.kind==='decor') continue;
@@ -55,7 +55,7 @@ export function createWorld(app,camera,physics,settings,effects,random=Math.rand
   }
   const falling=sections({world,R,geometry,effects,stats,settings,random,scatter});
   function blast(origin,radius=tuning.radius){
-    const {broken,collapses}=damage(parts,groups,origin,radius);
+    const {broken,collapses}=damage(near(origin,radius),groups,origin,radius);
     const removed=broken.concat(collapses.flatMap(c=>c.pieces));
     stats.collapses+=collapses.length;
     stats.destroyed+=removed.length;
@@ -123,8 +123,8 @@ export function createWorld(app,camera,physics,settings,effects,random=Math.rand
       p.falling=vy<-3;
     }
     stats.debris=debris.length;
+    player.position(shake*.5*Math.cos(105*shake)*settings.effects);
     shake=Math.max(0,shake-dt);
-    player.position(shake*(random()-.5)*settings.effects);
   }
   function wrecks(){return debris.filter(piece=>piece.large).map(piece=>piece.node.getPosition().toArray());}
   return {wrecks,player,stats,sync,blast,objects,world,R,afterStep,positions:falling.positions,destroy(){

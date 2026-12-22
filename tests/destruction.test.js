@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {damage,structureIndex} from '../src/sandbox/destruction.js';
+import {damage,structureIndex,spatialIndex} from '../src/sandbox/destruction.js';
 
 test('cutting the last bridge releases only its connected island, not a whole storey',()=>{
   const parts=[0,1,2].flatMap(level=>[-1,1].map(x=>({
@@ -46,4 +46,17 @@ for(const name of ['yard','port'])test(name+' collapses preserve connected secti
   }
   for(let tick=0;tick<320;tick++)script('collapse',tick,{blast});
   assert.deepEqual(detached,[name==='yard'?9:74]);
+});
+
+test('broad phase preserves ordering and exact damage near boundaries and wide faces',()=>{
+  for(const name of ['port','yard']){
+    const parts=[];
+    buildCity(p=>parts.push(p),name);
+    const groups=structureIndex(parts),query=spatialIndex(parts);
+    for(let i=0;i<100;i++){
+      const p={x:i*23%80-40,y:i%8*.8,z:i*17%80-40};
+      const ids=list=>damage(list,groups,p,3.65).broken.map(v=>v.id);
+      assert.deepEqual(ids(query(p,3.65)),ids(parts));
+    }
+  }
 });

@@ -16,3 +16,16 @@ test('scheduled events are independent of the display frequency',()=>{
   assert.equal(hits.length,10);
   assert.equal(hits[0].z,.14);
 });
+
+test('benchmarks hold repeatable event counts over 600 simulation ticks',()=>{
+  for(const [name,expected] of Object.entries({idle:0,shot:1,burst:7,partial:1,debris:7,resets:9})){
+    let events=0;
+    const count=()=>events++;
+    for(let t=0;t<600;t++){
+      const input={};
+      script(name,t,{blast:count},{fire:count},input);
+      if(input.reset)count();
+    }
+    assert.equal(events,expected,name);
+  }
+});

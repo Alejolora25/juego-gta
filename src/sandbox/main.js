@@ -72,7 +72,7 @@ async function boot(){
   let hadMotion=false;
   const lastView=new Float32Array(16);
   app.on('update',dt=>{
-    if(input.reset){reset();app.renderNextFrame=true;}
+    if(input.reset){meter?.reset();reset();app.renderNextFrame=true;}
     if(low!==settings.low||quality!==settings.profile) resize();
     if(paused!==input.paused){
       paused=input.paused;

@@ -33,7 +33,9 @@ export function sections({world,R,geometry,effects,stats,settings,random,scatter
   }
 
   function update(dt,chain){
+    if(!active.length)return;
     for(const section of [...active]){
+      if(!active.includes(section))continue;
       const {body,node,parts,center}=section;
       const t=body.translation(),q=body.rotation();
       node.setPosition(t.x,t.y,t.z);
