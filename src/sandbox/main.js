@@ -1,3 +1,4 @@
+import {resolveAttempt} from './challenge.js';
 import {harborSky} from './sky.js';
 import {diagnostics,generator} from './diagnostics.js';
 import * as pc from 'playcanvas';
@@ -141,6 +142,7 @@ async function boot(){
         steps++;
         gun.tick(tuning.step);
         scene.afterStep(tuning.step);
+        resolveAttempt(stats,gun.inFlight);
         accumulator-=tuning.step;
       }
       scene.sync(elapsed);
@@ -164,7 +166,6 @@ async function boot(){
     if(now-start>=500){
       fps=Math.round(frames*1000/(now-start));start=now;frames=0;
     }
-    if(settings.challenge&&stats.shots<=5&&stats.score>=1500)stats.won=true;
     ui.update({...stats,fps});
   });
   if(options.has('qa')){

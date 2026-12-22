@@ -18,7 +18,9 @@ export function createWorld(app,camera,physics,settings,effects,random=Math.rand
   const groups=structureIndex(parts),near=spatialIndex(parts);
   let integrity=integrityClock(groups);
   stats.unstable=stats.cascades=stats.score=0;
-  stats.won=false;
+  stats.won=stats.pending=false;
+  stats.attemptScore=0;
+  stats.result=null;
   const pristine={...stats};
   const fixed=new Map();
   const scenario=settings.scenario;

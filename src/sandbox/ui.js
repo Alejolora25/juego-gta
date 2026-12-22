@@ -1,3 +1,4 @@
+import {objective} from './challenge.js';
 const byId = id => document.getElementById(id);
 const touch = matchMedia('(any-pointer:coarse)').matches;
 
@@ -7,6 +8,7 @@ export function createUI() {
     reset:false,paused:true,fly:false,slow:false};
   const settings = {scenario:'port'};
   const keys = new Set();
+  const records=new Map();
   let started = false;
   let lockTime = 0;
   let drag = null;
@@ -215,10 +217,17 @@ export function createUI() {
     const info=profile.selectedOptions[0].textContent+(profile.value==='auto'?' / '+profile.querySelector('[value="'+settings.effective+'"]').textContent:'')+' · '+canvas.width+' × '+canvas.height;
     if(byId('renderInfo').textContent!==info)byId('renderInfo').textContent=info;
     const goal=byId('objective');
-    goal.hidden=!settings.challenge&&!stats.unstable;
-    const hint=stats.unstable?'SECCIÓN INESTABLE':stats.won?'RETO LOGRADO':stats.shots>=5?'REINTENTA AL REINICIAR':
-      stats.score+' / 1500 · '+(5-stats.shots)+' disparos';
-    if(!goal.hidden&&goal.textContent!==hint)goal.textContent=hint;
+    const hint=objective(stats,settings.challenge);
+    goal.hidden=!hint;
+    if(goal.textContent!==hint)goal.textContent=hint;
+    const record=byId('record');
+    record.hidden=!settings.challenge;
+    if(settings.challenge){
+      const map=settings.scenario;
+      if(stats.result&&stats.attemptScore>(records.get(map)??-1))records.set(map,stats.attemptScore);
+      const text='Mejor intento en este mapa · '+(records.get(map)??'—');
+      if(record.textContent!==text)record.textContent=text;
+    }
     if(byId('reload').value!==1-stats.reload) byId('reload').value=1-stats.reload;
     if (input.fly && (keys.has('Space') || held.has('jump'))) input.jump = true;
   }

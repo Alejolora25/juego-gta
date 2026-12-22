@@ -143,3 +143,26 @@ test('cabins and cargo stop virtual shots at the rendered height before and afte
   await page.waitForFunction(()=>window.inspectRange().wrecks===0);
   expect(await probe()).toEqual(first);
 });
+
+
+test('five pulses resolve before the retry hint and the session best survives reset',async({page})=>{
+  test.setTimeout(100000);
+  await page.setViewportSize({width:460,height:270});
+  await page.goto(site+'?matrix=1&bench=burst&profile=low&seed=25&ticks=420');
+  await page.click('#settingsButton');
+  await page.check('#challenge');
+  await page.click('#closeSettings');
+  await page.click('#start');
+  await page.waitForFunction(()=>window.rangeReport()?.done&&window.inspectRange().result,null,{timeout:80000});
+  const result=await page.evaluate(()=>window.inspectRange());
+  expect(result.shots).toBe(5);
+  expect(result.attemptScore).toBeGreaterThan(0);
+  await expect(page.locator('#objective')).toContainText(result.won?'RETO LOGRADO':'FIN DEL RETO');
+  await page.keyboard.press('p');
+  await expect(page.locator('#record')).toContainText(String(result.attemptScore));
+  await page.click('#reset');
+  await page.waitForFunction(()=>window.inspectRange().shots===0);
+  await expect(page.locator('#objective')).toContainText('5 disparos');
+  await page.keyboard.press('p');
+  await expect(page.locator('#record')).toContainText(String(result.attemptScore));
+});
