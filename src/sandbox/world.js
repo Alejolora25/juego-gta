@@ -5,7 +5,7 @@ import {createGeometry,primitives} from './geometry.js';
 import {createPlayer} from './player.js';
 import {tuning} from './config.js';
 
-export function createWorld(app,camera,physics,settings,effects){
+export function createWorld(app,camera,physics,settings,effects,random=Math.random){
   const {world,rapier:R}=physics;
   const parts=[], debris=[], marks=[], objects=primitives(app);
   const stats={destroyed:0,shots:0,collapses:0,debris:0,ammo:tuning.capacity,reload:0};
@@ -27,9 +27,9 @@ export function createWorld(app,camera,physics,settings,effects){
     world.removeRigidBody(piece.body);
   };
   function fragment(part,origin,large){
-    const size=large?1:.15+Math.random()*.28;
+    const size=large?1:.15+random()*.28;
     const [w,h,d]=[part.w,part.h,part.d].map(v=>Math.min(v,Math.max(.09,size*v)));
-    const point=[part.x,part.y,part.z].map((c,i)=>c+([part.w-w,part.h-h,part.d-d][i])*(Math.random()-.5));
+    const point=[part.x,part.y,part.z].map((c,i)=>c+([part.w-w,part.h-h,part.d-d][i])*(random()-.5));
     const node=objects.spawn('box',large?'#303f46':part.color,...point,w,h,d);
     if(large){
       // Keep the cabin and wheels on a tumbling wreck. Small parts fall separately.
@@ -48,10 +48,10 @@ export function createWorld(app,camera,physics,settings,effects){
     const away=new pc.Vec3(...point).sub(origin);
     const speed=tuning.impulse*body.mass()*(large?.63:1)/(1+away.length()*.18);
     away.y=Math.abs(away.y)+1;
-    away.x+=Math.random()*2-1;
-    away.z+=Math.random()*2-1;
+    away.x+=random()*2-1;
+    away.z+=random()*2-1;
     body.applyImpulse(away.normalize().mulScalar(speed),true);
-    body.setAngvel({x:Math.random()*7,y:Math.random()*4,z:Math.random()*8-4},true);
+    body.setAngvel({x:random()*7,y:random()*4,z:random()*8-4},true);
     debris.push({node,body,large,time:tuning.lifetime,falling:false});
   }
   function blast(origin){
@@ -64,7 +64,9 @@ export function createWorld(app,camera,physics,settings,effects){
       world.removeCollider(p.collider,true);
       geometry.dirty.add(p.cell);
     }
+    const start=performance.now();
     geometry.flush();
+    stats.meshMs=(stats.meshMs??0)+performance.now()-start;
     for(const piece of debris){
       const v=piece.body.translation();
       const dir=new pc.Vec3(v.x,v.y,v.z).sub(origin);
@@ -107,7 +109,7 @@ export function createWorld(app,camera,physics,settings,effects){
     }
     stats.debris=debris.length;
     shake=Math.max(0,shake-dt);
-    player.position(shake*(Math.random()-.5)*settings.effects);
+    player.position(shake*(random()-.5)*settings.effects);
   }
   function wrecks(){return debris.filter(piece=>piece.large).map(piece=>piece.node.getPosition().toArray());}
   return {wrecks,player,stats,sync,blast,objects,world,R,destroy(){

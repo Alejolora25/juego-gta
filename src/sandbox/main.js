@@ -1,3 +1,4 @@
+import {diagnostics,generator} from './diagnostics.js';
 import * as pc from 'playcanvas';
 import {PhysicsWorld} from '../infrastructure/physics/PhysicsWorld.js';
 import {configureStage4Lighting} from '../infrastructure/rendering/Stage4Lighting.js';
@@ -7,6 +8,9 @@ import {createWorld} from './world.js';
 import {launcher} from './launcher.js';
 import {tuning} from './config.js';
 
+const options=new URLSearchParams(location.search);
+const diagnose=['diagnostic','bench','qa'].some(key=>options.has(key));
+const seed=Number(options.get('seed')??25)>>>0;
 const ui=createUI();
 const {input,settings}=ui;
 
@@ -39,7 +43,7 @@ async function boot(){
   }
   resize();
   window.addEventListener('resize',resize);
-  const effects=createEffects(app,camera,settings);
+  const effects=createEffects(app,camera,settings,diagnose?generator(seed+1):Math.random);
   document.addEventListener('pointerdown',()=>effects.unlock(),{once:true});
   const physics=await new PhysicsWorld().init();
   let scene,gun,paused,accumulator=0,frames=0,fps=0,start=performance.now();
@@ -50,13 +54,14 @@ async function boot(){
       physics.world=new physics.rapier.World({x:0,y:-settings.gravity,z:0});
     }
     effects.reset();
-    scene=createWorld(app,camera,physics,settings,effects);
+    scene=createWorld(app,camera,physics,settings,effects,diagnose?generator(seed):Math.random);
     gun=launcher(scene,camera,settings,effects);
     accumulator=0;
     input.reset=input.fire=input.jump=input.fly=input.slow=false;
     input.lookX=input.lookY=0;
   }
   reset();
+  const meter=diagnose?diagnostics(app,options,seed):null;
   let preview=true;
   const mount=camera.findByName('Impulse projector');
   mount.enabled=false;
@@ -66,7 +71,7 @@ async function boot(){
     if(paused!==input.paused){
       paused=input.paused;
       effects.pause(paused);
-      if(paused) input.fire=false;
+      if(paused){input.fire=false;meter?.pause();}
     }
     const shadows=settings.shadows&&!low;
     if(sun.light.castShadows!==shadows||camera.camera.fov!==settings.fov){
@@ -88,14 +93,22 @@ async function boot(){
       const elapsed=Math.min(dt,.15)*(input.slow?.25:1);
       accumulator+=elapsed;
       world.gravity.y=-settings.gravity;
+      let playerMs=0,physicsMs=0,steps=0;
+      scene.stats.meshMs=0;
       while(accumulator>=tuning.step){
+        meter?.step(scene,gun,input);
+        const t=meter?performance.now():0;
         player.tick(input,tuning.step,settings.gravity);
+        const moved=meter?performance.now():0;
         physics.step(tuning.step);
+        if(meter){playerMs+=moved-t;physicsMs+=performance.now()-moved;}
+        steps++;
         gun.tick(tuning.step);
         accumulator-=tuning.step;
       }
       scene.sync(elapsed);
       effects.update(elapsed,{reload:stats.reload,moving:!input.fly&&!!(input.x||input.z)});
+      meter?.frame(scene,effects,settings,steps*tuning.step*1000,physicsMs,playerMs);
     }
     frames++;
     const now=performance.now();
@@ -104,7 +117,7 @@ async function boot(){
     }
     ui.update({...stats,fps});
   });
-  if(new URLSearchParams(location.search).has('qa')){
+  if(diagnose){
     window.inspectRange=()=>({...scene.stats,wrecks:scene.wrecks().length,wreckPosition:scene.wrecks()[0],position:camera.getPosition().toArray(),
       direction:camera.forward.toArray(),colliders:scene.world.colliders.len(),
       settings:{...settings},fps});

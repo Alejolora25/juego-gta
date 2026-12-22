@@ -7,7 +7,7 @@ test('Zona Cero opens a passage, simulates debris, pauses and restores both maps
   page.on('console',m=>{if(m.type()==='error'){errors.push(m.text());console.log('ERROR',m.text());}});
   await page.setViewportSize({width:800,height:450});
   const start=Date.now();
-  await page.goto('http://127.0.0.1:4173/sandbox.html?qa');
+  await page.goto('http://127.0.0.1:4173/sandbox.html?qa&diagnostic');
   await page.waitForFunction(()=>['menu','error'].includes(document.body.dataset.state));
   expect(await page.locator('body').getAttribute('data-state'),errors.join(' ')).toBe('menu');
   const snapshot=async name=>{
@@ -37,6 +37,10 @@ test('Zona Cero opens a passage, simulates debris, pauses and restores both maps
   await page.click('#start');
   await page.waitForFunction(()=>document.getElementById('game').width<800);
   console.log('RANGE_LOW',JSON.stringify(await sample()));
+  const report=await page.evaluate(()=>window.rangeReport());
+  console.log('DEVICE',JSON.stringify(report.adapter),'RANGE_PROFILE',JSON.stringify(report.rows.at(-1)));
+  expect(report.rows.length).toBeGreaterThan(0);
+  await info.attach('diagnostics',{body:JSON.stringify(report),contentType:'application/json'});
   await snapshot('port');
   console.log('AIM',JSON.stringify(await read()));
   await page.mouse.down();
