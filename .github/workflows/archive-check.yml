@@ -1,0 +1,25 @@
+name: Retire redundant campaign branch
+on:
+  push:
+    branches: [feat/zona-cero-v3]
+permissions:
+  contents: write
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - run: |
+          set -eu
+          tag=urban-legacy-stable-38decca
+          ref=refs/heads/archive/urban-legacy
+          old=38deccab5dad48030ff937e5f26727416db02d1f
+          git fetch --no-tags origin "refs/tags/$tag:refs/tags/$tag" "$ref" refs/heads/main
+          test "$(git rev-parse "$tag^{commit}")" = "$old"
+          test "$(git rev-parse "$tag^{tree}")" = "58ecf2d5f1be7d7ce2fe7244da6b87fc9812d7a9"
+          git worktree add --detach "$RUNNER_TEMP/campaign" "$tag"
+          test -s "$RUNNER_TEMP/campaign/index.html"
+          test -d "$RUNNER_TEMP/campaign/assets"
+          echo "Restored $(git rev-parse "$tag^{commit}")"
+          git push --force-with-lease="$ref:$old" origin ":$ref"
+          git ls-remote origin "refs/tags/$tag" refs/heads/main
