@@ -26,7 +26,7 @@ test('Pages subpath loads the distribution, diagnostic run and diagnostics link'
   await page.keyboard.press('j');
   expect((await download).suggestedFilename()).toMatch(/collapse-25\.json$/);
   await page.keyboard.press('p');
-  await expect(page.locator('a[href="./?diagnostic"]')).toBeVisible();
+  await expect(page.locator('a[href="./bench.html"]')).toBeVisible();
   expect(failures).toEqual([]);
 });
 

@@ -31,14 +31,16 @@ async function boot(){
   app.scene.ambientLight.set(.43,.48,.56);
   app.scene.fog.color=new pc.Color(.67,.82,.88);
   app.scene.fog.density=.012;
-  let low,quality;
+  let low,quality,scale;
   let shadowDirty=true;
   app.autoRender=false;
   function resize(){
     low=settings.low;
     quality=settings.profile;
+    scale=settings.scale;
+    sun.light.shadowResolution=settings.effective==='ultra'?2048:1024;
     shadowDirty=true;
-    app.graphicsDevice.maxPixelRatio=Math.min(window.devicePixelRatio,low?.72:quality==='medium'?1:1.4);
+    app.graphicsDevice.maxPixelRatio=Math.min(window.devicePixelRatio,scale);
     app.setCanvasFillMode(pc.FILLMODE_FILL_WINDOW);
     app.setCanvasResolution(pc.RESOLUTION_AUTO);
     app.resizeCanvas();
@@ -81,7 +83,9 @@ async function boot(){
       meter?.reset(performance.now()-t);
       app.renderNextFrame=true;
     }
-    if(low!==settings.low||quality!==settings.profile) resize();
+    if(low!==settings.low||quality!==settings.profile||scale!==settings.scale) resize();
+    camera.camera.farClip=settings.far;
+    sun.light.intensity=1.65*settings.exposure;
     if(paused!==input.paused){
       paused=input.paused;
       frames=0;
@@ -144,6 +148,7 @@ async function boot(){
     if(now-start>=500){
       fps=Math.round(frames*1000/(now-start));start=now;frames=0;
     }
+    if(settings.challenge&&stats.shots<=5&&stats.score>=1500)stats.won=true;
     ui.update({...stats,fps});
   });
   if(options.has('qa'))window.qaHit=(x,y,z)=>scene.blast(new pc.Vec3(x,y,z));

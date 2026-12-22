@@ -18,6 +18,7 @@ export function createUI() {
     const sync = () => {
       settings[el.id] = el.type === 'checkbox' ? el.checked : +el.value;
       if(el.type==='range') byId(el.id+'Value').value=el.value;
+      if(el.id==='padSize')byId('hud').style.setProperty('--pad',settings.padSize/100);
       byId('fps').hidden = !settings.showFps;
     };
     el.oninput = sync;
@@ -28,8 +29,18 @@ export function createUI() {
   function selectQuality(){
     settings.profile=profile.value;
     const constrained=touch&&((navigator.deviceMemory??8)<=4||devicePixelRatio>2);
-    settings.low=byId('low').checked=settings.profile==='low'||(settings.profile==='auto'&&constrained);
-    settings.shadows=byId('shadows').checked=settings.profile==='high'||(settings.profile==='auto'&&!touch&&!settings.low);
+    const mode=settings.profile==='auto'?(touch?(constrained?'low':'medium'):'high'):settings.profile;
+    settings.effective=mode;
+    settings.low=byId('low').checked=mode==='low';
+    const values={
+      low:[.72,38,52,140],medium:[1,62,92,175],high:[1.4,100,140,240],
+      ultra:[2,120,140,280]
+    }[mode];
+    for(const [i,key] of ['scale','debrisLimit','particleLimit','far','exposure'].entries()){
+      settings[key]=values?(values[i]??1):Number(byId(key).value);
+    }
+    byId('custom').hidden=mode!=='custom';
+    settings.shadows=byId('shadows').checked=mode==='high'||mode==='ultra'||mode==='custom';
     byId('shadows').disabled=settings.low;
   }
   profile.onchange=selectQuality;
@@ -37,7 +48,7 @@ export function createUI() {
     profile.value=byId('low').checked?'low':'high';
     selectQuality();
   };
-  if(['low','medium','high'].includes(options.get('profile')))profile.value=options.get('profile');
+  if(['low','medium','high','ultra','custom'].includes(options.get('profile')))profile.value=options.get('profile');
   if(options.get('map')==='yard')settings.scenario=byId('scenario').value='yard';
   selectQuality();
   for (const hint of document.querySelectorAll('.hint')) {
@@ -86,7 +97,7 @@ export function createUI() {
     started = true;
     input.paused = false;
     show('playing');
-    if (!touch && canvas.requestPointerLock) {
+    if (!touch && !options.has('matrix') && canvas.requestPointerLock) {
       try { canvas.requestPointerLock()?.catch(() => {}); }
       catch { /* Mouse drag remains available in embedded browsers. */ }
     }
@@ -176,9 +187,10 @@ export function createUI() {
   pad.onpointermove = e => {
     if (stick?.id !== e.pointerId) return;
     const dx = e.clientX-stick.x, dy = e.clientY-stick.y;
-    const length = Math.max(34,Math.hypot(dx,dy));
-    input.x = dx/length;
-    input.z = -dy/length;
+    const distance=Math.hypot(dx,dy);
+    const gain=Math.min(1,Math.max(0,distance-4)/(30*settings.padSize/100));
+    input.x = gain*dx/(distance||1);
+    input.z = -gain*dy/(distance||1);
     pad.firstElementChild.style.transform = 'translate('+34*input.x+'px,'+-34*input.z+'px)';
   };
   pad.onlostpointercapture = () => {stick = null;pad.firstElementChild.style.transform = '';move();};
@@ -193,16 +205,24 @@ export function createUI() {
     button.onlostpointercapture = () => {held.delete(id); move();};
   }
   function update(stats) {
-    for (const id of ['destroyed','shots','collapses','debris','ammo','fps']) {
+    for (const id of ['destroyed','shots','collapses','debris','score','ammo','fps']) {
       const value = id === 'ammo' && settings.infinite ? '∞'
         : id === 'fps' ? Math.round(stats.fps)+' FPS' : String(stats[id]);
       if (byId(id).textContent !== value) byId(id).textContent = value;
     }
+    const info=profile.selectedOptions[0].textContent+' · '+canvas.width+' × '+canvas.height;
+    if(byId('renderInfo').textContent!==info)byId('renderInfo').textContent=info;
+    const goal=byId('objective');
+    goal.hidden=!settings.challenge&&!stats.unstable;
+    const hint=stats.unstable?'SECCIÓN INESTABLE':stats.won?'RETO LOGRADO':stats.shots>=5?'REINTENTA AL REINICIAR':
+      stats.score+' / 1500 · '+(5-stats.shots)+' disparos';
+    if(!goal.hidden&&goal.textContent!==hint)goal.textContent=hint;
     if(byId('reload').value!==1-stats.reload) byId('reload').value=1-stats.reload;
     if (input.fly && (keys.has('Space') || held.has('jump'))) input.jump = true;
   }
   return {
     input, settings, update,
+    quality(mode){profile.value=mode;selectQuality();},
     ready: () => show('menu'),
     error(message) {stop(); input.paused = true; byId('message').textContent = message; show('error');}
   };

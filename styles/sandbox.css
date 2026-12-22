@@ -173,3 +173,20 @@ progress::-moz-progress-bar{background:var(--orange)}
   #run{left:calc(var(--left) + 123px);bottom:calc(var(--bottom) + 30px)}
   .weapon{top:calc(var(--top) + 46px)}
 }
+
+#renderInfo{display:block;font:var(--mono);color:#77eed7;padding:10px 0}
+#objective{position:absolute;left:var(--left);top:calc(var(--top) + 64px);font:var(--mono);background:#04191ee6;padding:6px 10px;border-left:3px solid var(--orange)}
+@media(any-pointer:coarse){
+  #stick,#fire{scale:var(--pad,1)}
+  #stick{transform-origin:bottom left}
+  #fire{transform-origin:right bottom}
+  #run{bottom:calc(var(--bottom) + 114px * var(--pad,1) + 10px)}
+}
+@media(any-pointer:coarse) and (max-height:365px){
+  #run{left:calc(var(--left) + 114px * var(--pad,1) + 8px);bottom:calc(var(--bottom) + 25px)}
+}
+@media(max-width:490px){
+  .tools span{top:98px}
+  #objective{top:calc(var(--top) + 52px);font-size:9px}
+  .tools button{padding:6px 5px}
+}

@@ -23,7 +23,7 @@ if(lint){
   rmSync('dist',{force:true,recursive:true});
   mkdirSync('dist',{recursive:true});
   mkdirSync('dist/.generated-site');
-  for(const file of ['index.html','sandbox.html','styles','src']){
+  for(const file of ['index.html','sandbox.html','bench.html','styles','src']){
     cpSync(file,join('dist',file),{recursive:true});
   }
 }

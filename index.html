@@ -24,6 +24,7 @@
         <button id="pause" aria-label="Pausa"><svg viewBox="0 0 24 24" aria-hidden="true"><path stroke-width="5" d="M7 3v18M17 3v18"/></svg></button>
       </div>
     </div>
+    <div id="objective" hidden></div>
     <svg class="reticle" viewBox="0 0 44 44" aria-hidden="true">
       <path d="M22 3v7m0 24v7M3 22h7m24 0h7"/>
       <circle cx="22" cy="22" r="2"/>
@@ -40,14 +41,14 @@
   <main id="overlay">
     <header>
       <div class="brand"><svg viewBox="0 0 44 28" aria-hidden="true"><path d="M0 28 13 0h9L9 28zm13 0L26 0h9L22 28zm13 0 7-15h10l-7 15z"/></svg>LORA25 <span>Zona Cero V3</span></div>
-      <a href="./?diagnostic">Diagnóstico ↗</a>
+      <a href="./bench.html">Diagnóstico ↗</a>
     </header>
     <div id="status" role="status"><i class="stripes"></i><p id="message">Cargando escenario…</p></div>
     <section id="menu" hidden>
       <div class="tag"><i class="stripes"></i> Sandbox de demolición</div>
       <h1 id="title">ZONA <em>CERO</em></h1>
       <p id="summary">Derriba muros. Abre tu propio camino.</p>
-      <div id="stats" hidden>Disparos <b id="shots">0</b> · Escombros activos <b id="debris">0</b></div>
+      <div id="stats" hidden>Disparos <b id="shots">0</b> · Puntos <b id="score">0</b> · Escombros activos <b id="debris">0</b></div>
       <label class="map"><span>Escenario</span>
         <select id="scenario" aria-label="Escenario">
           <option value="port">01 &nbsp; Puerto industrial</option>
@@ -73,16 +74,30 @@
           <option value="low">Bajo</option>
           <option value="medium">Medio</option>
           <option value="high">Alto</option>
+          <option value="ultra">Ultra</option>
+          <option value="custom">Personalizado</option>
         </select>
       </label>
       <div class="slider"><label for="volume">Volumen</label><output for="volume" id="volumeValue"></output><input id="volume" type="range" min="0" max="1" step=".05" value=".5"></div>
+      <div class="slider"><label for="sfx">Efectos sonoros</label><output for="sfx" id="sfxValue"></output><input id="sfx" type="range" min="0" max="1" step="0.05" value="0.9"></div>
+      <div class="slider"><label for="ambience">Ambiente</label><output for="ambience" id="ambienceValue"></output><input id="ambience" type="range" min="0" max="1" step="0.05" value="0.55"></div>
+      <div class="slider"><label for="padSize">Tamaño táctil</label><output for="padSize" id="padSizeValue"></output><input id="padSize" type="range" min="80" max="125" step="5" value="100"></div>
       <div class="slider"><label for="sensitivity">Sensibilidad</label><output for="sensitivity" id="sensitivityValue"></output><input id="sensitivity" type="range" min=".25" max="3" step=".05" value="1"></div>
       <div class="slider"><label for="fov">Campo de visión</label><output for="fov" id="fovValue"></output><input id="fov" type="range" min="55" max="95" value="70"></div>
       <div class="slider"><label for="gravity">Gravedad</label><output for="gravity" id="gravityValue"></output><input id="gravity" type="range" min="2" max="35" value="18"></div>
       <div class="slider"><label for="effects">Efectos</label><output for="effects" id="effectsValue"></output><input id="effects" type="range" min="0" max="1" step=".1" value="1"></div>
+      <output id="renderInfo"></output>
+      <div id="custom" hidden>
+        <div class="slider"><label for="scale">Escala sobre CSS</label><output for="scale" id="scaleValue"></output><input id="scale" type="range" min="0.65" max="2" step="0.05" value="1"></div>
+        <div class="slider"><label for="debrisLimit">Escombros</label><output for="debrisLimit" id="debrisLimitValue"></output><input id="debrisLimit" type="range" min="20" max="120" step="2" value="64"></div>
+        <div class="slider"><label for="particleLimit">Partículas</label><output for="particleLimit" id="particleLimitValue"></output><input id="particleLimit" type="range" min="30" max="140" step="5" value="90"></div>
+        <div class="slider"><label for="far">Visibilidad</label><output for="far" id="farValue"></output><input id="far" type="range" min="80" max="280" step="10" value="170"></div>
+        <div class="slider"><label for="exposure">Iluminación</label><output for="exposure" id="exposureValue"></output><input id="exposure" type="range" min="0.75" max="1.35" step="0.05" value="1"></div>
+      </div>
       <label>Sombras dinámicas <input id="shadows" type="checkbox" checked></label>
       <label>Calidad reducida <input id="low" type="checkbox"></label>
       <label>Munición infinita <input id="infinite" type="checkbox" checked></label>
+      <label>Reto · 1.500 puntos con 5 disparos <input id="challenge" type="checkbox"></label>
       <label>Mostrar FPS <input id="showFps" type="checkbox"></label>
       <p class="hint"></p>
       <button id="closeSettings" class="primary">Volver</button>

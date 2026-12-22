@@ -31,7 +31,7 @@ test('root goes from loading to menu, WebGL, WASM, all profiles and the diagnost
   await expect(page).toHaveTitle('Lora25 · Zona Cero V3');
   await page.screenshot({path:info.outputPath('root.png')});
   await page.click('#settingsButton');
-  for(const profile of ['low','medium','high','auto']){
+  for(const profile of ['low','medium','high','ultra','custom','auto']){
     await page.selectOption('#profile',profile);
     await expect(page.locator('#profile')).toHaveValue(profile);
     if(profile!=='auto')await expect(page.locator('#low')).toBeChecked({checked:profile==='low'});

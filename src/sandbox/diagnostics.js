@@ -61,6 +61,38 @@ export function diagnostics(app,options,seed){
   const adapter={renderer,vendor:ext?gl.getParameter(ext.UNMASKED_VENDOR_WEBGL):null,
     api:gl?.getParameter(gl.VERSION)??device.deviceType,
     acceleration:/swiftshader|llvmpipe|softpipe|software rasterizer/i.test(renderer)?'software':'unknown'};
+  // Optional asynchronous GPU samples. Never block the frame or substitute CPU time.
+  const extTimer=gl?.getExtension('EXT_disjoint_timer_query_webgl2');
+  const queue=[];
+  let current=null;
+  if(extTimer){
+    app.on('prerender',()=>{
+      if(done||queue.length>=6||gl.getQuery(extTimer.TIME_ELAPSED_EXT,gl.CURRENT_QUERY))return;
+      current=gl.createQuery();
+      if(current)gl.beginQuery(extTimer.TIME_ELAPSED_EXT,current);
+    });
+    app.on('postrender',()=>{
+      if(!current)return;
+      gl.endQuery(extTimer.TIME_ELAPSED_EXT);
+      queue.push(current);
+      current=null;
+    });
+  }
+  function gpuMs(){
+    if(!queue.length)return null;
+    if(gl.getParameter(extTimer.GPU_DISJOINT_EXT)){
+      for(const q of queue)gl.deleteQuery(q);
+      queue.length=0;
+      return null;
+    }
+    if(!gl.getQueryParameter(queue[0],gl.QUERY_RESULT_AVAILABLE))return null;
+    const query=queue.shift();
+    const ms=gl.getQueryParameter(query,gl.QUERY_RESULT)/1e6;
+    gl.deleteQuery(query);
+    return ms;
+  }
+  const warmup=Math.min(600,Math.max(0,Math.floor(+options.get('warmup')||0)));
+  let warming=warmup;
   const bench=options.get('bench');
   const label=cases.includes(bench)?bench:'manual';
   const limit=Math.min(3600,Math.max(60,Number(options.get('ticks'))||600));
@@ -73,32 +105,53 @@ export function diagnostics(app,options,seed){
   const labelNode=document.createElement('span');
   panel.append(labelNode);
   function report(){
-    return {version:2,case:label,seed,ticks,limit,done,menuMs,adapter,
-      browser:navigator.userAgent,dpr:devicePixelRatio,initial,summary:summary(rows),rows};
+    const peak=k=>rows.reduce((v,r)=>Math.max(v,r[k]??0),0);
+    const moved=rows.some(r=>Math.abs(r.z-16)>.1||Math.abs(r.x)>.1);
+    const gpu=rows.filter(r=>r.gpuMs!=null);
+    const valid={idle:!peak('broken')&&!peak('shots')&&!moved,walk:moved,
+      shot:peak('shots')===1&&peak('broken')>0,burst:peak('shots')>=2&&peak('broken')>0,
+      partial:peak('broken')>0&&peak('collapses')===0,
+      collapse:peak('secondary')>0&&peak('collapses')>0,
+      debris:peak('debris')>=initial?.debrisLimit,
+      resets:resets>0&&resets===Math.floor((limit-1)/60)}[label]??null;
+    const stats={...summary(rows),peakDebris:peak('debris'),peakBroken:peak('broken'),
+      peakParticles:peak('particles'),peakDraws:peak('draws'),peakTriangles:peak('triangles'),
+      peakBodies:peak('awake'),peakHeap:peak('heapBytes')||null,peakResetMs:peak('resetMs'),resets,
+      secondary:peak('secondary'),shots:peak('shots'),width:rows[0]?.width,height:rows[0]?.height,
+      gpuSamples:gpu.length,gpuMeanMs:gpu.length?gpu.reduce((n,r)=>n+r.gpuMs,0)/gpu.length:null};
+    return {version:3,case:label,seed,ticks,limit,warmup,done,menuMs,adapter,valid,
+      synthetic:['partial','collapse','debris'].includes(label),isolated:window.crossOriginIsolated,
+      browser:navigator.userAgent,dpr:devicePixelRatio,initial,summary:stats,rows};
   }
-  function download(){
+  function download(csv=false){
     const a=document.createElement('a');
-    a.href=URL.createObjectURL(new Blob([JSON.stringify(report())],{type:'application/json'}));
-    a.download='zona-cero-'+label+'-'+seed+'.json';
+    a.href=URL.createObjectURL(new Blob([csv&&rows.length?[Object.keys(rows[0]),...rows.map(Object.values)].map(line=>line.join(',')).join('\r\n'):JSON.stringify(report())],{type:csv?'text/csv':'application/json'}));
+    a.download='zona-cero-'+label+'-'+seed+(csv?'.csv':'.json');
     a.click();
     setTimeout(()=>URL.revokeObjectURL(a.href),3000);
   }
   const button=document.createElement('button');
   button.textContent=' ↓ JSON';
   button.style.cssText='display:inline-block;background:none;color:#70efda;border:0;cursor:pointer';
-  button.onclick=download;
-  panel.append(button);
-  if(options.has('diagnostic')||bench){
+  button.onclick=()=>download();
+  const csv=button.cloneNode(true);
+  csv.textContent=' ↓ CSV';
+  csv.onclick=()=>download(true);
+  panel.append(button,csv);
+  if(!options.has('matrix')&&(options.has('diagnostic')||bench)){
     document.body.append(panel);
     if(!matchMedia('(any-pointer:coarse)').matches)labelNode.textContent='Diagnóstico · ';
     document.addEventListener('keydown',event=>{if(event.code==='KeyJ')download();});
   }
   window.rangeReport=report;
+  window.benchmarkDone=()=>done;
+  window.releaseBenchmark=()=>app.destroy();
   panel.hidden=true;
   return {
     pause(){previous=null;submitted=0;},
     reset(ms){resets++;resetMs=ms;},
     step(scene,gun,input){
+      if(warming>0){warming--;return;}
       if(done||label!=='manual'&&ticks>=limit){
         if(label==='walk') input.x=input.z=0;
         return;
@@ -113,13 +166,16 @@ export function diagnostics(app,options,seed){
       submitted=0;
       previous=now;
       if(first){initial={...settings};first=false;}
-      if(done||last===null||now<=last)return;
+      const gpu=gpuMs();
+      if(warming||ticks===0||done||last===null||now<=last)return;
       let awake=0,sleeping=0;
       scene.world.bodies.forEach(b=>{
         if(b.isDynamic())b.isSleeping()?sleeping++:awake++;
       });
       const frame=app.stats.frame;
-      const row={ms:now-last,simMs,physicsMs,playerMs,meshMs:scene.stats.meshMs??0,
+      const pos=scene.player.body.translation();
+      const row={ms:now-last,x:pos.x,z:pos.z,collapses:scene.stats.collapses,cascades:scene.stats.cascades,
+        gpuMs:gpu,effective:settings.effective,simMs,physicsMs,playerMs,meshMs:scene.stats.meshMs??0,
         width:device.width,height:device.height,shadows:settings.shadows&&!settings.low,
         profile:settings.profile,low:settings.low,scenario:settings.scenario,
         draws:app.stats.drawCalls.total??null,triangles,renderCpuMs:frame.renderTime??null,
@@ -132,7 +188,7 @@ export function diagnostics(app,options,seed){
       if(rows.length>12000||label!=='manual'&&ticks>=limit)done=true;
       if(done||rows.length%10===1){
         const s=summary(rows.slice(-60));
-        labelNode.textContent=label+' · '+s.fps.toFixed(1)+' FPS · p95 '+Math.round(s.p95)+' ms'+(done?' · FIN':'');
+        labelNode.textContent=label+' '+device.width+'×'+device.height+' · '+s.fps.toFixed(1)+' FPS · p95 '+Math.round(s.p95)+' ms'+(done?' · FIN':'');
       }
     }
   };
