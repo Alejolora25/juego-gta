@@ -1,6 +1,6 @@
 import {test,expect} from '@playwright/test';
 
-const base='http://127.0.0.1:4173/';
+const base='http://127.0.0.1:4173/urban-legacy.html';
 
 async function open(page){
  const errors=[];page.on('pageerror',e=>errors.push(e.message));
@@ -26,7 +26,7 @@ async function startProbe(page,{controls=null,hud=null,suffix='smoke'}={}){
  },{controls,hud,suffix});
 }
 
-test('public game boots Stage 5 entrypoint without browser errors',async({page})=>{
+test('archived campaign boots Stage 5 entrypoint without browser errors',async({page})=>{
  test.setTimeout(60000);
  const errors=await open(page);
  await expect(page.locator('#loading')).toBeHidden({timeout:20000});

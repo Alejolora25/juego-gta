@@ -12,7 +12,7 @@ test('optimized five-character pilot preserves ground contact, facing, missions 
   if(response.url().includes('/assets/characters/')&&response.url().endsWith('.glb'))loadedAssets.push({url:new URL(response.url()).pathname,status:response.status()});
  });
  await page.route('**/Stage4Bootstrap.js*',route=>route.abort());
- await page.goto('http://127.0.0.1:4173/?pilot=1&characters=approved&quality=optimized',{waitUntil:'networkidle'});
+ await page.goto('http://127.0.0.1:4173/urban-legacy.html?pilot=1&characters=approved&quality=optimized',{waitUntil:'networkidle'});
  const result=await page.evaluate(async()=>{
   const {PlayCanvasProbe}=await import('/src/infrastructure/rendering/PlayCanvasProbe.js');
   const pc=await import('playcanvas');

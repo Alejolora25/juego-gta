@@ -1,0 +1,138 @@
+export const cases=['idle','walk','shot','burst','partial','collapse','debris','resets'];
+
+export function generator(seed){
+  let state=seed>>>0;
+  return ()=>{
+    state=(Math.imul(1664525,state)+1013904223)>>>0;
+    return state/4294967296;
+  };
+}
+
+export function summary(rows){
+  if(!rows.length) return {frames:0};
+  const times=rows.map(r=>r.ms).sort((a,b)=>a-b);
+  const total=key=>rows.reduce((n,r)=>n+r[key],0);
+  const at=q=>times[Math.ceil(times.length*q)-1];
+  const realMs=total('ms');
+  return {frames:times.length,realMs,simulatedMs:total('simMs'),fps:1000*times.length/realMs,
+    meanMs:realMs/times.length,p50:at(.5),p95:at(.95),p99:at(.99),
+    physicsMs:total('physicsMs'),playerMs:total('playerMs'),meshMs:total('meshMs')};
+}
+
+// Fixed simulation ticks, not wall-clock delays. Direct impacts isolate structure from aiming.
+export function script(name,tick,scene,gun,input){
+  if(name==='walk'){
+    input.z=tick<120?1:tick<240?-1:0;
+    input.x=tick>=240&&tick<360?1:0;
+  }
+  if(name==='shot'&&tick===12) gun.fire();
+  if(name==='burst'&&tick%85===12) gun.fire();
+  if(name==='resets'&&tick>0&&tick%60===0) input.reset=true;
+  const hits=events;
+  const hit=hits[name]?.[(tick-12)/30];
+  if(hit)scene.blast({x:hit[0],y:hit[1],z:hit[2]});
+}
+
+const events={
+    partial:[[0,1.6,.14]],
+    collapse:[[0,0.45,.14],[0,0.45,-9],[-4,0.45,-8],[4,0.45,-8],[-4,0.45,-2],[4,0.45,-2],[-7,0.45,-7],[7,0.45,-7],[-7,0.45,-2],[7,0.45,-2]],
+    debris:[[0,1.6,0],[-7,1,7],[7,1,13],[-13,1,-2],[3,1,35],[24,1,0],[0,1.6,-9]]
+};
+
+export function diagnostics(app,options,seed){
+  const device=app.graphicsDevice,gl=device.gl;
+  // The release build omits profiler counters. Observe triangle submissions on
+  // this diagnostic context only, including the shadow pass, without GPU readback.
+  let submitted=0;
+  if(gl){
+    for(const name of ['drawElements','drawArrays','drawElementsInstanced','drawArraysInstanced']){
+      const original=gl[name].bind(gl);
+      gl[name]=(...args)=>{
+        const count=args[name.startsWith('drawElements')?1:2];
+        const instances=name.endsWith('Instanced')?args.at(-1):1;
+        if(args[0]===gl.TRIANGLES)submitted+=Math.floor(count/3)*instances;
+        if(args[0]===gl.TRIANGLE_STRIP||args[0]===gl.TRIANGLE_FAN)submitted+=Math.max(count-2,0)*instances;
+        return original(...args);
+      };
+    }
+  }
+  const ext=gl?.getExtension('WEBGL_debug_renderer_info');
+  const renderer=ext?gl.getParameter(ext.UNMASKED_RENDERER_WEBGL):null;
+  const adapter={renderer,vendor:ext?gl.getParameter(ext.UNMASKED_VENDOR_WEBGL):null,
+    api:gl?.getParameter(gl.VERSION)??device.deviceType,
+    acceleration:/swiftshader|llvmpipe|softpipe|software rasterizer/i.test(renderer)?'software':'unknown'};
+  const bench=options.get('bench');
+  const label=cases.includes(bench)?bench:'manual';
+  const limit=Math.min(3600,Math.max(60,Number(options.get('ticks'))||600));
+  const rows=[];
+  const menuMs=performance.now();
+  let previous=null, ticks=0, done=false, first=true, initial;
+  let resets=0;
+  const panel=document.createElement('aside');
+  panel.style.cssText='position:fixed;z-index:80;bottom:6px;left:50%;transform:translateX(-50%);background:#071c21ed;color:white;padding:6px 10px;border-radius:8px;font:12px monospace;white-space:nowrap';
+  const labelNode=document.createElement('span');
+  panel.append(labelNode);
+  function report(){
+    return {version:2,case:label,seed,ticks,limit,done,menuMs,adapter,
+      browser:navigator.userAgent,dpr:devicePixelRatio,initial,summary:summary(rows),rows};
+  }
+  function download(){
+    const a=document.createElement('a');
+    a.href=URL.createObjectURL(new Blob([JSON.stringify(report())],{type:'application/json'}));
+    a.download='zona-cero-'+label+'-'+seed+'.json';
+    a.click();
+    setTimeout(()=>URL.revokeObjectURL(a.href),3000);
+  }
+  const button=document.createElement('button');
+  button.textContent=' ↓ JSON';
+  button.style.cssText='display:inline-block;background:none;color:#70efda;border:0;cursor:pointer';
+  button.onclick=download;
+  panel.append(button);
+  if(options.has('diagnostic')||bench){
+    document.body.append(panel);
+    if(!matchMedia('(any-pointer:coarse)').matches)labelNode.textContent='Diagnóstico · ';
+    document.addEventListener('keydown',event=>{if(event.code==='KeyJ')download();});
+  }
+  window.rangeReport=report;
+  panel.hidden=true;
+  return {
+    pause(){previous=null;submitted=0;},
+    reset(){resets++;},
+    step(scene,gun,input){
+      if(done||label!=='manual'&&ticks>=limit){
+        if(label==='walk') input.x=input.z=0;
+        return;
+      }
+      if(label!=='manual')script(label,ticks,scene,gun,input);
+      ticks++;
+    },
+    frame(scene,effects,settings,simMs,physicsMs,playerMs){
+      if(panel.hidden)panel.hidden=false;
+      const now=performance.now(),last=previous;
+      const triangles=gl?submitted:null;
+      submitted=0;
+      previous=now;
+      if(first){initial={...settings};first=false;}
+      if(done||last===null||now<=last)return;
+      let awake=0,sleeping=0;
+      scene.world.bodies.forEach(b=>{
+        if(b.isDynamic())b.isSleeping()?sleeping++:awake++;
+      });
+      const frame=app.stats.frame;
+      const row={ms:now-last,simMs,physicsMs,playerMs,meshMs:scene.stats.meshMs??0,
+        width:device.width,height:device.height,shadows:settings.shadows&&!settings.low,
+        profile:settings.profile,low:settings.low,scenario:settings.scenario,
+        draws:app.stats.drawCalls.total??null,triangles,renderCpuMs:frame.renderTime??null,
+        awake,sleeping,particles:effects.activeParticles?.()??null,
+        resets,colliders:scene.world.colliders.len(),shots:scene.stats.shots,secondary:scene.stats.secondary,
+        debris:scene.stats.debris,broken:scene.stats.destroyed,groups:scene.stats.groups??0,
+        heapBytes:performance.memory?.usedJSHeapSize??null};
+      rows.push(row);
+      if(rows.length>12000||label!=='manual'&&ticks>=limit)done=true;
+      if(done||rows.length%10===1){
+        const s=summary(rows.slice(-60));
+        labelNode.textContent=label+' · '+s.fps.toFixed(1)+' FPS · p95 '+Math.round(s.p95)+' ms'+(done?' · FIN':'');
+      }
+    }
+  };
+}

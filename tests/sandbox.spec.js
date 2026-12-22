@@ -1,0 +1,114 @@
+import {site} from './site.js';
+import {test,expect} from '@playwright/test';
+
+test('Zona Cero opens a passage, simulates debris, pauses and restores both maps',async({page},info)=>{
+  test.setTimeout(165000);
+  const errors=[];
+  page.on('pageerror',e=>{errors.push(e.message);console.log('PAGEERROR',e.stack);});
+  page.on('console',m=>{if(m.type()==='error'){errors.push(m.text());console.log('ERROR',m.text());}});
+  await page.setViewportSize({width:800,height:450});
+  const start=Date.now();
+  await page.goto(site+'?qa');
+  await page.waitForFunction(()=>['menu','error'].includes(document.body.dataset.state));
+  expect(await page.locator('body').getAttribute('data-state'),errors.join(' ')).toBe('menu');
+  const snapshot=async name=>{
+    await page.screenshot({path:info.outputPath(name+'.jpg'),type:'jpeg',quality:72});
+  };
+  const read=()=>page.evaluate(()=>window.inspectRange());
+  const startup=Date.now()-start;
+  await page.waitForFunction(()=>window.inspectRange().colliders===790);
+  await snapshot('menu');
+  await page.click('#settingsButton');
+  await page.uncheck('#infinite');
+  await page.click('#closeSettings');
+  await page.click('#start');
+  const initial=await read();
+  await page.waitForFunction(()=>window.inspectRange().position[1]<2);
+  const sample=()=>page.evaluate(async()=>{
+    const times=[];
+    for(let i=0;i<21;i++) times.push(await new Promise(requestAnimationFrame));
+    const delta=times.slice(1).map((t,i)=>t-times[i]).sort((a,b)=>a-b);
+    return {fps:20000/(times[20]-times[0]),p95Ms:delta[18]};
+  });
+  console.log('RANGE_READY',startup,JSON.stringify(await sample()));
+  await page.keyboard.press('p');
+  await page.click('#settingsButton');
+  await page.check('#low');
+  await page.click('#closeSettings');
+  await page.click('#start');
+  await page.waitForFunction(()=>document.getElementById('game').width<800);
+  console.log('RANGE_LOW',JSON.stringify(await sample()));
+  const report=await page.evaluate(()=>window.rangeReport());
+  console.log('BASELINE', JSON.stringify(report.rows.filter(row=>!row.low).at(-1)));
+  console.log('DEVICE',JSON.stringify(report.adapter),'RANGE_PROFILE',JSON.stringify(report.rows.at(-1)));
+  expect(report.rows.length).toBeGreaterThan(0);
+  await info.attach('diagnostics',{body:JSON.stringify(report),contentType:'application/json'});
+  await snapshot('port');
+  console.log('AIM',JSON.stringify(await read()));
+  await page.mouse.down();
+  await page.mouse.up();
+  await page.waitForFunction(()=>window.inspectRange().destroyed>0,null,{timeout:10000});
+  const impact=await read();
+  console.log('SANDBOX',startup,JSON.stringify(impact));
+  expect(impact.shots).toBe(1);
+  expect(impact.ammo).toBe(11);
+  expect(impact.debris).toBeGreaterThan(0);
+  await snapshot('impact');
+  await page.keyboard.down('w');
+  await page.keyboard.down('Shift');
+  await page.waitForFunction(()=>window.inspectRange().position[2]<-1,null,{timeout:18000});
+  await page.keyboard.up('Shift');
+  await page.keyboard.up('w');
+  await page.keyboard.press('p');
+  await expect(page.locator('#start')).toBeVisible();
+  expect((await read()).destroyed).toBe(impact.destroyed);
+  await page.click('#reset');
+  await page.waitForFunction(()=>window.inspectRange().shots===0);
+  expect(await read()).toMatchObject({colliders:initial.colliders,destroyed:0,debris:0,ammo:12});
+  await page.keyboard.press('p');
+  await page.selectOption('#scenario','yard');
+  await page.waitForFunction(()=>window.inspectRange().colliders<200);
+  // Exercise the fallback used by embedded browsers that do not support pointer lock.
+  await page.evaluate(()=>{document.getElementById('game').requestPointerLock=undefined;});
+  await page.click('#start');
+  await page.mouse.move(340,220);
+  await page.mouse.down();
+  await page.mouse.move(452,234,{steps:3});
+  await page.mouse.up();
+  await page.waitForFunction(()=>Math.abs(window.inspectRange().direction[0])>.01);
+  await page.keyboard.press('r');
+  await page.waitForFunction(()=>Math.abs(window.inspectRange().direction[0])<.001);
+  await snapshot('yard');
+  await page.keyboard.down('c');
+  await page.waitForFunction(()=>window.inspectRange().position[1]<1.2);
+  await page.keyboard.up('c');
+  await page.waitForFunction(()=>window.inspectRange().position[1]>1.5);
+  await page.keyboard.press('Space');
+  await page.waitForFunction(()=>window.inspectRange().position[1]>2,null,{timeout:6000});
+  expect(errors).toEqual([]);
+});
+
+test('touch controls can aim, launch and move a vehicle wreck',async({browser})=>{
+  test.setTimeout(65000);
+  const page=await browser.newPage({viewport:{width:740,height:360},hasTouch:true,isMobile:true});
+  try{
+    const errors=[];
+    page.on('pageerror',error=>errors.push(error.message));
+    await page.goto(site+'?qa');
+    await page.tap('#start');
+    await page.waitForFunction(()=>window.inspectRange().position[1]<2);
+    const touch=await page.context().newCDPSession(page);
+    // Swipe left and down to face the orange car parked at (-7,7).
+    for(const [type,x,y] of [['touchStart',480,145],['touchMove',151,190],['touchEnd',0,0]]){
+      await touch.send('Input.dispatchTouchEvent',{type,touchPoints:x?[{x,y}]:[]});
+    }
+    await page.waitForFunction(()=>window.inspectRange().direction[0]<-.5,null,{timeout:5000});
+    await page.tap('#fire');
+    await page.waitForFunction(()=>window.inspectRange().wrecks>0,null,{timeout:8000});
+    const a=await page.evaluate(()=>window.inspectRange().wreckPosition);
+    await page.waitForFunction(start=>window.inspectRange().wreckPosition?.some((v,i)=>Math.abs(v-start[i])>.05),a,{timeout:6000});
+    await page.tap('#pause');
+    await expect(page.locator('#reset')).toBeVisible();
+    expect(errors).toEqual([]);
+  }finally{await page.close();}
+});

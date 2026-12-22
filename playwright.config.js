@@ -7,11 +7,11 @@ export default defineConfig({
  // Headless WebGL uses software rendering on CI. Concurrent worlds contend
  // for the same CPU and make startup timing unreliable.
  workers:1,
- webServer:{
+ webServer:process.env.CHECK_PAGES==='1'?undefined:{
   cwd:fileURLToPath(new URL('.',import.meta.url)),
-  command:'python3 -m http.server 4173 --bind 127.0.0.1',
+  command:process.env.CI?'python3 tools/serve-site.py':'npm run build && python3 tools/serve-site.py',
   url:'http://127.0.0.1:4173/',
-  reuseExistingServer:!process.env.CI,
+  reuseExistingServer:false,
   stdout:'ignore',
   stderr:'ignore',
   timeout:15000

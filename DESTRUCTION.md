@@ -1,0 +1,11 @@
+# Destrucción V2
+
+La ciudad genera cajas en orden estable. Cada pieza tiene un identificador válido durante las reconstrucciones de la misma versión y escenario. La decoración depende del panel que la contiene. Se indexan cajas completas en columnas de 8 m, deduplicando los candidatos y ordenándolos por generación antes de aplicar la distancia exacta. El alcance de vidrio delimita la consulta más amplia.
+
+El grafo se construye por edificio en la carga. Conectar caras solapadas y anclar las que tocan suelo es una regla lúdica. Una esquina no basta. Tras el impacto se recorren únicamente edificios afectados, se ignoran bajas anteriores y se separan las componentes sin camino a ningún anclaje. El vidrio y la puerta son nodos como los muros. Esto puede sostener voladizos poco realistas. No hay resistencia gradual ni fractura libre de triángulos.
+
+El estado fixed pasa a broken o falling. Se retiran los colisionadores originales y se reconstruyen las celdas sucias de 18 m. Las secciones conservan detalles y huecos, una malla por conjunto y un cuerpo Rapier con una forma local por pieza. El presupuesto es 4 grupos en baja y 8 en el resto. En un frenado vertical abrupto se consulta un contacto de Rapier y se crea una muestra de fragmentos en coordenadas transformadas. El estado termina en rubble. Un contacto con otra pieza fija destruible puede iniciar daño local. La retirada por antigüedad o límite también termina una sección. Daño persistente por sesión, restos temporales de hasta 9 segundos y secciones de hasta 18 segundos simulados. Hasta 38 o 100 restos y 5 o 12 muestras secundarias por grupo. No hay ruinas guardadas tras recarga.
+
+Los ensayos directos del Patio y Puerto desprenden 9 y 74 piezas respectivamente con el mismo patrón. Cambiar la geometría exige volver a validar conectividad, huecos y los casos de referencia. El grafo de cada edificio se construye por pares. Medir antes de ampliar el mapa. Se recomienda ensayar posteriormente partición de grupos muy grandes, contacto lateral, selección del punto real de choque y persistencia visual de ruinas.
+
+Tras una fragmentación cerca de la superficie se conservan hasta doce montones visuales sin colisión. No persisten tras reiniciar.

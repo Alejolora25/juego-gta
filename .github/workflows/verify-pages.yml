@@ -1,0 +1,53 @@
+name: Verify live Zona Cero
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  live:
+    if: github.ref == 'refs/heads/main' && github.repository == 'Alejolora25/juego-gta'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '22'
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - name: Wait for Pages to serve the candidate entry point
+        run: |
+          set -eu
+          url=https://alejolora25.github.io/juego-gta/
+          for attempt in $(seq 1 48); do
+            if curl -fsSL --max-time 12 "$url" -o "$RUNNER_TEMP/live.html" && cmp -s index.html "$RUNNER_TEMP/live.html"; then
+              echo "LIVE_ROOT matches $GITHUB_SHA"
+              exit 0
+            fi
+            sleep 10
+          done
+          echo "::error::The public entry point does not match this commit"
+          exit 1
+      - name: Check modules and styles served by Pages
+        run: |
+          set -eu
+          for file in src/sandbox/*.js styles/sandbox.css; do
+            curl --fail --silent --show-error --retry 3 --max-time 30 "https://alejolora25.github.io/juego-gta/$file" -o "$RUNNER_TEMP/served"
+            cmp "$file" "$RUNNER_TEMP/served"
+          done
+      - name: Exercise public site in Chromium without a local server
+        env:
+          CHECK_PAGES: '1'
+        run: npx playwright test tests/release.spec.js tests/distribution.spec.js tests/sandbox.spec.js tests/sections.spec.js
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: live-browser-evidence
+          path: test-results/
+          retention-days: 7
