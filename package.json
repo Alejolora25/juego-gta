@@ -7,7 +7,7 @@
     "test": "node --test tests/*.test.js",
     "test:browser": "playwright test",
     "lint": "node tools/static-site.mjs --lint",
-    "build": "node tools/static-site.mjs"
+    "build": "node tools/static-site.mjs && node tools/portable.mjs"
   },
   "devDependencies": {
     "@playwright/test": "1.64.0"

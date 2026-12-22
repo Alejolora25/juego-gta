@@ -27,13 +27,18 @@ jobs:
       - name: Check the static application
         run: npm run lint
       - name: Build browser files
-        run: npm run build && du -sb dist
+        run: npm run build && du -sb dist preview
       - name: Run regression suite
         run: npm test
       - name: Install Chromium
         run: npx playwright install --with-deps chromium
       - name: Run real browser smoke test
         run: npm run test:browser
+      - uses: actions/upload-artifact@v6
+        with:
+          name: abrir-en-navegador
+          path: preview/
+          retention-days: 14
 
       - name: Keep browser captures
         if: always()

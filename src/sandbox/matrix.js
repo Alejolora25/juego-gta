@@ -62,7 +62,9 @@ $('form').onsubmit=e=>{
     const params=new URLSearchParams({matrix:'1',map:$('map').value,profile,bench,seed:25,ticks:600,warmup:60});
     frame=document.createElement('iframe');
     frame.title='Zona Cero · '+bench;
-    frame.src='./?'+params;
+    if(window.portableGame){
+      frame.srcdoc=window.portableGame.replace('<head>','<head><script>window.testQuery='+JSON.stringify(params.toString())+';</script>');
+    }else frame.src='./?'+params;
     $('host').append(frame);
     $('progress').textContent=(i+1)+(minutes?'':'/'+total)+' · '+profile+' / '+bench;
     const opened=performance.now();
