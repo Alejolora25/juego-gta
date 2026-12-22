@@ -2,91 +2,9 @@
 <html lang="es">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <meta name="theme-color" content="#09242a">
-  <title>Zona Cero · Lora25 Urban Legacy</title>
-  <link rel="stylesheet" href="./styles/sandbox.css">
-  <script type="importmap">{"imports":{"playcanvas":"https://cdn.jsdelivr.net/npm/playcanvas@2.23.0/build/playcanvas.mjs"}}</script>
+  <title>Lora25 · Zona Cero V2</title>
+  <link rel="icon" href="data:,">
+  <script>location.replace('./'+location.search+location.hash);</script>
 </head>
-<body data-state="loading">
-  <canvas id="game" aria-label="Escenario 3D"></canvas>
-  <div id="hud" hidden>
-    <div class="top">
-      <div class="readout" aria-label="Daño causado">
-        <span><b id="destroyed">0</b> Piezas rotas</span>
-        <span><b id="collapses">0</b> Derrumbes</span>
-      </div>
-      <div class="tools">
-        <span id="fps" hidden></span>
-        <button id="fly" aria-pressed="false" title="Cámara libre (F)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12l9-9 9 9m-18 8 9-9 9 9"/></svg>Vuelo</button>
-        <button id="slow" aria-pressed="false" title="Cámara lenta (T)"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 5v7l4 2"/></svg>Lenta</button>
-        <button id="pause" aria-label="Pausa"><svg viewBox="0 0 24 24" aria-hidden="true"><path stroke-width="5" d="M7 3v18M17 3v18"/></svg></button>
-      </div>
-    </div>
-    <svg class="reticle" viewBox="0 0 44 44" aria-hidden="true">
-      <path d="M22 3v7m0 24v7M3 22h7m24 0h7"/>
-      <circle cx="22" cy="22" r="2"/>
-    </svg>
-    <div class="weapon"><span>Pulso <em>25</em></span><strong id="ammo">∞</strong><progress id="reload" max="1" value="1" aria-label="Recarga"></progress></div>
-    <div class="touch">
-      <div id="stick" role="group" aria-label="Mover"><i></i></div>
-      <button id="run">Correr</button>
-      <button id="jump">Saltar</button>
-      <button id="crouch">Bajar</button>
-      <button id="fire" aria-label="Disparar"><svg aria-hidden="true" viewBox="0 0 32 32"><circle cx="16" cy="16" r="10"/><path d="M16 0v10m0 12v10M0 16h10m12 0h10"/></svg></button>
-    </div>
-  </div>
-  <main id="overlay">
-    <header>
-      <div class="brand"><svg viewBox="0 0 44 28" aria-hidden="true"><path d="M0 28 13 0h9L9 28zm13 0L26 0h9L22 28zm13 0 7-15h10l-7 15z"/></svg>LORA25 <span>Urban Legacy</span></div>
-      <a href="./index.html">Ir a campaña ↗</a>
-    </header>
-    <div id="status" role="status"><i class="stripes"></i><p id="message">Cargando escenario…</p></div>
-    <section id="menu" hidden>
-      <div class="tag"><i class="stripes"></i> Sandbox de demolición</div>
-      <h1 id="title">ZONA <em>CERO</em></h1>
-      <p id="summary">Derriba muros. Abre tu propio camino.</p>
-      <div id="stats" hidden>Disparos <b id="shots">0</b> · Escombros activos <b id="debris">0</b></div>
-      <label class="map"><span>Escenario</span>
-        <select id="scenario" aria-label="Escenario">
-          <option value="port">01 &nbsp; Puerto industrial</option>
-          <option value="yard">02 &nbsp; Patio de pruebas</option>
-        </select>
-      </label>
-      <button id="start" class="primary"><span>Entrar al distrito</span><svg viewBox="0 0 32 20" aria-hidden="true"><path d="M1 10h28M20 1l9 9-9 9"/></svg></button>
-      <div class="row">
-        <button id="settingsButton"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M1 7h5m5 0h12M1 17h12m5 0h5"/><circle cx="8.5" cy="7" r="2.5"/><circle cx="15.5" cy="17" r="2.5"/></svg>Ajustes y controles</button>
-        <button id="reset" hidden>Reiniciar</button>
-      </div>
-      <p class="hint"></p>
-      <div class="location" aria-hidden="true">
-        <svg viewBox="0 0 22 22"><path d="M11 0v6m0 10v6M0 11h6m10 0h6"/><circle cx="11" cy="11" r="8"/></svg>
-        <span>01 / Puerto industrial</span><span>02 / Patio de pruebas</span>
-      </div>
-    </section>
-    <section id="options" hidden>
-      <h2>Ajustes</h2>
-      <label>Perfil gráfico
-        <select id="profile">
-          <option value="auto" selected>Automático</option>
-          <option value="low">Bajo</option>
-          <option value="medium">Medio</option>
-          <option value="high">Alto</option>
-        </select>
-      </label>
-      <div class="slider"><label for="volume">Volumen</label><output for="volume" id="volumeValue"></output><input id="volume" type="range" min="0" max="1" step=".05" value=".5"></div>
-      <div class="slider"><label for="sensitivity">Sensibilidad</label><output for="sensitivity" id="sensitivityValue"></output><input id="sensitivity" type="range" min=".25" max="3" step=".05" value="1"></div>
-      <div class="slider"><label for="fov">Campo de visión</label><output for="fov" id="fovValue"></output><input id="fov" type="range" min="55" max="95" value="70"></div>
-      <div class="slider"><label for="gravity">Gravedad</label><output for="gravity" id="gravityValue"></output><input id="gravity" type="range" min="2" max="35" value="18"></div>
-      <div class="slider"><label for="effects">Efectos</label><output for="effects" id="effectsValue"></output><input id="effects" type="range" min="0" max="1" step=".1" value="1"></div>
-      <label>Sombras dinámicas <input id="shadows" type="checkbox" checked></label>
-      <label>Calidad reducida <input id="low" type="checkbox"></label>
-      <label>Munición infinita <input id="infinite" type="checkbox" checked></label>
-      <label>Mostrar FPS <input id="showFps" type="checkbox"></label>
-      <p class="hint"></p>
-      <button id="closeSettings" class="primary">Volver</button>
-    </section>
-  </main>
-  <script type="module" src="./src/sandbox/main.js"></script>
-</body>
+<body><a href="./">Abrir Zona Cero</a></body>
 </html>

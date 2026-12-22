@@ -13,7 +13,7 @@ class Site(SimpleHTTPRequestHandler):
 
 if __name__ == "__main__":
     root = Path(__file__).resolve().parent.parent / "dist"
-    if not (root / "sandbox.html").is_file():
+    if not (root / "index.html").is_file():
         raise SystemExit("Run npm run build first")
     handler = partial(Site, directory=str(root))
     ThreadingHTTPServer(("127.0.0.1", 4173), handler).serve_forever()

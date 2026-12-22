@@ -1,3 +1,4 @@
+import {site} from './site.js';
 import {test,expect} from '@playwright/test';
 
 test('Zona Cero opens a passage, simulates debris, pauses and restores both maps',async({page},info)=>{
@@ -7,7 +8,7 @@ test('Zona Cero opens a passage, simulates debris, pauses and restores both maps
   page.on('console',m=>{if(m.type()==='error'){errors.push(m.text());console.log('ERROR',m.text());}});
   await page.setViewportSize({width:800,height:450});
   const start=Date.now();
-  await page.goto('http://127.0.0.1:4173/sandbox.html?qa');
+  await page.goto(site+'?qa');
   await page.waitForFunction(()=>['menu','error'].includes(document.body.dataset.state));
   expect(await page.locator('body').getAttribute('data-state'),errors.join(' ')).toBe('menu');
   const snapshot=async name=>{
@@ -93,7 +94,7 @@ test('touch controls can aim, launch and move a vehicle wreck',async({browser})=
   try{
     const errors=[];
     page.on('pageerror',error=>errors.push(error.message));
-    await page.goto('http://127.0.0.1:4173/sandbox.html?qa');
+    await page.goto(site+'?qa');
     await page.tap('#start');
     await page.waitForFunction(()=>window.inspectRange().position[1]<2);
     const touch=await page.context().newCDPSession(page);

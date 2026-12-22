@@ -6,7 +6,7 @@ test('campaign reference at 800x450', async ({page}, info) => {
   const errors=[];
   page.on('pageerror',error=>errors.push(error.message));
   const start=Date.now();
-  await page.goto('http://127.0.0.1:4173/');
+  await page.goto('http://127.0.0.1:4173/urban-legacy.html');
   await expect(page.locator('#loading')).toBeHidden({timeout:45000});
   await page.waitForFunction(()=>typeof document.getElementById('play').onclick==='function');
   await page.locator('#play').click({timeout:45000});

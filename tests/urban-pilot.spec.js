@@ -3,7 +3,7 @@ import {test,expect} from '@playwright/test';
 test('urban pilot preserves human scale, idle NPCs, locomotion and clear road collisions',async({page})=>{
  const errors=[];page.on('pageerror',e=>errors.push(e.message));
  await page.route('**/Stage4Bootstrap.js*',route=>route.abort());
- await page.goto('http://127.0.0.1:4173/?pilot=1',{waitUntil:'networkidle'});
+ await page.goto('http://127.0.0.1:4173/urban-legacy.html?pilot=1',{waitUntil:'networkidle'});
  const result=await page.evaluate(async()=>{
   const {PlayCanvasProbe}=await import('/src/infrastructure/rendering/PlayCanvasProbe.js');
   const canvas=document.createElement('canvas');document.body.appendChild(canvas);

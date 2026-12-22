@@ -23,7 +23,7 @@ if(lint){
   rmSync('dist',{force:true,recursive:true});
   mkdirSync('dist',{recursive:true});
   mkdirSync('dist/.generated-site');
-  for(const file of ['index.html','sandbox.html','credits.html','styles','src','assets']){
+  for(const file of ['index.html','sandbox.html','urban-legacy.html','credits.html','styles','src','assets']){
     cpSync(file,join('dist',file),{recursive:true,filter:path=>!path.endsWith('.blend')&&!path.split(/[\\/]/).includes('original')});
   }
 }

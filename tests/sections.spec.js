@@ -1,3 +1,4 @@
+import {site} from './site.js';
 import {test,expect} from '@playwright/test';
 
 test('the yard loses supports, drops one compound roof, fractures and resets',async({page},info)=>{
@@ -5,7 +6,7 @@ test('the yard loses supports, drops one compound roof, fractures and resets',as
   const errors=[];
   page.on('pageerror',e=>errors.push(e.message));
   await page.setViewportSize({width:640,height:360});
-  await page.goto('http://127.0.0.1:4173/sandbox.html?qa&seed=25');
+  await page.goto(site+'?qa&seed=25');
   await page.selectOption('#scenario','yard');
   await page.click('#settingsButton');
   await page.check('#low');

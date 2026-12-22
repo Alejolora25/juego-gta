@@ -1,17 +1,17 @@
+import {site} from './site.js';
 import {test,expect} from '@playwright/test';
 
-const site='http://127.0.0.1:4173/juego-gta/';
 
 test('Pages subpath loads the distribution, diagnostic run and both mode links',async({page})=>{
   test.setTimeout(90000);
   const failures=[];
   page.on('pageerror',e=>failures.push(e.message));
   page.on('response',r=>{
-    if(r.url().startsWith('http://127.0.0.1:4173/')&&
+    if(new URL(r.url()).origin===new URL(site).origin&&
        (!r.url().startsWith(site)||r.status()>=400))failures.push(r.url());
   });
   await page.setViewportSize({width:600,height:360});
-  await page.goto(site+'sandbox.html?bench=collapse&profile=low&seed=25&ticks=270');
+  await page.goto(site+'?bench=collapse&profile=low&seed=25&ticks=270');
   await page.click('#start');
   await page.waitForFunction(()=>window.rangeReport()?.done,null,{timeout:60000});
   const {summary,rows,adapter}=await page.evaluate(()=>window.rangeReport());
@@ -26,9 +26,9 @@ test('Pages subpath loads the distribution, diagnostic run and both mode links',
   await page.keyboard.press('j');
   expect((await download).suggestedFilename()).toMatch(/collapse-25\.json$/);
   await page.keyboard.press('p');
-  await page.locator('a[href="./index.html"]').click();
+  await page.locator('a[href="./urban-legacy.html"]').click();
   await page.waitForFunction(()=>typeof document.querySelector('#play')?.onclick==='function');
-  await page.locator('a[href="./sandbox.html"]').click();
+  await page.locator('a[href="./index.html"]').click();
   await expect(page.locator('#start')).toBeVisible({timeout:20000});
   expect(failures).toEqual([]);
 });
@@ -37,7 +37,7 @@ test('three concurrent touch pointers drive, look and fire in a single gesture',
   test.setTimeout(60000);
   const page=await browser.newPage({viewport:{width:740,height:360},isMobile:true,hasTouch:true});
   try{
-    await page.goto(site+'sandbox.html?qa&map=yard&profile=low');
+    await page.goto(site+'?qa&map=yard&profile=low');
     await page.tap('#start');
     const cdp=await page.context().newCDPSession(page);
     const send=(type,...touchPoints)=>cdp.send('Input.dispatchTouchEvent',{type,touchPoints});
@@ -66,7 +66,7 @@ test('three concurrent touch pointers drive, look and fire in a single gesture',
 test('seeded resets release bodies and preserve settings for the new session',async({page})=>{
   test.setTimeout(85000);
   await page.setViewportSize({width:480,height:320});
-  await page.goto(site+'sandbox.html?map=yard&bench=resets&ticks=200&profile=low');
+  await page.goto(site+'?map=yard&bench=resets&ticks=200&profile=low');
   await page.click('#start');
   await page.waitForFunction(()=>window.rangeReport()?.done,null,{timeout:55000});
   const row=await page.evaluate(()=>window.rangeReport().rows.at(-1));
