@@ -152,12 +152,12 @@ async function boot(){
     if(shadows){
       const view=camera.getWorldTransform().data;
       if(!lastView.every((v,i)=>Math.abs(v-view[i])<(i>=12?.08:.0001)))shadowDirty=true;
-      if(shadowDirty||stats.debris||stats.groups||stats.visualGroups||stats.meshMs||hadMotion){
+      if(shadowDirty||stats.movingDebris||stats.groups||stats.visualGroups||stats.meshMs||hadMotion){
         sun.light.shadowUpdateMode=pc.SHADOWUPDATE_THISFRAME;
         lastView.set(view);
         shadowDirty=false;
       }
-      hadMotion=!!(stats.debris||stats.groups||stats.visualGroups);
+      hadMotion=!!(stats.movingDebris||stats.groups||stats.visualGroups);
     }
     if(!paused)frames++;
     const now=performance.now();

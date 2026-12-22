@@ -10,7 +10,7 @@ import {tuning} from './config.js';
 export function createWorld(app,camera,physics,settings,effects,random=Math.random){
   const {world,rapier:R}=physics;
   const parts=[], debris=[], marks=[], objects=primitives(app);
-  const stats={groups:0,visualGroups:0,visualSettled:0,groupsCreated:0,secondary:0,chains:0,maxCompound:0,destroyed:0,shots:0,collapses:0,debris:0,ammo:tuning.capacity,reload:0};
+  const stats={movingDebris:0,coolWrecks:0,groups:0,visualGroups:0,visualSettled:0,groupsCreated:0,secondary:0,chains:0,maxCompound:0,destroyed:0,shots:0,collapses:0,debris:0,ammo:tuning.capacity,reload:0};
   const player=createPlayer(world,R,camera);
   physics.addFloor(420);
   parts.push({kind:'decor',x:0,y:-.12,z:0,w:400,h:.22,d:400,color:'#657477'});
@@ -44,6 +44,14 @@ export function createWorld(app,camera,physics,settings,effects,random=Math.rand
     piece.node.destroy();
     world.removeRigidBody(piece.body);
   };
+  // The five wrecks share the physics limit with loose fragments. Never
+  // retire a whole vehicle to make room for a small visual chip.
+  function makeRoom(){
+    const index=debris.findIndex(p=>!p.large);
+    if(index<0)return false;
+    remove(debris.splice(index,1)[0]);
+    return true;
+  }
   function fragment(part,origin,large){
     const size=large?1:.15+random()*.28;
     const [w,h,d]=[part.w,part.h,part.d].map(v=>Math.min(v,Math.max(.09,size*v)));
@@ -62,10 +70,10 @@ export function createWorld(app,camera,physics,settings,effects,random=Math.rand
     away.z+=random()*2-1;
     body.applyImpulse(away.normalize().mulScalar(speed),true);
     body.setAngvel({x:random()*7,y:random()*4,z:random()*8-4},true);
-    debris.push({node,body,kind:part.kind,large,time:tuning.lifetime,falling:false});
+    debris.push({node,body,kind:part.kind,large,time:tuning.lifetime,smoke:0,falling:false});
   }
   function looseWheel(car,side){
-    if(debris.length>=limit())remove(debris.shift());
+    if(debris.length>=limit()&&!makeRoom())return;
     const anchor={x:car.x-1.33,y:.56,z:car.z+side*1.27};
     const node=geometry.batch([{...anchor,kind:'tyre'}],anchor);
     node.setPosition(anchor.x,anchor.y,anchor.z);
@@ -107,7 +115,7 @@ export function createWorld(app,camera,physics,settings,effects,random=Math.rand
     }
   }
   function scatter(p,point){
-    if(debris.length>=limit()) remove(debris.shift());
+    if(debris.length>=limit()&&!makeRoom())return;
     fragment(p,point,false);
   }
   function clearance(parts,center,node){
@@ -152,8 +160,9 @@ export function createWorld(app,camera,physics,settings,effects,random=Math.rand
     }
     const distant=camera.getPosition().distance(origin)>35;
     const vehicles=broken.filter(p=>p.kind==='car');
-    const count=Math.min(limit()-vehicles.length*2,broken.length*(distant?1:4));
-    while(debris.length+count>limit()) remove(debris.shift());
+    const reserved=debris.filter(p=>p.large).length+vehicles.length*2;
+    const count=Math.min(limit()-reserved,broken.length*(distant?1:4));
+    while(debris.length+count>limit())if(!makeRoom())break;
     for(let i=0;i<count;i++){
       const p=vehicles[i]??broken[Math.floor(i*broken.length/count)];
       fragment(p,origin,i<vehicles.length);
@@ -184,13 +193,26 @@ export function createWorld(app,camera,physics,settings,effects,random=Math.rand
     });
   }
   function sync(dt){
-    while(debris.length>limit())remove(debris.shift());
+    while(debris.length>limit())if(!makeRoom())break;
     lastSound-=dt;
+    let cooled=0,moving=0;
     for(let i=debris.length-1;i>=0;i--){
       const p=debris[i];
-      p.time-=dt;
-      if(p.time<=0){remove(p);debris.splice(i,1);continue;}
-      if(p.body.isSleeping()) continue;
+      if(p.time>0)p.time-=dt;
+      if(p.large){
+        if(p.time<=0)cooled++;
+        else if((p.smoke-=dt)<=0){
+          const at=p.body.translation();
+          effects.smoulder(new pc.Vec3(at.x,at.y+.72,at.z));
+          p.smoke=settings.low?.36:.2;
+        }
+      }else if(p.time<=0){
+        remove(p);
+        debris.splice(i,1);
+        continue;
+      }
+      if(p.body.isSleeping())continue;
+      moving++;
       const t=p.body.translation(),r=p.body.rotation();
       p.node.setPosition(t.x,t.y,t.z);
       p.node.setRotation(r.x,r.y,r.z,r.w);
@@ -202,6 +224,8 @@ export function createWorld(app,camera,physics,settings,effects,random=Math.rand
       p.falling=vy<-3;
     }
     stats.debris=debris.length;
+    stats.coolWrecks=cooled;
+    stats.movingDebris=moving;
     player.position(shake*.5*Math.cos(105*shake)*settings.effects);
     shake=Math.max(0,shake-dt);
   }

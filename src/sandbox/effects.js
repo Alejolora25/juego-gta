@@ -340,6 +340,11 @@ function plume(app,camera,settings,random) {
       spawn(p,0x2effee,.13,.055,.14,0,.12,0,0,.7,1,3);
       spawn(p,0xf8ffdf,.064,.04,.1,0,0,0,0,1,1,2);
     },
+    smoulder(p){
+      if(!settings.effects||active>=cap()*.8)return;
+      spawn(p,0x35323a,.34,1.37,rnd(1.8,2.9),rnd(-.6,.6),rnd(1.5,3),rnd(-.6,.6),0,.69);
+      spawn(p,0xff7612,.24,.25,rnd(.3,.58),rnd(-.4,.4),1.4,0,0,.92,1,1);
+    },
     contact(p,kind){
       if(!settings.effects||active>cap()*.8)return;
       if(kind==='car'||kind==='glass'||kind==='prop')spray(p,kind,settings.low?1:3);
@@ -485,6 +490,7 @@ export function createEffects(app,camera,settings,random=Math.random){
     activeParticles:fx.count,
     fire(){weapon.fire();fx.fire(weapon.muzzle());audio.fire();},
     trail:fx.trail,
+    smoulder:fx.smoulder,
     explode(p,count,kind='wall'){fx.explode(p,count,kind);if(kind!=='settle')audio.explode(p,count,kind);},
     reset(){previous=step=0;fx.reset();weapon.reset();audio.reset();},
     destroy:audio.destroy,

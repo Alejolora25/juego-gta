@@ -116,7 +116,7 @@ test('touch controls can aim, launch and move a vehicle wreck',async({browser})=
 
 
 test('cabins and cargo stop virtual shots at the rendered height before and after reset',async({page})=>{
-  test.setTimeout(60000);
+  test.setTimeout(95000);
   await page.setViewportSize({width:480,height:280});
   await page.goto(site+'?qa&matrix=1&profile=low');
   await page.click('#start');
@@ -134,6 +134,11 @@ test('cabins and cargo stop virtual shots at the rendered height before and afte
   }
   await page.evaluate(()=>window.qaHit(26.8,2.6,7.95));
   await page.waitForFunction(()=>window.inspectRange().wrecks>0);
+  // A second full debris budget used to delete the truck immediately.
+  await page.evaluate(()=>window.qaHit(0,1.6,.14));
+  expect(await page.evaluate(()=>window.inspectRange().wrecks)).toBe(1);
+  await page.waitForFunction(()=>window.inspectRange().coolWrecks===1,null,{timeout:70000});
+  expect(await page.evaluate(()=>window.inspectRange().wrecks)).toBe(1);
   await page.keyboard.press('r');
   await page.waitForFunction(()=>window.inspectRange().wrecks===0);
   expect(await probe()).toEqual(first);

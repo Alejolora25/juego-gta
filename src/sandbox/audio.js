@@ -64,6 +64,13 @@ function bake(ctx){
   sample('gravel',.58,g=>{
     for(let i=0;i<12;i++)g(i*.031,.18,1-i/14,425+312*noise(),40,.79,.75);
   });
+  // Panel creak, scattered ticks and a fading hiss on a vehicle hit.
+  sample('wreck',2.86,g=>{
+    g(.06,1.35,.76,143,263,.32,.51);
+    g(.09,2.7,.84,209,153,.996,.69);
+    for(let i=0;i<23;i++)g(.17+i*.112+.04*noise(),.09,.68-i*.023,
+      879+noise()*420,175,.7,.96);
+  });
   sample('step',.29,g=>{
     g(0,.11,.86,86,44,.76,.16);
     g(.06,.19,.68,142,27,.88,.42);
@@ -224,7 +231,7 @@ export function soundscape(camera,settings){
       sound(kind==='collapse'?'collapse':'blast',1.54,p,0,true);
       sound(material(kind),.48,p,rand(.03,.1));
       if(count>4)sound('gravel',.47,p,rand(.21,.37));
-      if(kind==='car')sound('steel',.5,p,.42);
+      if(kind==='car')sound('wreck',.58,p,.21);
     }
   };
 }
