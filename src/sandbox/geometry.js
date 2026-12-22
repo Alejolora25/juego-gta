@@ -1,4 +1,5 @@
 import * as pc from 'playcanvas';
+import {coveredFaces,embeddedFaces} from './occlusion.js';
 import {dockAtlas} from './detail.js';
 
 const cubeFaces=[
@@ -16,9 +17,10 @@ function vertex(b,p,normal,hex,light,tile,u,v){
 }
 
 // One vertex-coloured mesh per spatial cell. Details share their parent's lifetime.
-function appendBox(b,x,y,z,w,h,d,color,tile=0,topOnly=false){
+function appendBox(b,x,y,z,w,h,d,color,tile=0,topOnly=false,mask=0){
   const center=[x,y,z],half=[w/2,h/2,d/2],hex=parseInt(color.slice(1),16);
   for(const [axis,u,v,sign] of cubeFaces){
+    if(mask&(1<<(axis*2+(sign<0?1:0))))continue;
     if(topOnly&&(axis!==1||sign<0))continue;
     const normal=[0,0,0];
     normal[axis]=sign;
@@ -196,8 +198,10 @@ function ground(b,p,x,y,z){
   }
 }
 
-function facade(b,p,x,y,z){
-  const box=(u,v,w,...rest)=>appendBox(b,x+u,y+v,z+w,...rest);
+function facade(b,p,x,y,z,moving){
+  const box=(u,v,w,width,height,depth,color,tile=0)=>appendBox(
+    b,x+u,y+v,z+w,width,height,depth,color,tile,false,
+    embeddedFaces(p,u,v,w,width,height,depth));
   const {kind,group}=p;
   const glass=kind==='glass',wall=kind==='wall',door=kind==='door';
   const container=kind==='prop'&&p.w>5,crate=kind==='prop'&&p.w===1.18;
@@ -208,7 +212,7 @@ function facade(b,p,x,y,z){
     kind==='decor'&&p.w===7?10:0;
   const face=glass?(p.color==='#263d47'?'#bcb08a':'#778992'):
     door?'#61737b':wall&&group==='terminal'?'#c2b39b':p.color;
-  box(0,0,0,p.w,p.h,p.d,face,tile);
+  appendBox(b,x,y,z,p.w,p.h,p.d,face,tile,false,moving?0:coveredFaces(p));
   for(const [u,v,w,width,height,depth,c] of p.details??[]){
     // Replace flat reflection strips with the reflected skyline in the atlas.
     if(glass&&!bay&&width>2.5&&depth<=.1&&w<.12)continue;
@@ -281,7 +285,7 @@ function appendPart(b,p,origin){
     const at=(u,v,h)=>[x+c*u*p.w-a*v*p.d,y+h*p.h,z+a*u*p.w+c*v*p.d];
     const ring=[at(-.58,-.4,0),at(-.4,.5,0),at(.56,.38,0),at(.4,-.55,0)];
     const cap=[at(-.39,-.29,.6),at(-.36,.33,.91),at(.45,.27,.38),at(.26,-.41,.24)];
-    patch(b,ring,'#363331',0,.67);
+    patch(b,ring.slice().reverse(),'#363331',0,.67);
     patch(b,cap,p.color,1);
     for(let j=0;j<4;j++){
       const k=(j+1)%4;
@@ -299,7 +303,7 @@ function appendPart(b,p,origin){
     }
     vehicle(b,p,x,y,z,!!origin);
   }else if(p.kind==='tree')canopy(b,p,x,y,z);
-  else facade(b,p,x,y,z);
+  else facade(b,p,x,y,z,!!origin);
 }
 
 export function createGeometry(app,parts) {
