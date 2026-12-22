@@ -39,7 +39,9 @@ test('Zona Cero opens a passage, simulates debris, pauses and restores both maps
   await page.waitForFunction(()=>document.getElementById('game').width<800);
   console.log('RANGE_LOW',JSON.stringify(await sample()));
   await snapshot('port');
-  await page.mouse.click(400,225);
+  console.log('AIM',JSON.stringify(await read()));
+  await page.mouse.down();
+  await page.mouse.up();
   await page.waitForFunction(()=>window.inspectRange().destroyed>0,null,{timeout:10000});
   const impact=await read();
   console.log('SANDBOX',startup,JSON.stringify(impact));
@@ -62,7 +64,8 @@ test('Zona Cero opens a passage, simulates debris, pauses and restores both maps
   await page.selectOption('#scenario','yard');
   await page.waitForFunction(()=>window.inspectRange().colliders<200);
   await page.click('#start');
-  await page.mouse.move(435,227);
+  await page.waitForFunction(()=>window.inspectRange().fps>0);
+  await page.mouse.move(420,215,{steps:6});
   if(!await page.evaluate(()=>!!document.pointerLockElement)){
     await page.mouse.down();await page.mouse.move(550,260);await page.mouse.up();
   }

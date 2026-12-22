@@ -8,6 +8,7 @@ export function createUI() {
   const settings = {scenario:'port'};
   const keys = new Set();
   let started = false;
+  let lockTime = 0;
   let drag = null;
   let stick = null;
   const held = new Set();
@@ -93,6 +94,7 @@ export function createUI() {
   byId('fly').onclick = () => toggle('fly');
   byId('slow').onclick = () => toggle('slow');
   document.addEventListener('pointerlockchange', () => {
+    lockTime = performance.now();
     if (!document.pointerLockElement) pause();
     else if (input.paused) document.exitPointerLock();
   });
@@ -115,6 +117,9 @@ export function createUI() {
   window.addEventListener('keyup', e => {keys.delete(e.code); move();});
   document.addEventListener('mousemove', e => {
     if (input.paused || document.pointerLockElement !== canvas) return;
+    // Ignore the synthetic warp to the centre when pointer capture starts.
+    if (performance.now()-lockTime<100 || Math.abs(e.movementX)>innerWidth*.4 ||
+        Math.abs(e.movementY)>innerHeight*.4) return;
     input.lookX += e.movementX;
     input.lookY += e.movementY;
   });
