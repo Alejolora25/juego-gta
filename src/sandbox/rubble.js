@@ -3,7 +3,7 @@
 export function rubbleField(parts,geometry,stats){
   const decks=parts.filter(p=>p.kind==='floor'||p.kind==='roof');
   const piles=[];
-  function place(chip,ceiling){
+  function deckBelow(chip,ceiling){
     let height=.06,support=null;
     for(const p of decks){
       if(p.dead||Math.abs(p.x-chip.x)>p.w*.5||Math.abs(p.z-chip.z)>p.d*.5)continue;
@@ -12,6 +12,10 @@ export function rubbleField(parts,geometry,stats){
       height=top;
       support=p;
     }
+    return {support,height};
+  }
+  function place(chip,ceiling){
+    const {support,height}=deckBelow(chip,ceiling);
     chip.support=support;
     chip.y=height+.008;
   }
@@ -45,5 +49,5 @@ export function rubbleField(parts,geometry,stats){
     while(piles.length)piles.pop().node.destroy();
     count();
   }
-  return {add,refresh,clear};
+  return {add,refresh,clear,deckBelow};
 }

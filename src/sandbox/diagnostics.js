@@ -131,7 +131,7 @@ export function diagnostics(app,options,seed){
     const moved=rows.some(r=>Math.abs(r.z-16)>.1||Math.abs(r.x)>.1);
     const gpu=rows.filter(r=>r.gpuMs!=null);
     const last=rows.at(-1);
-    const valid={endurance:resets===1&&peak('repaired')>0&&last?.colliders===baseline&&last?.debris===0&&last?.groups===0&&last?.broken===0&&last?.batches===initial?.batches&&
+    const valid={endurance:resets===1&&peak('repaired')>0&&last?.colliders===baseline&&last?.debris===0&&last?.groups===0&&last?.visualGroups===0&&last?.broken===0&&last?.batches===initial?.batches&&
         (cycle%3!==2||peak('secondary')>0&&peak('collapses')>0),
       idle:!peak('broken')&&!peak('shots')&&!moved,walk:moved,
       shot:peak('shots')===1&&peak('broken')>0,burst:peak('shots')>=2&&peak('broken')>0,
@@ -227,7 +227,7 @@ export function diagnostics(app,options,seed){
         resets,resetMs,resetEvent,repaired:resetEvent?scene.stats.repaired??0:0,
         dirtyCells:resetEvent?scene.stats.dirtyCells??0:0,reactivationMs:resetEvent?scene.stats.reactivationMs??0:0,
         colliders:scene.world.colliders.len(),shots:scene.stats.shots,secondary:scene.stats.secondary,
-        debris:scene.stats.debris,broken:scene.stats.destroyed,groups:scene.stats.groups??0,
+        debris:scene.stats.debris,broken:scene.stats.destroyed,groups:scene.stats.groups??0,visualGroups:scene.stats.visualGroups??0,
         heapBytes:performance.memory?.usedJSHeapSize??null};
       if(continuous)row.batches=scene.batchCount();
       rows.push(row);

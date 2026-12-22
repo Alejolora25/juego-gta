@@ -2,8 +2,42 @@ import * as pc from 'playcanvas';
 
 // A detached island uses one rigid body and one visual batch. Local boxes retain
 // holes. Keep section budgets separate from the small cosmetic debris queue.
-export function sections({world,R,geometry,effects,stats,settings,random,scatter,settle}){
-  const active=[];
+export function sections({world,R,geometry,effects,stats,settings,random,scatter,settle,clearance}){
+  const active=[],visual=[];
+  function count(){
+    stats.groups=active.length;
+    stats.visualGroups=visual.length;
+  }
+  function finishVisual(section,keep){
+    if(keep){
+      settle(section.parts,section.center,section.node);
+      stats.visualSettled++;
+    }
+    section.node.destroy();
+    visual.splice(visual.indexOf(section),1);
+    for(const part of section.parts)part.state='rubble';
+  }
+  function smallest(list){
+    return list.reduce((a,b)=>a.parts.length<=b.parts.length?a:b);
+  }
+  // Keep the large islands interactive. Small overflow islands retain their
+  // existing mesh and fall as scenery, without colliders or secondary hits.
+  function budget(){
+    const cap=settings.low?4:8;
+    while(active.length>cap){
+      const s=smallest(active);
+      const velocity=s.body.linvel();
+      s.speed=Math.max(0,-velocity.y);
+      s.drop=clearance(s.parts,s.center,s.node);
+      world.removeRigidBody(s.body);
+      s.body=null;
+      active.splice(active.indexOf(s),1);
+      s.age=0;
+      visual.push(s);
+    }
+    while(visual.length>cap)finishVisual(smallest(visual),true);
+    count();
+  }
   function retire(section,keep=true){
     if(keep)settle(section.parts,section.center,section.node);
     section.node.destroy();
@@ -30,11 +64,21 @@ export function sections({world,R,geometry,effects,stats,settings,random,scatter
     stats.groupsCreated++;
     stats.maxCompound=Math.max(stats.maxCompound,parts.length);
     effects.explode(center,parts.length,'collapse');
-    while(active.length>(settings.low?4:8))retire(active[0]);
+    budget();
   }
 
   function update(dt,chain){
-    if(!active.length)return;
+    if(!active.length&&!visual.length)return;
+    if(active.length>4||visual.length>4)budget();
+    for(let i=visual.length-1;i>=0;i--){
+      const s=visual[i];
+      s.age+=dt;
+      s.speed+=Math.abs(settings.gravity)*dt;
+      const amount=Math.min(s.drop,s.speed*dt);
+      s.node.translate(0,-amount,0);
+      s.drop-=amount;
+      if(s.drop<=.001||s.age>18)finishVisual(s,true);
+    }
     for(const section of [...active]){
       if(!active.includes(section))continue;
       const {body,node,parts,center}=section;
@@ -78,8 +122,15 @@ export function sections({world,R,geometry,effects,stats,settings,random,scatter
       }
       if(section.age>18)retire(section);
     }
-    stats.groups=active.length;
+    count();
   }
-  return {release,update,clear(){while(active.length)retire(active.at(-1),false);},positions:()=>active.map(s=>s.node.getPosition().toArray()),
-    destroy(){for(const s of active)s.node.destroy();}};
+  return {release,update,
+    clear(){
+      while(active.length)retire(active.at(-1),false);
+      while(visual.length)finishVisual(visual.at(-1),false);
+      count();
+    },
+    positions:()=>[...active,...visual].map(s=>s.node.getPosition().toArray()),
+    destroy(){for(const s of [...active,...visual])s.node.destroy();}
+  };
 }

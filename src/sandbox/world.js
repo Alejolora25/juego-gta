@@ -10,7 +10,7 @@ import {tuning} from './config.js';
 export function createWorld(app,camera,physics,settings,effects,random=Math.random){
   const {world,rapier:R}=physics;
   const parts=[], debris=[], marks=[], objects=primitives(app);
-  const stats={groups:0,groupsCreated:0,secondary:0,chains:0,maxCompound:0,destroyed:0,shots:0,collapses:0,debris:0,ammo:tuning.capacity,reload:0};
+  const stats={groups:0,visualGroups:0,visualSettled:0,groupsCreated:0,secondary:0,chains:0,maxCompound:0,destroyed:0,shots:0,collapses:0,debris:0,ammo:tuning.capacity,reload:0};
   const player=createPlayer(world,R,camera);
   physics.addFloor(420);
   parts.push({kind:'decor',x:0,y:-.12,z:0,w:400,h:.22,d:400,color:'#657477'});
@@ -110,7 +110,18 @@ export function createWorld(app,camera,physics,settings,effects,random=Math.rand
     if(debris.length>=limit()) remove(debris.shift());
     fragment(p,point,false);
   }
-  const falling=sections({world,R,geometry,effects,stats,settings,random:()=>random(),scatter,settle});
+  function clearance(parts,center,node){
+    const point=new pc.Vec3(),rotation=node.getRotation(),at=node.getPosition();
+    let drop=Infinity;
+    for(const p of parts){
+      point.set(p.x,p.y,p.z).sub(center);
+      rotation.transformVector(point,point).add(at);
+      const bottom=point.y-p.h*.5;
+      drop=Math.min(drop,bottom-rubble.deckBelow(point,bottom).height);
+    }
+    return Math.max(0,drop);
+  }
+  const falling=sections({world,R,geometry,effects,stats,settings,random:()=>random(),scatter,settle,clearance});
   function blast(origin,radius=tuning.radius,tiles=null){
     const {broken,collapses}=damage(tiles??near(origin,radius),groups,origin,radius);
     const removed=broken.concat(collapses.flatMap(c=>c.pieces));
