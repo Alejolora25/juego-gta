@@ -1,7 +1,7 @@
 import * as pc from 'playcanvas';
 import {buildCity} from './city.js';
 import {sections} from './sections.js';
-import {damage,structureIndex,spatialIndex} from './destruction.js';
+import {damage,integrityClock,structureIndex,spatialIndex} from './destruction.js';
 import {createGeometry,primitives} from './geometry.js';
 import {createPlayer} from './player.js';
 import {tuning} from './config.js';
@@ -15,6 +15,8 @@ export function createWorld(app,camera,physics,settings,effects,random=Math.rand
   parts.push({kind:'decor',x:0,y:-.12,z:0,w:400,h:.22,d:400,color:'#657477'});
   buildCity(part=>parts.push(part),settings.scenario);
   const groups=structureIndex(parts),near=spatialIndex(parts);
+  const integrity=integrityClock(groups);
+  stats.unstable=stats.cascades=stats.score=0;
   const fixed=new Map();
   for(const p of parts){
     if(p.kind==='decor') continue;
@@ -48,7 +50,7 @@ export function createWorld(app,camera,physics,settings,effects,random=Math.rand
     body.setAngvel({x:random()*7,y:random()*4,z:random()*8-4},true);
     debris.push({node,body,kind:part.kind,large,time:tuning.lifetime,falling:false});
   }
-  const limit=()=>settings.low?tuning.mobileDebris:tuning.debris;
+  const limit=()=>settings.debrisLimit??(settings.low?tuning.mobileDebris:tuning.debris);
   // Leave a cheap, non-blocking pile after a collapse even when Rapier debris expires.
   const piles=[];
   function rubble(point){
@@ -67,8 +69,8 @@ export function createWorld(app,camera,physics,settings,effects,random=Math.rand
     fragment(p,point,false);
   }
   const falling=sections({world,R,geometry,effects,stats,settings,random,scatter});
-  function blast(origin,radius=tuning.radius){
-    const {broken,collapses}=damage(near(origin,radius),groups,origin,radius);
+  function blast(origin,radius=tuning.radius,tiles=null){
+    const {broken,collapses}=damage(tiles??near(origin,radius),groups,origin,radius);
     const removed=broken.concat(collapses.flatMap(c=>c.pieces));
     stats.collapses+=collapses.length;
     stats.destroyed+=removed.length;
@@ -79,6 +81,9 @@ export function createWorld(app,camera,physics,settings,effects,random=Math.rand
       world.removeCollider(p.collider,true);
       geometry.dirty.add(p.cell);
     }
+    for(const id of new Set(removed.map(p=>p.group).filter(Boolean)))integrity.inspect(id);
+    stats.unstable=integrity.size;
+    stats.score+=removed.length*10+collapses.length*250+broken.filter(p=>p.kind==='car').length*50;
     const start=performance.now();
     geometry.flush();
     for(const c of collapses)falling.release(c.pieces);
@@ -109,6 +114,12 @@ export function createWorld(app,camera,physics,settings,effects,random=Math.rand
     shake=.15;
   }
   function afterStep(dt){
+    integrity.advance(dt,tiles=>{
+      stats.cascades++;
+      const p=tiles[0];
+      // The input is restricted to the remaining tiles, so the next deck stays intact.
+      blast(new pc.Vec3(p.x,p.y,p.z),Infinity,tiles);
+    });
     falling.update(dt,(handle,point)=>{
       if(point.y<1.2)rubble(point);
       const p=fixed.get(handle);

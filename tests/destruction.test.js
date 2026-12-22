@@ -60,3 +60,40 @@ test('broad phase preserves ordering and exact damage near boundaries and wide f
     }
   }
 });
+
+import {integrityClock} from '../src/sandbox/destruction.js';
+
+for(const map of ['yard','port'])test(map+' cannot hang from the final connected strip',()=>{
+  const parts=[];
+  buildCity(p=>parts.push(p),map);
+  const groups=structureIndex(parts),clock=integrityClock(groups);
+  const building=groups.get('terminal');
+  function blast(point,list=parts,radius=3.65){
+    const result=damage(list,groups,point,radius);
+    for(const p of result.broken)p.dead=true;
+    for(const c of result.collapses)for(const p of c.pieces)p.dead=true;
+    clock.inspect('terminal');
+    return result;
+  }
+  assert.equal(building.integrity,'intact');
+  for(let tick=0;tick<=132;tick++)script('collapse',tick,{blast});
+  assert.equal(building.integrity,'unstable');
+  assert.ok(building.some(p=>p.anchor&&!p.dead));
+  clock.advance(.3,()=>assert.fail('released early'));
+  clock.advance(.4,tiles=>{
+    const {collapses}=blast(tiles[0],tiles,Infinity);
+    assert.ok(collapses.some(c=>c.pieces.length>=9));
+  });
+  assert.equal(clock.size,0);
+  assert.equal(building.integrity,'collapsed');
+});
+
+test('ordinary opening does not start a countdown',()=>{
+  const parts=[];
+  buildCity(p=>parts.push(p),'port');
+  const groups=structureIndex(parts),clock=integrityClock(groups);
+  for(const p of damage(parts,groups,{x:0,y:1.6,z:.14},3.65).broken)p.dead=true;
+  clock.inspect('terminal');
+  assert.equal(groups.get('terminal').integrity,'damaged');
+  assert.equal(clock.size,0);
+});

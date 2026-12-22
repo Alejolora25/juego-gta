@@ -46,7 +46,9 @@ export function sections({world,R,geometry,effects,stats,settings,random,scatter
       // Keep the approach speed until a contact confirms the accumulated slowdown.
       section.peakFall=Math.max(section.peakFall,-vy);
       const slowdown=section.peakFall+vy;
-      if(section.peakFall>2.5 && slowdown>1.5){
+      // A section can jam on other pieces before gaining speed.
+      const jammed=section.age>1.6&&Math.abs(vy)<.35;
+      if(jammed||section.peakFall>2.5&&slowdown>1.5){
         // Do not mutate the solver in a callback.
         let contact=null;
         for(let i=0;i<body.numColliders()&&!contact;i++){
@@ -58,7 +60,7 @@ export function sections({world,R,geometry,effects,stats,settings,random,scatter
         if(contact){
           const point=new pc.Vec3(contact.point.x,contact.point.y,contact.point.z);
           const rotation=node.getRotation();
-          const samples=Math.min(parts.length,settings.low?5:12);
+          const samples=Math.min(parts.length,settings.low?8:18);
           for(let j=0;j<samples;j++){
             const p=parts[Math.floor(j*parts.length/samples)];
             const pos=new pc.Vec3(p.x,p.y,p.z).sub(center);
