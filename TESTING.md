@@ -16,3 +16,11 @@ El chequeo estático valida sintaxis de JavaScript e imports relativos. El build
 Para repetir únicamente la prueba del modo nuevo usar `npx playwright test tests/sandbox.spec.js`. Abre sandbox.html?qa para habilitar inspectRange(), que devuelve una copia de las métricas. Se comprueban munición limitada, disparo, impacto, fragmentos, cruce de la fachada, pausa, restauración y segundo mapa. La prueba de campaña abre la entrada por defecto. Las capturas se guardan en test-results. Las reglas de colapso se prueban en tests/destruction.test.js.
 
 En teléfono verificar orientación vertical y horizontal, palanca con arrastre simultáneo, disparo, salto, agacharse, salida de vuelo, recarga, audio al volver de otra pestaña y reinicio. Medir con y sin sombras y registrar modelo, navegador, resolución, FPS y pausas tras varios derrumbes. Repetir la campaña optimizada y confirmar las misiones. Esta revisión manual queda pendiente.
+
+## V2
+
+El servidor Playwright necesita el puerto 4173 libre. En CI primero se construye dist y después se ejecutan las pruebas desde esa copia. En local npm run test:browser reconstruye antes de servir. El destino generado lleva una marca de propiedad. Si existe un dist anterior desconocido, conservarlo con otro nombre. tools/serve-site.py sirve la distribución en la raíz y bajo /juego-gta/, sin exponer el árbol fuente.
+
+La suite cubre el techo compuesto del Patio, la terminal del Puerto, JSON, reinicio, vuelo, mando táctil concurrente por CDP, vuelta a campaña y carga de módulos desde dist. La prueba original del umbral ahora exige desconexión topológica e independencia entre edificios. No se usa la regla antigua en producción. Consultar [protocolo de diagnóstico](BENCHMARKS.md). La prueba de subruta usa un servidor local, sin simular las políticas de caché de Pages.
+
+Para probar el artefacto urban-legacy, extraerlo y ejecutar python3 -m http.server 4173 --bind 127.0.0.1 en la carpeta de sandbox.html. En Android usar reenvío USB del puerto mediante chrome://inspect o servir desde una red privada autorizada. No abrir por file://. Para una eventual publicación autorizada, verificar SHA y avisos, archivar el paquete anterior, validar subruta y restauración, y revertir mediante PR revisado si falla la campaña. No utilizar los artefactos de siete días como respaldo permanente.

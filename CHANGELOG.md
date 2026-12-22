@@ -6,3 +6,9 @@
 - Cámara en primera persona, controles móviles y de escritorio, vuelo, pausa, ajustes y reinicio.
 - Audio sintetizado, humo, chispas, iluminación transitoria y arma original.
 - Medición de campaña, pruebas de destrucción y captura de evidencias en CI. Campaña y piloto conservados desde 38decca.
+
+## 0.2.0-rc.1 · Candidato de desarrollo
+
+- Conectividad por caras y caídas de secciones con gravedad, fragmentos y depósitos visuales limitados.
+- Pulso 25 revisado, fachadas, interiores, vehículos, efectos por material, HUD, sonido, controles concurrentes y perfiles.
+- Diagnóstico URL, exportación JSON, índice espacial y comparación de la distribución en la subruta de Pages. Sin release ni cambio de main.

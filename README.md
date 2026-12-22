@@ -18,3 +18,17 @@ En Zona Cero, WASD mueve, Shift corre, Espacio salta, C agacha, ratón o arrastr
 ![Vista de Zona Cero](docs/sandbox/menu.jpg)
 
 [Puerto antes del disparo](docs/sandbox/port.jpg) · [Impacto y apertura](docs/sandbox/impact.jpg)
+
+## Zona Cero V2 en revisión
+
+[Diagnóstico y exportación JSON](BENCHMARKS.md) · [Motor de destrucción](DESTRUCTION.md) · [Decisión técnica](docs/adr/0002-destructible-sections.md) · [Avisos](THIRD_PARTY_NOTICES.md)
+
+Para probar la distribución desde la raíz del repositorio ejecutar npm ci, npm run build y python3 tools/serve-site.py. Abrir [Zona Cero en subruta](http://127.0.0.1:4173/juego-gta/sandbox.html) o [derrumbe automático](http://127.0.0.1:4173/juego-gta/sandbox.html?bench=collapse&profile=low&seed=25). Pulsar Entrar y esperar FIN. Guardar el JSON con J o el botón de pantalla.
+
+| Vista | V1 | V2 en Chromium, ejecución 343 |
+|---|---|---|
+| Menú | ![Menú anterior](docs/sandbox/menu.jpg) | ![Menú actualizado](docs/sandbox/v2-menu.jpg) |
+| Terminal | ![Puerto anterior](docs/sandbox/port.jpg) | ![Terminal 25](docs/sandbox/v2-port.jpg) |
+| Brecha | ![Primer impacto anterior](docs/sandbox/impact.jpg) | ![Brecha actualizada](docs/sandbox/v2-impact.jpg) |
+
+Las capturas ilustran encuadre y estado. No están sincronizadas al mismo instante de las partículas. Para probar la campaña publicada se sigue usando main.
