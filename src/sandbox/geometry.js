@@ -267,6 +267,19 @@ function facade(b,p,x,y,z){
 
 function appendPart(b,p,origin){
   const x=p.x-(origin?.x??0),y=p.y-(origin?.y??0),z=p.z-(origin?.z??0);
+  if(p.kind==='rubble'){
+    const a=Math.sin(p.turn),c=Math.cos(p.turn);
+    const at=(u,v,h)=>[x+c*u*p.w-a*v*p.d,y+h*p.h,z+a*u*p.w+c*v*p.d];
+    const ring=[at(-.58,-.4,0),at(-.4,.5,0),at(.56,.38,0),at(.4,-.55,0)];
+    const cap=[at(-.39,-.29,.6),at(-.36,.33,.91),at(.45,.27,.38),at(.26,-.41,.24)];
+    patch(b,ring,'#363331',0,.67);
+    patch(b,cap,p.color,1);
+    for(let j=0;j<4;j++){
+      const k=(j+1)%4;
+      patch(b,[ring[k],ring[j],cap[j],cap[k]],p.color,5,.78);
+    }
+    return;
+  }
   if(p.kind==='decor'&&p.h<=.22)return ground(b,p,x,y,z);
   if(p.kind==='car'){
     if(!origin){

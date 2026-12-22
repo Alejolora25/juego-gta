@@ -62,5 +62,16 @@ export function createPlayer(world,R,camera){
   }
   position();
   camera.setEulerAngles(0,0,0);
-  return {body,collider,look,tick,position,get moving(){return moving;}};
+  function reset(){
+    yaw=pitch=vy=0;
+    flight=short=moving=false;
+    eye=.72;
+    collider.setHalfHeight(.54);
+    const start={x:0,y:tuning.start.y,z:tuning.start.z};
+    body.setTranslation(start,true);
+    body.setNextKinematicTranslation(start);
+    camera.setEulerAngles(0,0,0);
+    position();
+  }
+  return {body,collider,look,tick,position,reset,get moving(){return moving;}};
 }

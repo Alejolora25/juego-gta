@@ -2,9 +2,10 @@ import * as pc from 'playcanvas';
 
 // A detached island uses one rigid body and one visual batch. Local boxes retain
 // holes. Keep section budgets separate from the small cosmetic debris queue.
-export function sections({world,R,geometry,effects,stats,settings,random,scatter}){
+export function sections({world,R,geometry,effects,stats,settings,random,scatter,settle}){
   const active=[];
-  function retire(section){
+  function retire(section,keep=true){
+    if(keep)settle(section.parts,section.center,section.node);
     section.node.destroy();
     world.removeRigidBody(section.body);
     active.splice(active.indexOf(section),1);
@@ -79,6 +80,6 @@ export function sections({world,R,geometry,effects,stats,settings,random,scatter
     }
     stats.groups=active.length;
   }
-  return {release,update,positions:()=>active.map(s=>s.node.getPosition().toArray()),
+  return {release,update,clear(){while(active.length)retire(active.at(-1),false);},positions:()=>active.map(s=>s.node.getPosition().toArray()),
     destroy(){for(const s of active)s.node.destroy();}};
 }

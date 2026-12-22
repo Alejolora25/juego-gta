@@ -52,13 +52,16 @@ async function boot(){
   let scene,gun,paused,accumulator=0,frames=0,fps=0,start=performance.now();
   function reset(){
     shadowDirty=true;
-    if(scene){
-      gun.destroy();
+    gun?.destroy();
+    if(scene&&scene.scenario!==settings.scenario){
       scene.destroy();
+      scene=null;
       physics.world=new physics.rapier.World({x:0,y:-settings.gravity,z:0});
     }
     effects.reset();
-    scene=createWorld(app,camera,physics,settings,effects,diagnose?generator(seed):Math.random);
+    const rng=diagnose?generator(seed):Math.random;
+    if(scene)scene.restore(rng);
+    else scene=createWorld(app,camera,physics,settings,effects,rng);
     gun=launcher(scene,camera,settings,effects);
     accumulator=0;
     input.reset=input.fire=input.jump=input.fly=input.slow=false;
@@ -72,7 +75,12 @@ async function boot(){
   let hadMotion=false;
   const lastView=new Float32Array(16);
   app.on('update',dt=>{
-    if(input.reset){meter?.reset();reset();app.renderNextFrame=true;}
+    if(input.reset){
+      const t=performance.now();
+      reset();
+      meter?.reset(performance.now()-t);
+      app.renderNextFrame=true;
+    }
     if(low!==settings.low||quality!==settings.profile) resize();
     if(paused!==input.paused){
       paused=input.paused;

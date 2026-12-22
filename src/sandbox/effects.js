@@ -301,7 +301,7 @@ function plume(app,camera,settings,random) {
   flash.enabled=false;
   const muzzle=new pc.Vec3();
   let cursor=0,active=0,trailTime=0,trailAge=1,glow=0;
-  const cap=()=>settings.low?52:settings.profile==='medium'?92:max;
+  const cap=()=>settings.particleLimit??(settings.low?52:settings.profile==='medium'?92:max);
 
   function spawn(pos,color,size,expand,duration,vx,vy,vz,g=0,alpha=1,stretch=1,tile=0) {
     const limit=cap();
@@ -347,6 +347,11 @@ function plume(app,camera,settings,random) {
     },
     explode(p,count,kind){
       if(!settings.effects)return;
+      if(kind==='settle'){
+        for(let i=0;i<4;i++)spawn(p,i%2?0xb7a997:0x73665b,.6,2.9,rnd(1.8,3.4),
+          rnd(-3,3),rnd(.8,3),rnd(-3,3),0,.88);
+        return;
+      }
       const collapse=kind==='collapse',metal=kind==='car'||kind==='prop',glass=kind==='glass';
       const k=settings.effects*(settings.low ? .38:settings.profile==='medium' ? .72:1);
       // One transient point light. The low preset gets the textured bloom only.
@@ -373,7 +378,7 @@ function plume(app,camera,settings,random) {
       // Fire rolls upward, changing from white to amber to charcoal. Thin
       // cyan arcs and shard streaks signal a pulse striking glass or steel.
       for(let i=0;i<(metal?29:22)*k;i++){
-        spawn(p,i%3?0xff5616:0xffcd49,rnd(.43,.85),1.1,rnd(.37,metal?1.2:.78),
+        spawn(p,i%3?0xff5616:0xffcd49,rnd(.68,1.08),1.52,rnd(.37,metal?1.2:.78),
           rnd(-6,6),rnd(.2,8),rnd(-6,6),-6,.99,1,1);
       }
       spawn(p,0xffe496,2.55,2.28,.31,0,1,0,0,.98,1,2);
@@ -480,7 +485,7 @@ export function createEffects(app,camera,settings,random=Math.random){
     activeParticles:fx.count,
     fire(){weapon.fire();fx.fire(weapon.muzzle());audio.fire();},
     trail:fx.trail,
-    explode(p,count,kind='wall'){fx.explode(p,count,kind);audio.explode(p,count,kind);},
+    explode(p,count,kind='wall'){fx.explode(p,count,kind);if(kind!=='settle')audio.explode(p,count,kind);},
     reset(){previous=step=0;fx.reset();weapon.reset();audio.reset();},
     unlock:audio.unlock,
     pause:audio.pause,

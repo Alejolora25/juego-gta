@@ -67,7 +67,7 @@ export function diagnostics(app,options,seed){
   const rows=[];
   const menuMs=performance.now();
   let previous=null, ticks=0, done=false, first=true, initial;
-  let resets=0;
+  let resets=0,resetMs=0;
   const panel=document.createElement('aside');
   panel.style.cssText='position:fixed;z-index:80;bottom:6px;left:50%;transform:translateX(-50%);background:#071c21ed;color:white;padding:6px 10px;border-radius:8px;font:12px monospace;white-space:nowrap';
   const labelNode=document.createElement('span');
@@ -97,7 +97,7 @@ export function diagnostics(app,options,seed){
   panel.hidden=true;
   return {
     pause(){previous=null;submitted=0;},
-    reset(){resets++;},
+    reset(ms){resets++;resetMs=ms;},
     step(scene,gun,input){
       if(done||label!=='manual'&&ticks>=limit){
         if(label==='walk') input.x=input.z=0;
@@ -124,10 +124,11 @@ export function diagnostics(app,options,seed){
         profile:settings.profile,low:settings.low,scenario:settings.scenario,
         draws:app.stats.drawCalls.total??null,triangles,renderCpuMs:frame.renderTime??null,
         awake,sleeping,particles:effects.activeParticles?.()??null,
-        resets,colliders:scene.world.colliders.len(),shots:scene.stats.shots,secondary:scene.stats.secondary,
+        resets,resetMs,repaired:scene.stats.repaired??0,colliders:scene.world.colliders.len(),shots:scene.stats.shots,secondary:scene.stats.secondary,
         debris:scene.stats.debris,broken:scene.stats.destroyed,groups:scene.stats.groups??0,
         heapBytes:performance.memory?.usedJSHeapSize??null};
       rows.push(row);
+      resetMs=0;
       if(rows.length>12000||label!=='manual'&&ticks>=limit)done=true;
       if(done||rows.length%10===1){
         const s=summary(rows.slice(-60));

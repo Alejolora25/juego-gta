@@ -1,0 +1,46 @@
+import {test,expect} from '@playwright/test';
+import {site} from './site.js';
+
+test('a connected remnant releases, settles and can be rebuilt twice',async({page},info)=>{
+  test.setTimeout(115000);
+  const errors=[];
+  page.on('pageerror',e=>errors.push(e.message));
+  await page.addInitScript(()=>{
+    window.samples=[];
+    const start=AudioBufferSourceNode.prototype.start;
+    AudioBufferSourceNode.prototype.start=function(...args){
+      if(this.buffer){
+        const pcm=this.buffer.getChannelData(0);
+        window.samples.push({loop:this.loop,signal:pcm.some(x=>Math.abs(x)>.001)});
+      }
+      return start.apply(this,args);
+    };
+  });
+  await page.setViewportSize({width:640,height:360});
+  await page.goto(site+'?qa&profile=low&seed=25');
+  await page.click('#start');
+  await page.waitForFunction(()=>window.inspectRange().position[1]<2);
+  for(let i=0;i<2;i++){
+    const initial=await page.evaluate(()=>{
+      for(const [x,z] of [[0,.14],[0,-9],[-4,-8],[4,-8],[-4,-2]])window.qaHit(x,.45,z);
+      return window.inspectRange();
+    });
+    expect(initial.unstable).toBeGreaterThan(0);
+    expect(initial.groupsCreated).toBe(0);
+    await page.waitForFunction(()=>window.inspectRange().secondary>0,null,{timeout:25000});
+    const after=await page.evaluate(()=>window.inspectRange());
+    expect(after.cascades).toBe(1);
+    expect(after.piles).toBeGreaterThan(0);
+    await page.screenshot({path:info.outputPath('landed-'+i+'.jpg')});
+    await page.keyboard.press('r');
+    await page.waitForFunction(()=>window.inspectRange().destroyed===0);
+    const fresh=await page.evaluate(()=>window.inspectRange());
+    expect(fresh).toMatchObject({colliders:790,piles:0,groups:0,debris:0,unstable:0});
+    expect(fresh.repaired).toBeGreaterThan(74);
+    console.log('RESTORE',i,await page.evaluate(()=>window.rangeReport().rows.filter(r=>r.resetMs>0).map(r=>r.resetMs)));
+  }
+  const samples=await page.evaluate(()=>window.samples);
+  expect(samples.filter(s=>s.loop&&s.signal)).toHaveLength(2);
+  expect(samples.some(s=>!s.loop&&s.signal)).toBeTruthy();
+  expect(errors).toEqual([]);
+});

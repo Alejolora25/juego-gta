@@ -15,15 +15,17 @@ export function createWorld(app,camera,physics,settings,effects,random=Math.rand
   parts.push({kind:'decor',x:0,y:-.12,z:0,w:400,h:.22,d:400,color:'#657477'});
   buildCity(part=>parts.push(part),settings.scenario);
   const groups=structureIndex(parts),near=spatialIndex(parts);
-  const integrity=integrityClock(groups);
+  let integrity=integrityClock(groups);
   stats.unstable=stats.cascades=stats.score=0;
+  const pristine={...stats};
   const fixed=new Map();
-  for(const p of parts){
-    if(p.kind==='decor') continue;
+  const scenario=settings.scenario;
+  function attach(p){
     p.collider=world.createCollider(R.ColliderDesc.cuboid(p.w/2,p.h/2,p.d/2)
       .setTranslation(p.x,p.y,p.z).setFriction(.73));
     fixed.set(p.collider.handle,p);
   }
+  for(const p of parts)if(p.kind!=='decor')attach(p);
   const geometry=createGeometry(app,parts);
   physics.step(tuning.step);
   let shake=0,lastSound=0;
@@ -35,7 +37,7 @@ export function createWorld(app,camera,physics,settings,effects,random=Math.rand
     const size=large?1:.15+random()*.28;
     const [w,h,d]=[part.w,part.h,part.d].map(v=>Math.min(v,Math.max(.09,size*v)));
     const point=[part.x,part.y,part.z].map((c,i)=>c+([part.w-w,part.h-h,part.d-d][i])*(random()-.5));
-    const node=large?geometry.batch([part],part):objects.spawn('box',part.color,...point,w,h,d);
+    const node=large?geometry.batch([part],part):objects.spawn(part.kind==='glass'?'cone':'box',part.kind==='glass'?'#7db8bd':part.color,...point,w,h,d);
     if(large)node.setPosition(...point);
     const body=world.createRigidBody(R.RigidBodyDesc.dynamic().setTranslation(...point)
       .setLinearDamping(.26).setAngularDamping(.6));
@@ -53,13 +55,25 @@ export function createWorld(app,camera,physics,settings,effects,random=Math.rand
   const limit=()=>settings.debrisLimit??(settings.low?tuning.mobileDebris:tuning.debris);
   // Leave a cheap, non-blocking pile after a collapse even when Rapier debris expires.
   const piles=[];
-  function rubble(point){
-    const chips=Array.from({length:18},(_,i)=>{
-      const angle=i*2.4,r=Math.sqrt(i)*.53;
-      const h=.06+.18*(1-i/18);
-      return {x:point.x+Math.cos(angle)*r,y:.04+h/2,z:point.z+Math.sin(angle)*r,
-        w:.35+.15*(i%3),h,d:.45+.12*(i%4),color:['#70685b','#878375','#b5aa94'][i%3]};
-    });
+  function settle(parts,center,node){
+    // Decouple the long-lived silhouette from the active Rapier budget.
+    // Map the fallen pieces into the footprint of the landed group.
+    const chips=[],rot=node.getRotation(),at=node.getPosition();
+    const point=new pc.Vec3();
+    const n=Math.min(parts.length*3,settings.low?88:160);
+    for(let i=0;i<n;i++){
+      const p=parts[i%parts.length];
+      point.set(p.x,p.y,p.z).sub(center);
+      rot.transformVector(point,point).add(at);
+      const glass=p.kind==='glass';
+      const size=glass?.38:Math.min(2.1,Math.max(p.w,p.d)*.7);
+      const x=point.x+random()*1.7-.85,z=point.z+random()*1.7-.85;
+      const h=(.16+random()*.61)*(glass?.4:1);
+      const w=size*(.45+random()*.65),d=size*(.32+random()*.65);
+      chips.push({kind:'rubble',x,z,y:.06,w,h,d,turn:random()*6.28,
+        color:glass?'#759da5':['#655f55','#c5ad8b',p.color,'#8d867a'][i%4]});
+      if(i%10===0)effects.explode(new pc.Vec3(x,.18,z),4,'settle');
+    }
     piles.push(geometry.batch(chips));
     if(piles.length>12)piles.shift().destroy();
     stats.piles=piles.length;
@@ -68,7 +82,7 @@ export function createWorld(app,camera,physics,settings,effects,random=Math.rand
     if(debris.length>=limit()) remove(debris.shift());
     fragment(p,point,false);
   }
-  const falling=sections({world,R,geometry,effects,stats,settings,random,scatter});
+  const falling=sections({world,R,geometry,effects,stats,settings,random:()=>random(),scatter,settle});
   function blast(origin,radius=tuning.radius,tiles=null){
     const {broken,collapses}=damage(tiles??near(origin,radius),groups,origin,radius);
     const removed=broken.concat(collapses.flatMap(c=>c.pieces));
@@ -121,7 +135,6 @@ export function createWorld(app,camera,physics,settings,effects,random=Math.rand
       blast(new pc.Vec3(p.x,p.y,p.z),Infinity,tiles);
     });
     falling.update(dt,(handle,point)=>{
-      if(point.y<1.2)rubble(point);
       const p=fixed.get(handle);
       if(p&&p.kind!=='solid'){
         stats.chains++;
@@ -152,7 +165,33 @@ export function createWorld(app,camera,physics,settings,effects,random=Math.rand
     shake=Math.max(0,shake-dt);
   }
   function wrecks(){return debris.filter(piece=>piece.large).map(piece=>piece.node.getPosition().toArray());}
-  return {wrecks,player,stats,sync,blast,objects,world,R,afterStep,positions:falling.positions,destroy(){
+  // Retain the broad phase, materials, and untouched cells on a same-map reset.
+  function restore(nextRandom){
+    falling.clear();
+    while(debris.length)remove(debris.pop());
+    for(const nodes of [piles,marks])while(nodes.length)nodes.pop().destroy();
+    let repaired=0;
+    for(const p of parts){
+      if(!p.dead)continue;
+      p.dead=false;
+      p.state='fixed';
+      attach(p);
+      geometry.dirty.add(p.cell);
+      repaired++;
+    }
+    for(const group of groups.values()){
+      group.integrity='intact';
+      group.band=null;
+    }
+    integrity=integrityClock(groups);
+    geometry.flush();
+    shake=lastSound=0;
+    random=nextRandom;
+    Object.assign(stats,pristine,{piles:0,meshMs:0,repaired});
+    player.reset();
+    physics.step(tuning.step);
+  }
+  return {scenario,restore,wrecks,player,stats,sync,blast,objects,world,R,afterStep,positions:falling.positions,destroy(){
     falling.destroy();
     for(const p of debris) p.node.destroy();
     for(const node of piles)node.destroy();
