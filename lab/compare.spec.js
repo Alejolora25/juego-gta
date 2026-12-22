@@ -1,0 +1,74 @@
+import {test,expect} from '@playwright/test';
+import {writeFile} from 'node:fs/promises';
+
+const lab='http://127.0.0.1:4174/';
+const save=(info,name,data)=>writeFile(info.outputPath(name+'.json'),JSON.stringify(data,null,2));
+for(const engine of ['playcanvas','three','babylon']){
+  test(engine+' + Rapier on identical input',async({page},info)=>{
+    const errors=[];
+    page.on('pageerror',e=>errors.push(e.message));
+    page.on('requestfailed',r=>errors.push([r.url(),r.failure()?.errorText]));
+    page.on('response',r=>{if(r.status()>=400)errors.push([r.url(),r.status()]);});
+    await page.goto(lab+'?engine='+engine+'&hold');
+    const wait=async key=>{
+      await page.waitForFunction(key=>window[key]||window.labError,key,{timeout:55000});
+      expect(await page.evaluate(()=>window.labError),JSON.stringify(errors)).toBeFalsy();
+    };
+    await wait('labReady');
+    await page.screenshot({path:info.outputPath(engine+'-before.png')});
+    await page.evaluate(()=>window.releaseScene());
+    await wait('labResult');
+    const result=await page.evaluate(()=>window.labResult);
+    await save(info,engine,result);
+    const {intervals,modules,...summary}=result;
+    console.log('LAB_ENGINE',JSON.stringify({...summary,encodedBytes:modules.every(m=>m.encodedBytes)?modules.reduce((n,m)=>n+m.encodedBytes,0):null}));
+    await page.screenshot({path:info.outputPath(engine+'-after.png')});
+    expect(result).toMatchObject({engine,width:640,height:360});
+    expect(intervals).toHaveLength(72);
+    expect(result.fps).toBeGreaterThan(0);
+    expect(result.displaced).toBeGreaterThan(8);
+    expect(errors).toEqual([]);
+  });
+}
+
+const urls=['https://alejolora25.github.io/juego-gta/',process.env.HOST_REPORT_URL].filter(Boolean);
+for(const [index,base] of urls.entries()){
+  test('hosting '+index+' cold and warm',async({page},info)=>{
+    test.setTimeout(180000);
+    const url=new URL(base);
+    url.search='?bench=shot&map=port&profile=low&seed=25&ticks=90';
+    const samples=[];
+    for(const cache of ['cold','warm']){
+      const response=await page.goto(url.href);
+      expect(response.ok()).toBe(true);
+      const headers=await response.allHeaders();
+      await expect(page.locator('#start')).toBeVisible({timeout:25000});
+      const menu=await page.evaluate(()=>performance.now());
+      await page.click('#start');
+      await page.waitForFunction(()=>window.rangeReport?.().rows.length>=1);
+      const playable=await page.evaluate(()=>performance.now());
+      await page.waitForFunction(()=>window.rangeReport().done,null,{timeout:50000});
+      const stats=await page.evaluate(()=>{
+        const nav=performance.getEntriesByType('navigation')[0];
+        const report=window.rangeReport();
+        const row=report.rows.at(-1);
+        return {title:document.title,isolated:crossOriginIsolated,sab:typeof SharedArrayBuffer==='function',
+          wasm:typeof WebAssembly==='object',worker:typeof Worker==='function',
+          offscreen:typeof OffscreenCanvas==='function',webgpuAPI:!!navigator.gpu,
+          ttfb:nav.responseStart-nav.requestStart,download:nav.responseEnd-nav.responseStart,
+          transfer:nav.transferSize,encodedBytes:nav.encodedBodySize,decodedBytes:nav.decodedBodySize,
+          assets:performance.getEntriesByType('resource').map(r=>({file:new URL(r.name).pathname,
+            duration:r.duration,transfer:r.transferSize,encoded:r.encodedBodySize})),
+          seed:report.seed,adapter:report.adapter,summary:report.summary,menuMs:report.menuMs,
+          width:row.width,height:row.height,shots:row.shots,broken:row.broken};
+      });
+      const selected=Object.fromEntries(Object.entries(headers).filter(([k])=>/^(cross-origin-.*|cache-control|content-security-policy|content-encoding|access-control-allow-origin|age|vary|etag)$/.test(k)));
+      const {assets,...summary}=stats;
+      console.log('LAB_HOST',JSON.stringify({index,cache,menu,playable,headers:selected,...summary}));
+      samples.push({cache,menu,playable,headers:selected,...stats});
+      await save(info,'hosting-'+index,samples);
+      expect(stats.shots).toBe(1);
+      expect(stats.broken).toBeGreaterThan(0);
+    }
+  });
+}
