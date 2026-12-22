@@ -16,3 +16,7 @@ En Ajustes y controles, Palanca a la derecha intercambia las zonas de movimiento
 Hay un cupé, un sedán, una camioneta abierta y dos camiones de reparto. La cabina y el compartimento de carga cuentan como parte del vehículo al apuntar. El volumen es una aproximación convexa que puede cubrir parcialmente el espacio vacío sobre la caja abierta. La separación de ruedas y la versión dañada comparten el presupuesto de fragmentos.
 
 Los chasis dañados permanecen en el mundo hasta reiniciar. Pueden volver a desplazarse por otro impacto. Las ruedas sueltas y los fragmentos pequeños caducan. Durante los primeros nueve segundos simulados puede salir humo con destellos si hay suficiente presupuesto de partículas. Los chasis dormidos dejan de exigir nuevas sombras mientras la cámara y la escena estén quietas.
+
+## Reto de cinco pulsos
+
+El intento se cuenta desde el inicio del mapa. Activa el reto para ver el progreso. Alcanzar 1.500 puntos cierra el intento con victoria y fija la puntuación de ese instante. Si disparas el quinto pulso sin alcanzar el objetivo, el juego espera a que terminen los proyectiles, avisos de inestabilidad y grupos físicos que aún podrían sumar puntos. El sexto disparo cierra cualquier intento pendiente antes de sumar nuevos daños. Puedes seguir jugando libremente. En pausa se muestra la mejor puntuación final registrada en ese mapa durante la sesión. Reiniciar conserva el récord. Recargar la página lo borra.

@@ -45,6 +45,10 @@ Capturas reales de la revisión 298cc30 en Chromium con SwiftShader. Las vistas 
 | **Restos sobre un piso que resistió** | **Palanca a la derecha** |
 | ![Escombros de la planta superior](docs/compare/upper.jpg) | ![Controles invertidos](docs/compare/southpaw.jpg) |
 
+![Chasis después del impacto, con rueda separada y humo en el Puerto](docs/compare/wreck.jpg)
+
+El vehículo dañado corresponde a 2d04b5c. La captura se tomó durante un impacto de diagnóstico. En el reto, consulta tu mejor intento del mapa en la pausa. Si el último pulso sigue viajando, espera a que se resuelva antes de volver a disparar.
+
 Elige **Diagnóstico → Partida continua** para medir una misma partida con ciclos de brecha, derrumbe y reinicio. Consulta [cómo medir en el Xiaomi](BENCHMARKS.md).
 
 ## Recuperación
