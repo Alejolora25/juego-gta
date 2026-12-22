@@ -1,0 +1,75 @@
+import {chromium} from '@playwright/test';
+import {mkdir,writeFile} from 'node:fs/promises';
+import assert from 'node:assert/strict';
+
+const browser=await chromium.launch({args:['--enable-unsafe-swiftshader']});
+const version=process.argv[2];
+const url=version==='v2'?'http://127.0.0.1:4175/':'http://127.0.0.1:4173/juego-gta/';
+const captures='captures/'+version;
+await mkdir(captures,{recursive:true});
+const errors=[];
+async function scene(map,touch=false){
+  const page=await browser.newPage({viewport:{width:800,height:420},isMobile:touch,hasTouch:touch});
+  page.on('pageerror',e=>{console.log(e.message);errors.push(e.message);});
+  await page.goto(url+'?qa&seed=25&profile=low&map='+map);
+  await page.waitForFunction(()=>['menu','error'].includes(document.body.dataset.state));
+  assert.equal(await page.getAttribute('body','data-state'),'menu');
+  return page;
+}
+async function save(name,bytes){
+  assert.ok(bytes.length>3000);
+  await writeFile(captures+'/'+name+'.jpg',bytes);
+  // Small contact prints for review in environments with read-only access to logs.
+  if(process.env.CI){
+    const data=bytes.toString('base64');
+    for(let i=0;i<data.length;i+=6000) console.log('CAP_'+name+' '+data.slice(i,i+6000));
+  }
+}
+async function snap(page,name){
+  await save(name,await page.screenshot({type:'jpeg',quality:78}));
+}
+try{
+  const page=await scene('port');
+  await snap(page,'menu');
+  await page.click('#start');
+  await page.waitForFunction(()=>window.inspectRange().position[1]<2);
+  await snap(page,'dock');
+  await page.evaluate(async()=>{
+    const pc=await import('playcanvas');
+    const app=pc.Application.getApplication();
+    const cam=app.root.findByName('View');
+    const mount=cam.findByName('Impulse projector');
+    window.takeView=async(pos,target)=>{
+      const frame=await new Promise(resolve=>{
+        app.once('prerender',()=>{
+          cam.setPosition(...pos);
+          cam.lookAt(...target);
+          mount.enabled=false;
+        });
+        app.once('postrender',()=>resolve(app.graphicsDevice.canvas.toDataURL('image/jpeg',.84)));
+      });
+      mount.enabled=true;
+      return frame.split(',')[1];
+    };
+  });
+  const view=async(name,pos,target)=>{
+    const encoded=await page.evaluate(([a,b])=>window.takeView(a,b),[pos,target]);
+    await save(name,Buffer.from(encoded,'base64'));
+  };
+  await view('vehicle',[11,2.3,17],[7,.8,13]);
+  await view('facade',[10,5,11],[0,4,-2]);
+  await page.evaluate(()=>window.qaHit(0,1.4,0));
+  await view('flash',[3,2,9],[0,2,0]);
+  await view('smoke',[3,2,9],[0,2,0]);
+  await page.evaluate(()=>{for(const [x,z] of [[0,-9],[-4,-8],[4,-8],[-4,-2],[4,-2],[-7,-7],[7,-7],[-7,-2],[7,-2]])window.qaHit(x,.45,z);});
+  for(let i=0;i<4;i++)await view('drop'+i,[12,6,17],[0,3,-3]);
+  await page.waitForFunction(()=>window.inspectRange().secondary>0);
+  await view('rubble',[12,6,17],[0,3,-3]);
+  await page.close();
+  const mobile=await scene('yard',true);
+  await mobile.tap('#start');
+  await mobile.waitForFunction(()=>window.inspectRange().position[1]<2);
+  await snap(mobile,'mobile');
+  await mobile.close();
+  assert.deepEqual(errors,[]);
+}finally{await browser.close();}
