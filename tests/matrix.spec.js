@@ -30,3 +30,42 @@ test('mobile matrix completes two runs and exports verified data',async({browser
     expect(errors).toEqual([]);
   }finally{await page.close();}
 });
+
+test('one mobile session repairs two breaches and a collapse without reloading',async({browser})=>{
+  test.setTimeout(210000);
+  const page=await browser.newPage({viewport:{width:460,height:270},hasTouch:true,isMobile:true});
+  const errors=[];
+  page.on('pageerror',e=>errors.push(e.message));
+  try{
+    await page.goto(site+'bench.html');
+    await page.selectOption('#mode','endurance');
+    await expect(page.locator('#cases')).toBeHidden();
+    const extra=page.locator('#profiles input[value="medium"]');
+    await extra.check();
+    await page.tap('#go');
+    await expect(page.locator('#message')).toContainText('un solo perfil');
+    await extra.uncheck();
+    let sessions=0;
+    page.on('frameattached',()=>sessions++);
+    await page.tap('#go');
+    await expect(page.locator('#message')).toContainText('Partida completa',{timeout:190000});
+    expect(sessions).toBe(1);
+    await expect(page.locator('iframe')).toHaveCount(0);
+    const event=page.waitForEvent('download');
+    await page.tap('#json');
+    const reports=JSON.parse(await readFile(await (await event).path(),'utf8'));
+    console.log('SUSTAINED',JSON.stringify(reports.map(({valid,summary:s,initial:i})=>
+      [valid,s.cycle,s.pattern,s.maxRepaired,s.secondary,i.batches,s.endBatches,s.endColliders])));
+    expect(reports.map(r=>r.summary.pattern)).toEqual(['breach','breach','collapse']);
+    for(const [i,r] of reports.entries()){
+      expect(r.valid&&r.done&&r.synthetic).toBeTruthy();
+      expect(r.rows).toBeUndefined();
+      expect(r.summary.cycle).toBe(i+1);
+      expect(r.summary.resets).toBe(1);
+      expect(r.summary.endColliders).toBe(790);
+      expect(r.summary.endBatches).toBe(r.initial.batches);
+      expect(r.summary.totalElapsedMs).toBeGreaterThan(reports[i-1]?.summary.totalElapsedMs??0);
+    }
+    expect(errors).toEqual([]);
+  }finally{await page.close();}
+});

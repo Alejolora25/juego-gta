@@ -215,7 +215,7 @@ export function createWorld(app,camera,physics,settings,effects,random=Math.rand
     player.reset();
     physics.step(tuning.step);
   }
-  return {budget:limit,activeDebris:()=>debris.length,wheels:()=>debris.filter(p=>p.kind==='tyre').length,scenario,restore,wrecks,player,stats,sync,blast,objects,world,R,afterStep,positions:falling.positions,destroy(){
+  return {batchCount:geometry.batchCount,budget:limit,activeDebris:()=>debris.length,wheels:()=>debris.filter(p=>p.kind==='tyre').length,scenario,restore,wrecks,player,stats,sync,blast,objects,world,R,afterStep,positions:falling.positions,destroy(){
     falling.destroy();
     for(const p of debris) p.node.destroy();
     rubble.clear();

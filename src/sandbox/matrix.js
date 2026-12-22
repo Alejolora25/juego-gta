@@ -46,17 +46,35 @@ $('json').onclick=()=>save('json');
 $('csv').onclick=()=>save('csv');
 $('stop').onclick=()=>finish('Serie detenida. Puedes guardar las pruebas completadas.');
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&active)$('stop').click();});
-$('duration').onchange=()=>{$('repeat').disabled=+$('duration').value>0;};
+function modeChanged(){
+  const continuous=$('mode').value==='endurance';
+  $('repeat').disabled=continuous||+$('duration').value>0;
+  for(const id of ['cases','seriesHelp','extra'])$(id).hidden=continuous;
+  $('enduranceHelp').hidden=!continuous;
+}
+$('duration').onchange=$('mode').onchange=modeChanged;
+modeChanged();
+function append(report,elapsedMs){
+  const {initial,summary,valid}=report;
+  results.push(structuredClone({...report,elapsedMs}));
+  const tr=document.querySelector('tbody').insertRow();
+  const {fps,p95,p99,cycle,pattern}=summary;
+  const label=cycle?cycle+' · '+(pattern==='breach'?'Brecha':'Derrumbe'):names[cases.indexOf(report.case)]??'Reparación';
+  for(const value of [initial.profile,label,fps.toFixed(1),p95.toFixed(1),p99.toFixed(1),valid?'OK':'Revisar'])
+    tr.insertCell().textContent=value;
+}
 $('form').onsubmit=e=>{
   e.preventDefault();
-  const queue=selected('cases');
-  if($('repair').checked)queue.push('repair');
+  const continuous=$('mode').value==='endurance';
+  if(continuous&&selected('profiles').length!==1)return finish('Elige un solo perfil para la partida continua.');
+  const queue=continuous?['endurance']:selected('cases');
+  if(!continuous&&$('repair').checked)queue.push('repair');
   const plan=selected('profiles').flatMap(profile=>queue.map(bench=>({profile,bench})));
   if(!plan.length)return finish('Elige al menos un perfil y un ensayo.');
   const minutes=+$('duration').value;
   const scenario=$('map').value;
   const start=performance.now(),end=start+minutes*60000;
-  const total=plan.length*Number($('repeat').value);
+  const total=continuous?3:plan.length*Number($('repeat').value);
   results=[];
   active=true;
   $('go').disabled=true;
@@ -73,25 +91,32 @@ $('form').onsubmit=e=>{
     $('host').append(frame);
     $('progress').textContent=(i+1)+(minutes?'':'/'+total)+' · '+profile+' / '+bench;
     const opened=performance.now();
-    let started=false;
+    let started=false,watchdog=opened;
     interval=setInterval(()=>{
       if(!active)return;
       const win=frame.contentWindow;
-      if(performance.now()-opened>240000||win.document.body?.dataset.state==='error')
+      if(performance.now()-watchdog>240000||win.document.body?.dataset.state==='error')
         return finish('Fallo de carga o tiempo agotado en '+profile+' / '+bench);
       if(!started&&win.document.body?.dataset.state==='menu'){
         win.document.getElementById('start').click();
         started=true;
       }
+      if(continuous&&started){
+        for(const report of win.takeCycles?.()??[]){
+          watchdog=performance.now();
+          const elapsed=report.summary.totalElapsedMs;
+          append(report,elapsed);
+          $('progress').textContent=results.length+' ciclos · '+Math.floor(elapsed/1000)+' s · '+profile;
+          if(minutes?elapsed>=minutes*60000:results.length>=total)
+            return finish('Partida completa · '+results.length+' ciclos. Descarga los resultados antes de salir.');
+        }
+        return;
+      }
       if(!started||!win.benchmarkDone?.())return;
       const report=win.rangeReport();
       if(minutes)delete report.rows;
       // Copy into the parent realm so old frames and WebGL contexts can be collected.
-      results.push(structuredClone({...report,elapsedMs:performance.now()-start}));
-      const tr=document.querySelector('tbody').insertRow();
-      const {fps,p95,p99}=report.summary;
-      for(const value of [profile,bench,fps.toFixed(1),p95.toFixed(1),p99.toFixed(1),report.valid?'OK':'Revisar'])
-        tr.insertCell().textContent=value;
+      append(report,performance.now()-start);
       clearInterval(interval);
       win.releaseBenchmark?.();
       frame.remove();

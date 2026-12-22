@@ -323,6 +323,7 @@ export function createGeometry(app,parts) {
     p.cell.parts.push(p);
     dirty.add(p.cell);
   }
+  let liveBatches=0;
   function batch(pieces,origin){
       const b={positions:[],normals:[],colors:[],indices:[],uv:[]};
       for(const p of pieces) {
@@ -340,6 +341,8 @@ export function createGeometry(app,parts) {
       const node=new pc.Entity(origin?'Section':'Block');
       node.addComponent('render',{meshInstances:[new pc.MeshInstance(mesh,material,node)]});
       app.root.addChild(node);
+      liveBatches++;
+      node.once('destroy',()=>liveBatches--);
       return node;
   }
   // Retain at most one pristine batch per cell. Only damaged cells incur the
@@ -357,7 +360,7 @@ export function createGeometry(app,parts) {
     dirty.clear();
   }
   flush();
-  return {dirty,flush,batch,destroy(){
+  return {dirty,flush,batch,batchCount:()=>liveBatches,destroy(){
     for(const cell of cells.values()){
       if(cell.entity!==cell.original)cell.entity?.destroy();
       cell.original?.destroy();

@@ -21,6 +21,15 @@ export function summary(rows){
 
 // Fixed simulation ticks, not wall-clock delays. Direct impacts isolate structure from aiming.
 export function script(name,tick,scene,gun,input){
+  if(name==='endurance'){
+    // Two ordinary breaches followed by a connected remnant. Each cycle ends
+    // with a reset and a quiet interval to inspect the restored world.
+    const local=tick%360;
+    if(Math.floor(tick/360)%3===2){
+      if(local<150)script('collapse',local,scene,gun,input);
+    }else if(local===12)scene.blast({x:0,y:1.6,z:.14});
+    if(local===300)input.reset=true;
+  }
   if(name==='walk'){
     input.z=tick<120?1:tick<240?-1:0;
     input.x=tick>=240&&tick<360?1:0;
@@ -102,8 +111,13 @@ export function diagnostics(app,options,seed){
   const warmup=Math.min(600,Math.max(0,Math.floor(+options.get('warmup')||0)));
   let warming=warmup;
   const bench=options.get('bench');
-  const label=(cases.includes(bench)||bench==='repair')?bench:'manual';
-  const limit=Math.min(3600,Math.max(60,Number(options.get('ticks'))||600));
+  const continuous=bench==='endurance'&&options.has('matrix');
+  const label=(cases.includes(bench)||bench==='repair'||continuous)?bench:'manual';
+  const completed=[];
+  let baseline=null,cycle=0,elapsedMs=0;
+  // Cap the retained frame samples to one cycle even on high-refresh devices.
+  if(continuous)window.takeCycles=()=>completed.splice(0);
+  const limit=continuous?360:Math.min(3600,Math.max(60,Number(options.get('ticks'))||600));
   const rows=[];
   const menuMs=performance.now();
   let previous=null, ticks=0, done=false, first=true, initial;
@@ -116,7 +130,10 @@ export function diagnostics(app,options,seed){
     const peak=k=>rows.reduce((v,r)=>Math.max(v,r[k]??0),0);
     const moved=rows.some(r=>Math.abs(r.z-16)>.1||Math.abs(r.x)>.1);
     const gpu=rows.filter(r=>r.gpuMs!=null);
-    const valid={idle:!peak('broken')&&!peak('shots')&&!moved,walk:moved,
+    const last=rows.at(-1);
+    const valid={endurance:resets===1&&peak('repaired')>0&&last?.colliders===baseline&&last?.debris===0&&last?.groups===0&&last?.broken===0&&last?.batches===initial?.batches&&
+        (cycle%3!==2||peak('secondary')>0&&peak('collapses')>0),
+      idle:!peak('broken')&&!peak('shots')&&!moved,walk:moved,
       shot:peak('shots')===1&&peak('broken')>0,burst:peak('shots')>=2&&peak('broken')>0,
       partial:peak('broken')>0&&peak('collapses')===0,
       collapse:peak('secondary')>0&&peak('collapses')>0,
@@ -128,8 +145,11 @@ export function diagnostics(app,options,seed){
       peakBodies:peak('awake'),peakHeap:peak('heapBytes')||null,peakResetMs:peak('resetMs'),peakRestoreMeshMs:peak('reactivationMs'),maxRepaired:peak('repaired'),peakResetFrameMs:rows.reduce((v,r)=>r.resetEvent?Math.max(v,r.ms):v,0),resets,
       secondary:peak('secondary'),shots:peak('shots'),width:rows[0]?.width,height:rows[0]?.height,
       gpuSamples:gpu.length,gpuMeanMs:gpu.length?gpu.reduce((n,r)=>n+r.gpuMs,0)/gpu.length:null};
+    if(continuous)Object.assign(stats,{cycle:cycle+1,pattern:cycle%3===2?'collapse':'breach',
+      endHeap:last?.heapBytes??null,endColliders:last?.colliders,endBatches:last?.batches,
+      peakBatches:peak('batches'),totalElapsedMs:elapsedMs});
     return {version:3,case:label,seed,ticks,limit,warmup,done,menuMs,adapter,valid,
-      synthetic:['partial','collapse','debris','repair'].includes(label),isolated:window.crossOriginIsolated,
+      synthetic:continuous||['partial','collapse','debris','repair'].includes(label),isolated:window.crossOriginIsolated,
       browser:navigator.userAgent,dpr:devicePixelRatio,initial,summary:stats,rows};
   }
   function download(csv=false){
@@ -173,7 +193,7 @@ export function diagnostics(app,options,seed){
         if(label==='walk') input.x=input.z=0;
         return;
       }
-      if(label!=='manual')script(label,ticks,scene,gun,input);
+      if(label!=='manual')script(label,continuous?cycle*limit+ticks:ticks,scene,gun,input);
       ticks++;
     },
     frame(scene,effects,settings,simMs,physicsMs,playerMs){
@@ -182,7 +202,14 @@ export function diagnostics(app,options,seed){
       const triangles=gl?submitted:null;
       submitted=0;
       previous=now;
-      if(first){initial={...settings};first=false;}
+      if(first){
+        initial={...settings};
+        if(continuous){
+          baseline=scene.world.colliders.len();
+          initial.batches=scene.batchCount();
+        }
+        first=false;
+      }
       const gpu=gpuMs();
       if(warming||ticks===0||done||last===null||now<=last)return;
       let awake=0,sleeping=0;
@@ -202,14 +229,25 @@ export function diagnostics(app,options,seed){
         colliders:scene.world.colliders.len(),shots:scene.stats.shots,secondary:scene.stats.secondary,
         debris:scene.stats.debris,broken:scene.stats.destroyed,groups:scene.stats.groups??0,
         heapBytes:performance.memory?.usedJSHeapSize??null};
+      if(continuous)row.batches=scene.batchCount();
       rows.push(row);
       resetEvent=false;
       resetMs=0;
+      if(continuous&&ticks>=limit){
+        elapsedMs+=rows.reduce((n,r)=>n+r.ms,0);
+        const result=report();
+        delete result.rows;
+        completed.push({...result,done:true});
+        if(completed.length>8)completed.shift();
+        ticks=resets=rows.length=0;
+        cycle++;
+        return;
+      }
       if(rows.length>=12000||label!=='manual'&&ticks>=limit){
         done=true;
         clearQueries();
       }
-      if(done||rows.length%10===1){
+      if(!options.has('matrix')&&(done||rows.length%10===1)){
         const s=summary(rows.slice(-60));
         labelNode.textContent=label+' '+device.width+'×'+device.height+' · '+s.fps.toFixed(1)+' FPS · p95 '+Math.round(s.p95)+' ms'+(done?' · FIN':'');
       }

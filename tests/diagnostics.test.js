@@ -49,3 +49,15 @@ test('the extra saturation pass stops as soon as the active budget is met',()=>{
   script('debris',222,scene);
   assert.equal(active,38);
 });
+
+
+test('endurance alternates two breaches and a collapse with recovery intervals',()=>{
+  const hits=[0,0,0],resets=[];
+  for(let t=0;t<1080;t++){
+    const input={};
+    script('endurance',t,{blast:()=>hits[Math.floor(t/360)]++},null,input);
+    if(input.reset)resets.push(t);
+  }
+  assert.deepEqual(hits,[1,1,5]);
+  assert.deepEqual(resets,[300,660,1020]);
+});
