@@ -1,0 +1,141 @@
+import * as pc from 'playcanvas';
+
+// Original dock surfaces, generated once per WebGL device. Packed in one sampler
+// so glass, road paint and masonry can coexist in a single destructible batch.
+const atlases=new WeakMap();
+export function dockAtlas(device){
+  if(atlases.has(device))return atlases.get(device);
+  const canvas=document.createElement('canvas');
+  canvas.width=canvas.height=1024;
+  const c=canvas.getContext('2d');
+  let seed=25;
+  const roll=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
+  const rect=(x,y,w,h,color)=>{c.fillStyle=color;c.fillRect(x,y,w,h);};
+  function tile(i,base,paint){
+    c.save();
+    c.translate(i%4*256,Math.floor(i/4)*256);
+    c.beginPath();c.rect(0,0,256,256);c.clip();
+    rect(0,0,256,256,base);
+    paint();
+    c.restore();
+  }
+  function gradient(top,bottom){
+    const g=c.createLinearGradient(0,0,0,256);
+    g.addColorStop(0,top);g.addColorStop(1,bottom);
+    rect(0,0,256,256,g);
+  }
+  function streaks(n,length){
+    for(let i=0;i<n;i++)rect(roll()*256,0,1+roll()*4,roll()*length,'#2c1d1511');
+  }
+  rect(0,0,1024,1024,'white');
+  tile(1,'#edeae6',()=>{
+    gradient('#a69b8e','#f9f8ee');streaks(70,54);
+    for(const x of [15,241])for(const y of [20,236]){
+      rect(x,y,3,4,'#fff');rect(x,y,3,3,'#948c83');
+    }
+    rect(3,0,2,256,'#807569');
+    rect(5,0,1,256,'#fff');
+    rect(0,250,256,2,'#948576');
+  });
+  tile(2,'#438699',()=>{
+    gradient('#bde8ed','#417390');
+    for(let i=0;i<13;i++){
+      const y=115-roll()*54;
+      rect(i*22,y,22,177,'#173c53b0');
+      rect(i*22+3,y-4,9,5,'#26475a80');
+      if(i%3===1)rect(i*22+6,y+15,5,6,'#ffe4ab');
+    }
+    rect(0,144,256,110,'#031e32bb');
+    c.save();c.transform(1,0,-.36,1,0,0);
+    for(const x of [72,80,211])rect(x,0,x===80?26:4,256,'#c8f5ff32');
+    c.restore();
+    for(const y of [12,74,238]){
+      rect(0,y,256,6,'#0e2028');
+      rect(0,y,256,1,'#ffffffac');
+    }
+    for(const x of [5,244])rect(x,0,7,256,'#142632');
+  });
+  tile(3,'#877164',()=>{
+    for(let y=0;y<256;y+=16)for(let x=y%32?-24:0;x<256;x+=48){
+      c.globalAlpha=.62+.38*roll();
+      rect(x,y,46,14,'#ffdfba');rect(x,y,46,1,'white');
+    }
+  });
+  tile(4,'#afb4bc',()=>{
+    for(const x of [38,68,185,215]){
+      for(let i=0;i<16;i++)rect(x+roll()*14,0,3,256,'#07080b0a');
+    }
+    for(let i=0;i<10;i++){
+      let x=256*roll(),y=220*roll();
+      for(let j=0;j<18;j++)rect(x+=roll()*4-1,y+=roll()*4,2,2,'#23242644');
+    }
+  });
+  tile(5,'#999999',()=>{
+    for(let x=0;x<256;x+=64)for(let y=0;y<256;y+=64){
+      c.globalAlpha=.7+roll()*.3;rect(x,y,62,62,'#f1f0eb');
+      rect(x,y,62,1,'white');rect(x,y,1,62,'white');
+    }
+  });
+  tile(6,'#637079',()=>{
+    for(let y=0;y<256;y+=10){
+      rect(0,y,256,8,'#bbc4c5');rect(0,y,256,2,'#fff');
+    }
+    streaks(34,46);
+  });
+  tile(7,'#dfdbc9',()=>{
+    streaks(110,65);
+    for(let x=5;x<256;x+=23)rect(x,0,2,256,'#574d4422');
+    rect(23,55,211,85,'#042c38');
+    c.font='900 italic 43px sans-serif';c.fillStyle='#ffedcb';c.fillText('LORA',30,112);
+    c.fillStyle='#ff9b31';c.fillText('25',167,112);
+    for(let x=23;x<232;x+=12)rect(x,145,7,8,'#e65219');
+  });
+  tile(8,'white',()=>{
+    gradient('#fff','#9aabba');
+    rect(0,20,256,12,'#ffffffb0');rect(0,210,256,4,'#20263438');
+  });
+  tile(9,'#714629',()=>{
+    for(let y=0;y<256;y+=42)rect(0,y,256,39,'#faf0d9');
+    for(let i=0;i<240;i++)rect(roll()*255,roll()*256,roll()*96,1,'#87452645');
+  });
+  tile(10,'#ced6db',()=>{
+    for(let y=8;y<256;y+=25)for(let x=12;x<251;x+=48){
+      rect(x,y,40,14,roll()<.08?'#ffed9a':'#6d8797');
+      rect(x,y,40,4,'#455666');
+    }
+  });
+  tile(11,'white',()=>{
+    for(let x=0;x<256;x+=18){
+      rect(x,0,6,256,'#aeabb5');rect(x,0,2,256,'#716960');
+    }
+    streaks(42,104);
+  });
+  tile(12,'#6daabb',()=>{
+    for(let i=0;i<600;i++)rect(roll()*256,roll()*256,roll()*20,2,roll()<.6?'#113f6370':'#bfeaffba');
+  });
+  tile(13,'#ffc33a',()=>{
+    c.transform(1,0,-.6,1,0,0);
+    for(let x=0;x<440;x+=56)rect(x,0,28,256,'#161f24');
+  });
+  tile(14,'#67615e',()=>{
+    for(let i=0;i<700;i++)rect(roll()*256,roll()*256,roll()*32,roll()*10,roll()<.6?'#28232166':'#04151a66');
+  });
+  tile(15,'#dad4c3',()=>{
+    for(let x=10;x<256;x+=29){
+      rect(x,0,4,256,'#8d8780');rect(x,0,2,256,'#fff');
+    }
+  });
+  const pixels=c.getImageData(0,0,1024,1024);
+  for(let y=0;y<1024;y++)for(let x=0;x<1024;x++){
+    const tileId=(x>>8)+(y>>8)*4;
+    if(!tileId||tileId===2||tileId===8)continue;
+    const noise=(roll()-.5)*(tileId===4?80:26);
+    for(let k=0;k<3;k++)pixels.data[(y*1024+x)*4+k]+=noise;
+  }
+  c.putImageData(pixels,0,0);
+  const tex=new pc.Texture(device,{name:'Dock surfaces',width:1024,height:1024,
+    format:pc.PIXELFORMAT_SRGBA8,mipmaps:true,anisotropy:2,flipY:false});
+  tex.setSource(canvas);
+  atlases.set(device,tex);
+  return tex;
+}

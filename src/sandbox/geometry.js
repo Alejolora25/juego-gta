@@ -1,41 +1,63 @@
 import * as pc from 'playcanvas';
+import {dockAtlas} from './detail.js';
 
 const cubeFaces=[
   [0,1,2,1],[0,2,1,-1],[1,2,0,1],[1,0,2,-1],[2,0,1,1],[2,1,0,-1]
 ];
 const corners=[[-1,-1],[1,-1],[1,1],[-1,1]];
+const ink='#030b12',rubber='#010305',nickel='#8d9ca0',white='#fff7d4';
+const gloss=[48,22,206,15,14,10,82,62,208,24,46,60,143,55,18,30];
+
+function vertex(b,p,normal,hex,light,tile,u,v){
+  b.positions.push(...p);
+  b.normals.push(...normal);
+  b.colors.push((hex>>16)*light,((hex>>8)&255)*light,(hex&255)*light,gloss[tile]);
+  b.uv.push((tile%4+.025+.95*u)/4,((tile>>2)+.025+.95*v)/4);
+}
 
 // One vertex-coloured mesh per spatial cell. Details share their parent's lifetime.
-function appendBox(buffer,x,y,z,w,h,d,color) {
-  const center=[x,y,z],half=[w/2,h/2,d/2];
-  const hex=parseInt(color.slice(1),16);
-  for(const [axis,u,v,sign] of cubeFaces) {
+function appendBox(b,x,y,z,w,h,d,color,tile=0,topOnly=false){
+  const center=[x,y,z],half=[w/2,h/2,d/2],hex=parseInt(color.slice(1),16);
+  for(const [axis,u,v,sign] of cubeFaces){
+    if(topOnly&&(axis!==1||sign<0))continue;
     const normal=[0,0,0];
     normal[axis]=sign;
-    const base=buffer.positions.length/3;
-    for(const [a,b] of corners) {
+    const base=b.positions.length/3;
+    for(const [a,s] of corners){
       const p=center.slice();
       p[axis]+=half[axis]*sign;
       p[u]+=half[u]*a;
-      p[v]+=half[v]*b;
-      buffer.positions.push(...p);
-      buffer.normals.push(...normal);
-      const shade=axis===1?(sign>0?1:.62):p[1]<y?.82:1;
-      buffer.colors.push((hex>>16)*shade,((hex>>8)&255)*shade,(hex&255)*shade,255);
+      p[v]+=half[v]*s;
+      const shade=axis===1?(sign>0?1:.46):p[1]<y?.68:.97;
+      const tx=axis===0?-sign*(p[2]-z)/d:(axis===1?1:sign)*(p[0]-x)/w;
+      const ty=axis===1?(p[2]-z)/d:(y-p[1])/h;
+      vertex(b,p,normal,hex,shade,tile,.5+tx,.5+ty);
     }
-    buffer.indices.push(base,base+1,base+2,base,base+2,base+3);
+    b.indices.push(base,base+1,base+2,base,base+2,base+3);
   }
 }
 
-// Axles along Z. Shared rings keep the additional vehicle vertex count bounded.
-function appendWheel(b,x,y,z,w,h,d,color){
-  const hex=parseInt(color.slice(1),16),n=10,base=b.positions.length/3;
+// Faceted patches use their own normals so roof, windshield, hood and wheel
+// arches retain highlights even on a single static mesh.
+function patch(b,points,color,tile=0,shade=1){
+  const base=b.positions.length/3,hex=parseInt(color.slice(1),16);
+  const [p,q,r]=points;
+  const u=q[0]-p[0],v=q[1]-p[1],w=q[2]-p[2];
+  const x=r[0]-p[0],y=r[1]-p[1],z=r[2]-p[2];
+  const a=v*z-w*y,c=w*x-u*z,d=u*y-v*x,len=Math.hypot(a,c,d)||1;
+  const normal=[a/len,c/len,d/len];
+  for(let i=0;i<points.length;i++)
+    vertex(b,points[i],normal,hex,shade,tile,i===0||i===3?0:1,i<2?1:0);
+  b.indices.push(base,base+1,base+2);
+  if(points.length===4)b.indices.push(base,base+2,base+3);
+}
+
+function wheel(b,x,y,z,r,d,color){
+  const hex=parseInt(color.slice(1),16),n=14,base=b.positions.length/3;
   for(let i=0;i<n;i++){
     const angle=i*Math.PI*2/n,u=Math.cos(angle),v=Math.sin(angle);
     for(const sign of [-1,1]){
-      b.positions.push(x+u*w/2,y+v*h/2,z+sign*d/2);
-      b.normals.push(u*.6,v*.6,sign*.8);
-      b.colors.push(hex>>16,(hex>>8)&255,hex&255,255);
+      vertex(b,[x+u*r,y+v*r,z+sign*d/2],[u*.6,v*.6,sign*.8],hex,1,0,.5,.5);
     }
     const j=base+i*2,k=base+((i+1)%n)*2;
     b.indices.push(j,k,k+1,j,k+1,j+1);
@@ -43,10 +65,228 @@ function appendWheel(b,x,y,z,w,h,d,color){
   }
 }
 
+function vehicle(b,p,x,y,z,wreck){
+  const truck=p.details.some(a=>a[1]>1.8),sport=p.color==='#f47335';
+  const paint=wreck?'#55362c':p.color,glass=wreck?14:2,coat=wreck?14:8;
+  const box=(u,v,w,...rest)=>appendBox(b,x+u,y+v,z+w,...rest);
+  // Horizontal sections of a pressed body. Each row defines height, nose,
+  // tail and half width. The cabin narrows in both directions.
+  function loft([y0,a,c,r],[y1,d,e,s],color,tile){
+    const f=(u,v,w)=>[x+u,y+v,z+w];
+    const l=f(a,y0,-r),m=f(a,y0,r),n=f(c,y0,r),o=f(c,y0,-r);
+    const L=f(d,y1,-s),M=f(d,y1,s),N=f(e,y1,s),O=f(e,y1,-s);
+    patch(b,[m,n,N,M],color,tile);
+    patch(b,[o,l,L,O],color,tile);
+    patch(b,[l,m,M,L],color,tile);
+    patch(b,[n,o,O,N],color,tile);
+    patch(b,[M,N,O,L],color,tile);
+  }
+  box(0,-.43,0,3.96,.12,1.77,rubber);
+  loft([-.44,-1.96,1.93,.85],[-.15,-2.11,2.04,.98],ink,coat);
+  loft([-.15,-2.11,2.04,.98],[.15,-2.07,2,.98],paint,coat);
+  loft([.15,-2.07,2,.98],[.31,truck?-2.01:-1.56,1.85,.9],paint,coat);
+  const start=truck?-2:-1.21, end=truck?-.59:1.5;
+  const roof=truck?1.35:sport?.82:.95;
+  const left=truck?-1.81:-.52,right=truck?-.65:sport?.72:.93;
+  loft([.31,start,end,.91],[roof,left,right,.74],wreck?'#3c3434':'#859eb3',glass);
+  loft([roof,left,right,.74],[roof+.065,left+.092,right-.09,.68],paint,coat);
+  for(const sign of [-1,1]){
+    // Pillars follow the window taper.
+    for(const [a,c,w] of [[start,left,.09],[(start+end)/2,(left+right)/2,.11],[end-.17,right-.17,.17]]){
+      const pt=(u,v,s)=>[x+u,y+v,z+sign*s];
+      const pts=[pt(a,.31,.926),pt(a+w,.31,.926),pt(c+w,roof,.75),pt(c,roof,.75)];
+      patch(b,sign>0?pts:pts.reverse(),paint,coat);
+    }
+    box(start+.19,.42,sign, .19,.11,.31,ink);
+    box(start+.25,.42,1.1*sign,.1,.09,.12,nickel);
+    box(0,-.18,sign*.99,3.73,.044,.038,truck?'#ffc43f':ink);
+    box(truck?-1:.09,.185,.985*sign,.19,.045,.04,nickel);
+    if(!truck){
+      box(.12,-.01,sign*.989,.018,.32,.018,ink);
+      box(.89,.185,.985*sign,.19,.045,.04,nickel);
+    }
+    box(-2.084,.07,sign*.69,.055,.165,.49,rubber);
+    box(-2.117,.092,sign*.68,.04,.08,.46,wreck?ink:white);
+    box(-2.124,.092,sign*.92,.01,.084,.08,'#ff7f09');
+    box(2.035,.08,sign*.64,.07,.16,.59,wreck?ink:'#cc1408');
+    box(2.075,.09,sign*.67,.021,.045,.42,wreck?rubber:'#ff7354');
+    if(truck){
+      box(.69,1.13,sign*1.013,2.58,1.61,.056,'#d5c9b0',7);
+      box(.69,.56,sign*1.045,2.59,.24,.03,paint);
+    }
+    for(const axle of [-1.33,1.32]){
+      wheel(b,x+axle,y-.33,z+.934*sign,.462,.26,rubber);
+      wheel(b,x+axle,y-.33,z+1.073*sign,.272,.036,nickel);
+      wheel(b,x+axle,y-.33,z+1.1*sign,.219,.037,ink);
+      for(let i=0;i<6;i++){
+        const angle=i*Math.PI/3;
+        const pt=(r,a)=>[x+axle+r*Math.cos(a),y-.33+r*Math.sin(a),z+1.123*sign];
+        const face=[pt(.06,angle-.4),pt(.25,angle-.11),pt(.25,angle+.16),pt(.06,angle+.3)];
+        patch(b,sign>0?face:face.reverse(),nickel,8);
+      }
+      wheel(b,x+axle,y-.33,z+1.121*sign,.077,.04,paint);
+    }
+  }
+  box(-2.11,-.021,0,.063,.258,.87,rubber,6);
+  box(-2.152,.047,0,.036,.042,.87,nickel);
+  box(-2.161,-.12,0,.04,.15,.43,white);
+  box(2.042,-.029,0,.028,.17,.51,white);
+  if(truck){
+    box(.69,1.14,0,2.58,1.66,1.99,'#b9b5a5',11);
+    box(.69,1.99,0,2.68,.09,2.09,nickel);
+    box(2,1.15,0,.08,1.7,.07,rubber);
+    box(-1.18,1.46,0,.38,.09,1.28,'#fa790a');
+  }else if(sport&&!wreck){
+    box(1.79,.46,0,.12,.32,1.21,ink);
+    box(1.79,.65,0,.34,.09,2.03,ink);
+  }
+}
+
+// Irregular ash trees with sloped crowns and a darker underside. The crowns
+// share the trunk's collider lifecycle. No alpha-tested planes or texture files.
+function canopy(b,p,x,y,z){
+  appendBox(b,x,y,z,p.w,p.h,p.d,'#442b1d',9);
+  for(const [u,v,w,width,h,depth] of p.details){
+    const px=x+u,py=y+v,pz=z+w;
+    const sides=7;
+    const tint=[0x354523,0x5e7228,0x193b27,0x294a22];
+    const pt=(i,layer)=>{
+      const theta=(i%sides)*Math.PI*2/sides+px*.13+layer*.29;
+      const scale=(layer===0?.49:.31)*(1+.135*Math.sin(theta*9+p.x));
+      return [px+Math.cos(theta)*scale*width,py+h*(layer*.39-.1+.11*Math.cos(theta*7)),pz+Math.sin(theta)*scale*depth];
+    };
+    for(let j=0;j<sides;j++){
+      const a=pt(j,0),c=pt(j+1,0),d=pt(j,1),e=pt(j+1,1);
+      patch(b,[a,c,[px,py-h*.56,pz]],'#0b2316');
+      const color='#'+tint[(j+Math.abs(Math.round(v*9)))%4].toString(16);
+      patch(b,[c,a,d,e],color);
+      patch(b,[e,d,[px,py+h*.63,pz]],j%2?'#6d8326':'#526d23');
+    }
+  }
+}
+
+function ground(b,p,x,y,z){
+  const tile=p.color==='#455463'?4:p.color==='#c6bba2'?5:p.color==='#2a8e9e'?12:0;
+  const color=tile===4?'#38414d':tile===5?'#a5967b':tile===12?'#2d8388':p.color;
+  // Repeat the surface at a consistent scale along both road axes. Only the
+  // upward triangles are visible. Avoid stretching a single decal over 120 m.
+  const nx=tile?Math.ceil(p.w/11):1,nz=tile?Math.ceil(p.d/11):1;
+  const w=p.w/nx,d=p.d/nz;
+  for(let i=0;i<nx;i++)for(let j=0;j<nz;j++){
+    appendBox(b,x+(i+.5-nx/2)*w,y,z+(j+.5-nz/2)*d,w,p.h,d,color,tile,true);
+  }
+  if(tile===4&&p.w>11){
+    for(const s of [-1,1]){
+      appendBox(b,x,y+.005,z+s*5.4,p.w,.01,.17,'#111c21',0,true);
+      for(let k=-45;k<48;k+=12){
+        const cx=x+k;
+        if([-23,14,39].some(a=>Math.abs(cx-a)<6))continue;
+        appendBox(b,cx,y+.006,z+s*5.1,1.24,.01,.35,'#353e46',6,true);
+      }
+    }
+  }
+  if(tile===4&&p.w===11){
+    // Vertical roads have channels along the curb and short steel drains.
+    for(const s of [-1,1]){
+      appendBox(b,x+s*5.4,y+.006,z,.17,.01,p.d,'#111c21',0,true);
+      for(let k=-55;k<60;k+=14)
+        appendBox(b,x+s*5.1,y+.007,z+k,.32,.01,1.4,'#384046',6,true);
+    }
+  }
+}
+
+function facade(b,p,x,y,z){
+  const box=(u,v,w,...rest)=>appendBox(b,x+u,y+v,z+w,...rest);
+  const {kind,group}=p;
+  const glass=kind==='glass',wall=kind==='wall',door=kind==='door';
+  const container=kind==='prop'&&p.w>5,crate=kind==='prop'&&p.w===1.18;
+  const industrial=['warehouse','terminal','customs','annex'].includes(group);
+  const bay=glass&&p.details.some(detail=>detail[3]===2.94);
+  const tile=glass?2:wall?(group==='lofts'||group==='bungalow'?3:1):
+    container?11:crate?9:door?6:kind==='floor'||kind==='roof'?5:
+    kind==='decor'&&p.w===7?10:0;
+  const face=glass?(p.color==='#263d47'?'#bcb08a':'#778992'):
+    door?'#61737b':wall&&group==='terminal'?'#c2b39b':p.color;
+  box(0,0,0,p.w,p.h,p.d,face,tile);
+  for(const [u,v,w,width,height,depth,c] of p.details??[]){
+    // Replace flat reflection strips with the reflected skyline in the atlas.
+    if(glass&&!bay&&width>2.5&&depth<=.1&&w<.12)continue;
+    const siding=wall&&height>1.5&&Math.max(width,depth)>1.5;
+    const swatch=siding?2:container&&width===1.6?7:
+      industrial&&door&&v< -1.2?13:crate?9:0;
+    if(container&&width===1.24)continue;
+    box(u,v,w,width,height,depth,siding?'#98a4a6':c,swatch);
+  }
+  if(kind==='prop'&&p.w===.22){
+    box(0,.8,.136,.48,.63,.053,'#e4e2d3');
+    box(0,.8,.166,.42,.56,.025,'#164852');
+    box(0,.61,.187,.42,.13,.022,white,13);
+    box(-.034,.49*p.h,.23,.036,.18,.085,'#ffaa14');
+  }
+  if(door){
+    box(0,1.05,.173,2.35,.13,.075,white);
+    box(0,-1.27,.255,2.4,.18,.04,white,13);
+    box(-1.1,-.28,.215,.12,.25,.09,ink);
+    box(-1.1,-.25,.263,.081,.065,.01,'#40ebc4');
+  }
+  if(glass&&!bay){
+    box(0,-1.11,.19,2.55,.12,.46,'#192b33');
+    if(group==='terminal'||group==='warehouse'){
+      // Deep bays and slatted canopies cast dynamic shadows where enabled.
+      for(let i=0;i<3;i++)box(0,.69+i*.14,.495-i*.095,2.56,.055,.21,'#a59570');
+      box(-1.08,-.47,.12,.044,1.13,.11,nickel);
+      if(p.level===0)box(0,-.88,.145,2.52,.15,.058,white,13);
+    }else if(p.level>0&&(group==='hotel'||group==='lofts')){
+      if(p.details.some(a=>a[2]===1.12)){
+        for(let k=-2;k<=2;k++)box(k*.61,-.54,1.19,.035,.79,.04,ink);
+      }
+    }
+  }
+  if(kind==='roof'&&p.details.some(a=>a[1]===.55)){
+    box(0,.62,.735,1.92,.44,.07,'#596b73',6);
+    box(0,1.09,0,1.04,.06,1.04,'#455353',15);
+  }
+  if(container){
+    for(const s of [-1,1]){
+      box(s*3.053,0,0,.043,2.52,2.29,'#536068',15);
+      box(s*3.083,0,0,.043,2.52,.052,ink);
+      for(const end of [-1,1])box(s*3.1,0,end*.52,.068,2.36,.075,nickel);
+    }
+  }
+  if(wall&&p.h===3.36&&p.d===.3){
+    // Interior wall baseboards, conduit and bracketed luminaires are children
+    // of the actual rear panel. No floating adornments after an impact.
+    box(0,-1.5,.19,3,.33,.09,'#0b1c24');
+    box(0,1.18,.19,3,.064,.087,nickel);
+    if(industrial){
+      box(-.92,-.18,.19,.068,2.72,.087,nickel);
+      box(-.92,.25,.245,.43,.58,.146,'#3d535a',6);
+    }
+  }
+}
+
+function appendPart(b,p,origin){
+  const x=p.x-(origin?.x??0),y=p.y-(origin?.y??0),z=p.z-(origin?.z??0);
+  if(p.kind==='decor'&&p.h<=.22)return ground(b,p,x,y,z);
+  if(p.kind==='car'){
+    if(!origin){
+      // An inset contact patch is part of the chassis batch and disappears
+      // as soon as the car is dislodged, even with real-time shadows off.
+      appendBox(b,x,.05,z,4.04,.007,1.88,'#14202b',0,true);
+      appendBox(b,x,.055,z,3.72,.007,1.82,'#060d11',0,true);
+    }
+    vehicle(b,p,x,y,z,!!origin);
+  }else if(p.kind==='tree')canopy(b,p,x,y,z);
+  else facade(b,p,x,y,z);
+}
+
 export function createGeometry(app,parts) {
   const material=new pc.StandardMaterial();
   material.diffuseVertexColor=true;
-  material.gloss=.19;
+  material.diffuseMap=dockAtlas(app.graphicsDevice);
+  material.glossVertexColor=true;
+  material.glossVertexColorChannel='a';
+  material.gloss=1;
   material.update();
   const cells=new Map();
   const dirty=new Set();
@@ -58,18 +298,16 @@ export function createGeometry(app,parts) {
     dirty.add(p.cell);
   }
   function batch(pieces,origin){
-      const b={positions:[],normals:[],colors:[],indices:[]};
+      const b={positions:[],normals:[],colors:[],indices:[],uv:[]};
       for(const p of pieces) {
         if(p.dead&&!origin)continue;
-        const px=p.x-(origin?.x??0),py=p.y-(origin?.y??0),pz=p.z-(origin?.z??0);
-        appendBox(b,px,py,pz,p.w,p.h,p.d,p.color);
-        for(const [x,y,z,w,h,d,c,type] of p.details??[])
-          (type==='wheel'?appendWheel:appendBox)(b,px+x,py+y,pz+z,w,h,d,c);
+        appendPart(b,p,origin);
       }
       if(!b.indices.length) return null;
       const mesh=new pc.Mesh(app.graphicsDevice);
       mesh.setPositions(b.positions);
       mesh.setNormals(b.normals);
+      mesh.setUvs(0,b.uv);
       mesh.setColors32(new Uint8Array(b.colors));
       mesh.setIndices(b.indices);
       mesh.update();
