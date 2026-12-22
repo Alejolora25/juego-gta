@@ -2,24 +2,48 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {damage,structureIndex} from '../src/sandbox/destruction.js';
 
-test('a breach persists and removing the last support drops only the affected storeys',()=>{
-  const parts=[0,1,2].flatMap(level=>[-4,4].map(x=>({
-    group:'A',kind:'wall',x,y:level*4,z:0,w:2,h:3,d:.4,level
+test('cutting the last bridge releases only its connected island, not a whole storey',()=>{
+  const parts=[0,1,2].flatMap(level=>[-1,1].map(x=>({
+    group:'A',kind:'wall',x,y:level*2+1,z:0,w:2,h:2,d:.4,level
   })));
-  parts.push({...parts[5],group:'B'});
+  parts.push({...parts[0],group:'B',z:3});
   const groups=structureIndex(parts);
-  const hit=x=>damage(parts,groups,{x,y:4,z:0},1);
-  const first=hit(-4);
+  const hit=x=>damage(parts,groups,{x,y:3,z:0},.5);
+  const first=hit(-1);
   assert.deepEqual(first.broken,[parts[2]]);
+  assert.equal(first.collapses.length,0);
   first.broken[0].dead=true;
-  assert.deepEqual(hit(-4).broken,[]);
-  const next=hit(4);
-  assert.deepEqual(next.collapses,[{group:'A',level:1}]);
-  assert.deepEqual(next.broken,parts.slice(3,6));
+  assert.deepEqual(hit(-1).broken,[]);
+  const next=hit(1);
+  assert.equal(next.collapses.length,1);
+  assert.deepEqual(next.collapses[0].pieces.map(p=>p.id),['part-4','part-5']);
+  assert.deepEqual(next.broken,[parts[3]]);
 });
 
 test('a strike near an edge can shatter glass but preserves the terrain',()=>{
   const glass={x:5,y:1,z:0,w:8,h:2,d:.1,kind:'glass'};
   const parts=[glass,{...glass,kind:'solid'},{...glass,kind:'decor'}];
   assert.deepEqual(damage(parts,new Map(),{x:0,y:1,z:0},.8).broken,[glass]);
+});
+
+import {buildCity} from '../src/sandbox/city.js';
+import {script} from '../src/sandbox/diagnostics.js';
+
+for(const name of ['yard','port'])test(name+' collapses preserve connected sections',()=>{
+  const parts=[];
+  buildCity(p=>parts.push(p),name);
+  const groups=structureIndex(parts);
+  const detached=[];
+  function blast(point){
+    const {broken,collapses}=damage(parts,groups,point,3.65);
+    for(const p of broken)p.dead=true;
+    for(const c of collapses){
+      assert.equal(c.group,'terminal');
+      assert.ok(c.pieces.every(p=>!p.dead&&!p.anchor));
+      for(const p of c.pieces)p.dead=true;
+      detached.push(c.pieces.length);
+    }
+  }
+  for(let tick=0;tick<320;tick++)script('collapse',tick,{blast});
+  assert.deepEqual(detached,[name==='yard'?9:74]);
 });

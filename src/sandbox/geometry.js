@@ -27,6 +27,22 @@ function appendBox(buffer,x,y,z,w,h,d,color) {
   }
 }
 
+// Axles along Z. Shared rings keep the additional vehicle vertex count bounded.
+function appendWheel(b,x,y,z,w,h,d,color){
+  const hex=parseInt(color.slice(1),16),n=10,base=b.positions.length/3;
+  for(let i=0;i<n;i++){
+    const angle=i*Math.PI*2/n,u=Math.cos(angle),v=Math.sin(angle);
+    for(const sign of [-1,1]){
+      b.positions.push(x+u*w/2,y+v*h/2,z+sign*d/2);
+      b.normals.push(u*.6,v*.6,sign*.8);
+      b.colors.push(hex>>16,(hex>>8)&255,hex&255,255);
+    }
+    const j=base+i*2,k=base+((i+1)%n)*2;
+    b.indices.push(j,k,k+1,j,k+1,j+1);
+    if(i>0&&i<n-1)b.indices.push(base,k,j,base+1,j+1,k+1);
+  }
+}
+
 export function createGeometry(app,parts) {
   const material=new pc.StandardMaterial();
   material.diffuseVertexColor=true;
@@ -41,33 +57,37 @@ export function createGeometry(app,parts) {
     p.cell.parts.push(p);
     dirty.add(p.cell);
   }
-  function flush(){
-    for(const cell of dirty){
-      cell.entity?.destroy();
-      cell.entity=null;
+  function batch(pieces,origin){
       const b={positions:[],normals:[],colors:[],indices:[]};
-      for(const p of cell.parts) {
-        if(p.dead) continue;
-        appendBox(b,p.x,p.y,p.z,p.w,p.h,p.d,p.color);
-        for(const [x,y,z,w,h,d,c] of p.details??[])
-          appendBox(b,p.x+x,p.y+y,p.z+z,w,h,d,c);
+      for(const p of pieces) {
+        if(p.dead&&!origin)continue;
+        const px=p.x-(origin?.x??0),py=p.y-(origin?.y??0),pz=p.z-(origin?.z??0);
+        appendBox(b,px,py,pz,p.w,p.h,p.d,p.color);
+        for(const [x,y,z,w,h,d,c,type] of p.details??[])
+          (type==='wheel'?appendWheel:appendBox)(b,px+x,py+y,pz+z,w,h,d,c);
       }
-      if(!b.indices.length) continue;
+      if(!b.indices.length) return null;
       const mesh=new pc.Mesh(app.graphicsDevice);
       mesh.setPositions(b.positions);
       mesh.setNormals(b.normals);
       mesh.setColors32(new Uint8Array(b.colors));
       mesh.setIndices(b.indices);
       mesh.update();
-      const node=new pc.Entity('Block');
+      const node=new pc.Entity(origin?'Section':'Block');
       node.addComponent('render',{meshInstances:[new pc.MeshInstance(mesh,material,node)]});
       app.root.addChild(node);
-      cell.entity=node;
+      return node;
+  }
+  function flush(){
+    for(const cell of dirty){
+      cell.entity?.destroy();
+      cell.entity=null;
+      cell.entity=batch(cell.parts);
     }
     dirty.clear();
   }
   flush();
-  return {dirty,flush,destroy(){
+  return {dirty,flush,batch,destroy(){
     for(const cell of cells.values()) cell.entity?.destroy();
     material.destroy();
   }};

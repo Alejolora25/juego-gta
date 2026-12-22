@@ -104,6 +104,7 @@ async function boot(){
         if(meter){playerMs+=moved-t;physicsMs+=performance.now()-moved;}
         steps++;
         gun.tick(tuning.step);
+        scene.afterStep(tuning.step);
         accumulator-=tuning.step;
       }
       scene.sync(elapsed);
@@ -117,8 +118,9 @@ async function boot(){
     }
     ui.update({...stats,fps});
   });
+  if(options.has('qa'))window.qaHit=(x,y,z)=>scene.blast(new pc.Vec3(x,y,z));
   if(diagnose){
-    window.inspectRange=()=>({...scene.stats,wrecks:scene.wrecks().length,wreckPosition:scene.wrecks()[0],position:camera.getPosition().toArray(),
+    window.inspectRange=()=>({...scene.stats,sections:scene.positions(),wrecks:scene.wrecks().length,wreckPosition:scene.wrecks()[0],position:camera.getPosition().toArray(),
       direction:camera.forward.toArray(),colliders:scene.world.colliders.len(),
       settings:{...settings},fps});
   }
