@@ -1,6 +1,6 @@
 # Estado V3 y punto de recuperación
 
-Rama de desarrollo **feat/zona-cero-v3**. V2 pública fijada en 21d64ec. Usar la cabecera del PR en borrador y comprobar los checks antes de continuar. No fusionar ni cambiar Pages. Para reproducir la base consultar README. El punto de recuperación funcional de esta tanda es 17df18a y el estudio posterior está en 54f9e97.
+Rama de desarrollo **feat/zona-cero-v3**. V2 pública fijada en 21d64ec. Usar la cabecera del PR en borrador y comprobar los checks antes de continuar. No fusionar ni cambiar Pages. Para reproducir la base consultar README. Última revisión verde antes del ensayo de saturación en 298cc30. El registro al final de esta página detalla las revisiones posteriores.
 
 ## Fases del Prompt Maestro V3
 
@@ -9,12 +9,12 @@ Rama de desarrollo **feat/zona-cero-v3**. V2 pública fijada en 21d64ec. Usar la
 | 0 y 1 | Completas en la rama. V2, inventario, referencia física y restauración histórica verificados hasta donde hay datos. Retirada de la campaña exclusiva y rama redundante. | No borrar la etiqueta histórica. Mantener referencia a 21d64ec |
 | 2 y 3 | Parciales. Fuentes, licencias, renderizadores y comparativa con 54 cuerpos en laboratorio aislado. | GPU real con una escena representativa. No repetir el ensayo sintético idéntico |
 | 4 | Decisión actual tomada en ADR 0003. Mantener PlayCanvas WebGL 2 y Rapier | Revisar si aparece un cuello medido |
-| 5 | Operativa para los dos mapas. Integridad, compuestos, atasco, cascada y restos. | Ampliar casos de pisos altos y reacciones en cadena, saturación de grupos y variedad visual de piezas |
-| 6 y 7 | Parciales. Vehículos, ruedas, fachadas, atlas, cielo, efectos por material y luz temporal | Revisar de cerca modelos, interiores y oclusión. Medir LOD, reflejos y sombreado en hardware antes de añadir coste |
-| 8 y 9 | Parciales. PCM, mezcla, mano, Pulso, controles y tamaño táctil | Escucha crítica, vibración opcional y ajuste manual de zonas táctiles en el teléfono |
-| 10 | Actual. Caché de mallas, recuperación localizada y presupuestos | Perfilar memoria gráfica tras daño repetido, probar eliminación de caras ocultas y comparar por perfil |
+| 5 | Operativa para los dos mapas. Integridad, compuestos, atasco, cascada y restos. | Verificar percepción de las caídas de grupos pequeños, giro y variedad visual de piezas |
+| 6 y 7 | Parciales. Vehículos, ruedas, fachadas, atlas, cielo, efectos por material y luz temporal | Revisar interiores y materiales de cerca. Se comprobó la colisión de cabinas y se redujo geometría ocluida. Medir LOD, reflejos y sombreado en hardware antes de añadir coste |
+| 8 y 9 | Parciales. PCM, mezcla, mano, Pulso, controles y tamaño táctil | Escucha crítica, vibración opcional y probar las zonas invertidas y los márgenes en Xiaomi |
+| 10 | Actual. Caché de mallas, recuperación localizada y presupuestos | Probar la sesión prolongada por perfil en hardware y comparar con el ensayo de recursos de Chromium |
 | 11 | Parcial. Patio, Puerto y objetivo opcional | Ajustar el reto con pruebas de juego. No ampliar el mapa ni implementar conducción antes de estabilizar |
-| 12 | Operativa en ensayos rápidos. Matriz, 8 casos y reparación adicional, seis perfiles y salida JSON/CSV | Validar los seis perfiles en el dispositivo, ejecutar 15 y 30 minutos y contrastar el P99 |
+| 12 | Operativa en ensayos rápidos. Matriz, 8 casos, reparación y partida continua, seis perfiles y salida JSON/CSV | Validar los seis perfiles en el dispositivo, ejecutar 15 y 30 minutos y contrastar el P99 |
 | 13 y 14 | Chromium, tacto emulado y dos compilaciones de prueba. Sin publicación | Pendientes navegadores adicionales, sobremesa con GPU y Xiaomi. Revisar nuevas cuotas y permisos antes de pruebas HTTPS externas |
 | 15 | Abierta | Revisar el material comparativo y repetir los ensayos que cambien |
 
@@ -29,6 +29,20 @@ Rama de desarrollo **feat/zona-cero-v3**. V2 pública fijada en 21d64ec. Usar la
 
 - 7c645ec añadió tests/recovery.spec.js y actualizó tests/portable.spec.js, src/sandbox/main.js, diagnostics.js y matrix.js. Al cancelar una serie se destruye la aplicación, se limpia la cola de consultas de GPU y se retira el marco. La selección del mapa queda fija durante la serie. La primera ejecución [CI 370](https://github.com/Alejolora25/juego-gta/actions/runs/51125931155) detectó que la prueba leía el contador de escombros antes de sync(). Ahora espera a que aparezcan sin omitir la comprobación y registra BATCH_RESTORE en las siguientes ejecuciones. ffd1b33 conserva las guías y las veinte imágenes. Seguir la cabecera del [PR 2](https://github.com/Alejolora25/juego-gta/pull/2) para los resultados actuales.
 
+## Continuación tras la interrupción
+
+Se verificó el punto 5364401 en las ejecuciones 373 y 374. No se repitieron el laboratorio de motores ni el de alojamiento. Continúan vigentes ADR 0003 y [el estudio de infraestructura](lab/README.md). Las referencias físicas del Xiaomi se conservan en PERFORMANCE.md. Solo se recibieron cifras agregadas de V2, sin los ocho archivos fuente.
+
+- 4b41116 añadió tools/soak.mjs, soak.yml y evitó duplicar Game regression tests en cada push con PR abierto. [Sesión de 900 s](https://github.com/Alejolora25/juego-gta/actions/runs/51198857390) de 686 ciclos.
+- 62169fe y 2c6824b modificaron geometry, occlusion, world, rubble, sus pruebas y tools/capture.mjs. [CI 376](https://github.com/Alejolora25/juego-gta/actions/runs/51199636834) con 16 Node y 13 Chromium. El caso alto registró un grupo de hasta 20 piezas, dos roturas secundarias, una reacción en cadena y restos elevados.
+- 9819b38 añadió Partida continua en bench.html, matrix.js y diagnostics.js con instrumentación en world y geometry. [CI 377](https://github.com/Alejolora25/juego-gta/actions/runs/51200315840) con 17 Node y 14 Chromium. Recuperó 16, 16 y 108 piezas en una sola escena con 110 lotes y 790 colisionadores al final de cada ciclo.
+- 7e62da9 y 298cc30 modificaron city, geometry, world, main, index, ui, sandbox.css y capturas. [CI 378](https://github.com/Alejolora25/juego-gta/actions/runs/51201183138) con 17 Node y 16 Chromium. Los casos de sandbox y distribución cubren cabinas antes y después de reiniciar, controles invertidos y cuatro resoluciones. [Capturas de vehículos y táctil](https://github.com/Alejolora25/juego-gta/actions/runs/51201174168).
+- 7faa862 incorporó el límite visual de grupos en sections.js, world.js, rubble.js, main.js, diagnostics.js y tests/sections.spec.js. 5c01101 mejoró las mediciones de WebGL del flujo de sesiones. b69c05b añadió cierre explícito de audio y física en audio, effects, main, diagnostics y tests/portable.spec.js.
+
+[CI 379](https://github.com/Alejolora25/juego-gta/actions/runs/51201893698) de 5c01101 pasó 17 pruebas Node y 17 Chromium. La carga simultánea de seis grupos mantuvo cuatro físicos y dos visuales en Bajo. Se verificó el reinicio. El saldo de objetos WebGL se contrastó con referencias débiles, ver PERFORMANCE.md.
+
+5ae5c70 conserva los chasis, añade humo y un sonido de metal y excluye restos dormidos de las actualizaciones continuas de sombra. Cambios en world, main, effects, audio, tests/sandbox.spec.js y tools/capture.mjs. Este punto de recuperación actualiza las guías de la raíz y cuatro imágenes en docs/compare. Revisar el resultado de Game regression tests y Visual evidence del último SHA del PR antes de seguir. Si el árbol está limpio y los checks verdes, omitir las pruebas anteriores que no se vean afectadas.
+
 ## Siguiente tarea
 
-Extender el caso de tests/recovery.spec.js a una sesión sostenida de 15 minutos con ciclos de daño y restauración en un solo mundo sin recargar la página. Analizar si el heap y los recursos WebGL crecen tras el calentamiento. Comparar con la prueba corta de alternancia entre mapas y perfiles. Registrar límites de memoria de la GPU como desconocidos si el navegador no los expone. En paralelo, usar BENCHMARKS.md para comparar el Xiaomi contra la referencia V2. Resolver regresiones de presentación antes de extender los distritos. No interpretar una suite verde como aprobación visual ni como permiso de publicación.
+Fases activas 5 a 12 y validación 13 a 15. En el Xiaomi comparar Puerto en Bajo con V2 en las mismas condiciones y medir la degradación en Partida continua. Separar resultados por resolución. En paralelo, mejorar el reto de puntuación para esperar el impacto del quinto disparo y sus derrumbes antes de sugerir reiniciar. Revisar la mezcla de audio en auriculares y las colisiones de la caja abierta. Mantener V2 en producción. No ampliar el mapa ni migrar motores por una medición de software.

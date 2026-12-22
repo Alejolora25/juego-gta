@@ -35,6 +35,18 @@ Capturas de Chromium sobre SwiftShader, perfil bajo, semilla 25. La sesión V2 u
 
 [Diseño y controles](GAME_DESIGN.md) · [Arquitectura](ARCHITECTURE.md) · [Destrucción](DESTRUCTION.md) · [Laboratorio](lab/README.md) · [Rendimiento](PERFORMANCE.md) · [Pruebas](TESTING.md) · [Continuidad](ROADMAP.md) · [Licencias](THIRD_PARTY_NOTICES.md)
 
+## Revisión de vehículos, controles y derrumbes
+
+Capturas reales de la revisión 298cc30 en Chromium con SwiftShader. Las vistas de vehículos y piso alto usan la cámara de diagnóstico. La configuración invertida se probó con entrada táctil emulada.
+
+| Camioneta abierta | Camión de carga |
+| --- | --- |
+| ![Caja y cabina de la camioneta](docs/compare/pickup.jpg) | ![Camión con puertas y herrajes](docs/compare/freight.jpg) |
+| **Restos sobre un piso que resistió** | **Palanca a la derecha** |
+| ![Escombros de la planta superior](docs/compare/upper.jpg) | ![Controles invertidos](docs/compare/southpaw.jpg) |
+
+Elige **Diagnóstico → Partida continua** para medir una misma partida con ciclos de brecha, derrumbe y reinicio. Consulta [cómo medir en el Xiaomi](BENCHMARKS.md).
+
 ## Recuperación
 
 La campaña histórica se retiró de la distribución. La [restauración verificada](https://github.com/Alejolora25/juego-gta/actions/runs/51067294368) conserva la etiqueta del juego anterior. Recuperar en directorios separados sin modificar ramas compartidas.

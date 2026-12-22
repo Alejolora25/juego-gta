@@ -7,3 +7,5 @@
 - Mallas, carrocerías, ruedas, fachadas, cielo, atlas de superficies, efectos, dispositivo ficticio y muestras PCM generadas para este proyecto. Sin contenido extraído de videojuegos, grabaciones descargadas ni modelos antiguos distribuidos. Las capturas provienen de Chromium con el juego real.
 
 No se ha comprobado una licencia de redistribución de Spawn o Aftershock. No integrarlos sin verificar condiciones. El audit de npm cubre los paquetes instalados y no certifica dependencias remotas.
+
+La carrocería de la camioneta, el detalle del camión, los restos elevados y la muestra PCM de carrocería dañada se generan en el proyecto. No añaden archivos de terceros ni cambian las licencias de los motores. Las capturas en docs/compare proceden de Chromium ejecutando el proyecto.

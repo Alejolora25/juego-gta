@@ -2,6 +2,10 @@
 
 ## 3.0.0-alpha.1 · desarrollo sin publicar
 
+- Escombros sobre pisos supervivientes, descarte de caras tapadas, colisiones de vehículos ajustadas y cajas de carga diferenciadas.
+- Caída visual al saturar los grupos físicos. Chasis persistentes, humo y resonancia metálica original. Liberación de Rapier y Web Audio al salir de un ensayo.
+- Palanca reversible, margen táctil y control de zonas tras rotar. Partida continua con resúmenes por ciclo y prueba de recursos WebGL.
+
 - Urban Legacy se retiró del menú, distribución, módulos y pruebas exclusivas después de comprobar la etiqueta histórica.
 - Integridad temporal de piezas, liberación de secciones atascadas, restos persistentes, señales y reto de puntuación.
 - Atlas procedural, fachadas, carrocerías, ruedas separables, cielo, vegetación, primera persona, efectos y mezcla sonora con muestras PCM originales.

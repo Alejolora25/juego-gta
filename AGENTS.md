@@ -7,3 +7,4 @@
 - Ejecutar npm ci, npm audit, npm run lint, npm run build, npm test y npm run test:browser. Revisar capturas, consola y artefactos. Comparar escenas de la misma semilla antes y después. Verificar la compilación portátil y la distribución bajo /juego-gta/.
 - El dispositivo físico de referencia es el Xiaomi 17 Ultra. Distinguir GPU física, SwiftShader y tacto emulado. No mezclar tiempos CPU y GPU. Registrar condiciones, perfil efectivo, URL y SHA. No versionar identificadores personales de dispositivos.
 - Actualizar el punto de recuperación con cambios, riesgos, evidencias y siguiente acción. No repetir un laboratorio concluido salvo cambio relevante o control de reproducibilidad.
+- Distinguir Serie por perfiles (mundos nuevos), Partida continua (un mundo con reinicios) y tools/soak.mjs (prueba de recursos con recolección forzada). No presentar el saldo de create/delete de WebGL como memoria viva. Verificar también la recuperación de grupos visuales y pisos elevados.

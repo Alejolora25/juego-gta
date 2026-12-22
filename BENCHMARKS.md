@@ -6,7 +6,17 @@
 2. Pon el teléfono en horizontal. Cierra otras aplicaciones, desactiva el ahorro de energía y deja la pestaña visible. Anota revisión, dispositivo, frecuencia de pantalla, navegador, temperatura aproximada y si la caché está caliente. Evita cargar el móvil durante la prueba térmica.
 3. En el menú toca Diagnóstico. Primero elige Puerto industrial, Bajo, Rápida, una serie y las ocho casillas originales. Activa también la prueba opcional con daño previo. Pulsa Iniciar serie. Espera sin tocar la escena. Cambiar de pestaña detiene la serie.
 4. Comprueba que cada fila indica OK. Guarda JSON y CSV antes de salir. Repite en Medio y Alto, juntos si prefieres. Selecciona dos o tres series para comparar variación. Ultra es opcional. Deja enfriar el móvil entre tandas. Si aparece Revisar, conserva ese archivo para investigar. No uses el resultado para certificar velocidad.
-5. Para observar degradación, selecciona 15 o 30 minutos y un solo perfil. Esta modalidad repite ensayos en mundos nuevos y guarda resúmenes sin filas individuales. Comprueba el primer y último tercio con el mismo caso y resolución. No demuestra estabilidad de un único mundo persistente. Medición libre permite probar jugando y guardar muestras de una sesión corta.
+5. En **Serie por perfiles**, selecciona 15 o 30 minutos y un solo perfil. Esta modalidad repite ensayos en mundos nuevos y guarda resúmenes sin filas individuales. Comprueba el primer y último tercio con el mismo caso y resolución. No demuestra estabilidad de un único mundo persistente. Medición libre permite probar jugando y guardar muestras de una sesión corta.
+
+## Una sola partida con daño y reinicio
+
+Para detectar degradación en el mismo mundo, entra en Diagnóstico y cambia Modo a **Partida continua**. Deja solo Bajo marcado y elige Puerto industrial. Inicia la rápida primero. Deben aparecer tres filas OK en el orden brecha, brecha y derrumbe. Descarga JSON y CSV. Si funciona, repite con 15 minutos o 30 minutos. Prueba otro perfil en una sesión separada y registra los cambios térmicos y de resolución. Detener permite recuperar los ciclos cerrados. Salir de la pestaña interrumpe la medición.
+
+Una sola aplicación recibe 60 pasos de calentamiento. Cada ciclo aplica daño sintético al inicio, solicita restauración en el paso 300 y cierra en el 360. La rápida mide tres ciclos. La prolongada suma los intervalos reales medidos después del calentamiento y termina en el primer ciclo completo que alcance la duración. Un equipo lento puede necesitar más tiempo. Los disparos y los controles manuales se prueban aparte.
+
+- Cada fila resume un ciclo. Guardar antes de salir. El JSON omite las muestras individuales para limitar memoria. El CSV incluye cycle, pattern, totalElapsedMs, endHeap, endBatches, endColliders y peakBatches.
+- Se comprueba que hubo reparación y que al final se recuperan los lotes de mallas y los colisionadores iniciales sin daños ni grupos sueltos. En cada tercer ciclo se exige también derrumbe y rotura secundaria.
+- Comparar medianas de P95 y P99 para ciclos del mismo tipo entre primer y último tercio. Revisar memoria junto con reinicios y geometría. El heap puede variar por la recolección automática. Una celda vacía o nula indica dato no disponible.
 
 ## Interpretación
 
