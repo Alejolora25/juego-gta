@@ -49,6 +49,19 @@ export function createWorld(app,camera,physics,settings,effects,random=Math.rand
     debris.push({node,body,kind:part.kind,large,time:tuning.lifetime,falling:false});
   }
   const limit=()=>settings.low?tuning.mobileDebris:tuning.debris;
+  // Leave a cheap, non-blocking pile after a collapse even when Rapier debris expires.
+  const piles=[];
+  function rubble(point){
+    const chips=Array.from({length:18},(_,i)=>{
+      const angle=i*2.4,r=Math.sqrt(i)*.53;
+      const h=.06+.18*(1-i/18);
+      return {x:point.x+Math.cos(angle)*r,y:.04+h/2,z:point.z+Math.sin(angle)*r,
+        w:.35+.15*(i%3),h,d:.45+.12*(i%4),color:['#70685b','#878375','#b5aa94'][i%3]};
+    });
+    piles.push(geometry.batch(chips));
+    if(piles.length>12)piles.shift().destroy();
+    stats.piles=piles.length;
+  }
   function scatter(p,point){
     if(debris.length>=limit()) remove(debris.shift());
     fragment(p,point,false);
@@ -97,6 +110,7 @@ export function createWorld(app,camera,physics,settings,effects,random=Math.rand
   }
   function afterStep(dt){
     falling.update(dt,(handle,point)=>{
+      if(point.y<1.2)rubble(point);
       const p=fixed.get(handle);
       if(p&&p.kind!=='solid'){
         stats.chains++;
@@ -130,6 +144,7 @@ export function createWorld(app,camera,physics,settings,effects,random=Math.rand
   return {wrecks,player,stats,sync,blast,objects,world,R,afterStep,positions:falling.positions,destroy(){
     falling.destroy();
     for(const p of debris) p.node.destroy();
+    for(const node of piles)node.destroy();
     for(const node of marks) node.destroy();
     geometry.destroy();
     objects.destroy();

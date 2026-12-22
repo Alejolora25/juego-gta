@@ -62,3 +62,20 @@ test('three concurrent touch pointers drive, look and fire in a single gesture',
     await expect(page.locator('#reset')).toBeVisible();
   }finally{await page.close();}
 });
+
+test('seeded resets release bodies and preserve settings for the new session',async({page})=>{
+  test.setTimeout(85000);
+  await page.setViewportSize({width:480,height:320});
+  await page.goto(site+'sandbox.html?map=yard&bench=resets&ticks=200&profile=low');
+  await page.click('#start');
+  await page.waitForFunction(()=>window.rangeReport()?.done,null,{timeout:55000});
+  const row=await page.evaluate(()=>window.rangeReport().rows.at(-1));
+  expect(row).toMatchObject({resets:3,scenario:'yard',colliders:85,awake:0,sleeping:0,profile:'low'});
+  await page.keyboard.press('f');
+  await page.keyboard.press('t');
+  await page.keyboard.down('Space');
+  await page.waitForFunction(()=>window.inspectRange().position[1]>2.6);
+  await page.keyboard.up('Space');
+  await page.keyboard.press('f');
+  await page.waitForFunction(()=>window.inspectRange().position[1]<2);
+});

@@ -11,11 +11,7 @@ test('Zona Cero opens a passage, simulates debris, pauses and restores both maps
   await page.waitForFunction(()=>['menu','error'].includes(document.body.dataset.state));
   expect(await page.locator('body').getAttribute('data-state'),errors.join(' ')).toBe('menu');
   const snapshot=async name=>{
-    const jpeg=await page.screenshot({path:info.outputPath(name+'.jpg'),type:'jpeg',quality:72});
-    if(process.env.CI&&['port','impact','menu'].includes(name)){
-      const data=jpeg.toString('base64');
-      for(let i=0;i<data.length;i+=3000)console.log('CAPTURE_'+name+' '+i+' '+data.slice(i,i+3000));
-    }
+    await page.screenshot({path:info.outputPath(name+'.jpg'),type:'jpeg',quality:72});
   };
   const read=()=>page.evaluate(()=>window.inspectRange());
   const startup=Date.now()-start;
