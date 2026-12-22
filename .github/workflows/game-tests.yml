@@ -3,7 +3,8 @@ name: Game regression tests
 on:
   workflow_dispatch:
   push:
-    branches: ['**']
+    # The open V3 PR runs the same suite on the integration revision.
+    branches-ignore: ['feat/zona-cero-v3']
   pull_request:
     branches: [main]
 
