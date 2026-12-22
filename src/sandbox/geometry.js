@@ -338,17 +338,26 @@ export function createGeometry(app,parts) {
       app.root.addChild(node);
       return node;
   }
+  // Retain at most one pristine batch per cell. Only damaged cells incur the
+  // extra memory cost. Reset can reactivate the original GPU mesh in place.
   function flush(){
     for(const cell of dirty){
-      cell.entity?.destroy();
-      cell.entity=null;
-      cell.entity=batch(cell.parts);
+      if(cell.entity!==cell.original)cell.entity?.destroy();
+      const pristine=!cell.parts.some(p=>p.dead);
+      if(cell.original)cell.original.enabled=pristine;
+      if(pristine){
+        cell.original??=batch(cell.parts);
+        cell.entity=cell.original;
+      }else cell.entity=batch(cell.parts);
     }
     dirty.clear();
   }
   flush();
   return {dirty,flush,batch,destroy(){
-    for(const cell of cells.values()) cell.entity?.destroy();
+    for(const cell of cells.values()){
+      if(cell.entity!==cell.original)cell.entity?.destroy();
+      cell.original?.destroy();
+    }
     material.destroy();
   }};
 }

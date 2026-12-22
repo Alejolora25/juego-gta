@@ -28,7 +28,7 @@ table{width:100%;font-size:14px;text-align:left;border-collapse:collapse}td,th{p
 <p>La prueba rápida mide 600 pasos por ensayo tras un segundo de calentamiento simulado. La prolongada repite la selección durante el tiempo indicado. Semilla 25.</p>
 <footer><button id="go">Iniciar serie</button><a href="./?diagnostic">Medición libre</a>
 <button type="button" disabled id="json">↓ JSON</button><button type="button" disabled id="csv">↓ CSV</button></footer>
-</form><p role="status" id="message"></p>
+<label><input type="checkbox" id="repair"> Añadir prueba de reinicio con daño previo</label></form><p role="status" id="message"></p>
 <div id="results"><table><thead><tr><th>Perfil</th><th>Caso</th><th>FPS</th><th>P95 ms</th><th>P99 ms</th><th>Control</th></tr></thead><tbody></tbody></table></div>
 <div id="host"></div><div id="running" hidden><span id="progress"></span> <button id="stop">Detener</button></div>
 <script type="module" src="./src/sandbox/matrix.js"></script></body></html>

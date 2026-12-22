@@ -9,8 +9,8 @@ export function harborSky(app,camera){
   const sky=ctx.createLinearGradient(0,0,0,276);
   sky.addColorStop(0,'#17395d');
   sky.addColorStop(.52,'#4281ad');
-  sky.addColorStop(.81,'#8cc0da');
-  sky.addColorStop(.96,'#ffe0ba');
+  sky.addColorStop(.77,'#83bde6');
+  sky.addColorStop(.94,'#ffe6c4');
   sky.addColorStop(1,'#c3b097');
   ctx.fillStyle=sky;
   ctx.fillRect(0,0,1024,512);
@@ -27,7 +27,7 @@ export function harborSky(app,camera){
     ctx.restore();
   }
   for(let i=0;i<28;i++){
-    const cx=rand()*1024,cy=135+rand()*104;
+    const cx=rand()*1024,cy=155+rand()*87;
     for(let j=0;j<9;j++){
       const x=cx+rand()*90,y=cy+rand()*12;
       const w=8+rand()*40,h=2+rand()*8;
@@ -35,7 +35,7 @@ export function harborSky(app,camera){
     }
   }
   const map=new pc.Texture(app.graphicsDevice,{width:1024,height:512,mipmaps:false,
-    format:pc.PIXELFORMAT_SRGBA8,flipY:true});
+    format:pc.PIXELFORMAT_SRGBA8,flipY:false});
   map.setSource(canvas);
   const mat=new pc.StandardMaterial();
   mat.useLighting=false;

@@ -37,6 +37,9 @@ test('a connected remnant releases, settles and can be rebuilt twice',async({pag
     const fresh=await page.evaluate(()=>window.inspectRange());
     expect(fresh).toMatchObject({colliders:790,piles:0,groups:0,debris:0,unstable:0});
     expect(fresh.repaired).toBeGreaterThan(74);
+    expect(fresh.dirtyCells).toBeGreaterThan(0);
+    expect(fresh.reactivationMs).toBeGreaterThanOrEqual(0);
+    console.log('REACTIVATED',fresh.repaired,fresh.dirtyCells,fresh.reactivationMs);
     console.log('RESTORE',i,await page.evaluate(()=>window.rangeReport().rows.filter(r=>r.resetMs>0).map(r=>r.resetMs)));
   }
   const samples=await page.evaluate(()=>window.samples);

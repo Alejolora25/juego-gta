@@ -29,7 +29,7 @@ function finish(message){
 }
 function save(format){
   const values=results.map(({summary,initial,adapter,rows,...rest})=>({
-    ...rest,profile:initial.profile,map:initial.scenario,...summary,...adapter
+    ...rest,profile:initial.profile,effective:initial.effective,scale:initial.scale,map:initial.scenario,...summary,...adapter
   }));
   const quote=v=>'"'+String(v??'').replaceAll('"','""')+'"';
   const columns=Object.keys(values[0]);
@@ -47,7 +47,9 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden&&active)$('
 $('duration').onchange=()=>{$('repeat').disabled=+$('duration').value>0;};
 $('form').onsubmit=e=>{
   e.preventDefault();
-  const plan=selected('profiles').flatMap(profile=>selected('cases').map(bench=>({profile,bench})));
+  const queue=selected('cases');
+  if($('repair').checked)queue.push('repair');
+  const plan=selected('profiles').flatMap(profile=>queue.map(bench=>({profile,bench})));
   if(!plan.length)return finish('Elige al menos un perfil y un ensayo.');
   const minutes=+$('duration').value;
   const start=performance.now(),end=start+minutes*60000;

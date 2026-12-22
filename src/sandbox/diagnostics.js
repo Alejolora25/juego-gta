@@ -28,6 +28,8 @@ export function script(name,tick,scene,gun,input){
   if(name==='shot'&&tick===12) gun.fire();
   if(name==='burst'&&tick%85===12) gun.fire();
   if(name==='resets'&&tick>0&&tick%60===0) input.reset=true;
+  if(name==='repair'&&tick<540&&tick%60===12)scene.blast({x:0,y:1.6,z:.14});
+  if(name==='repair'&&tick>0&&tick%60===0)input.reset=true;
   if(name==='debris'&&tick===222&&scene.activeDebris){
     for(const [x,z] of [[-4,-8],[4,-8],[0,0]]){
       if(scene.activeDebris()>=scene.budget())break;
@@ -100,12 +102,12 @@ export function diagnostics(app,options,seed){
   const warmup=Math.min(600,Math.max(0,Math.floor(+options.get('warmup')||0)));
   let warming=warmup;
   const bench=options.get('bench');
-  const label=cases.includes(bench)?bench:'manual';
+  const label=(cases.includes(bench)||bench==='repair')?bench:'manual';
   const limit=Math.min(3600,Math.max(60,Number(options.get('ticks'))||600));
   const rows=[];
   const menuMs=performance.now();
   let previous=null, ticks=0, done=false, first=true, initial;
-  let resets=0,resetMs=0;
+  let resets=0,resetMs=0,resetEvent=false;
   const panel=document.createElement('aside');
   panel.style.cssText='position:fixed;z-index:80;bottom:6px;left:50%;transform:translateX(-50%);background:#071c21ed;color:white;padding:6px 10px;border-radius:8px;font:12px monospace;white-space:nowrap';
   const labelNode=document.createElement('span');
@@ -119,14 +121,15 @@ export function diagnostics(app,options,seed){
       partial:peak('broken')>0&&peak('collapses')===0,
       collapse:peak('secondary')>0&&peak('collapses')>0,
       debris:peak('debris')>=initial?.debrisLimit,
+      repair:resets===9&&rows.filter(r=>r.resetEvent&&r.repaired>0&&r.dirtyCells>0).length===9,
       resets:resets>0&&resets===Math.floor((limit-1)/60)}[label]??null;
     const stats={...summary(rows),peakDebris:peak('debris'),peakBroken:peak('broken'),
       peakParticles:peak('particles'),peakDraws:peak('draws'),peakTriangles:peak('triangles'),
-      peakBodies:peak('awake'),peakHeap:peak('heapBytes')||null,peakResetMs:peak('resetMs'),resets,
+      peakBodies:peak('awake'),peakHeap:peak('heapBytes')||null,peakResetMs:peak('resetMs'),peakRestoreMeshMs:peak('reactivationMs'),maxRepaired:peak('repaired'),peakResetFrameMs:rows.reduce((v,r)=>r.resetEvent?Math.max(v,r.ms):v,0),resets,
       secondary:peak('secondary'),shots:peak('shots'),width:rows[0]?.width,height:rows[0]?.height,
       gpuSamples:gpu.length,gpuMeanMs:gpu.length?gpu.reduce((n,r)=>n+r.gpuMs,0)/gpu.length:null};
     return {version:3,case:label,seed,ticks,limit,warmup,done,menuMs,adapter,valid,
-      synthetic:['partial','collapse','debris'].includes(label),isolated:window.crossOriginIsolated,
+      synthetic:['partial','collapse','debris','repair'].includes(label),isolated:window.crossOriginIsolated,
       browser:navigator.userAgent,dpr:devicePixelRatio,initial,summary:stats,rows};
   }
   function download(csv=false){
@@ -155,7 +158,7 @@ export function diagnostics(app,options,seed){
   panel.hidden=true;
   return {
     pause(){previous=null;submitted=0;},
-    reset(ms){resets++;resetMs=ms;},
+    reset(ms){resets++;resetMs=ms;resetEvent=true;},
     step(scene,gun,input){
       if(warming>0){warming--;return;}
       if(done||label!=='manual'&&ticks>=limit){
@@ -186,10 +189,13 @@ export function diagnostics(app,options,seed){
         profile:settings.profile,low:settings.low,scenario:settings.scenario,
         draws:app.stats.drawCalls.total??null,triangles,renderCpuMs:frame.renderTime??null,
         awake,sleeping,particles:effects.activeParticles?.()??null,
-        resets,resetMs,repaired:scene.stats.repaired??0,colliders:scene.world.colliders.len(),shots:scene.stats.shots,secondary:scene.stats.secondary,
+        resets,resetMs,resetEvent,repaired:resetEvent?scene.stats.repaired??0:0,
+        dirtyCells:resetEvent?scene.stats.dirtyCells??0:0,reactivationMs:resetEvent?scene.stats.reactivationMs??0:0,
+        colliders:scene.world.colliders.len(),shots:scene.stats.shots,secondary:scene.stats.secondary,
         debris:scene.stats.debris,broken:scene.stats.destroyed,groups:scene.stats.groups??0,
         heapBytes:performance.memory?.usedJSHeapSize??null};
       rows.push(row);
+      resetEvent=false;
       resetMs=0;
       if(rows.length>12000||label!=='manual'&&ticks>=limit)done=true;
       if(done||rows.length%10===1){

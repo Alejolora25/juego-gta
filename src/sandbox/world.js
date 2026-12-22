@@ -200,10 +200,13 @@ export function createWorld(app,camera,physics,settings,effects,random=Math.rand
       group.band=null;
     }
     integrity=integrityClock(groups);
+    const dirtyCells=geometry.dirty.size;
+    const start=performance.now();
     geometry.flush();
+    const reactivationMs=performance.now()-start;
     shake=lastSound=0;
     random=nextRandom;
-    Object.assign(stats,pristine,{piles:0,meshMs:0,repaired});
+    Object.assign(stats,pristine,{piles:0,meshMs:0,repaired,dirtyCells,reactivationMs});
     player.reset();
     physics.step(tuning.step);
   }

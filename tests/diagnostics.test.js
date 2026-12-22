@@ -29,3 +29,23 @@ test('benchmarks hold repeatable event counts over 600 simulation ticks',()=>{
     assert.equal(events,expected,name);
   }
 });
+
+test('the separate repair probe damages each copy before nine resets',()=>{
+  let damaged=false,restored=0;
+  for(let t=0;t<600;t++){
+    const input={};
+    script('repair',t,{blast(){assert.equal(damaged,false);damaged=true;}},null,input);
+    if(input.reset){assert.ok(damaged);restored++;damaged=false;}
+  }
+  assert.equal(restored,9);
+  assert.equal(damaged,false);
+});
+
+test('the extra saturation pass stops as soon as the active budget is met',()=>{
+  let active=37;
+  const scene={activeDebris:()=>active,budget:()=>38,blast(){active++;}};
+  script('debris',222,scene);
+  assert.equal(active,38);
+  script('debris',222,scene);
+  assert.equal(active,38);
+});
