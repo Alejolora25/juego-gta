@@ -11,8 +11,7 @@ test('Zona Cero opens a passage, simulates debris, pauses and restores both maps
   await page.waitForFunction(()=>['menu','error'].includes(document.body.dataset.state));
   expect(await page.locator('body').getAttribute('data-state'),errors.join(' ')).toBe('menu');
   const snapshot=async name=>{
-    const bytes=await page.screenshot({path:info.outputPath(name+'.jpg'),type:'jpeg',quality:72});
-    if(process.env.CI)console.log('REVIEW_'+name+' '+bytes.toString('base64'));
+    await page.screenshot({path:info.outputPath(name+'.jpg'),type:'jpeg',quality:72});
   };
   const read=()=>page.evaluate(()=>window.inspectRange());
   const startup=Date.now()-start;
@@ -63,12 +62,13 @@ test('Zona Cero opens a passage, simulates debris, pauses and restores both maps
   await page.keyboard.press('p');
   await page.selectOption('#scenario','yard');
   await page.waitForFunction(()=>window.inspectRange().colliders<200);
+  // Exercise the fallback used by embedded browsers that do not support pointer lock.
+  await page.evaluate(()=>{document.getElementById('game').requestPointerLock=undefined;});
   await page.click('#start');
-  await page.evaluate(async()=>{const start=performance.now();while(performance.now()-start<140)await new Promise(requestAnimationFrame);});
-  await page.mouse.move(420,215,{steps:6});
-  if(!await page.evaluate(()=>!!document.pointerLockElement)){
-    await page.mouse.down();await page.mouse.move(550,260);await page.mouse.up();
-  }
+  await page.mouse.move(340,220);
+  await page.mouse.down();
+  await page.mouse.move(452,234,{steps:3});
+  await page.mouse.up();
   await page.waitForFunction(()=>Math.abs(window.inspectRange().direction[0])>.01);
   await page.keyboard.press('r');
   await page.waitForFunction(()=>Math.abs(window.inspectRange().direction[0])<.001);
@@ -78,7 +78,7 @@ test('Zona Cero opens a passage, simulates debris, pauses and restores both maps
   await page.keyboard.up('c');
   await page.waitForFunction(()=>window.inspectRange().position[1]>1.5);
   await page.keyboard.press('Space');
-  await page.waitForFunction(()=>window.inspectRange().position[1]>2);
+  await page.waitForFunction(()=>window.inspectRange().position[1]>2,null,{timeout:6000});
   expect(errors).toEqual([]);
 });
 

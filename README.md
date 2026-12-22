@@ -1,25 +1,20 @@
-# Lora25: Urban Legacy
+# Lora25 · Urban Legacy
 
-Juego urbano 3D para navegador móvil construido con HTML, CSS, JavaScript, Three.js y WebGL.
+Juego 3D estático con PlayCanvas 2.23.0, Rapier 0.19.3 y JavaScript. La campaña mantiene las misiones, Alejandro, los tres NPC y Firewall Warden. Zona Cero añade un sandbox de demolición independiente.
 
-## Línea base
+Con Node 22 y Python 3, ejecutar desde el repositorio
 
-La línea base aprobada para continuar el desarrollo es **V6.3.2 Runtime Fix**. Esta versión conserva:
+```sh
+npm ci
+python3 -m http.server 4173 --bind 127.0.0.1
+```
 
-- Joystick izquierdo dedicado exclusivamente al movimiento del personaje.
-- Arrastre fuera del joystick para controlar la cámara.
-- Botones ACCIÓN y CORRER.
-- Mapa urbano 3D ampliado.
-- Personaje articulado.
-- Tráfico, edificios, cielo y texturas procedurales.
-- Sistema de misiones con NPCs.
-- Flecha, distancia y marcador 3D para guiar al objetivo.
-- Corrección del bloqueo del game loop provocado por el HUD de navegación.
+Abrir [Zona Cero](http://127.0.0.1:4173/sandbox.html), [campaña](http://127.0.0.1:4173/) o [piloto optimizado](http://127.0.0.1:4173/?pilot=1&characters=approved&quality=optimized). Se necesitan WebGL 2 y acceso al CDN para los módulos. Ver [créditos](credits.html).
 
-## Regla de desarrollo
+En Zona Cero, WASD mueve, Shift corre, Espacio salta, C agacha, ratón o arrastre apunta y clic dispara. F activa vuelo, T ralentiza, R reconstruye y P pausa. En pantalla táctil usa palanca, arrastre y botones. En Ajustes puedes cambiar sensibilidad, campo de visión, gravedad, volumen, munición, efectos, sombras, calidad y FPS.
 
-A partir de esta línea base, los cambios deben hacerse de forma incremental sobre el código existente. No se deben reescribir ni modificar controles, cámara o sistemas ya aprobados salvo que la tarea lo solicite expresamente.
+[Diseño](GAME_DESIGN.md) · [Arquitectura](ARCHITECTURE.md) · [Pruebas](TESTING.md) · [Rendimiento](PERFORMANCE.md) · [Estado](ROADMAP.md) · [Cambios](CHANGELOG.md)
 
-## Runtime
+![Vista de Zona Cero](docs/sandbox/menu.jpg)
 
-El juego se ejecuta directamente en un navegador moderno. Three.js se carga como módulo ES desde CDN, por lo que la versión actual requiere conexión a Internet al iniciar.
+[Puerto antes del disparo](docs/sandbox/port.jpg) · [Impacto y apertura](docs/sandbox/impact.jpg)
