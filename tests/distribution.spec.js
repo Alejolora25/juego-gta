@@ -2,7 +2,7 @@ import {site} from './site.js';
 import {test,expect} from '@playwright/test';
 
 
-test('Pages subpath loads the distribution, diagnostic run and both mode links',async({page})=>{
+test('Pages subpath loads the distribution, diagnostic run and diagnostics link',async({page})=>{
   test.setTimeout(90000);
   const failures=[];
   page.on('pageerror',e=>failures.push(e.message));
@@ -26,10 +26,7 @@ test('Pages subpath loads the distribution, diagnostic run and both mode links',
   await page.keyboard.press('j');
   expect((await download).suggestedFilename()).toMatch(/collapse-25\.json$/);
   await page.keyboard.press('p');
-  await page.locator('a[href="./urban-legacy.html"]').click();
-  await page.waitForFunction(()=>typeof document.querySelector('#play')?.onclick==='function');
-  await page.locator('a[href="./index.html"]').click();
-  await expect(page.locator('#start')).toBeVisible({timeout:20000});
+  await expect(page.locator('a[href="./?diagnostic"]')).toBeVisible();
   expect(failures).toEqual([]);
 });
 

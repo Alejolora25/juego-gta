@@ -23,10 +23,11 @@ jobs:
           node-version: '22'
       - name: Install browser test dependency
         run: npm ci
+      - run: npm audit --audit-level=high
       - name: Check the static application
         run: npm run lint
       - name: Build browser files
-        run: npm run build
+        run: npm run build && du -sb dist
       - name: Run regression suite
         run: npm test
       - name: Install Chromium
@@ -36,14 +37,14 @@ jobs:
 
       - name: Keep browser captures
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: chromium-evidence
           path: test-results/
           retention-days: 7
       - name: Store static build
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
-          name: zona-cero-v2
+          name: zona-cero-v3
           path: dist/
           retention-days: 7

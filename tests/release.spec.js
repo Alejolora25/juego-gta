@@ -28,7 +28,7 @@ test('root goes from loading to menu, WebGL, WASM, all profiles and the diagnost
   expect(page.url()).toBe(site);
   await expect(page.locator('#start')).toBeVisible({timeout:30000});
   expect(await page.evaluate(()=>window.sawLoading)).toBe(true);
-  await expect(page).toHaveTitle('Lora25 · Zona Cero V2');
+  await expect(page).toHaveTitle('Lora25 · Zona Cero V3');
   await page.screenshot({path:info.outputPath('root.png')});
   await page.click('#settingsButton');
   for(const profile of ['low','medium','high','auto']){
