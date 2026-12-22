@@ -487,6 +487,7 @@ export function createEffects(app,camera,settings,random=Math.random){
     trail:fx.trail,
     explode(p,count,kind='wall'){fx.explode(p,count,kind);if(kind!=='settle')audio.explode(p,count,kind);},
     reset(){previous=step=0;fx.reset();weapon.reset();audio.reset();},
+    destroy:audio.destroy,
     unlock:audio.unlock,
     pause:audio.pause,
     collide(p,kind='wall'){fx.contact(p,kind);audio.collide(p,kind);}

@@ -76,7 +76,12 @@ async function boot(){
     input.lookX=input.lookY=0;
   }
   reset();
-  const meter=diagnose?diagnostics(app,options,seed):null;
+  const meter=diagnose?diagnostics(app,options,seed,()=>{
+    window.removeEventListener('resize',resize);
+    effects.destroy();
+    gun.destroy();
+    scene.destroy();
+  }):null;
   let preview=true;
   const mount=camera.findByName('Impulse projector');
   mount.enabled=false;

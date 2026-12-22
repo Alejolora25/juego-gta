@@ -56,7 +56,7 @@ const events={
     debris:[[0,1.6,0],[-7,1,7],[7,1,13],[-13,1,-2],[3,1,35],[24,1,0],[0,1.6,-9]]
 };
 
-export function diagnostics(app,options,seed){
+export function diagnostics(app,options,seed,dispose){
   const device=app.graphicsDevice,gl=device.gl;
   // The release build omits profiler counters. Observe triangle submissions on
   // this diagnostic context only, including the shadow pass, without GPU readback.
@@ -180,8 +180,8 @@ export function diagnostics(app,options,seed){
   }
   window.releaseBenchmark=()=>{
     clearQueries();
-    app.destroy();
     window.releaseBenchmark=null;
+    try{dispose?.();}finally{app.destroy();}
   };
   panel.hidden=true;
   return {

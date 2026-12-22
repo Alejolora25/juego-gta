@@ -100,7 +100,7 @@ function bake(ctx){
 
 export function soundscape(camera,settings){
   let ctx,bank,master,fx,air,echo,paused=false,nextImpact=0;
-  const voices=new Set();
+  const voices=new Set(),loops=[];
   const rand=(a,b)=>a+Math.random()*(b-a);
   function mix(){
     if(!ctx)return;
@@ -134,6 +134,7 @@ export function soundscape(camera,settings){
       const source=ctx.createBufferSource();
       source.buffer=bank[name];
       source.loop=true;
+      loops.push(source);
       const gain=ctx.createGain();
       gain.gain.value=level;
       source.connect(gain).connect(air);
@@ -160,12 +161,12 @@ export function soundscape(camera,settings){
     const limit=settings.low?12:24;
     if(voices.size>=limit-3&&!important)return;
     if(voices.size>=limit){
-      const oldest=voices.values().next().value;
+      const oldest=[...voices].find(v=>!v.important)??voices.values().next().value;
       oldest.source.stop();
       voices.delete(oldest);
     }
     const source=ctx.createBufferSource(),gain=ctx.createGain();
-    const v={source,gain,level,point};
+    const v={source,gain,level,point,important};
     gain.gain.value=level;
     source.buffer=bank[name];
     source.playbackRate.value=rand(.91,1.08);
@@ -191,6 +192,15 @@ export function soundscape(camera,settings){
       if(!window.AudioContext)return;
       if(!ctx)init();
       if(ctx.state!=='running')ctx.resume().catch(()=>{});
+    },
+    destroy(){
+      if(!ctx)return;
+      paused=true;
+      for(const source of loops)source.stop();
+      loops.length=0;
+      for(const v of voices)v.source.stop();
+      voices.clear();
+      ctx.close().catch(()=>{});
     },
     pause(on){paused=on;mix();},
     reset(){
