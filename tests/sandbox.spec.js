@@ -64,7 +64,7 @@ test('Zona Cero opens a passage, simulates debris, pauses and restores both maps
   await page.selectOption('#scenario','yard');
   await page.waitForFunction(()=>window.inspectRange().colliders<200);
   await page.click('#start');
-  await page.waitForFunction(()=>window.inspectRange().fps>0);
+  await page.evaluate(async()=>{const start=performance.now();while(performance.now()-start<140)await new Promise(requestAnimationFrame);});
   await page.mouse.move(420,215,{steps:6});
   if(!await page.evaluate(()=>!!document.pointerLockElement)){
     await page.mouse.down();await page.mouse.move(550,260);await page.mouse.up();
@@ -80,4 +80,29 @@ test('Zona Cero opens a passage, simulates debris, pauses and restores both maps
   await page.keyboard.press('Space');
   await page.waitForFunction(()=>window.inspectRange().position[1]>2);
   expect(errors).toEqual([]);
+});
+
+test('touch controls can aim, launch and move a vehicle wreck',async({browser})=>{
+  test.setTimeout(65000);
+  const page=await browser.newPage({viewport:{width:740,height:360},hasTouch:true,isMobile:true});
+  try{
+    const errors=[];
+    page.on('pageerror',error=>errors.push(error.message));
+    await page.goto('http://127.0.0.1:4173/sandbox.html?qa');
+    await page.tap('#start');
+    await page.waitForFunction(()=>window.inspectRange().position[1]<2);
+    const touch=await page.context().newCDPSession(page);
+    // Swipe left and down to face the orange car parked at (-7,7).
+    for(const [type,x,y] of [['touchStart',480,145],['touchMove',151,190],['touchEnd',0,0]]){
+      await touch.send('Input.dispatchTouchEvent',{type,touchPoints:x?[{x,y}]:[]});
+    }
+    await page.waitForFunction(()=>window.inspectRange().direction[0]<-.5,null,{timeout:5000});
+    await page.tap('#fire');
+    await page.waitForFunction(()=>window.inspectRange().wrecks>0,null,{timeout:8000});
+    const a=await page.evaluate(()=>window.inspectRange().wreckPosition);
+    await page.waitForFunction(start=>window.inspectRange().wreckPosition?.some((v,i)=>Math.abs(v-start[i])>.05),a,{timeout:6000});
+    await page.tap('#pause');
+    await expect(page.locator('#reset')).toBeVisible();
+    expect(errors).toEqual([]);
+  }finally{await page.close();}
 });

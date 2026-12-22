@@ -105,7 +105,7 @@ async function boot(){
     ui.update({...stats,fps});
   });
   if(new URLSearchParams(location.search).has('qa')){
-    window.inspectRange=()=>({...scene.stats,position:camera.getPosition().toArray(),
+    window.inspectRange=()=>({...scene.stats,wrecks:scene.wrecks().length,wreckPosition:scene.wrecks()[0],position:camera.getPosition().toArray(),
       direction:camera.forward.toArray(),colliders:scene.world.colliders.len(),
       settings:{...settings},fps});
   }

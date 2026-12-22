@@ -27,10 +27,20 @@ export function createWorld(app,camera,physics,settings,effects){
     world.removeRigidBody(piece.body);
   };
   function fragment(part,origin,large){
-    const size=large?.55:.15+Math.random()*.28;
+    const size=large?1:.15+Math.random()*.28;
     const [w,h,d]=[part.w,part.h,part.d].map(v=>Math.min(v,Math.max(.09,size*v)));
     const point=[part.x,part.y,part.z].map((c,i)=>c+([part.w-w,part.h-h,part.d-d][i])*(Math.random()-.5));
-    const node=objects.spawn('box',part.color,...point,w,h,d);
+    const node=objects.spawn('box',large?'#303f46':part.color,...point,w,h,d);
+    if(large){
+      // Keep the cabin and wheels on a tumbling wreck. Small parts fall separately.
+      for(const [x,y,z,a,b,c,color] of part.details){
+        if(a<.2&&b<.25) continue;
+        const detail=objects.spawn('box',color,0,0,0,a,b,c);
+        detail.reparent(node);
+        detail.setLocalScale(a/w,b/h,c/d);
+        detail.setLocalPosition(x/w,y/h,z/d);
+      }
+    }
     const body=world.createRigidBody(R.RigidBodyDesc.dynamic().setTranslation(...point)
       .setLinearDamping(.26).setAngularDamping(.6));
     world.createCollider(R.ColliderDesc.cuboid(w/2,h/2,d/2).setDensity(large?1.4:.7)
@@ -42,7 +52,7 @@ export function createWorld(app,camera,physics,settings,effects){
     away.z+=Math.random()*2-1;
     body.applyImpulse(away.normalize().mulScalar(speed),true);
     body.setAngvel({x:Math.random()*7,y:Math.random()*4,z:Math.random()*8-4},true);
-    debris.push({node,body,time:tuning.lifetime,falling:false});
+    debris.push({node,body,large,time:tuning.lifetime,falling:false});
   }
   function blast(origin){
     const {broken,collapses}=damage(parts,groups,origin,tuning.radius);
@@ -65,9 +75,10 @@ export function createWorld(app,camera,physics,settings,effects){
     }
     const count=Math.min(limit,broken.length*4);
     while(debris.length+count>limit) remove(debris.shift());
+    const vehicles=broken.filter(p=>p.kind==='car');
     for(let i=0;i<count;i++){
-      const p=broken[Math.floor(i*broken.length/count)];
-      fragment(p,origin,p.kind==='car'&&i%4===0);
+      const p=vehicles[i]??broken[Math.floor(i*broken.length/count)];
+      fragment(p,origin,i<vehicles.length);
     }
     if(origin.y<.16){
       const mark=objects.spawn('cylinder','#302e2e',origin.x,.09,origin.z,2.2,.012,2.2);
@@ -98,7 +109,8 @@ export function createWorld(app,camera,physics,settings,effects){
     shake=Math.max(0,shake-dt);
     player.position(shake*(Math.random()-.5)*settings.effects);
   }
-  return {player,stats,sync,blast,objects,world,R,destroy(){
+  function wrecks(){return debris.filter(piece=>piece.large).map(piece=>piece.node.getPosition().toArray());}
+  return {wrecks,player,stats,sync,blast,objects,world,R,destroy(){
     for(const p of debris) p.node.destroy();
     for(const node of marks) node.destroy();
     geometry.destroy();
