@@ -210,7 +210,7 @@ export function createUI() {
         : id === 'fps' ? Math.round(stats.fps)+' FPS' : String(stats[id]);
       if (byId(id).textContent !== value) byId(id).textContent = value;
     }
-    const info=profile.selectedOptions[0].textContent+' · '+canvas.width+' × '+canvas.height;
+    const info=profile.selectedOptions[0].textContent+(profile.value==='auto'?' / '+profile.querySelector('[value="'+settings.effective+'"]').textContent:'')+' · '+canvas.width+' × '+canvas.height;
     if(byId('renderInfo').textContent!==info)byId('renderInfo').textContent=info;
     const goal=byId('objective');
     goal.hidden=!settings.challenge&&!stats.unstable;
@@ -222,7 +222,6 @@ export function createUI() {
   }
   return {
     input, settings, update,
-    quality(mode){profile.value=mode;selectQuality();},
     ready: () => show('menu'),
     error(message) {stop(); input.paused = true; byId('message').textContent = message; show('error');}
   };

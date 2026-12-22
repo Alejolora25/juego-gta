@@ -86,7 +86,7 @@ function vehicle(b,p,x,y,z,wreck){
   loft([-.15,-2.11,2.04,.98],[.15,-2.07,2,.98],paint,coat);
   loft([.15,-2.07,2,.98],[.31,truck?-2.01:-1.56,1.85,.9],paint,coat);
   const start=truck?-2:-1.21, end=truck?-.59:1.5;
-  const roof=truck?1.35:sport?.82:.95;
+  const roof=(truck?1.35:sport?.82:.95)*(wreck?.63:1);
   const left=truck?-1.81:-.52,right=truck?-.65:sport?.72:.93;
   loft([.31,start,end,.91],[roof,left,right,.74],wreck?'#3c3434':'#859eb3',glass);
   loft([roof,left,right,.74],[roof+.065,left+.092,right-.09,.68],paint,coat);
@@ -115,6 +115,7 @@ function vehicle(b,p,x,y,z,wreck){
       box(.69,.56,sign*1.045,2.59,.24,.03,paint);
     }
     for(const axle of [-1.33,1.32]){
+      if(wreck&&axle<0)continue;
       wheel(b,x+axle,y-.33,z+.934*sign,.462,.26,rubber);
       wheel(b,x+axle,y-.33,z+1.073*sign,.272,.036,nickel);
       wheel(b,x+axle,y-.33,z+1.1*sign,.219,.037,ink);
@@ -147,13 +148,13 @@ function vehicle(b,p,x,y,z,wreck){
 function canopy(b,p,x,y,z){
   appendBox(b,x,y,z,p.w,p.h,p.d,'#442b1d',9);
   for(const [u,v,w,width,h,depth] of p.details){
-    const px=x+u,py=y+v,pz=z+w;
+    const px=x+u*1.48,py=y+v,pz=z+w*1.32;
     const sides=7;
     const tint=[0x354523,0x5e7228,0x193b27,0x294a22];
     const pt=(i,layer)=>{
       const theta=(i%sides)*Math.PI*2/sides+px*.13+layer*.29;
-      const scale=(layer===0?.49:.31)*(1+.135*Math.sin(theta*9+p.x));
-      return [px+Math.cos(theta)*scale*width,py+h*(layer*.39-.1+.11*Math.cos(theta*7)),pz+Math.sin(theta)*scale*depth];
+      const scale=(layer===0?.47:.37)*(1+.19*Math.sin(theta*9+p.x));
+      return [px+Math.cos(theta)*scale*width,py+h*(layer*.46-.14+.17*Math.cos(theta*4)),pz+Math.sin(theta)*scale*depth];
     };
     for(let j=0;j<sides;j++){
       const a=pt(j,0),c=pt(j+1,0),d=pt(j,1),e=pt(j+1,1);
@@ -267,6 +268,14 @@ function facade(b,p,x,y,z){
 
 function appendPart(b,p,origin){
   const x=p.x-(origin?.x??0),y=p.y-(origin?.y??0),z=p.z-(origin?.z??0);
+  if(p.kind==='tyre'){
+    wheel(b,x,y,z,.46,.27,rubber);
+    for(const side of [-1,1]){
+      wheel(b,x,y,z+.14*side,.28,.03,nickel);
+      wheel(b,x,y,z+.16*side,.17,.02,ink);
+    }
+    return;
+  }
   if(p.kind==='rubble'){
     const a=Math.sin(p.turn),c=Math.cos(p.turn);
     const at=(u,v,h)=>[x+c*u*p.w-a*v*p.d,y+h*p.h,z+a*u*p.w+c*v*p.d];

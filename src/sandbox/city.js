@@ -169,7 +169,7 @@ export function buildCity(add,scenario='port'){
   }
 
   // Front along -X. Wheel details are round on the Z axle. Their enclosing
-  // boxes are also valid as simplified debris. Only the chassis is physical.
+  // boxes are also valid as simplified debris. Front wheels detach with their own physics.
   function vehicle(x,z,color,truck=false){
     const tyre='#010408', rim='#657379', window='#03131d', red='#c40b02';
     const cab=truck?-1.28:.03, span=truck?1.34:2.6, rise=truck ? .91 : .62;

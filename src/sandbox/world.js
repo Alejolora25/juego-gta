@@ -53,6 +53,20 @@ export function createWorld(app,camera,physics,settings,effects,random=Math.rand
     body.setAngvel({x:random()*7,y:random()*4,z:random()*8-4},true);
     debris.push({node,body,kind:part.kind,large,time:tuning.lifetime,falling:false});
   }
+  function looseWheel(car,side){
+    if(debris.length>=limit())remove(debris.shift());
+    const anchor={x:car.x-1.33,y:.56,z:car.z+side*1.27};
+    const node=geometry.batch([{...anchor,kind:'tyre'}],anchor);
+    node.setPosition(anchor.x,anchor.y,anchor.z);
+    const body=world.createRigidBody(R.RigidBodyDesc.dynamic()
+      .setTranslation(anchor.x,anchor.y,anchor.z).setAngularDamping(.43));
+    world.createCollider(R.ColliderDesc.cylinder(.14,.46)
+      .setRotation({x:Math.SQRT1_2,y:0,z:0,w:Math.SQRT1_2})
+      .setFriction(.84).setRestitution(.45),body);
+    body.setLinvel({x:-3-random()*3,y:2+random()*3,z:side*(2+random())},true);
+    body.setAngvel({x:.9,y:side*.8,z:10},true);
+    debris.push({node,body,kind:'tyre',time:tuning.lifetime});
+  }
   const limit=()=>settings.debrisLimit??(settings.low?tuning.mobileDebris:tuning.debris);
   // Leave a cheap, non-blocking pile after a collapse even when Rapier debris expires.
   const piles=[];
@@ -112,13 +126,14 @@ export function createWorld(app,camera,physics,settings,effects,random=Math.rand
       }
     }
     const distant=camera.getPosition().distance(origin)>35;
-    const count=Math.min(limit(),broken.length*(distant?1:4));
-    while(debris.length+count>limit()) remove(debris.shift());
     const vehicles=broken.filter(p=>p.kind==='car');
+    const count=Math.min(limit()-vehicles.length*2,broken.length*(distant?1:4));
+    while(debris.length+count>limit()) remove(debris.shift());
     for(let i=0;i<count;i++){
       const p=vehicles[i]??broken[Math.floor(i*broken.length/count)];
       fragment(p,origin,i<vehicles.length);
     }
+    for(const car of vehicles)for(const side of [-1,1])looseWheel(car,side);
     if(origin.y<.16){
       const mark=objects.spawn('cylinder','#302e2e',origin.x,.09,origin.z,2.2,.012,2.2);
       marks.push(mark);
@@ -192,7 +207,7 @@ export function createWorld(app,camera,physics,settings,effects,random=Math.rand
     player.reset();
     physics.step(tuning.step);
   }
-  return {scenario,restore,wrecks,player,stats,sync,blast,objects,world,R,afterStep,positions:falling.positions,destroy(){
+  return {budget:limit,activeDebris:()=>debris.length,wheels:()=>debris.filter(p=>p.kind==='tyre').length,scenario,restore,wrecks,player,stats,sync,blast,objects,world,R,afterStep,positions:falling.positions,destroy(){
     falling.destroy();
     for(const p of debris) p.node.destroy();
     for(const node of piles)node.destroy();

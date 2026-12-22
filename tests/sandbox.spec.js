@@ -105,6 +105,7 @@ test('touch controls can aim, launch and move a vehicle wreck',async({browser})=
     await page.waitForFunction(()=>window.inspectRange().direction[0]<-.5,null,{timeout:5000});
     await page.tap('#fire');
     await page.waitForFunction(()=>window.inspectRange().wrecks>0,null,{timeout:8000});
+    expect(await page.evaluate(()=>window.inspectRange().wheels)).toBe(2);
     const a=await page.evaluate(()=>window.inspectRange().wreckPosition);
     await page.waitForFunction(start=>window.inspectRange().wreckPosition?.some((v,i)=>Math.abs(v-start[i])>.05),a,{timeout:6000});
     await page.tap('#pause');

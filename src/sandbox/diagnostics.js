@@ -28,6 +28,12 @@ export function script(name,tick,scene,gun,input){
   if(name==='shot'&&tick===12) gun.fire();
   if(name==='burst'&&tick%85===12) gun.fire();
   if(name==='resets'&&tick>0&&tick%60===0) input.reset=true;
+  if(name==='debris'&&tick===222&&scene.activeDebris){
+    for(const [x,z] of [[-4,-8],[4,-8],[0,0]]){
+      if(scene.activeDebris()>=scene.budget())break;
+      scene.blast({x,y:1,z});
+    }
+  }
   const hits=events;
   const hit=hits[name]?.[(tick-12)/30];
   if(hit)scene.blast({x:hit[0],y:hit[1],z:hit[2]});
