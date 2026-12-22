@@ -1,6 +1,21 @@
-# Diagnóstico de Zona Cero
+# Diagnóstico de Zona Cero V2
 
-Con el paquete servido por HTTP, abrir [Puerto y derrumbe](http://127.0.0.1:4173/sandbox.html?bench=collapse&profile=low&seed=25&ticks=600) o [Patio manual](http://127.0.0.1:4173/sandbox.html?diagnostic&map=yard). Pulsar Entrar. Al terminar, descargar JSON con J o con el botón en pantalla táctil. En escritorio, pausar antes de pulsar el botón si el puntero está capturado. No se envían datos del equipo. El archivo puede incluir modelo de adaptador y navegador.
+[Abrir diagnóstico libre](https://alejolora25.github.io/juego-gta/?diagnostic) o elegir un ensayo automático. Los enlaces usan la misma semilla, el Puerto industrial y el perfil bajo para facilitar comparaciones.
+
+1. [Reposo](https://alejolora25.github.io/juego-gta/?bench=idle&profile=low&seed=25)
+2. [Exploración](https://alejolora25.github.io/juego-gta/?bench=walk&profile=low&seed=25)
+3. [Disparo individual](https://alejolora25.github.io/juego-gta/?bench=shot&profile=low&seed=25)
+4. [Disparos consecutivos](https://alejolora25.github.io/juego-gta/?bench=burst&profile=low&seed=25)
+5. [Destrucción parcial](https://alejolora25.github.io/juego-gta/?bench=partial&profile=low&seed=25)
+6. [Derrumbe](https://alejolora25.github.io/juego-gta/?bench=collapse&profile=low&seed=25)
+7. [Saturación de escombros](https://alejolora25.github.io/juego-gta/?bench=debris&profile=low&seed=25)
+8. [Reinicios consecutivos](https://alejolora25.github.io/juego-gta/?bench=resets&profile=low&seed=25)
+
+En Xiaomi 17 Ultra o Samsung abrir el enlace en Chrome actualizado y poner el teléfono en horizontal. En Samsung repetir en Samsung Internet y anotar el navegador. En PC activar la aceleración gráfica del navegador, comprobar chrome://gpu y conservar la resolución de ventana. Pulsar Entrar al distrito y esperar FIN sin tocar controles. Descargar con JSON en móvil o J en escritorio. En diagnóstico libre se juega manualmente y se puede exportar antes de finalizar.
+
+Guardar cada archivo con modelo, navegador y perfil. Repetir en automático cambiando profile=low por profile=auto. No mezclar resultados de perfiles ni identificar hardware a partir de un valor unknown. Revisar el archivo antes de compartirlo, puede incluir navegador y adaptador.
+
+Con el paquete servido por HTTP, abrir [Puerto y derrumbe](http://127.0.0.1:4173/?bench=collapse&profile=low&seed=25&ticks=600) o [Patio manual](http://127.0.0.1:4173/?diagnostic&map=yard). Pulsar Entrar. Al terminar, descargar JSON con J o con el botón en pantalla táctil. En escritorio, pausar antes de pulsar el botón si el puntero está capturado. No se envían datos del equipo. El archivo puede incluir modelo de adaptador y navegador.
 
 ## Parámetros
 

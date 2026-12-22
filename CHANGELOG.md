@@ -1,5 +1,11 @@
 # Cambios
 
+## 0.2.0 · Zona Cero V2
+
+- Zona Cero pasa a ser la entrada principal en GitHub Pages. Los enlaces a sandbox.html mantienen parámetros y fragmento.
+- Urban Legacy queda archivado en urban-legacy-stable-38decca y archive/urban-legacy, ambos en 38decca. La campaña adicional se abre en urban-legacy.html.
+- Validación en Chromium del paquete y de la URL pública con perfiles, ocho ensayos y descarga JSON. Se conservan motor, jugabilidad y recursos de V2.
+
 ## 0.1.0-rc.1 · En revisión
 
 - Segundo modo estático Zona Cero con puerto y patio, lanzador Pulso 25, daños persistentes por partida, colapso por planta y fragmentos físicos.

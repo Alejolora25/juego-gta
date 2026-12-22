@@ -1,29 +1,38 @@
-# Lora25 · Urban Legacy
+# Lora25 · Zona Cero V2
 
-Juego 3D estático con PlayCanvas 2.23.0, Rapier 0.19.3 y JavaScript. La campaña mantiene las misiones, Alejandro, los tres NPC y Firewall Warden. Zona Cero añade un sandbox de demolición independiente.
+[Entrar al juego](https://alejolora25.github.io/juego-gta/) · [Abrir diagnóstico](https://alejolora25.github.io/juego-gta/?diagnostic) · [Ejecutar un derrumbe](https://alejolora25.github.io/juego-gta/?bench=collapse&map=port&profile=low&seed=25)
 
-Con Node 22 y Python 3, ejecutar desde el repositorio
+Zona Cero es el juego principal de Lora25. Explora el Puerto industrial o el Patio de pruebas en primera persona, abre brechas con Pulso 25 y observa cómo se separan las secciones que pierden apoyo. Se juega desde el navegador con WebGL 2, WebAssembly y conexión a jsDelivr. PlayCanvas 2.23.0 y Rapier 0.19.3 se ejecutan en el dispositivo.
+
+![Puerto industrial en Chromium](docs/sandbox/v2-port.jpg)
+
+## Controles
+
+WASD mueve, Shift corre, Espacio salta, C agacha, ratón o arrastre apunta y clic dispara. F activa vuelo, T ralentiza, R reconstruye y P pausa. En móvil usa la palanca izquierda, arrastra con otro dedo para apuntar y toca el botón de disparo. Los ajustes incluyen perfiles automático, bajo, medio y alto.
+
+## Diagnóstico
+
+Pulsa Entrar al distrito. En las pruebas automáticas espera FIN sin mover los controles. Pulsa JSON o usa J en el ordenador. Las muestras se conservan en el dispositivo. Consulta [los ocho ensayos y el protocolo de hardware](BENCHMARKS.md).
+
+## Desarrollo
+
+Desde una copia del repositorio con Node 22 y Python 3 se puede levantar la distribución local con estos comandos.
 
 ```sh
 npm ci
-python3 -m http.server 4173 --bind 127.0.0.1
+npm run build
+python3 tools/serve-site.py
 ```
 
-Abrir [Zona Cero](http://127.0.0.1:4173/sandbox.html), [campaña](http://127.0.0.1:4173/) o [piloto optimizado](http://127.0.0.1:4173/?pilot=1&characters=approved&quality=optimized). Se necesitan WebGL 2 y acceso al CDN para los módulos. Ver [créditos](credits.html).
+Abrir [la subruta de prueba](http://127.0.0.1:4173/juego-gta/). Detener el servidor antes de ejecutar la suite de navegador.
 
-En Zona Cero, WASD mueve, Shift corre, Espacio salta, C agacha, ratón o arrastre apunta y clic dispara. F activa vuelo, T ralentiza, R reconstruye y P pausa. En pantalla táctil usa palanca, arrastre y botones. En Ajustes puedes cambiar sensibilidad, campo de visión, gravedad, volumen, munición, efectos, sombras, calidad y FPS.
+[Arquitectura](ARCHITECTURE.md) · [Diseño](GAME_DESIGN.md) · [Destrucción](DESTRUCTION.md) · [Verificación](TESTING.md) · [Rendimiento](PERFORMANCE.md) · [Prioridades](ROADMAP.md) · [Historial](CHANGELOG.md) · [Avisos](THIRD_PARTY_NOTICES.md) · [Créditos](credits.html)
 
-[Diseño](GAME_DESIGN.md) · [Arquitectura](ARCHITECTURE.md) · [Pruebas](TESTING.md) · [Rendimiento](PERFORMANCE.md) · [Estado](ROADMAP.md) · [Cambios](CHANGELOG.md)
+## Urban Legacy
 
-![Vista de Zona Cero](docs/sandbox/menu.jpg)
+La campaña histórica queda archivada en la etiqueta **urban-legacy-stable-38decca** y la rama **archive/urban-legacy**. Su código y recursos se conservan. En V2 aún se puede [abrir la campaña](https://alejolora25.github.io/juego-gta/urban-legacy.html) y [el piloto optimizado](https://alejolora25.github.io/juego-gta/urban-legacy.html?pilot=1&characters=approved&quality=optimized). [Recuperación y rollback](docs/URBAN_LEGACY.md).
 
-[Puerto antes del disparo](docs/sandbox/port.jpg) · [Impacto y apertura](docs/sandbox/impact.jpg)
-
-## Zona Cero V2 en revisión
-
-[Diagnóstico y exportación JSON](BENCHMARKS.md) · [Motor de destrucción](DESTRUCTION.md) · [Decisión técnica](docs/adr/0002-destructible-sections.md) · [Avisos](THIRD_PARTY_NOTICES.md)
-
-Para probar la distribución desde la raíz del repositorio ejecutar npm ci, npm run build y python3 tools/serve-site.py. Abrir [Zona Cero en subruta](http://127.0.0.1:4173/juego-gta/sandbox.html) o [derrumbe automático](http://127.0.0.1:4173/juego-gta/sandbox.html?bench=collapse&profile=low&seed=25). Pulsar Entrar y esperar FIN. Guardar el JSON con J o el botón de pantalla.
+## Comparativa de desarrollo
 
 | Vista | V1 | V2 en Chromium, ejecución 343 |
 |---|---|---|
@@ -31,4 +40,4 @@ Para probar la distribución desde la raíz del repositorio ejecutar npm ci, npm
 | Terminal | ![Puerto anterior](docs/sandbox/port.jpg) | ![Terminal 25](docs/sandbox/v2-port.jpg) |
 | Brecha | ![Primer impacto anterior](docs/sandbox/impact.jpg) | ![Brecha actualizada](docs/sandbox/v2-impact.jpg) |
 
-Las capturas ilustran encuadre y estado. No están sincronizadas al mismo instante de las partículas. Para probar la campaña publicada se sigue usando main.
+Las capturas ilustran encuadre y estado. No están sincronizadas al mismo instante de las partículas.

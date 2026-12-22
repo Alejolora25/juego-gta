@@ -1,6 +1,6 @@
 # Arquitectura
 
-La entrada histórica index.html arranca Stage4Bootstrap. Sus dominios, recursos, Rapier y PlayCanvas se conservan. sandbox.html es otra entrada estática. La navegación entre páginas permite liberar el contexto WebGL y el audio de cada modo. Los imports relativos funcionan en el subdirectorio de GitHub Pages.
+index.html carga directamente Zona Cero. sandbox.html conserva enlaces anteriores redirigiendo a la raíz relativa con parámetros y fragmento. urban-legacy.html mantiene Stage4Bootstrap y los módulos de campaña separados. El sitio se sirve desde main mediante GitHub Pages con .nojekyll. El artefacto estático de CI excluye las fuentes de modelado. Las pruebas de subruta y la verificación pública cubren ambas formas de distribución.
 
 En src/sandbox, main.js inicializa PlayCanvas, reutiliza configureStage4Lighting y PhysicsWorld y acumula pasos de 1/60 s con límite de recuperación de 150 ms. ui.js mantiene eventos del DOM y ajustes. player.js separa cápsula cinemática y cámara de vuelo. launcher.js consulta el primer impacto en cada tramo recorrido y excluye al jugador. config.js centraliza magnitudes ficticias.
 
