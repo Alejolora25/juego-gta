@@ -1,20 +1,13 @@
-# Cambios
+# Cambios de Zona Cero
 
-## 0.2.0 · Zona Cero V2
+## 3.0.0-alpha.1 · desarrollo sin publicar
 
-- Zona Cero pasa a ser la entrada principal en GitHub Pages. Los enlaces a sandbox.html mantienen parámetros y fragmento.
-- Urban Legacy queda archivado en urban-legacy-stable-38decca y archive/urban-legacy, ambos en 38decca. La campaña adicional se abre en urban-legacy.html.
-- Validación en Chromium del paquete y de la URL pública con perfiles, ocho ensayos y descarga JSON. Se conservan motor, jugabilidad y recursos de V2.
+- Urban Legacy se retiró del menú, distribución, módulos y pruebas exclusivas después de comprobar la etiqueta histórica.
+- Integridad temporal de piezas, liberación de secciones atascadas, restos persistentes, señales y reto de puntuación.
+- Atlas procedural, fachadas, carrocerías, ruedas separables, cielo, vegetación, primera persona, efectos y mezcla sonora con muestras PCM originales.
+- Reinicio en el mismo mundo con restauración de celdas, banco de mediciones por perfil, JSON y CSV, diagnóstico de GPU cuando hay extensión disponible, series largas y prueba de reparación.
+- Laboratorio de motores y alojamiento, capturas V2/V3, pruebas de regresión, distribución web y vista portátil. Se mantiene la aprobación previa a publicar.
 
-## 0.1.0-rc.1 · En revisión
+## V2 · 21d64ec
 
-- Segundo modo estático Zona Cero con puerto y patio, lanzador Pulso 25, daños persistentes por partida, colapso por planta y fragmentos físicos.
-- Cámara en primera persona, controles móviles y de escritorio, vuelo, pausa, ajustes y reinicio.
-- Audio sintetizado, humo, chispas, iluminación transitoria y arma original.
-- Medición de campaña, pruebas de destrucción y captura de evidencias en CI. Campaña y piloto conservados desde 38decca.
-
-## 0.2.0-rc.1 · Candidato de desarrollo
-
-- Conectividad por caras y caídas de secciones con gravedad, fragmentos y depósitos visuales limitados.
-- Pulso 25 revisado, fachadas, interiores, vehículos, efectos por material, HUD, sonido, controles concurrentes y perfiles.
-- Diagnóstico URL, exportación JSON, índice espacial y comparación de la distribución en la subruta de Pages. Sin release ni cambio de main.
+Punto de restauración del sitio público. Modo principal de destrucción, secciones por conectividad, dos mapas y ocho mediciones. Las revisiones previas permanecen en el historial de Git.

@@ -1,9 +1,9 @@
 # Lora25 · Zona Cero
 
-- El juego principal es Zona Cero. La raíz y los enlaces de diagnóstico deben abrir el sandbox directamente. Conservar alojamiento estático, rutas relativas, navegador móvil y WebGL 2.
-- Priorizar destrucción dinámica, físicas, calidad gráfica, explosiones, escenarios urbanos, vehículos, rendimiento y jugabilidad. No iniciar una ampliación de alcance o migración de motor sin autorización.
-- Urban Legacy es una referencia histórica recuperable, no un modo obligatorio en futuras versiones. Proteger la etiqueta urban-legacy-stable-38decca y la rama archive/urban-legacy. No eliminar innecesariamente recursos ni romper los enlaces y pruebas que sigan vigentes. Leer docs/URBAN_LEGACY.md.
-- Antes de editar leer README, ARCHITECTURE, ROADMAP, TESTING, DESTRUCTION y BENCHMARKS. Revisar el ADR 0002 y THIRD_PARTY_NOTICES. Usar recursos propios o con licencia compatible y atribución.
-- Partir de main actualizado y usar ramas cortas, commits convencionales y PR revisables. Preservar cambios ajenos. Requerir autorización expresa para fusionar, publicar, realizar cambios destructivos o contratar servicios. No registrar una fase como estable sin validación.
-- Ejecutar npm ci, npm run lint, npm run build, npm test y npm run test:browser. Verificar la distribución en /juego-gta/ y los ocho casos de diagnóstico. Tras una publicación autorizada revisar el despliegue Pages y el trabajo Verify live Zona Cero.
-- Informar en español. Separar GPU física, SwiftShader y emulación. Guardar condiciones, perfil, semilla, SHA y limitaciones. Revisar información identificable del dispositivo antes de compartir JSON. Distinguir impactos de prueba de tiros de Pulso 25.
+- Trabajar en español. Leer README.md, ROADMAP.md, ARCHITECTURE.md, TESTING.md, BENCHMARKS.md, DESTRUCTION.md, THIRD_PARTY_NOTICES.md, docs/adr/0003-v3.md y el último punto de recuperación antes de editar.
+- La rama V3 es feat/zona-cero-v3. Verificar SHA real, cambios locales, PR y CI. Conservar cambios ajenos. No fusionar, publicar, usar servicios de pago o eliminar referencias sin autorización. main sigue siendo V2 21d64ec. Mantener el PR en borrador hasta revisión del propietario.
+- Urban Legacy salió del producto. Conservar urban-legacy-stable-38decca. La antigua rama de archivo se retiró tras restaurar la etiqueta. No restablecer la campaña en el menú ni exigir pruebas de sus misiones.
+- Mantener distribución estática, rutas relativas y WebGL 2. Un solo motor físico autoritativo. Reglas de juego abstractas y arte original o con licencia comprobada. Preservar semilla y separar acciones del jugador e impactos sintéticos. Mantener el laboratorio fuera de dist.
+- Ejecutar npm ci, npm audit, npm run lint, npm run build, npm test y npm run test:browser. Revisar capturas, consola y artefactos. Comparar escenas de la misma semilla antes y después. Verificar la compilación portátil y la distribución bajo /juego-gta/.
+- El dispositivo físico de referencia es el Xiaomi 17 Ultra. Distinguir GPU física, SwiftShader y tacto emulado. No mezclar tiempos CPU y GPU. Registrar condiciones, perfil efectivo, URL y SHA. No versionar identificadores personales de dispositivos.
+- Actualizar el punto de recuperación con cambios, riesgos, evidencias y siguiente acción. No repetir un laboratorio concluido salvo cambio relevante o control de reproducibilidad.

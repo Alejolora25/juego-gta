@@ -1,31 +1,21 @@
-# Diagnóstico de Zona Cero V2
+# Banco de pruebas de Zona Cero V3
 
-[Abrir diagnóstico libre](https://alejolora25.github.io/juego-gta/?diagnostic) o elegir un ensayo automático. Los enlaces usan la misma semilla, el Puerto industrial y el perfil bajo para facilitar comparaciones.
+## Xiaomi 17 Ultra y PC
 
-1. [Reposo](https://alejolora25.github.io/juego-gta/?bench=idle&profile=low&seed=25)
-2. [Exploración](https://alejolora25.github.io/juego-gta/?bench=walk&profile=low&seed=25)
-3. [Disparo individual](https://alejolora25.github.io/juego-gta/?bench=shot&profile=low&seed=25)
-4. [Disparos consecutivos](https://alejolora25.github.io/juego-gta/?bench=burst&profile=low&seed=25)
-5. [Destrucción parcial](https://alejolora25.github.io/juego-gta/?bench=partial&profile=low&seed=25)
-6. [Derrumbe](https://alejolora25.github.io/juego-gta/?bench=collapse&profile=low&seed=25)
-7. [Saturación de escombros](https://alejolora25.github.io/juego-gta/?bench=debris&profile=low&seed=25)
-8. [Reinicios consecutivos](https://alejolora25.github.io/juego-gta/?bench=resets&profile=low&seed=25)
+1. Abre la compilación de la rama V3 en Chrome con conexión. La URL de producción sigue en V2. Para probar en Android, abre el HTML del artefacto en Chrome tras extraerlo. Si el gestor de archivos bloquea JavaScript o la descarga, sirve dist en una red privada de confianza desde un PC mediante `python3 -m http.server 8000 --directory dist --bind IP_LOCAL_DEL_PC`. En el teléfono abre http://IP_LOCAL_DEL_PC:8000/bench.html con la IP de ese PC. Detén el servidor al terminar. Esta ruta HTTP no sirve para evaluar aislamiento o APIs que requieran contexto seguro.
+2. Pon el teléfono en horizontal. Cierra otras aplicaciones, desactiva el ahorro de energía y deja la pestaña visible. Anota revisión, dispositivo, frecuencia de pantalla, navegador, temperatura aproximada y si la caché está caliente. Evita cargar el móvil durante la prueba térmica.
+3. En el menú toca Diagnóstico. Primero elige Puerto industrial, Bajo, Rápida, una serie y las ocho casillas originales. Activa también la prueba opcional con daño previo. Pulsa Iniciar serie. Espera sin tocar la escena. Cambiar de pestaña detiene la serie.
+4. Comprueba que cada fila indica OK. Guarda JSON y CSV antes de salir. Repite en Medio y Alto, juntos si prefieres. Selecciona dos o tres series para comparar variación. Ultra es opcional. Deja enfriar el móvil entre tandas. Si aparece Revisar, conserva ese archivo para investigar. No uses el resultado para certificar velocidad.
+5. Para observar degradación, selecciona 15 o 30 minutos y un solo perfil. Esta modalidad repite ensayos en mundos nuevos y guarda resúmenes sin filas individuales. Comprueba el primer y último tercio con el mismo caso y resolución. No demuestra estabilidad de un único mundo persistente. Medición libre permite probar jugando y guardar muestras de una sesión corta.
 
-En Xiaomi 17 Ultra o Samsung abrir el enlace en Chrome actualizado y poner el teléfono en horizontal. En Samsung repetir en Samsung Internet y anotar el navegador. En PC activar la aceleración gráfica del navegador, comprobar chrome://gpu y conservar la resolución de ventana. Pulsar Entrar al distrito y esperar FIN sin tocar controles. Descargar con JSON en móvil o J en escritorio. En diagnóstico libre se juega manualmente y se puede exportar antes de finalizar.
+## Interpretación
 
-Guardar cada archivo con modelo, navegador y perfil. Repetir en automático cambiando profile=low por profile=auto. No mezclar resultados de perfiles ni identificar hardware a partir de un valor unknown. Revisar el archivo antes de compartirlo, puede incluir navegador y adaptador.
+Semilla 25. La matriz calienta 60 pasos y programa 600 por ensayo, unos diez segundos simulados. El acumulador puede procesar varios pasos por cuadro. El tiempo real en un equipo lento puede ser mayor. Se corta a los 240 segundos por ensayo. Las pruebas son scripts. Reposo verifica ausencia de desplazamiento, exploración verifica movimiento y disparo y serie de disparos usan el lanzador del juego y comprueban daños. Brecha, derrumbe, saturación y reparación inyectan impactos para controlar el escenario. Reinicios solicita nueve reinicios sin daños. Reparación exige nueve restauraciones con fichas y celdas reparadas. Una serie controlada no sustituye la prueba táctil manual.
 
-Con el paquete servido por HTTP, abrir [Puerto y derrumbe](http://127.0.0.1:4173/?bench=collapse&profile=low&seed=25&ticks=600) o [Patio manual](http://127.0.0.1:4173/?diagnostic&map=yard). Pulsar Entrar. Al terminar, descargar JSON con J o con el botón en pantalla táctil. En escritorio, pausar antes de pulsar el botón si el puntero está capturado. No se envían datos del equipo. El archivo puede incluir modelo de adaptador y navegador.
+Para repetir un caso en el sitio servido añadir `?map=port&profile=low&seed=25&bench=repair&ticks=600&warmup=60` a la raíz y tocar Entrar. Casos válidos en orden histórico `idle walk shot burst partial collapse debris resets`, más `repair`. Perfiles `auto low medium high ultra custom`. La matriz usa los valores predeterminados de Personalizado. Para ajustar sus deslizadores, usa Medición libre. En PC, J descarga JSON. La pantalla muestra también CSV.
 
-## Parámetros
-
-- bench elige idle (reposo), walk (ruta corta), shot (tiro), burst (serie), partial (brecha), collapse (pérdida de apoyos), debris (objetos dispersos) o resets (restauraciones). Los tres casos de daño directo inyectan impactos. Solo shot y burst disparan el lanzador. No tocar controles ni cambiar ajustes durante un ensayo.
-- map admite port o yard. profile admite auto, low, medium y high. seed fija las secuencias de física y partículas por separado. El sonido queda fuera de la comparación determinista. Diferencias de tiempo de cuadro pueden modificar la simulación.
-- ticks controla la ventana de pasos de 1/60, de 60 a 3600, por defecto 600. El último cuadro puede completar pasos adicionales. Para probar 30 reinicios usar ticks=1860 y bench=resets. Recargar la URL entre muestras.
-- diagnostic habilita registro manual. qa expone inspectRange(), qaHit(x,y,z) y rangeReport() para las pruebas. El registro se limita a unos 12.000 cuadros. Los controles y el registro dejan de ser comparables si se mezcla un ensayo con pausa, cambio de mapa o perfil.
-
-## Lectura
-
-La media usa tiempo real de actualizaciones activas. Percentiles por rango más próximo en ms. El panel usa las últimas 60 muestras y el JSON la serie completa. La primera muestra tras reanudar establece el reloj. Las filas incluyen dimensiones del buffer, draw calls (PlayCanvas), triángulos enviados por WebGL 2 incluidas pasadas auxiliares, memoria de heap JS si existe, dinámicos despiertos y dormidos, fragmentos, secciones y partículas. Las llamadas de dibujo y el tiempo CPU del render pertenecen al cuadro anterior. Los contadores de WebGL solo se interceptan en modo de medición y añaden coste. No se mide tiempo GPU ni memoria total. El valor unknown no certifica hardware. menuMs mide desde el inicio de navegación hasta el montaje del diagnóstico.
-
-Registrar SO, dispositivo, navegador, energía, temperatura, tamaño, DPR, commit y aceleración. Calentar 30 segundos, alternar perfiles en cinco repeticiones con idéntica cámara y semilla, conservar también una carga fría y una caliente. Para la prueba sostenida en Samsung jugar 15 minutos en modo manual. Comparar el primer minuto con el último. Verificar tiempo real frente a simulado, p95 y p99, no solo FPS. Referencias de evaluación 33,3 ms y 16,7 ms por cuadro. Sin certificación en hardware físico.
+- Verifica initial, resolución interna, DPR, API, adaptador y aceleración. unknown no certifica GPU física. El perfil automático depende de tacto, memoria disponible y DPR.
+- FPS usa cuadros divididos por tiempo real. P50, P95 y P99 son milisegundos por cuadro. physicsMs, playerMs y meshMs son tiempos acumulados de CPU en summary. El heap JS disponible no incluye toda la memoria WASM ni la gráfica.
+- peakResetMs es el máximo de CPU sincrónica de reinicio. peakRestoreMeshMs cubre el cambio de mallas y peakResetFrameMs mide el intervalo de cuadro registrado con el evento. Examina también el siguiente cuadro. Un pico de CPU y el P99 de presentación son observaciones distintas.
+- GPU usa consultas asíncronas opcionales EXT_disjoint_timer_query_webgl2. Los resultados pueden llegar en cuadros posteriores. Si no hay muestras válidas, gpuMeanMs queda nulo. Los triángulos cuentan envíos de dibujo, incluidas sombras.
+- En la serie rápida el JSON contiene filas individuales y el CSV contiene un resumen por ensayo. Sin envío automático. Revisar identificadores de navegador y GPU antes de compartir.
