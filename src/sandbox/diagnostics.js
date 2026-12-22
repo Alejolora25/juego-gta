@@ -28,17 +28,34 @@ export function script(name,tick,scene,gun,input){
   if(name==='shot'&&tick===12) gun.fire();
   if(name==='burst'&&tick%85===12) gun.fire();
   if(name==='resets'&&tick>0&&tick%60===0) input.reset=true;
-  const hits={
-    partial:[[0,1.6,.14]],
-    collapse:[[0,0.45,.14],[0,0.45,-9],[-4,0.45,-8],[4,0.45,-8],[-4,0.45,-2],[4,0.45,-2],[-7,0.45,-7],[7,0.45,-7],[-7,0.45,-2],[7,0.45,-2]],
-    debris:[[0,1.6,0],[-7,1,7],[7,1,13],[-13,1,-2],[3,1,35],[24,1,0],[0,1.6,-9]]
-  };
+  const hits=events;
   const hit=hits[name]?.[(tick-12)/30];
   if(hit)scene.blast({x:hit[0],y:hit[1],z:hit[2]});
 }
 
+const events={
+    partial:[[0,1.6,.14]],
+    collapse:[[0,0.45,.14],[0,0.45,-9],[-4,0.45,-8],[4,0.45,-8],[-4,0.45,-2],[4,0.45,-2],[-7,0.45,-7],[7,0.45,-7],[-7,0.45,-2],[7,0.45,-2]],
+    debris:[[0,1.6,0],[-7,1,7],[7,1,13],[-13,1,-2],[3,1,35],[24,1,0],[0,1.6,-9]]
+};
+
 export function diagnostics(app,options,seed){
   const device=app.graphicsDevice,gl=device.gl;
+  // The release build omits profiler counters. Observe triangle submissions on
+  // this diagnostic context only, including the shadow pass, without GPU readback.
+  let submitted=0;
+  if(gl){
+    for(const name of ['drawElements','drawArrays','drawElementsInstanced','drawArraysInstanced']){
+      const original=gl[name].bind(gl);
+      gl[name]=(...args)=>{
+        const count=args[name.startsWith('drawElements')?1:2];
+        const instances=name.endsWith('Instanced')?args.at(-1):1;
+        if(args[0]===gl.TRIANGLES)submitted+=Math.floor(count/3)*instances;
+        if(args[0]===gl.TRIANGLE_STRIP||args[0]===gl.TRIANGLE_FAN)submitted+=Math.max(count-2,0)*instances;
+        return original(...args);
+      };
+    }
+  }
   const ext=gl?.getExtension('WEBGL_debug_renderer_info');
   const renderer=ext?gl.getParameter(ext.UNMASKED_RENDERER_WEBGL):null;
   const adapter={renderer,vendor:ext?gl.getParameter(ext.UNMASKED_VENDOR_WEBGL):null,
@@ -67,7 +84,7 @@ export function diagnostics(app,options,seed){
   }
   const button=document.createElement('button');
   button.textContent=' ↓ JSON';
-  button.style.cssText='background:none;color:#70efda;border:0;cursor:pointer';
+  button.style.cssText='display:inline-block;background:none;color:#70efda;border:0;cursor:pointer';
   button.onclick=download;
   panel.append(button);
   if(options.has('diagnostic')||bench){
@@ -76,15 +93,19 @@ export function diagnostics(app,options,seed){
     document.addEventListener('keydown',event=>{if(event.code==='KeyJ')download();});
   }
   window.rangeReport=report;
+  panel.hidden=true;
   return {
-    pause(){previous=null;},
+    pause(){previous=null;submitted=0;},
     step(scene,gun,input){
       if(done||label!=='manual'&&ticks>=limit)return;
       if(label!=='manual')script(label,ticks,scene,gun,input);
       ticks++;
     },
     frame(scene,effects,settings,simMs,physicsMs,playerMs){
+      if(panel.hidden)panel.hidden=false;
       const now=performance.now(),last=previous;
+      const triangles=gl?submitted:null;
+      submitted=0;
       previous=now;
       if(first){initial={...settings};first=false;}
       if(done||last===null||now<=last)return;
@@ -96,7 +117,7 @@ export function diagnostics(app,options,seed){
       const row={ms:now-last,simMs,physicsMs,playerMs,meshMs:scene.stats.meshMs??0,
         width:device.width,height:device.height,shadows:settings.shadows&&!settings.low,
         profile:settings.profile,low:settings.low,scenario:settings.scenario,
-        draws:app.stats.drawCalls.total??null,triangles:frame.primitives??null,renderCpuMs:frame.renderTime??null,
+        draws:app.stats.drawCalls.total??null,triangles,renderCpuMs:frame.renderTime??null,
         awake,sleeping,particles:effects.activeParticles?.()??null,
         debris:scene.stats.debris,broken:scene.stats.destroyed,groups:scene.stats.groups??0,
         heapBytes:performance.memory?.usedJSHeapSize??null};

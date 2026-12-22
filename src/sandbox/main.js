@@ -76,6 +76,8 @@ async function boot(){
     if(low!==settings.low||quality!==settings.profile) resize();
     if(paused!==input.paused){
       paused=input.paused;
+      frames=0;
+      start=performance.now();
       effects.pause(paused);
       if(paused){input.fire=false;gun.cancel();meter?.pause();}
     }
@@ -121,7 +123,7 @@ async function boot(){
     // A stationary camera with no live debris reuses the directional shadow map.
     if(shadows){
       const view=camera.getWorldTransform().data;
-      if(!lastView.every((v,i)=>Math.abs(v-view[i])<.0001))shadowDirty=true;
+      if(!lastView.every((v,i)=>Math.abs(v-view[i])<(i>=12?.08:.0001)))shadowDirty=true;
       if(shadowDirty||stats.debris||stats.groups||stats.meshMs||hadMotion){
         sun.light.shadowUpdateMode=pc.SHADOWUPDATE_THISFRAME;
         lastView.set(view);
@@ -129,7 +131,7 @@ async function boot(){
       }
       hadMotion=!!(stats.debris||stats.groups);
     }
-    frames++;
+    if(!paused)frames++;
     const now=performance.now();
     if(now-start>=500){
       fps=Math.round(frames*1000/(now-start));start=now;frames=0;

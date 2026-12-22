@@ -7,7 +7,7 @@ test('Zona Cero opens a passage, simulates debris, pauses and restores both maps
   page.on('console',m=>{if(m.type()==='error'){errors.push(m.text());console.log('ERROR',m.text());}});
   await page.setViewportSize({width:800,height:450});
   const start=Date.now();
-  await page.goto('http://127.0.0.1:4173/sandbox.html?qa&diagnostic');
+  await page.goto('http://127.0.0.1:4173/sandbox.html?qa');
   await page.waitForFunction(()=>['menu','error'].includes(document.body.dataset.state));
   expect(await page.locator('body').getAttribute('data-state'),errors.join(' ')).toBe('menu');
   const snapshot=async name=>{
@@ -19,7 +19,7 @@ test('Zona Cero opens a passage, simulates debris, pauses and restores both maps
   };
   const read=()=>page.evaluate(()=>window.inspectRange());
   const startup=Date.now()-start;
-  await page.waitForFunction(()=>window.inspectRange().fps>0);
+  await page.waitForFunction(()=>window.inspectRange().colliders===790);
   await snapshot('menu');
   await page.click('#settingsButton');
   await page.uncheck('#infinite');
