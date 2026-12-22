@@ -34,10 +34,29 @@ export function buildCity(add,scenario='port'){
   for(let x=-16;x<9;x+=2.5)ground(x,4.1,2.4,.32,(x+16)%5===0?ink:gold,.032);
   for(let i=0;i<7;i++)ground(-13+i*2.4,2,.078,3.4,white,.03);
 
+  // Palette: deep dock enamel, tinted glazing and warm cast concrete.
+  // These colours are vertex values, not screen-space hex swatches.
+  const enamel='#032028', shadow='#02090e', amber='#f18012';
+  const pane=['#081c27','#0a2933','#0f3446','#263d47'];
+  function dockSign(){
+    const sign=[[0,0,.22,2.94,2.24,.22,enamel]];
+    // Raised 25, using the same strokes mirrored for the second digit.
+    for(const side of [-1,1]){
+      const x=side*.52;
+      for(const y of [-.68,0,.68])sign.push([x,y,.36,.81,.18,.12,amber]);
+      for(const y of [-.34,.34])sign.push([x-side*Math.sign(y)*.315,y,.36,.18,.5,.12,amber]);
+    }
+    return sign;
+  }
+
   // Glass occupies the actual opening. No wall or full-building proxy behind it.
   function building(id,cx,front,bays,rows,levels,accent,body=sand){
     const width=3*bays, depth=3*rows, left=cx-width/2, back=front-depth;
     const gate=Math.floor(bays/2);
+    const dock=id==='terminal', hotel=id==='hotel', loft=id==='lofts';
+    const industrial=dock||id==='warehouse'||id==='customs'||id==='annex';
+    const rib=dock?enamel:loft?'#431409':accent;
+    const plaster=dock?'#ceb88a':body;
     for(let l=0;l<levels;l++){
       const base=l*3.6;
       function panel(kind,x,y,z,w,h,d,color,details){
@@ -46,55 +65,95 @@ export function buildCity(add,scenario='port'){
       for(let j=0;j<bays;j++){
         const x=left+3*j+1.5;
         const bay=j===gate;
+        const edge=j===0||j===bays-1;
+        const glazing=pane[(j+l*2+bays)%pane.length];
         if(!l && bay){
           const trim=[
-            [-1.37,0,.21,.22,3.36,.35,accent],[1.37,0,.21,.22,3.36,.35,accent],
-            [0,1.48,.49,3,.29,1.32,accent],[0,1.25,.23,2.52,.12,.16,white],
-            [0,-.98,.155,2.48,.19,.08,gold],[0,-.65,.16,2.48,.09,.09,gold]
+            [0,1.43,.42,3,.29,1.26,rib],[0,1.25,.38,2.47,.08,.29,white],
+            [0,-1.26,.17,2.42,.17,.12,amber],
+            [0,.48,.18,2.16,.46,.12,shadow],[0,.47,.24,2.04,.32,.06,glazing]
           ];
-          for(let i=0;i<6;i++)trim.push([0,-.45+i*.27,.14,2.48,.07,.08,steel]);
-          panel('door',x,1.68,front,3,3.36,.28,ink,trim);
-        }else{
-          const ledge=[
-            [0,.39,.17,3,.16,.47,white],[-1.36,0,.19,.25,.88,.18,accent],
-            [0,-.32,.17,2.4,.09,.08,accent]
-          ];
-          panel('wall',x,.45,front,3,.9,.3,body,ledge);
-          const frames=[
-            [-1.36,0,.07,.28,2.46,.36,accent],[1.34,0,.03,.32,2.46,.31,body],
-            [0,1.03,.13,2.49,.4,.66,body],[0,.05,.1,.08,2,.1,ink],
-            [0,.64,.12,2.46,.08,.1,ink],[0,-.98,.1,2.46,.12,.1,ink],
-            [-.6,.85,.08,1.11,.25,.08,steel]
-          ];
-          if(l===1&&bay){
-            // Port authority "07" tile with raised numerals.
-            frames.push([0,0,.29,2.6,2.44,.22,accent],
-              [-.57,.02,.43,.83,1.36,.11,white],[-.57,.02,.5,.31,.86,.08,accent],
-              [.56,.57,.42,.87,.26,.1,white],[.84,.01,.42,.31,1.34,.1,white]);
+          for(const side of [-1,1]){
+            trim.push([side*1.35,0,.2,.3,3.36,.46,rib],
+              [side*1.35,-1.04,.23,.31,1.23,.47,amber],
+              [side*1.35,-.92,.25,.32,.24,.48,shadow],
+              [side*.53,.46,.26,.08,.42,.11,shadow]);
           }
-          panel('glass',x,2.13,front,3,2.46,.15,(j+l)%3?'#31637a':'#477d90',frames);
+          for(let i=0;i<4;i++)trim.push([0,-1.02+i*.29,.15,2.4,.045,.08,steel]);
+          panel('door',x,1.68,front,3,3.36,.28,industrial?'#192830':rib,trim);
+        }else{
+          const rail=dock&&l===1;
+          const ledge=[
+            [0,.39,.18,3,.14,.5,rail?amber:plaster],
+            [-1.35,0,.19,.3,.88,.36,rib]
+          ];
+          if(rail)ledge.push([0,-.05,.22,2.21,.1,.12,amber]);
+          if(!l)ledge.push([0,-.32,.18,3,.25,.2,shadow]);
+          panel('wall',x,.45,front,3,.9,.3,rail?enamel:plaster,ledge);
+          const frames=[
+            [-1.35,0,.11,.3,2.46,.52,rib],[1.38,0,.07,.24,2.46,.45,plaster],
+            [0,1.05,.18,2.55,.36,.72,rib],
+            [0,-.78,.09,2.54,.33,.05,'#04111b'],
+            [0,.61,.11,2.55,.37,.1,j%2?'#384e5a':'#26404b'],
+            [0,.4,.15,2.55,.09,.12,shadow]
+          ];
+          if(hotel||loft){
+            // Projecting terraces on alternating stacks of apartments.
+            if(l>0&&(hotel||!edge))frames.push(
+              [0,-1.11,.5,2.88,.21,1.45,plaster],[0,-.55,1.12,2.78,.72,.1,rib],
+              [0,-.15,1.12,2.84,.09,.14,shadow]);
+            else frames.push([-.37,.86,.49,1.8,.12,.66,rib]);
+          }else if(dock&&bay&&l===1){
+            // Replace the glazing details with the raised terminal number.
+            frames.splice(2,frames.length-2,...dockSign());
+          }else if(industrial){
+            // Recessed, divided sash and deep loading-bay sunshades.
+            for(const sign of [-1,1])frames.push([.43*sign,0,.15,.075,2,.13,shadow]);
+            if(!l)frames.push([0,.9,.51,2.68,.18,.74,amber]);
+          }
+          if(!industrial)frames.push([0,0,.15,.09,2,.13,shadow]);
+          panel('glass',x,2.13,front,3,2.46,.15,glazing,frames);
         }
-        panel('wall',x,1.68,back,3,3.36,.3,body,[
-          [0,.3,-.17,2.32,1.58,.1,ink],[0,1.09,-.25,2.5,.16,.46,accent],
-          [0,.29,-.24,.09,1.55,.08,body]
-        ]);
+        const rear=[
+          [0,.3,-.17,2.32,1.58,.1,glazing],[0,1.09,-.25,2.5,.16,.46,rib],
+          [0,.29,-.24,.09,1.55,.08,enamel]
+        ];
+        // Rear wall carries the interior utility rail and lighting. Nothing
+        // decorative floats in the breach or obstructs player movement.
+        if(industrial){
+          rear.push([0,-.41,.17,3,.37,.07,rib]);
+          if(bay)rear.push([0,1.28,.21,2.08,.15,.25,white]);
+        }
+        panel('wall',x,1.68,back,3,3.36,.3,plaster,rear);
         for(let k=0;k<rows;k++){
           const end=l===levels-1;
           const trim=[];
-          if(!k)trim.push([0,.06,.26,3,.42,.6,end?accent:white]);
+          if(!k){
+            trim.push([0,.06,1.53,3,.32,.54,end?rib:plaster]);
+            if(end&&dock)trim.push([0,.28,1.53,3,.13,.58,amber]);
+            if(!end&&hotel)trim.push([0,-.21,1.69,3,.14,.35,rib]);
+          }
           if(end && k===rows-1)trim.push([0,.08,-.16,3,.46,.4,accent]);
           if(end && k===1 && j===1)trim.push([0,.55,0,2.4,.86,1.35,steel],
             [0,.62,.68,2,.52,.06,ink],[0,1,0,2.6,.15,1.5,white]);
+          if(industrial&&bay&&k===1)trim.push([0,-.17,0,1.57,.12,.35,white]);
           panel(end?'roof':'floor',x,3.48,front-k*3-1.5,3,.24,3,steel,trim);
         }
       }
       for(const side of [-1,1])for(let k=0;k<rows;k++){
-        const extras=[[.16*side,0,1,.18,3.36,.3,accent],[.2*side,.6,0,.17,.9,1.68,ink]];
-        for(let v=0;v<3;v++)extras.push([.3*side,.28+v*.26,0,.15,.08,1.69,steel]);
+        const extras=[[.16*side,0,1,.18,3.36,.3,rib]];
+        if(industrial){
+          extras.push([.2*side,.6,0,.17,.9,1.68,shadow]);
+          for(let v=0;v<3;v++)extras.push([.3*side,.28+v*.26,0,.15,.08,1.69,steel]);
+        }else{
+          extras.push([.16*side,.23,0,.15,1.91,1.54,pane[(k+l)%4]],
+            [.29*side,-.73,0,.45,.16,1.72,plaster],
+            [.24*side,.21,0,.1,1.92,.1,rib]);
+        }
         const gap=k===0||k===rows-1;
         panel('wall',cx+side*(width/2-.15),1.68,
           front-k*3-1.5+(k===0 ? -.075 : k===rows-1 ? .075 : 0),.3,3.36,gap ? 2.85 : 3,
-          body,extras);
+          plaster,extras);
       }
     }
   }
@@ -109,18 +168,42 @@ export function buildCity(add,scenario='port'){
     building('tower',47,-20,3,3,4,steel,white);
   }
 
+  // Front along -X. Wheel details are round on the Z axle. Their enclosing
+  // boxes are also valid as simplified debris. Only the chassis is physical.
   function vehicle(x,z,color,truck=false){
+    const tyre='#010408', rim='#657379', window='#03131d', red='#c40b02';
+    const cab=truck?-1.28:.03, span=truck?1.34:2.6, rise=truck ? .91 : .62;
     const details=[
-      [0,-.12,1.01,3.86,.13,.09,white],[0,.5,0,2.48,.53,1.91,ink],
-      [0,.81,0,2.68,.14,2,color],[0,.5,0,.16,.64,2,color],
-      [-2,-.16,0,.12,.23,1.54,ink]
+      [0,-.32,0,4.04,.19,2.07,tyre],[-2,0,0,.16,.34,1.32,shadow],
+      [-2.08,.02,0,.06,.055,1.25,rim],[2,.03,0,.1,.23,.64,white],
+      [cab,.43+rise/2,0,span,rise,1.87,window],
+      [cab+.06,.46+rise,0,span-.09,.12,1.91,truck?color:enamel],
+      [cab,.44+rise/2,0,.14,rise,1.94,color],
+      [cab-span/2,.38,0,.15,.21,1.88,color]
     ];
     for(const sign of [-1,1]){
-      details.push([-2,.02,sign*.65,.16,.17,.42,white],[2,.04,sign*.65,.12,.16,.39,orange]);
+      details.push([-2,.05,sign*.79,.18,.2,.39,white],
+        [2,.09,sign*.72,.12,.24,.47,red],
+        [cab-span/2+.1,.61,sign*1.01,.22,.14,.28,enamel],
+        [cab,.77,sign*.941,span-.08,.08,.02,'#365365'],
+        [0,-.14,sign*1.008,3.97,.07,.04,truck?amber:enamel]);
       for(const end of [-1,1])details.push(
-        [end*1.27,-.43,sign*.91,.74,.75,.36,rubber],[end*1.27,-.43,sign*1.1,.4,.4,.1,steel]);
+        [end*1.28,-.37,sign*.91,.82,.82,.4,tyre,'wheel'],
+        [end*1.28,-.37,sign*1.108,.47,.47,.09,rim,'wheel'],
+        [end*1.28,-.37,sign*1.16,.2,.2,.05,tyre,'wheel']);
     }
-    if(truck)details.push([.78,1.08,0,2.65,1.62,2.16,white],[.78,.92,1.09,2.65,.4,.08,color]);
+    if(truck){
+      details.push([.73,1.24,0,2.51,1.65,2.1,'#b8b198'],
+        [.73,2.06,0,2.58,.14,2.15,enamel],[2.01,1.2,0,.11,1.6,.08,enamel],
+        [cab,1.46,0,.55,.18,.59,amber]);
+      for(const sign of [-1,1])details.push([.73,.91,1.05*sign,2.55,.42,.09,color],
+        [-.46,1.24,1.06*sign,.13,1.71,.11,steel],[1.93,1.24,1.06*sign,.13,1.71,.11,steel]);
+    }else{
+      details.push([1.48,.42,0,.53,.2,1.86,color],
+        [cab+span/2-.17,.72,0,.31,.61,1.89,color]);
+      if(color===orange)details.push([1.8,.6,0,.12,.32,1.21,enamel],
+        [1.8,.77,0,.32,.09,2.03,enamel]);
+    }
     box('car',x,.81,z,4,.92,2,color,details);
   }
   vehicle(-7,7,orange);

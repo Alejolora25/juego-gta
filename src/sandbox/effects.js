@@ -1,6 +1,6 @@
 import * as pc from 'playcanvas';
 
-const rnd = (a,b) => a + Math.random() * (b-a);
+const between = random => (a,b) => a + random() * (b-a);
 const clamp = x => Math.min(1, Math.max(0,x));
 const rgb = hex => [hex >> 16, (hex >> 8) & 255, hex & 255];
 
@@ -67,6 +67,13 @@ function instrument(app, camera) {
   }
   tube(-380,180,48,58,black);
   tube(-381,-320,62,62,steel);
+  // Recessed luminous coils and machined bevels on the emitter.
+  for(const z of [-377,-342]) {
+    tube(z,z+4,63,67,edge);
+    tube(z+4,z+12,67,67,black);
+    tube(z+12,z+16,67,62,steel);
+  }
+  tube(-360,-353,63,63,mint);
   tube(-320,-320,62,48,black);
   tube(-316,-200,55,55,orange);
   for(let i=0;i<4;i++){
@@ -88,7 +95,22 @@ function instrument(app, camera) {
   tube(180,180,64,0,black);
   box(-51,31,-23,33,32,179,black);
   box(-56,34,-29,31,30,164,petrol);
-  for(let i=0;i<7;i++) box(-57,50,-90+i*16,20,3,8,black);
+  for(let i=0;i<7;i++){
+    const z=-90+i*16;
+    box(-57,50,z,20,3,8,black);
+    box(-65,52,z,3,1,8,i<5?mint:orange);
+  }
+  // Side inlay. The 25 mark shares the shell mesh and costs no extra draw.
+  box(-72,34,-30,3,25,117,black);
+  box(-74,34,-30,2,21,113,0x124046);
+  for(const z of [-80,-75,-70,-65])box(-76,34,z,1,12,2,mint);
+  for(const z of [-4,12]){
+    for(const y of [27,34,41])box(-76,y,z,1,2,11,white);
+    const sign=z<0?1:-1;
+    box(-76,38,z+4.5*sign,1,6,2,white);
+    box(-76,30,z-4.5*sign,1,6,2,white);
+  }
+  for(const z of [-102,45])box(-72,34,z,3,15,5,edge);
   box(0,66,-32,37,12,314,steel);
   for(let i=0;i<14;i++) box(0,75,-184+21*i,44,9,13,black);
   // Front sight and luminous ranging posts.
@@ -101,10 +123,20 @@ function instrument(app, camera) {
   box(0,84,26,49,20,89,black);
   tube(-30,75,30,30,petrol,0,103);
   tube(75,75,30,0,black,0,103);
+  for(const z of [-28,46]){
+    tube(z,z+3,30,33,edge,0,103);
+    tube(z+3,z+11,33,33,black,0,103);
+    tube(z+11,z+14,33,30,steel,0,103);
+  }
+  tube(62,66,31,31,orange,0,103);
   tube(75,80,29,26,edge,0,103);
   tube(80,80,26,0,black,0,103);
   tube(81,81,20,0,0x144654,0,103);
   tube(82,82,17,15,mint,0,103);
+  for(const s of [-1,1]){
+    box(10*s,103,83,4,1,1,white);
+    box(0,103+10*s,83,1,4,1,white);
+  }
   box(0,103,83,11,2,1,mint);
   box(0,103,83,2,11,1,mint);
   for(let i=0;i<3;i++) box(-40+i*10,51,28,6,4,51,white);
@@ -115,27 +147,41 @@ function instrument(app, camera) {
   for(let i=0;i<5;i++) box(-85,25,-69+i*22,14,4,12,mint);
   box(-79,1,43,33,47,24,orange);
   box(-80,0,56,21,29,4,black);
+  for(const z of [-86,23]){
+    box(-94,0,z,4,45,8,steel);
+    box(-96,0,z,3,25,3,edge);
+  }
+  for(let i=0;i<4;i++)box(-95,0,-64+i*21,5,27,9,petrol);
+  box(-81,0,59,13,9,3,mint);
   const cell=finish('Flux cartridge');
   mount.setLocalScale(.001,.001,.001);
-  let age=0,phase=0;
+  let age=0,phase=0,shotAge=1,stride=0;
   return {
-    reset(){ age=phase=0; },
-    update(dt,reload,moving){
+    reset(){ age=phase=stride=0;shotAge=1; },
+    fire(){shotAge=0;},
+    muzzle(){return mount.getWorldTransform().transformPoint(new pc.Vec3(0,0,-380));},
+    update(dt,reload,moving,run,crouch){
       age+=dt;
-      phase+=dt*(moving?10:2);
-      const kick=Math.pow(reload,12), load=Math.sin(Math.PI*clamp((reload-.1)/.7));
-      const bob=Math.sin(phase)*(moving ? .006 : .0015);
+      stride+=(Number(!!moving)-stride)*(1-Math.exp(-12*dt));
+      phase+=dt*(2+stride*(run?12:crouch?4:8));
+      // Present the initial kick even when several physics ticks ran at once.
+      const kick=Math.exp(-13*shotAge)*Math.cos(shotAge*19);
+      shotAge+=dt;
+      const load=Math.sin(Math.PI*clamp((reload-.1)/.7));
+      const bob=Math.sin(phase)*(.0015+stride*(run ? .007 : .004));
       const equip=Math.pow(1-clamp(age/.6),3);
-      mount.setLocalPosition(.139+bob,-.163+.004*Math.cos(phase*2)-load*.074-equip*.36,-.416+kick*.066);
-      mount.setLocalEulerAngles(5+kick*11-16*equip,9,-4-load*25);
-      cell.setLocalPosition(-39*load,-150*load,38*load);
+      mount.setLocalPosition(.139+bob,-.163+.005*Math.cos(phase*2)-load*.061-equip*.36,-.416+kick*.053);
+      mount.setLocalEulerAngles(5+kick*9-16*equip,9+kick*1.4,-4-load*21+kick*3);
+      cell.setLocalPosition(-53*load,-103*load,36*load);
+      cell.setLocalEulerAngles(0,8*load,-19*load);
     }
   };
 }
 
 // One alpha-blended dynamic mesh for smoke, incandescent gases and sparks.
 // Billboard corners follow the camera; the particles stay in world space.
-function plume(app,camera,settings) {
+function plume(app,camera,settings,random) {
+  const rnd=between(random);
   const max=140;
   const pool=Array.from({length:max},()=>({life:0}));
   const positions=new Float32Array(max*12), colors=new Uint8Array(max*16);
@@ -174,66 +220,125 @@ function plume(app,camera,settings) {
   app.root.addChild(flash);
   flash.addComponent('light',{type:'omni',color:new pc.Color(1,.48,.16),range:11,intensity:0});
   flash.enabled=false;
-  let cursor=0,trailTime=0,glow=0;
+  const muzzle=new pc.Vec3();
+  let cursor=0,active=0,trailTime=0,trailAge=1,glow=0;
   const cap=()=>settings.low?52:max;
-  function spawn(pos,color,size,expand,duration,vx,vy,vz,g=0,alpha=1) {
-    const particle=pool[cursor++%cap()];
-    Object.assign(particle,{x:pos.x,y:pos.y,z:pos.z,color:rgb(color),size,expand,
-      duration,life:duration,vx,vy,vz,g,alpha});
+
+  function spawn(pos,color,size,expand,duration,vx,vy,vz,g=0,alpha=1,stretch=1) {
+    const limit=cap();
+    const particle=pool[active<limit?active++:cursor++%limit];
+    Object.assign(particle,{x:pos.x,y:pos.y,z:pos.z,color,size,expand,stretch,
+      duration,life:duration,vx,vy,vz,g,alpha,fresh:true});
+  }
+  function spray(p,kind,n) {
+    const glass=kind==='glass',metal=kind==='car'||kind==='prop';
+    const tint=glass?0xa2fcff:metal?0xff993d:0xffd879;
+    for(let i=0;i<n;i++){
+      spawn(p,i%3?tint:0xfff6cf,glass ? .066 : .038,-.024,rnd(.37,1.03),
+        rnd(-11,11),rnd(1,13),rnd(-11,11),-20,.98,glass?1.8:4.4);
+    }
+  }
+  function reset(){
+    active=cursor=0;
+    obj.enabled=flash.enabled=false;
+    glow=trailTime=0;
+    trailAge=1;
   }
   return {
-    reset(){for(const p of pool)p.life=0;obj.enabled=flash.enabled=false;glow=trailTime=0;},
+    reset,
+    count:()=>active,
     trail(p){
       if(!settings.effects||trailTime>0)return;
       trailTime=settings.low ? .05 : .021;
-      spawn(p,0xdde1d9,.08,.31,.5,0,.48,0,0,.67);
-      spawn(p,0xff9f29,.17,-.1,.09,0,0,0);
+      // Blend the first few plume samples from the emitter into the centre ray.
+      const pos=trailAge<.11?new pc.Vec3().lerp(muzzle,p,trailAge/.11):p;
+      spawn(pos,0xc1d6d9,.062,.27,.49,0,.48,0,0,.6);
+      spawn(pos,0x7dfffa,.104,-.09,.09,0,0,0);
     },
-    fire(){
+    fire(p){
       if(!settings.effects)return;
-      const p=camera.getWorldTransform().transformPoint(new pc.Vec3(.075,-.095,-.82));
-      spawn(p,0xffbd52,.09,.06,.1,0,.35,0);
-      spawn(p,0xffefa4,.052,0,.08,0,0,0);
+      muzzle.copy(p);trailAge=trailTime=0;
+      spawn(p,0x2effee,.13,.055,.14,0,.12,0,0,.7);
+      spawn(p,0xf8ffdf,.064,.04,.1,0,0,0);
     },
-    explode(p,count){
+    contact(p,kind){
+      if(!settings.effects||active>cap()*.8)return;
+      if(kind==='car'||kind==='glass'||kind==='prop')spray(p,kind,settings.low?1:3);
+      else spawn(p,0xd0b597,.25,.77,.72,0,.74,0,0,.49);
+    },
+    explode(p,count,kind){
       if(!settings.effects)return;
+      const collapse=kind==='collapse',metal=kind==='car',glass=kind==='glass';
       const k=settings.effects*(settings.low ? .39 : 1);
-      glow=.27;flash.setPosition(p.x,p.y+1,p.z);flash.enabled=true;
-      for(let i=0;i<16*k;i++){
-        const a=2*Math.PI*i/(16*k);
-        spawn(p,0xcdb498,.7,1.9,.65,Math.sin(a)*10,1,Math.cos(a)*10,0,.65);
+      // Keep a single short-lived point light. Falling masonry only kicks up dust.
+      if(!collapse&&!settings.low){
+        glow=.27;
+        flash.setPosition(p.x,p.y+1,p.z);
+        flash.enabled=true;
       }
-      for(let i=0;i<(15+Math.min(16,count))*k;i++){
-        spawn(p,i%2?0x56595e:0x948577,.72,2.25,rnd(1.4,2.7),
-          rnd(-3,3),rnd(1,4),rnd(-3,3),0,.86);
+      const dust=glass?0xb9dce2:collapse?0xd2b491:0xd6c0a3;
+      const steps=Math.ceil((collapse?24:16)*k);
+      for(let i=0;i<steps;i++){
+        const a=2*Math.PI*i/steps;
+        spawn(p,dust,.48,collapse?2:1.4,.7,Math.sin(a)*10,rnd(.4,1.6),Math.cos(a)*10,0,.61);
       }
-      for(let i=0;i<30*k;i++){
-        spawn(p,i%3?0xff6013:0xffc239,1.12,1.6,rnd(.27,.85),rnd(-6,6),rnd(.2,7),rnd(-6,6));
+      const smoke=(collapse?28:glass?7:13)+Math.min(14,count);
+      for(let i=0;i<smoke*k;i++){
+        const shade=collapse||glass?dust:metal?0x3c4145:i%2?0x5d615d:0x908c86;
+        spawn(p,shade,.44,settings.low?1.43:2,rnd(1.35,2.5),rnd(-3,3),rnd(1,4),rnd(-3,3),0,.73);
       }
-      spawn(p,0xfff6b9,3,1,.22,0,1,0);
-      for(let i=0;i<42*k;i++){
-        spawn(p,0xffc44f,.116,-.09,rnd(.5,1.3),rnd(-11,11),rnd(1,13),rnd(-11,11),-20);
+      if(collapse)return;
+      for(let i=0;i<(metal?25:19)*k;i++){
+        spawn(p,i%3?0xff5616:0xffcd49,.56,1.26,rnd(.25,metal ? .94 : .63),
+          rnd(-6,6),rnd(.2,7),rnd(-6,6),-6);
       }
+      spawn(p,0xfff6b9,1.95,.95,.2,0,1,0);
+      spray(p,kind,Math.ceil((metal?45:34)*k));
     },
     update(dt){
+      if(!settings.effects){reset();return;}
       trailTime-=dt;
+      trailAge+=dt;
       glow=Math.max(0,glow-dt);
-      flash.enabled=glow>0;
-      flash.light.intensity=glow*43*settings.effects;
+      flash.enabled=glow>0&&!settings.low;
+      if(flash.enabled)flash.light.intensity=glow*43*settings.effects;
+      active=Math.min(active,cap());
+      obj.enabled=active>0;
+      if(!active)return;
       const right=camera.right, up=camera.up;
       let n=0;
-      colors.fill(0);
-      for(const p of pool){
-        if(p.life<=0||(p.life-=dt)<=0)continue;
-        p.vy+=dt*p.g;
-        p.x+=dt*p.vx;p.y+=dt*p.vy;p.z+=dt*p.vz;
+      for(let index=0;index<active;){
+        const p=pool[index];
+        const elapsed=p.fresh?Math.min(dt,.035):dt;
+        p.fresh=false;
+        if((p.life-=elapsed)<=0){
+          // Keep the live prefix dense and recycle the last slot.
+          pool[index]=pool[--active];pool[active]=p;
+          continue;
+        }
+        index++;
+        p.vy+=elapsed*p.g;
+        p.x+=elapsed*p.vx;p.y+=elapsed*p.vy;p.z+=elapsed*p.vz;
         const t=p.life/p.duration,r=p.size+p.expand*(1-t);
+        let cos=1,sin=0;
+        if(p.stretch!==1){
+          const x=p.vx*right.x+p.vy*right.y+p.vz*right.z;
+          const y=p.vx*up.x+p.vy*up.y+p.vz*up.z;
+          const length=Math.hypot(x,y)||1;
+          cos=y/length;sin=x/length;
+        }
+        const alpha=255*p.alpha*Math.sqrt(t);
         for(let i=0;i<4;i++){
-          const a=(i===0||i===3)?-r:r,b=i<2?-r:r;
+          const u=(i===0||i===3)?-r:r,v=(i<2?-r:r)*p.stretch;
+          const a=cos*u+sin*v,b=-sin*u+cos*v;
           positions[n*3]=p.x+right.x*a+up.x*b;
           positions[n*3+1]=p.y+right.y*a+up.y*b;
           positions[n*3+2]=p.z+right.z*a+up.z*b;
-          colors.set(p.color,n*4);colors[n*4+3]=255*p.alpha*Math.sqrt(t);n++;
+          colors[n*4]=p.color>>16;
+          colors[n*4+1]=p.color>>8;
+          colors[n*4+2]=p.color;
+          colors[n*4+3]=alpha;
+          n++;
         }
       }
       obj.enabled=n>0;
@@ -247,9 +352,12 @@ function plume(app,camera,settings) {
 }
 
 function soundscape(camera,settings) {
-  let ctx,master,noise,paused=false,nextImpact=0;
+  const voices=new Set();
+  // Audio randomness must never consume the seeded gameplay or particle streams.
+  const rnd=between(Math.random);
+  let ctx,master,noise,paused=false,nextImpact=0,volume;
   function voice(type,freq,end,duration,level,delay=0,point=null) {
-    if(!ctx||paused||settings.volume===0)return;
+    if(!ctx||paused||settings.volume===0||voices.size>=(settings.low?12:24))return;
     const time=ctx.currentTime+delay;
     const envelope=ctx.createGain();
     envelope.gain.setValueAtTime(.0001,time);
@@ -274,6 +382,8 @@ function soundscape(camera,settings) {
       pitch=source.frequency;source.connect(envelope);
     }
     pitch.setValueAtTime(freq,time);pitch.exponentialRampToValueAtTime(end,time+duration);
+    voices.add(source);
+    source.onended=()=>{voices.delete(source);source.disconnect();envelope.disconnect();};
     source.start(time);source.stop(time+duration);
   }
   return {
@@ -281,7 +391,7 @@ function soundscape(camera,settings) {
       if(!window.AudioContext)return;
       if(!ctx){
         ctx=new AudioContext();
-        master=ctx.createGain();master.gain.value=settings.volume;
+        master=ctx.createGain();master.gain.value=volume=paused?0:settings.volume;
         master.connect(ctx.createDynamicsCompressor()).connect(ctx.destination);
         noise=ctx.createBuffer(1,ctx.sampleRate*3,ctx.sampleRate);
         const data=noise.getChannelData(0);
@@ -291,51 +401,83 @@ function soundscape(camera,settings) {
         const level=ctx.createGain();level.gain.value=.09;
         wind.connect(breeze).connect(level).connect(master);wind.start();
       }
-      if(ctx.state==='suspended')ctx.resume();
+      if(ctx.state==='suspended'||ctx.state==='interrupted')ctx.resume().catch(()=>{});
     },
-    pause(on){paused=on;if(ctx)master.gain.setTargetAtTime(on?0:settings.volume,ctx.currentTime,.025);},
-    update(){if(ctx&&master.gain.value!==settings.volume&&!paused)master.gain.value=settings.volume;},
+    reset(){
+      nextImpact=0;
+      for(const source of voices)source.stop();
+      voices.clear();
+    },
+    pause(on){
+      paused=on;
+      if(ctx)master.gain.setTargetAtTime(volume=on?0:settings.volume,ctx.currentTime,.025);
+    },
+    update(){
+      if(ctx&&volume!==settings.volume&&!paused)
+        master.gain.setTargetAtTime(volume=settings.volume,ctx.currentTime,.025);
+    },
     step(){voice('noise',rnd(480,660),100,.17,.27);},
     fire(){
+      voice('sine',1350,130,.16,.27);
       voice('triangle',310,37,.38,.59);
       voice('noise',3300,130,.55,.72);
     },
     load(){voice('noise',4300,860,.16,.29);voice('sine',400,820,.17,.08,.04);},
-    collide(p){
+    collide(p,kind){
       if(!ctx||ctx.currentTime<nextImpact)return;
       nextImpact=ctx.currentTime+.075;
+      if(kind==='glass')voice('sine',rnd(2100,3000),1900,.18,.1,0,p);
+      else if(kind==='car'||kind==='prop')voice('triangle',430,148,.32,.18,0,p);
       voice('noise',rnd(400,1400),110,.21,.4,0,p);
     },
-    explode(p,count){
+    explode(p,count,kind){
+      if(kind==='collapse'){
+        voice('noise',760,78,2.5,.98,0,p);
+        for(let i=0;i<4;i++)voice('noise',rnd(250,1200),70,.54,.58,i*.17,p);
+        return;
+      }
       voice('sine',100,23,1.25,.96,0,p);
       voice('noise',4600,145,1.82,1.1,0,p);
+      if(kind==='glass'){
+        for(const hz of [1700,2250,3050])
+          voice('sine',hz,hz*.9,.36,.13,rnd(.04,.29),p);
+      }else if(kind==='car'||kind==='prop'){
+        voice('triangle',370,95,.55,.4,.19,p);
+        voice('noise',3800,640,.46,.35,.33,p);
+      }
       if(count>5)voice('noise',700,65,2.4,.82,.28,p);
-      for(let i=0;i<Math.min(12,count);i++){
+      for(let i=0;i<Math.min(settings.low?3:8,count);i++){
         voice('noise',rnd(900,6700),300,rnd(.1,.35),.33,rnd(.09,.98),p);
       }
     }
   };
 }
 
-export function createEffects(app,camera,settings){
+export function createEffects(app,camera,settings,random=Math.random){
   const weapon=instrument(app,camera);
-  const fx=plume(app,camera,settings);
+  const fx=plume(app,camera,settings,random);
   const audio=soundscape(camera,settings);
-  let previous=0, step=0;
+  let previous=0,step=0;
   return {
-    update(dt,{reload,moving}){
+    update(dt,{reload,moving,run=false,crouch=false}){
       if(previous>.2&&reload<=.2)audio.load();
       previous=reload;
       step-=dt;
-      if(moving&&step<=0){audio.step();step=.34;}
-      weapon.update(dt,reload,moving);
+      if(moving&&step<=0){
+        audio.step();
+        step=run ? .25 : crouch ? .49 : .34;
+      }
+      weapon.update(dt,reload,moving,run,crouch);
       fx.update(dt);
       audio.update();
     },
-    fire(){fx.fire();audio.fire();},
+    activeParticles:fx.count,
+    fire(){weapon.fire();fx.fire(weapon.muzzle());audio.fire();},
     trail:fx.trail,
-    explode(p,count){fx.explode(p,count);audio.explode(p,count);},
-    reset(){previous=step=0;fx.reset();weapon.reset();},
-    unlock:audio.unlock, pause:audio.pause, collide:audio.collide
+    explode(p,count,kind='wall'){fx.explode(p,count,kind);audio.explode(p,count,kind);},
+    reset(){previous=step=0;fx.reset();weapon.reset();audio.reset();},
+    unlock:audio.unlock,
+    pause:audio.pause,
+    collide(p,kind='wall'){fx.contact(p,kind);audio.collide(p,kind);}
   };
 }

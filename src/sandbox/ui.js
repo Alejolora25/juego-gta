@@ -17,11 +17,29 @@ export function createUI() {
   for (const el of document.querySelectorAll('#options input')) {
     const sync = () => {
       settings[el.id] = el.type === 'checkbox' ? el.checked : +el.value;
+      if(el.type==='range') byId(el.id+'Value').value=el.value;
       byId('fps').hidden = !settings.showFps;
     };
     el.oninput = sync;
     sync();
   }
+  const profile=byId('profile');
+  const options=new URLSearchParams(location.search);
+  function selectQuality(){
+    settings.profile=profile.value;
+    const constrained=touch&&((navigator.deviceMemory??8)<=4||devicePixelRatio>2);
+    settings.low=byId('low').checked=settings.profile==='low'||(settings.profile==='auto'&&constrained);
+    settings.shadows=byId('shadows').checked=settings.profile==='high'||(settings.profile==='auto'&&!touch&&!settings.low);
+    byId('shadows').disabled=settings.low;
+  }
+  profile.onchange=selectQuality;
+  byId('low').onchange=()=>{
+    profile.value=byId('low').checked?'low':'high';
+    selectQuality();
+  };
+  if(['low','medium','high'].includes(options.get('profile')))profile.value=options.get('profile');
+  if(options.get('map')==='yard')settings.scenario=byId('scenario').value='yard';
+  selectQuality();
   for (const hint of document.querySelectorAll('.hint')) {
     hint.textContent = touch
       ? 'Mueve la palanca y arrastra por la escena para apuntar. En vuelo, usa Saltar y Bajar para cambiar de altura.'
@@ -44,6 +62,7 @@ export function createUI() {
       input.x = Number(keys.has('KeyD')) - Number(keys.has('KeyA'));
       input.z = Number(keys.has('KeyW')) - Number(keys.has('KeyS'));
     }
+    input.ascend = keys.has('Space') || held.has('jump');
     input.run = held.has('run') || keys.has('ShiftLeft') || keys.has('ShiftRight');
     input.crouch = held.has('crouch') || keys.has('KeyC') || keys.has('ControlLeft');
   }
@@ -179,7 +198,7 @@ export function createUI() {
         : id === 'fps' ? Math.round(stats.fps)+' FPS' : String(stats[id]);
       if (byId(id).textContent !== value) byId(id).textContent = value;
     }
-    byId('reload').value = 1-stats.reload;
+    if(byId('reload').value!==1-stats.reload) byId('reload').value=1-stats.reload;
     if (input.fly && (keys.has('Space') || held.has('jump'))) input.jump = true;
   }
   return {

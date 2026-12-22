@@ -10,7 +10,7 @@ export function createPlayer(world,R,camera){
   controller.enableAutostep(.28,.18,false);
   controller.setApplyImpulsesToDynamicBodies(true);
   const drone=new pc.Vec3();
-  let yaw=0,pitch=0,vy=0,flight=false,short=false,eye=.72;
+  let moving=false,yaw=0,pitch=0,vy=0,flight=false,short=false,eye=.72;
   const bound=v=>pc.math.clamp(v,-tuning.bounds,tuning.bounds);
   function look(input,settings){
     const gain=settings.sensitivity*.115;
@@ -26,10 +26,11 @@ export function createPlayer(world,R,camera){
     const dz=(-input.z*Math.cos(a)-input.x*Math.sin(a))*speed;
     if(input.fly&&!flight) drone.copy(camera.getPosition());
     flight=input.fly;
+    moving=false;
     if(flight){
       drone.x=bound(drone.x+dx);
       drone.z=bound(drone.z+dz);
-      drone.y=pc.math.clamp(drone.y+speed*(input.z*Math.sin(pitch*Math.PI/180)+(input.jump?1:0)-(input.crouch?1:0)),.4,55);
+      drone.y=pc.math.clamp(drone.y+speed*(input.z*Math.sin(pitch*Math.PI/180)+(input.ascend?1:0)-(input.crouch?1:0)),.4,55);
       input.jump=false;
       return;
     }
@@ -52,6 +53,7 @@ export function createPlayer(world,R,camera){
     controller.computeColliderMovement(collider,{x:bound(p.x+dx)-p.x,y:vy*dt,z:bound(p.z+dz)-p.z});
     const m=controller.computedMovement();
     if(controller.computedGrounded()&&vy<0||vy>0&&m.y<vy*dt-.001) vy=0;
+    moving=controller.computedGrounded()&&Math.hypot(m.x,m.z)>.006;
     body.setNextKinematicTranslation({x:p.x+m.x,y:p.y+m.y,z:p.z+m.z});
   }
   function position(shake=0){
@@ -60,5 +62,5 @@ export function createPlayer(world,R,camera){
   }
   position();
   camera.setEulerAngles(0,0,0);
-  return {body,collider,look,tick,position};
+  return {body,collider,look,tick,position,get moving(){return moving;}};
 }

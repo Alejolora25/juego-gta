@@ -4,8 +4,14 @@ import {tuning} from './config.js';
 export function launcher(scene,camera,settings,effects){
   const {R,world,player,stats}=scene;
   const shots=[];
+  let queued=false;
   function fire(){
-    if(stats.reload>0||(!settings.infinite&&!stats.ammo)) return;
+    if(!settings.infinite&&!stats.ammo)return;
+    if(stats.reload>0){
+      if(stats.reload*tuning.reload<=.18)queued=true;
+      return;
+    }
+    queued=false;
     const pos=camera.getPosition().clone();
     const dir=camera.forward.clone().normalize();
     const node=scene.objects.spawn('sphere','#ff7621',pos.x,pos.y,pos.z,.2,.2,.2);
@@ -17,6 +23,7 @@ export function launcher(scene,camera,settings,effects){
   }
   function tick(dt){
     stats.reload=Math.max(0,stats.reload-dt/tuning.reload);
+    if(queued&&!stats.reload)fire();
     for(let i=shots.length-1;i>=0;i--){
       const s=shots[i], distance=Math.min(s.left,dt*tuning.speed);
       const ray=new R.Ray(s.pos,s.dir);
@@ -32,5 +39,5 @@ export function launcher(scene,camera,settings,effects){
       }
     }
   }
-  return {fire,tick,destroy(){for(const shot of shots) shot.node.destroy();}};
+  return {fire,tick,cancel(){queued=false;},destroy(){for(const shot of shots) shot.node.destroy();}};
 }

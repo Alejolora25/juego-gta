@@ -11,7 +11,11 @@ test('Zona Cero opens a passage, simulates debris, pauses and restores both maps
   await page.waitForFunction(()=>['menu','error'].includes(document.body.dataset.state));
   expect(await page.locator('body').getAttribute('data-state'),errors.join(' ')).toBe('menu');
   const snapshot=async name=>{
-    await page.screenshot({path:info.outputPath(name+'.jpg'),type:'jpeg',quality:72});
+    const jpeg=await page.screenshot({path:info.outputPath(name+'.jpg'),type:'jpeg',quality:72});
+    if(process.env.CI&&['port','impact','menu'].includes(name)){
+      const data=jpeg.toString('base64');
+      for(let i=0;i<data.length;i+=3000)console.log('CAPTURE_'+name+' '+i+' '+data.slice(i,i+3000));
+    }
   };
   const read=()=>page.evaluate(()=>window.inspectRange());
   const startup=Date.now()-start;
@@ -38,6 +42,7 @@ test('Zona Cero opens a passage, simulates debris, pauses and restores both maps
   await page.waitForFunction(()=>document.getElementById('game').width<800);
   console.log('RANGE_LOW',JSON.stringify(await sample()));
   const report=await page.evaluate(()=>window.rangeReport());
+  console.log('BASELINE', JSON.stringify(report.rows.filter(row=>!row.low).at(-1)));
   console.log('DEVICE',JSON.stringify(report.adapter),'RANGE_PROFILE',JSON.stringify(report.rows.at(-1)));
   expect(report.rows.length).toBeGreaterThan(0);
   await info.attach('diagnostics',{body:JSON.stringify(report),contentType:'application/json'});

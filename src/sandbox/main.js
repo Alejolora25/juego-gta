@@ -28,14 +28,17 @@ async function boot(){
   sun.light.normalOffsetBias=.035;
   fill.light.intensity=.52;
   rim.light.intensity=.22;
-  app.scene.ambientLight.set(.52,.57,.64);
+  app.scene.ambientLight.set(.43,.48,.56);
   app.scene.fog.color=new pc.Color(.67,.82,.88);
   app.scene.fog.density=.012;
-  let low;
+  let low,quality;
+  let shadowDirty=true;
   app.autoRender=false;
   function resize(){
     low=settings.low;
-    app.graphicsDevice.maxPixelRatio=Math.min(window.devicePixelRatio,low?.72:1.4);
+    quality=settings.profile;
+    shadowDirty=true;
+    app.graphicsDevice.maxPixelRatio=Math.min(window.devicePixelRatio,low?.72:quality==='medium'?1:1.4);
     app.setCanvasFillMode(pc.FILLMODE_FILL_WINDOW);
     app.setCanvasResolution(pc.RESOLUTION_AUTO);
     app.resizeCanvas();
@@ -44,10 +47,11 @@ async function boot(){
   resize();
   window.addEventListener('resize',resize);
   const effects=createEffects(app,camera,settings,diagnose?generator(seed+1):Math.random);
-  document.addEventListener('pointerdown',()=>effects.unlock(),{once:true});
+  document.getElementById('start').addEventListener('click',()=>effects.unlock());
   const physics=await new PhysicsWorld().init();
   let scene,gun,paused,accumulator=0,frames=0,fps=0,start=performance.now();
   function reset(){
+    shadowDirty=true;
     if(scene){
       gun.destroy();
       scene.destroy();
@@ -65,16 +69,19 @@ async function boot(){
   let preview=true;
   const mount=camera.findByName('Impulse projector');
   mount.enabled=false;
+  let hadMotion=false;
+  const lastView=new Float32Array(16);
   app.on('update',dt=>{
     if(input.reset){reset();app.renderNextFrame=true;}
-    if(low!==settings.low) resize();
+    if(low!==settings.low||quality!==settings.profile) resize();
     if(paused!==input.paused){
       paused=input.paused;
       effects.pause(paused);
-      if(paused){input.fire=false;meter?.pause();}
+      if(paused){input.fire=false;gun.cancel();meter?.pause();}
     }
     const shadows=settings.shadows&&!low;
     if(sun.light.castShadows!==shadows||camera.camera.fov!==settings.fov){
+      shadowDirty=true;
       sun.light.castShadows=shadows;
       camera.camera.fov=settings.fov;
       app.renderNextFrame=true;
@@ -108,8 +115,19 @@ async function boot(){
         accumulator-=tuning.step;
       }
       scene.sync(elapsed);
-      effects.update(elapsed,{reload:stats.reload,moving:!input.fly&&!!(input.x||input.z)});
+      effects.update(elapsed,{reload:stats.reload,moving:player.moving,run:input.run,crouch:input.crouch});
       meter?.frame(scene,effects,settings,steps*tuning.step*1000,physicsMs,playerMs);
+    }
+    // A stationary camera with no live debris reuses the directional shadow map.
+    if(shadows){
+      const view=camera.getWorldTransform().data;
+      if(!lastView.every((v,i)=>Math.abs(v-view[i])<.0001))shadowDirty=true;
+      if(shadowDirty||stats.debris||stats.groups||stats.meshMs||hadMotion){
+        sun.light.shadowUpdateMode=pc.SHADOWUPDATE_THISFRAME;
+        lastView.set(view);
+        shadowDirty=false;
+      }
+      hadMotion=!!(stats.debris||stats.groups);
     }
     frames++;
     const now=performance.now();

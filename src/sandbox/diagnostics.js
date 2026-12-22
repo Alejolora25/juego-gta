@@ -70,12 +70,16 @@ export function diagnostics(app,options,seed){
   button.style.cssText='background:none;color:#70efda;border:0;cursor:pointer';
   button.onclick=download;
   panel.append(button);
-  if(options.has('diagnostic')||bench) document.body.append(panel);
+  if(options.has('diagnostic')||bench){
+    document.body.append(panel);
+    if(!matchMedia('(any-pointer:coarse)').matches)labelNode.textContent='Diagnóstico · ';
+    document.addEventListener('keydown',event=>{if(event.code==='KeyJ')download();});
+  }
   window.rangeReport=report;
   return {
     pause(){previous=null;},
     step(scene,gun,input){
-      if(done)return;
+      if(done||label!=='manual'&&ticks>=limit)return;
       if(label!=='manual')script(label,ticks,scene,gun,input);
       ticks++;
     },
@@ -92,7 +96,7 @@ export function diagnostics(app,options,seed){
       const row={ms:now-last,simMs,physicsMs,playerMs,meshMs:scene.stats.meshMs??0,
         width:device.width,height:device.height,shadows:settings.shadows&&!settings.low,
         profile:settings.profile,low:settings.low,scenario:settings.scenario,
-        draws:app.stats.drawCalls.total??null,triangles:frame.triangles??null,
+        draws:app.stats.drawCalls.total??null,triangles:frame.primitives??null,renderCpuMs:frame.renderTime??null,
         awake,sleeping,particles:effects.activeParticles?.()??null,
         debris:scene.stats.debris,broken:scene.stats.destroyed,groups:scene.stats.groups??0,
         heapBytes:performance.memory?.usedJSHeapSize??null};
