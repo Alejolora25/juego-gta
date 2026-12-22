@@ -68,7 +68,7 @@ function wheel(b,x,y,z,r,d,color){
 }
 
 function vehicle(b,p,x,y,z,wreck){
-  const truck=p.details.some(a=>a[1]>1.8),sport=p.color==='#f47335';
+  const truck=p.model==='freight',sport=p.model==='coupe',pickup=p.model==='pickup';
   const paint=wreck?'#55362c':p.color,glass=wreck?14:2,coat=wreck?14:8;
   const box=(u,v,w,...rest)=>appendBox(b,x+u,y+v,z+w,...rest);
   // Horizontal sections of a pressed body. Each row defines height, nose,
@@ -84,13 +84,13 @@ function vehicle(b,p,x,y,z,wreck){
     patch(b,[M,N,O,L],color,tile);
   }
   box(0,-.43,0,3.96,.12,1.77,rubber);
-  loft([-.44,-1.96,1.93,.85],[-.15,-2.11,2.04,.98],ink,coat);
-  loft([-.15,-2.11,2.04,.98],[.15,-2.07,2,.98],paint,coat);
-  loft([.15,-2.07,2,.98],[.31,truck?-2.01:-1.56,1.85,.9],paint,coat);
-  const start=truck?-2:-1.21, end=truck?-.59:1.5;
-  const roof=(truck?1.35:sport?.82:.95)*(wreck?.63:1);
-  const left=truck?-1.81:-.52,right=truck?-.65:sport?.72:.93;
-  loft([.31,start,end,.91],[roof,left,right,.74],wreck?'#3c3434':'#859eb3',glass);
+  const [,base,belt,shoulder,hood,sill,cap]=p.shell;
+  loft(base,belt,ink,coat);
+  loft(belt,shoulder,paint,coat);
+  loft(shoulder,hood,paint,coat);
+  const [,start,end]=sill,[height,left,right]=cap;
+  const roof=height*(wreck?.63:1);
+  loft(sill,[roof,left,right,.74],wreck?'#3c3434':'#859eb3',glass);
   loft([roof,left,right,.74],[roof+.065,left+.092,right-.09,.68],paint,coat);
   for(const sign of [-1,1]){
     // Pillars follow the window taper.
@@ -103,7 +103,7 @@ function vehicle(b,p,x,y,z,wreck){
     box(start+.25,.42,1.1*sign,.1,.09,.12,nickel);
     box(0,-.18,sign*.99,3.73,.044,.038,truck?'#ffc43f':ink);
     box(truck?-1:.09,.185,.985*sign,.19,.045,.04,nickel);
-    if(!truck){
+    if(!truck&&!pickup){
       box(.12,-.01,sign*.989,.018,.32,.018,ink);
       box(.89,.185,.985*sign,.19,.045,.04,nickel);
     }
@@ -116,7 +116,18 @@ function vehicle(b,p,x,y,z,wreck){
       box(.69,1.13,sign*1.013,2.58,1.61,.056,'#d5c9b0',7);
       box(.69,.56,sign*1.045,2.59,.24,.03,paint);
     }
+    if(pickup){
+      box(1.18,.43,.845*sign,1.48,.32,.12,paint,coat);
+      box(1.18,.61,.845*sign,1.53,.06,.16,ink);
+    }
     for(const axle of [-1.33,1.32]){
+      // Swept wheel lips with an exposed empty arch after wheel separation.
+      const edge=(a,r,s)=>[x+axle+r*Math.cos(a),y-.33+r*Math.sin(a),z+sign*s];
+      for(let i=0;i<8;i++){
+        const a=i*Math.PI/8,d=a+Math.PI/8;
+        const lip=[edge(a,.47,1.068),edge(a,.55,1.018),edge(d,.55,1.018),edge(d,.47,1.068)];
+        patch(b,sign>0?lip:lip.reverse(),ink,8);
+      }
       if(wreck&&axle<0)continue;
       wheel(b,x+axle,y-.33,z+.934*sign,.462,.26,rubber);
       wheel(b,x+axle,y-.33,z+1.073*sign,.272,.036,nickel);
@@ -138,7 +149,19 @@ function vehicle(b,p,x,y,z,wreck){
     box(.69,1.14,0,2.58,1.66,1.99,'#b9b5a5',11);
     box(.69,1.99,0,2.68,.09,2.09,nickel);
     box(2,1.15,0,.08,1.7,.07,rubber);
+    for(const s of [-1,1]){
+      box(2.024,1.15,.58*s,.05,1.51,.045,nickel,8);
+      box(2.069,.92,.43*s,.06,.067,.37,ink);
+      box(2.031,.44,.5*s,.06,.107,.9,paint);
+      for(const h of [.65,1.69])box(2.02,h,.91*s,.048,.11,.19,ink);
+    }
     box(-1.18,1.46,0,.38,.09,1.28,'#fa790a');
+  }else if(pickup){
+    box(1.16,.323,0,1.45,.018,1.59,rubber,6);
+    box(1.88,.44,0,.14,.31,1.64,paint,coat);
+    box(1.96,.5,0,.04,.06,.35,ink);
+    for(const s of [-1,1])box(.53,.7,.71*s,.12,.78,.1,nickel,8);
+    box(.53,1.1,0,.12,.09,1.54,nickel,8);
   }else if(sport&&!wreck){
     box(1.79,.46,0,.12,.32,1.21,ink);
     box(1.79,.65,0,.34,.09,2.03,ink);

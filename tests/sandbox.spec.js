@@ -113,3 +113,28 @@ test('touch controls can aim, launch and move a vehicle wreck',async({browser})=
     expect(errors).toEqual([]);
   }finally{await page.close();}
 });
+
+
+test('cabins and cargo stop virtual shots at the rendered height before and after reset',async({page})=>{
+  test.setTimeout(60000);
+  await page.setViewportSize({width:480,height:280});
+  await page.goto(site+'?qa&matrix=1&profile=low');
+  await page.click('#start');
+  const probe=()=>page.evaluate(()=>[
+    window.qaProbe(26.8,2.6,10),window.qaProbe(26.8,3.1,10),
+    window.qaProbe(7,1.63,16),window.qaProbe(7,2,16),
+    window.qaProbe(2.8,1.64,38),window.qaProbe(4.6,1.85,38)
+  ]);
+  const first=await probe();
+  console.log('VEHICLE_HEIGHTS',first);
+  for(let i=0;i<first.length;i+=2){
+    expect(first[i]).toBeGreaterThan(1.8);
+    expect(first[i]).toBeLessThan(2.4);
+    expect(first[i+1]).toBeNull();
+  }
+  await page.evaluate(()=>window.qaHit(26.8,2.6,7.95));
+  await page.waitForFunction(()=>window.inspectRange().wrecks>0);
+  await page.keyboard.press('r');
+  await page.waitForFunction(()=>window.inspectRange().wrecks===0);
+  expect(await probe()).toEqual(first);
+});

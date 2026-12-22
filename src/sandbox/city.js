@@ -168,49 +168,25 @@ export function buildCity(add,scenario='port'){
     building('tower',47,-20,3,3,4,steel,white);
   }
 
-  // Front along -X. Wheel details are round on the Z axle. Their enclosing
-  // boxes are also valid as simplified debris. Front wheels detach with their own physics.
-  function vehicle(x,z,color,truck=false){
-    const tyre='#010408', rim='#657379', window='#03131d', red='#c40b02';
-    const cab=truck?-1.28:.03, span=truck?1.34:2.6, rise=truck ? .91 : .62;
-    const details=[
-      [0,-.32,0,4.04,.19,2.07,tyre],[-2,0,0,.16,.34,1.32,shadow],
-      [-2.08,.02,0,.06,.055,1.25,rim],[2,.03,0,.1,.23,.64,white],
-      [cab,.43+rise/2,0,span,rise,1.87,window],
-      [cab+.06,.46+rise,0,span-.09,.12,1.91,truck?color:enamel],
-      [cab,.44+rise/2,0,.14,rise,1.94,color],
-      [cab-span/2,.38,0,.15,.21,1.88,color]
+  // The visual loft and the Rapier convex envelope use the same local rings.
+  // Each ring contains height, front, rear and half-width. The origin stays
+  // fixed when the parked vehicle becomes a dynamic wreck.
+  function vehicle(x,z,color,model){
+    const truck=model==='freight',pickup=model==='pickup',sport=model==='coupe';
+    const shell=[
+      [-.77,-1.79,1.78,.94],[-.44,-1.96,1.93,.85],[-.15,-2.11,2.04,.98],
+      [.15,-2.07,2,.98],[.31,truck?-2.01:-1.56,1.85,.9],
+      [.31,truck?-2:-1.21,truck?-.59:pickup?.39:1.5,.91],
+      [truck?1.35:sport?.82:pickup?1.06:.95,truck?-1.81:-.52,truck?-.65:pickup?.29:sport?.72:.93,.74]
     ];
-    for(const sign of [-1,1]){
-      details.push([-2,.05,sign*.79,.18,.2,.39,white],
-        [2,.09,sign*.72,.12,.24,.47,red],
-        [cab-span/2+.1,.61,sign*1.01,.22,.14,.28,enamel],
-        [cab,.77,sign*.941,span-.08,.08,.02,'#365365'],
-        [0,-.14,sign*1.008,3.97,.07,.04,truck?amber:enamel]);
-      for(const end of [-1,1])details.push(
-        [end*1.28,-.37,sign*.91,.82,.82,.4,tyre,'wheel'],
-        [end*1.28,-.37,sign*1.108,.47,.47,.09,rim,'wheel'],
-        [end*1.28,-.37,sign*1.16,.2,.2,.05,tyre,'wheel']);
-    }
-    if(truck){
-      details.push([.73,1.24,0,2.51,1.65,2.1,'#b8b198'],
-        [.73,2.06,0,2.58,.14,2.15,enamel],[2.01,1.2,0,.11,1.6,.08,enamel],
-        [cab,1.46,0,.55,.18,.59,amber]);
-      for(const sign of [-1,1])details.push([.73,.91,1.05*sign,2.55,.42,.09,color],
-        [-.46,1.24,1.06*sign,.13,1.71,.11,steel],[1.93,1.24,1.06*sign,.13,1.71,.11,steel]);
-    }else{
-      details.push([1.48,.42,0,.53,.2,1.86,color],
-        [cab+span/2-.17,.72,0,.31,.61,1.89,color]);
-      if(color===orange)details.push([1.8,.6,0,.12,.32,1.21,enamel],
-        [1.8,.77,0,.32,.09,2.03,enamel]);
-    }
-    box('car',x,.81,z,4,.92,2,color,details);
+    if(truck)shell.push([2.035,-.61,2,1.03]);
+    add({kind:'car',x,y:.81,z,w:4,h:.92,d:2,color,model,shell});
   }
-  vehicle(-7,7,orange);
-  vehicle(7,13,paint[2]);
-  vehicle(26,7,gold,true);
-  vehicle(3,35,ocean);
-  vehicle(-10,-29,'#c3493d',true);
+  vehicle(-7,7,orange,'coupe');
+  vehicle(7,13,paint[2],'sedan');
+  vehicle(26,7,gold,'freight');
+  vehicle(3,35,ocean,'pickup');
+  vehicle(-10,-29,'#c3493d','freight');
 
   function container(x,z,c){
     const ribs=[];

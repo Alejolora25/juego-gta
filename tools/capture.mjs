@@ -57,6 +57,10 @@ try{
     await save(name,Buffer.from(encoded,'base64'));
   };
   await view('vehicle',[11,2.3,17],[7,.8,13]);
+  if(version==='v3'){
+    await view('freight',[31,3.1,11],[26,1.3,7]);
+    await view('pickup',[7.6,3,39],[3,.87,35]);
+  }
   await view('facade',[10,5,11],[0,4,-2]);
   await page.evaluate(()=>window.qaHit(0,1.4,0));
   await view('flash',[3,2,9],[0,2,0]);

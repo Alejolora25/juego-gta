@@ -22,8 +22,17 @@ export function createWorld(app,camera,physics,settings,effects,random=Math.rand
   const pristine={...stats};
   const fixed=new Map();
   const scenario=settings.scenario;
+  function chassis(part,wreck=false){
+    const points=[];
+    for(const [y,a,b,w] of part.shell){
+      const height=wreck&&y===part.shell[6][0]?y*.63:y;
+      for(const x of [a,b])points.push(x,height,-w,x,height,w);
+    }
+    return R.ColliderDesc.convexHull(new Float32Array(points));
+  }
   function attach(p){
-    p.collider=world.createCollider(R.ColliderDesc.cuboid(p.w/2,p.h/2,p.d/2)
+    const shape=p.shell?chassis(p):R.ColliderDesc.cuboid(p.w/2,p.h/2,p.d/2);
+    p.collider=world.createCollider(shape
       .setTranslation(p.x,p.y,p.z).setFriction(.73));
     fixed.set(p.collider.handle,p);
   }
@@ -43,7 +52,8 @@ export function createWorld(app,camera,physics,settings,effects,random=Math.rand
     if(large)node.setPosition(...point);
     const body=world.createRigidBody(R.RigidBodyDesc.dynamic().setTranslation(...point)
       .setLinearDamping(.26).setAngularDamping(.6));
-    world.createCollider(R.ColliderDesc.cuboid(w/2,h/2,d/2).setDensity(large?1.4:.7)
+    const shape=large?chassis(part,true):R.ColliderDesc.cuboid(w/2,h/2,d/2);
+    world.createCollider(shape.setDensity(large?1.4:.7)
       .setRestitution(.24).setFriction(.68),body);
     const away=new pc.Vec3(...point).sub(origin);
     const speed=tuning.impulse*body.mass()*(large?.63:1)/(1+away.length()*.18);

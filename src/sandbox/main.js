@@ -162,7 +162,13 @@ async function boot(){
     if(settings.challenge&&stats.shots<=5&&stats.score>=1500)stats.won=true;
     ui.update({...stats,fps});
   });
-  if(options.has('qa'))window.qaHit=(x,y,z)=>scene.blast(new pc.Vec3(x,y,z));
+  if(options.has('qa')){
+    window.qaHit=(x,y,z)=>scene.blast(new pc.Vec3(x,y,z));
+    window.qaProbe=(x,y,z)=>{
+      const ray=new scene.R.Ray({x,y,z},{x:0,y:0,z:-1});
+      return scene.world.castRay(ray,4,true)?.timeOfImpact??null;
+    };
+  }
   if(diagnose){
     window.inspectRange=()=>({...scene.stats,wheels:scene.wheels(),sections:scene.positions(),wrecks:scene.wrecks().length,wreckPosition:scene.wrecks()[0],position:camera.getPosition().toArray(),
       direction:camera.forward.toArray(),colliders:scene.world.colliders.len(),
