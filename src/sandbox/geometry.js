@@ -7,21 +7,24 @@ const cubeFaces=[
 ];
 const corners=[[-1,-1],[1,-1],[1,1],[-1,1]];
 const ink='#030b12',rubber='#010305',nickel='#8d9ca0',white='#fff7d4';
-const gloss=[48,22,206,15,14,10,82,62,208,24,46,60,143,55,18,30];
+const gloss=[48,22,206,15,14,10,82,62,208,24,46,60,143,55,18,30,216,186,24,38];
 
 function vertex(b,p,normal,hex,light,tile,u,v){
   b.positions.push(...p);
   b.normals.push(...normal);
   b.colors.push((hex>>16)*light,((hex>>8)&255)*light,(hex&255)*light,gloss[tile]);
-  b.uv.push((tile%4+.025+.95*u)/4,((tile>>2)+.025+.95*v)/4);
+  if(tile===0)b.uv.push(.006,.006);
+  else if(tile>=16)b.uv.push((tile%2+.105+.79*u)/8,(Math.floor((tile-16)/2)+.105+.79*v)/8);
+  else b.uv.push((tile%4+.025+.95*u)/4,((tile>>2)+.025+.95*v)/4);
 }
 
 // One vertex-coloured mesh per spatial cell. Details share their parent's lifetime.
-function appendBox(b,x,y,z,w,h,d,color,tile=0,topOnly=false,mask=0){
+function appendBox(b,x,y,z,w,h,d,color,tile=0,topOnly=false,mask=0,finish=null){
   const center=[x,y,z],half=[w/2,h/2,d/2],hex=parseInt(color.slice(1),16);
   for(const [axis,u,v,sign] of cubeFaces){
     if(mask&(1<<(axis*2+(sign<0?1:0))))continue;
     if(topOnly&&(axis!==1||sign<0))continue;
+    const surface=finish?.[axis*2+(sign<0?1:0)];
     const normal=[0,0,0];
     normal[axis]=sign;
     const base=b.positions.length/3;
@@ -33,7 +36,7 @@ function appendBox(b,x,y,z,w,h,d,color,tile=0,topOnly=false,mask=0){
       const shade=axis===1?(sign>0?1:.46):p[1]<y?.68:.97;
       const tx=axis===0?-sign*(p[2]-z)/d:(axis===1?1:sign)*(p[0]-x)/w;
       const ty=axis===1?(p[2]-z)/d:(y-p[1])/h;
-      vertex(b,p,normal,hex,shade,tile,.5+tx,.5+ty);
+      vertex(b,p,normal,surface?.color??hex,shade*(surface?.gain??1),surface?.tile??tile,.5+tx,.5+ty);
     }
     b.indices.push(base,base+1,base+2,base,base+2,base+3);
   }
@@ -221,6 +224,21 @@ function ground(b,p,x,y,z){
   }
 }
 
+// Faces use the existing box orientation: +X, -X, +Y, -Y, +Z, -Z.
+function panelFinish(p,industrial,bay){
+  if(p.kind==='glass'&&!bay){
+    const warm=p.color==='#263d47'||(!industrial&&p.level%3===1);
+    return {4:{color:0xf3f9ff,tile:warm?17:16},5:{color:0xc2dce3,tile:16}};
+  }
+  if(p.kind==='floor'||p.kind==='roof'){
+    const edge={color:0xc6b59d,tile:14};
+    return {0:edge,1:edge,4:edge,5:edge,3:{color:0xfaf7e9,tile:18,gain:2.06}};
+  }
+  if(industrial&&p.kind==='wall'&&p.h===3.36&&p.d===.3)
+    return {4:{color:0xfff5dc,tile:19}};
+  return null;
+}
+
 function facade(b,p,x,y,z,moving){
   const box=(u,v,w,width,height,depth,color,tile=0)=>appendBox(
     b,x+u,y+v,z+w,width,height,depth,color,tile,false,
@@ -235,7 +253,8 @@ function facade(b,p,x,y,z,moving){
     kind==='decor'&&p.w===7?10:0;
   const face=glass?(p.color==='#263d47'?'#bcb08a':'#778992'):
     door?'#61737b':wall&&group==='terminal'?'#c2b39b':p.color;
-  appendBox(b,x,y,z,p.w,p.h,p.d,face,tile,false,moving?0:coveredFaces(p));
+  const finish=panelFinish(p,industrial,bay);
+  appendBox(b,x,y,z,p.w,p.h,p.d,face,tile,false,moving?0:coveredFaces(p),finish);
   for(const [u,v,w,width,height,depth,c] of p.details??[]){
     // Replace flat reflection strips with the reflected skyline in the atlas.
     if(glass&&!bay&&width>2.5&&depth<=.1&&w<.12)continue;
@@ -289,6 +308,8 @@ function facade(b,p,x,y,z,moving){
     if(industrial){
       box(-.92,-.18,.19,.068,2.72,.087,nickel);
       box(-.92,.25,.245,.43,.58,.146,'#3d535a',6);
+      box(-.92,.35,.325,.27,.08,.027,'#ffb84d',13);
+      if(!p.level)box(.96,.09,.24,.12,2.58,.12,'#bb4623',8);
     }
   }
 }

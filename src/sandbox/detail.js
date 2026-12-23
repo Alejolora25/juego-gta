@@ -125,6 +125,59 @@ export function dockAtlas(device){
       rect(x,0,4,256,'#8d8780');rect(x,0,2,256,'#fff');
     }
   });
+  // Split the old white cell into four 128 px finishes. Untextured parts
+  // read the white corner patch. Keep the same sampler and texture dimensions.
+  function finish(index,paint){
+    c.save();
+    c.translate(index%2*128,Math.floor(index/2)*128);
+    c.scale(.5,.5);
+    c.beginPath();c.rect(0,0,256,256);c.clip();
+    paint();
+    c.restore();
+  }
+  for(const warm of [0,1])finish(warm,()=>{
+    gradient(warm?'#ffeacf':'#b5e4fc',warm?'#bf8052':'#327a91');
+    // Recess, reflected buildings and the lit row behind the transom.
+    for(let i=0;i<9;i++){
+      const h=[89,112,137,95,103,148,122,93,119][i];
+      rect(32*i,h,31,256,warm?'#52342786':'#19364e9c');
+      for(let y=h+7;y<199;y+=13)
+        for(let x=5;x<27;x+=9)rect(32*i+x,y,5,6,(i+y+x)%7?'#ffffff48':'#ffdc90aa');
+    }
+    rect(0,171,256,85,warm?'#301f29b0':'#102e43c4');
+    rect(0,180,256,2,'#a6d4d891');
+    for(const x of [22,106,194]){
+      rect(x,59,51,5,warm?'#fff7c9':'#effffe');
+      rect(x,64,51,4,'#fff9dc65');
+    }
+    c.save();c.transform(1,0,-.43,1,0,0);
+    for(const [x,w] of [[79,8],[95,39],[256,22],[283,5]])rect(x,0,w,256,'#f0ffff31');
+    c.restore();
+    for(const x of [8,241])rect(x,0,7,256,'#1f313d');
+    for(const y of [8,240])rect(0,y,256,8,'#162f39');
+  });
+  finish(2,()=>{
+    // Suspended ceiling, perforated grilles and recessed work lights.
+    rect(0,0,256,256,'#5d6869');
+    for(let x=4;x<256;x+=63)for(let y=4;y<256;y+=63){
+      rect(x,y,60,60,'#c9ccbf');rect(x,y,60,3,'#f1eee3');
+    }
+    for(let y=13;y<62;y+=5)rect(14,y,40,2,'#384646');
+    rect(71,81,116,34,'#7b847f');
+    for(const y of [87,99])rect(78,y,102,9,'#fffffa');
+  });
+  finish(3,()=>{
+    // Inside face of a service bay. The panel and all markings break together.
+    gradient('#a6acaa','#efe2c4');
+    rect(0,148,256,108,'#43656b');
+    rect(0,141,256,6,'#ed9f45');
+    for(let x=15;x<245;x+=38)rect(x,0,2,256,'#22323937');
+    rect(87,51,81,57,'#263b44');
+    rect(90,55,75,49,'#19575b');
+    c.fillStyle='#ffe9c6';c.font='bold 37px sans-serif';c.fillText('25',106,92);
+    for(let y=181;y<225;y+=7)rect(137,y,79,4,'#152b34');
+    rect(0,235,256,21,'#23343c');
+  });
   const pixels=c.getImageData(0,0,1024,1024);
   for(let y=0;y<1024;y++)for(let x=0;x<1024;x++){
     const tileId=(x>>8)+(y>>8)*4;
@@ -133,6 +186,7 @@ export function dockAtlas(device){
     for(let k=0;k<3;k++)pixels.data[(y*1024+x)*4+k]+=noise;
   }
   c.putImageData(pixels,0,0);
+  rect(0,0,12,12,'white');
   const tex=new pc.Texture(device,{name:'Dock surfaces',width:1024,height:1024,
     format:pc.PIXELFORMAT_SRGBA8,mipmaps:true,anisotropy:2,flipY:false});
   tex.setSource(canvas);

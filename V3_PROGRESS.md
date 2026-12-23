@@ -12,7 +12,7 @@ Rama feat/zona-cero-v3 · [PR #2 en borrador](https://github.com/Alejolora25/jue
 | 3. Laboratorio | 65 % | Tres renderizadores, 54 cuerpos, capturas y mediciones en software. Falta una GPU física representativa |
 | 4. Arquitectura | 100 % | ADR 0003 vigente. PlayCanvas 2.23.0, Rapier 0.19.3, WebGL 2 y distribución estática. Revisar solo ante evidencia nueva |
 | 5. Destrucción | 85 % | Integridad, secciones, colisiones y sobrecarga. Revisar transiciones visuales y materiales |
-| 6. Edificios y vehículos | 65 % | Vehículos con estados y ruedas, fachadas y atlas. Faltan interiores y lectura de cristales |
+| 6. Edificios y vehículos | 72 % | Cristales, caras interiores y paneles de servicio en el atlas. Revisar las capturas en el teléfono |
 | 7. Luz y efectos | 60 % | Cielo, sombras y humo con presupuesto. Faltan comparaciones de cerca y coste en móvil |
 | 8. Audio | 60 % | PCM original espacial, límites y buses. Faltan variación y escucha crítica |
 | 9. Primera persona y controles | 80 % | Pulso 25, guante, tacto simultáneo, inversión y márgenes. Falta prueba física |
@@ -33,3 +33,7 @@ Rama feat/zona-cero-v3 · [PR #2 en borrador](https://github.com/Alejolora25/jue
 ## Fase actual y siguiente tarea
 
 Fases 6 y 7. En la captura de brecha los cristales se leen muy oscuros y la cara inferior de los pisos se confunde con el fondo. Comparar el mismo encuadre del Puerto antes y después, sin añadir llamadas por ventana. Continuar con controles de audio y validación de la sección 32. Registrar aquí cambios, resultados, siguiente acción y riesgos después de cada avance.
+
+### Superficies de la terminal · registro inicial 55920a4
+
+detail.js y geometry.js reservan cuatro acabados dentro del atlas existente de 1024 px. Las ventanas conservan variantes frías y cálidas y los pisos distinguen borde y techo. Se mantiene la malla agrupada de cada celda. tools/capture.mjs añade dos cámaras a altura de jugador después de disiparse el humo. Comprobar las vistas breach e inside de Visual evidence y contrastar el recuento en PORT_COLLAPSE con CI 382.

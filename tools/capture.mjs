@@ -65,6 +65,11 @@ try{
   await page.evaluate(()=>window.qaHit(0,1.4,0));
   await view('flash',[3,2,9],[0,2,0]);
   await view('smoke',[3,2,9],[0,2,0]);
+  if(version==='v3'){
+    await page.waitForFunction(()=>window.rangeReport().rows.at(-1)?.particles===0);
+    await view('breach',[1,1.64,5],[0,2,-5]);
+    await view('inside',[.2,1.64,-3],[1.3,1.8,-9]);
+  }
   await page.evaluate(()=>{for(const [x,z] of [[0,-9],[-4,-8],[4,-8],[-4,-2],[4,-2],[-7,-7],[7,-7],[-7,-2],[7,-2]])window.qaHit(x,.45,z);});
   for(let i=0;i<4;i++)await view('drop'+i,[12,6,17],[0,3,-3]);
   await page.waitForFunction(()=>window.inspectRange().secondary>0);
