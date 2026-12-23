@@ -29,3 +29,9 @@ Para repetir un caso en el sitio servido añadir `?map=port&profile=low&seed=25&
 - peakResetMs es el máximo de CPU sincrónica de reinicio. peakRestoreMeshMs cubre el cambio de mallas y peakResetFrameMs mide el intervalo de cuadro registrado con el evento. Examina también el siguiente cuadro. Un pico de CPU y el P99 de presentación son observaciones distintas.
 - GPU usa consultas asíncronas opcionales EXT_disjoint_timer_query_webgl2. Los resultados pueden llegar en cuadros posteriores. Si no hay muestras válidas, gpuMeanMs queda nulo. Los triángulos cuentan envíos de dibujo, incluidas sombras.
 - En la serie rápida el JSON contiene filas individuales y el CSV contiene un resumen por ensayo. Sin envío automático. Revisar identificadores de navegador y GPU antes de compartir.
+
+## Diagnóstico de la recuperación
+
+La tabla indica resolución interna, perfil efectivo y el intervalo máximo **Tras reiniciar**. El adaptador y la API aparecen al recibir el primer resultado. Una raya indica que faltan muestras. En el JSON y el CSV de la serie, postResetSamples cuenta los eventos con un cuadro posterior disponible y peakPostResetMs toma el máximo de esos intervalos. Contrastar con peakResetMs, peakResetFrameMs y P99 antes de atribuir la pausa a una causa concreta. Reinicios y Reparación deben producir nueve muestras cada uno en la serie rápida. En sesión continua se mide un reinicio por ciclo.
+
+En el Puerto revisar stagedDrops, retainedPanels y secondary para distinguir el primer contacto del final de la segunda caída. peakChips y peakChipBatches miden respectivamente los fragmentos pequeños y los lotes visibles por material. Son máximos que pueden corresponder a cuadros distintos.

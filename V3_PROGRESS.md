@@ -11,14 +11,14 @@ Rama feat/zona-cero-v3 · [PR #2 en borrador](https://github.com/Alejolora25/jue
 | 2. Investigación | 86 % | Motores, licencias y referencias estudiados. Resta contrastar límites efectivos de la cuenta y medir proveedores |
 | 3. Laboratorio | 65 % | Tres renderizadores, 54 cuerpos, capturas y mediciones en software. Falta una GPU física representativa |
 | 4. Arquitectura | 100 % | ADR 0003 vigente. PlayCanvas 2.23.0, Rapier 0.19.3, WebGL 2 y distribución estática. Revisar solo ante evidencia nueva |
-| 5. Destrucción | 85 % | Integridad, secciones, colisiones y sobrecarga. Revisar transiciones visuales y materiales |
+| 5. Destrucción | 89 % | Integridad, secciones, colisiones y sobrecarga. Revisar transiciones visuales y materiales |
 | 6. Edificios y vehículos | 72 % | Cristales, caras interiores y paneles de servicio en el atlas. Revisar las capturas en el teléfono |
 | 7. Luz y efectos | 72 % | Cielo, sombras y humo con presupuesto. Faltan comparaciones de cerca y coste en móvil |
 | 8. Audio | 72 % | PCM original espacial, límites y buses. Faltan escucha crítica en altavoz y auriculares |
 | 9. Primera persona y controles | 85 % | Pulso 25, guante, tacto simultáneo, inversión y márgenes. Falta prueba física |
-| 10. Optimización | 70 % | Mallas locales, reactivación, descarte de caras y ensayo prolongado. Falta P99 en Xiaomi |
+| 10. Optimización | 76 % | Mallas locales, reactivación, descarte de caras y ensayo prolongado. Falta P99 en Xiaomi |
 | 11. Jugabilidad | 60 % | Dos mapas y reto de cinco pulsos con récord. Pendiente evaluación del jugador |
-| 12. Benchmarks | 85 % | Ocho casos más reparación, perfiles, sesión continua, JSON y CSV. Pendiente matriz térmica real |
+| 12. Benchmarks | 90 % | Ocho casos más reparación, perfiles, sesión continua, JSON y CSV. Pendiente matriz térmica real |
 | 13. Validación | 65 % | Chromium y tacto emulado. Pendientes otros navegadores, Android y GPU física |
 | 14. Distribución | 75 % | HTML portátil y sitio dist en Actions. Sección 32 parcialmente validada. Falta HTTPS de prueba independiente |
 | 15. Perfeccionamiento | 35 % | En curso. Contrastar cada iteración con capturas y pruebas de usuario |
@@ -32,7 +32,7 @@ Rama feat/zona-cero-v3 · [PR #2 en borrador](https://github.com/Alejolora25/jue
 
 ## Fase actual y siguiente tarea
 
-Fases 5, 10 y 13. Comprobar la caída en dos etapas del Puerto con el mismo presupuesto, los reinicios en mitad de la caída y la recuperación de recursos.
+Fases 10, 12 y 13. Comprobar la nueva métrica en JSON y CSV y verificar las sesiones de recuperación.
 
 ### Superficies de la terminal · registro inicial 55920a4
 
@@ -79,3 +79,11 @@ destruction.js y sections.js permiten una segunda caída del sector superior con
 ### Prueba de recuperación · 1b190ca
 
 tools/soak.mjs alterna reinicios durante el derrumbe y después de la segunda caída. Comprueba que no queden grupos, instancias visibles, chips, contadores o colisionadores extras tras reparar la terminal. Comparar los controles de referencias vivas con la base de la misma ejecución. Las mallas reutilizables se crean en el primer impacto de cada material.
+
+### Diagnóstico de reinicio · recuperación 1d3d0d8
+
+[CI 388](https://github.com/Alejolora25/juego-gta/actions/runs/51267568908) verde con el gesto táctil doble. [Visual 20](https://github.com/Alejolora25/juego-gta/actions/runs/51268063866) muestra la sección original en drop1, el último piso en drop3 y los restos en rubble. El nombre crest indica una toma posterior al primer contacto y puede coincidir con el aterrizaje según la cadencia del navegador.
+
+bench.html y matrix.js muestran perfil efectivo, resolución, API, adaptador e intervalo posterior al reinicio. diagnostics.js mide solo los sucesores disponibles. BENCHMARKS.md, tests/diagnostics.test.js y tests/matrix.spec.js cubren la interpretación y exportación. Pendiente validar en Xiaomi sin mezclar tiempos de CPU con presentación.
+
+[Recuperación 4](https://github.com/Alejolora25/juego-gta/actions/runs/51268252338) pasó 90 ciclos en 120 s. De 30 derrumbes, 15 se interrumpieron y 15 completaron la segunda caída. Ocho controles con 74 VAO JS vivos y heap de 15,8 a 17,4 MB. Revisar retención de filas de diagnóstico en sesiones más largas.

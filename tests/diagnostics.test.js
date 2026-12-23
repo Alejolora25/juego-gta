@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {generator,summary,script} from '../src/sandbox/diagnostics.js';
+import {resetTiming,generator,summary,script} from '../src/sandbox/diagnostics.js';
 
 test('sampling reports elapsed time, percentiles and deterministic random streams',()=>{
   const a=generator(25),b=generator(25);
@@ -60,4 +60,10 @@ test('endurance alternates two breaches and a collapse with recovery intervals',
   }
   assert.deepEqual(hits,[1,1,5]);
   assert.deepEqual(resets,[300,660,1020]);
+});
+
+test('post-reset timing excludes the reset interval and missing successors',()=>{
+  const rows=[{ms:77,resetEvent:true},{ms:43},{ms:98},{ms:58,resetEvent:true}];
+  assert.deepEqual(resetTiming(rows),{postResetSamples:1,peakPostResetMs:43});
+  assert.deepEqual(resetTiming(rows.slice(-1)),{postResetSamples:0,peakPostResetMs:null});
 });

@@ -13,6 +13,9 @@ select,button{border:1px solid #58727b;background:#10323b;color:inherit;padding:
 #running{position:fixed;top:19%;right:1%;background:#081c24df;padding:6px;border-radius:6px;font-size:12px}
 table{width:100%;font-size:14px;text-align:left;border-collapse:collapse}td,th{padding:6px;border-bottom:1px solid #30505a}
 #results{overflow:auto}#message{color:#ffb479}progress{width:100%;accent-color:#ff863e}
+td,th{white-space:nowrap;font-variant-numeric:tabular-nums}td:nth-child(n+3){text-align:right}
+#device,.legend{font-size:13px;color:#acd0cd;overflow-wrap:anywhere}
+.valid{color:#74e2ce}.invalid{color:#ffb479}
 </style></head>
 <body><header>LORA25 / ZONA CERO V3 <a href="./">Volver al juego</a></header>
 <h1>Banco de <em>pruebas</em></h1>
@@ -31,6 +34,8 @@ table{width:100%;font-size:14px;text-align:left;border-collapse:collapse}td,th{p
 <footer><button id="go">Iniciar serie</button><a href="./?diagnostic">Medición libre</a>
 <button type="button" disabled id="json">↓ JSON</button><button type="button" disabled id="csv">↓ CSV</button></footer>
 <label id="extra"><input type="checkbox" id="repair"> Añadir prueba de reinicio con daño previo</label></form><p role="status" id="message"></p>
-<div id="results"><table><thead><tr><th>Perfil</th><th>Caso</th><th>FPS</th><th>P95 ms</th><th>P99 ms</th><th>Control</th></tr></thead><tbody></tbody></table></div>
+<p id="device" hidden></p>
+<div id="results"><table><thead><tr><th>Perfil</th><th>Caso</th><th>Resolución</th><th>FPS</th><th>P95 ms</th><th>P99 ms</th><th>Tras reiniciar · ms</th><th>Control</th></tr></thead><tbody></tbody></table></div>
+<p class="legend">Tras reiniciar muestra el mayor intervalo del cuadro siguiente a un reinicio. OK confirma que el ensayo ejecutó sus acciones. Evalúa la fluidez con FPS y percentiles.</p>
 <div id="host"></div><div id="running" hidden><span id="progress"></span> <button id="stop">Detener</button></div>
 <script type="module" src="./src/sandbox/matrix.js"></script></body></html>

@@ -15,6 +15,9 @@ test('mobile matrix completes two runs and exports verified data',async({browser
     await page.selectOption('#map','yard');
     await page.tap('#go');
     await expect(page.locator('#message')).toContainText('Serie terminada',{timeout:190000});
+    await expect(page.locator('#device')).toBeVisible();
+    await expect(page.locator('tbody tr').last().locator('td').nth(2)).toHaveText(/\d+ × \d+/);
+    await expect(page.locator('tbody tr').last().locator('td').nth(6)).toHaveText(/^\d+\.\d$/);
     for(const format of ['json','csv']){
       const event=page.waitForEvent('download');
       await page.tap('#'+format);
@@ -24,8 +27,14 @@ test('mobile matrix completes two runs and exports verified data',async({browser
         expect(reports.map(r=>r.case)).toEqual(['shot','resets']);
         expect(reports.every(r=>r.valid&&r.done&&r.summary.width>0&&r.warmup===60)).toBeTruthy();
         expect(reports[1].summary.resets).toBe(9);
+        expect(reports[0].summary.peakPostResetMs).toBeNull();
+        expect(reports[1].summary.postResetSamples).toBe(9);
+        expect(reports[1].summary.peakPostResetMs).toBeGreaterThan(0);
         console.log('RESTART_COST',JSON.stringify(reports[1].summary));
-      }else expect(data.trim().split('\n')).toHaveLength(3);
+      }else{
+        expect(data.trim().split('\n')).toHaveLength(3);
+        expect(data.split('\n')[0]).toContain('peakPostResetMs');
+      }
     }
     expect(errors).toEqual([]);
   }finally{await page.close();}

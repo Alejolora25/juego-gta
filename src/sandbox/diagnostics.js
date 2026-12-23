@@ -19,6 +19,18 @@ export function summary(rows){
     physicsMs:total('physicsMs'),playerMs:total('playerMs'),meshMs:total('meshMs')};
 }
 
+// The presentation interval spanning the NEXT update may contain the
+// first render of the repaired scene. Keep it distinct from reset CPU.
+export function resetTiming(rows){
+  let next=0,peak=null;
+  for(let i=1;i<rows.length;i++){
+    if(!rows[i-1].resetEvent)continue;
+    next++;
+    peak=Math.max(peak??0,rows[i].ms);
+  }
+  return {postResetSamples:next,peakPostResetMs:peak};
+}
+
 // Fixed simulation ticks, not wall-clock delays. Direct impacts isolate structure from aiming.
 export function script(name,tick,scene,gun,input){
   if(name==='endurance'){
@@ -140,7 +152,7 @@ export function diagnostics(app,options,seed,dispose){
       debris:peak('debris')>=initial?.debrisLimit,
       repair:resets===9&&rows.filter(r=>r.resetEvent&&r.repaired>0&&r.dirtyCells>0).length===9,
       resets:resets>0&&resets===Math.floor((limit-1)/60)}[label]??null;
-    const stats={...summary(rows),peakDebris:peak('debris'),peakBroken:peak('broken'),
+    const stats={...summary(rows),...resetTiming(rows),peakDebris:peak('debris'),peakBroken:peak('broken'),
       peakParticles:peak('particles'),peakChipBatches:peak('chipBatches'),peakChips:peak('chipCount'),peakDraws:peak('draws'),peakTriangles:peak('triangles'),
       peakBodies:peak('awake'),peakHeap:peak('heapBytes')||null,peakResetMs:peak('resetMs'),peakRestoreMeshMs:peak('reactivationMs'),maxRepaired:peak('repaired'),peakResetFrameMs:rows.reduce((v,r)=>r.resetEvent?Math.max(v,r.ms):v,0),resets,
       stagedDrops:peak('stagedDrops'),retainedPanels:peak('retainedPanels'),

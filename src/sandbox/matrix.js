@@ -58,10 +58,19 @@ function append(report,elapsedMs){
   const {initial,summary,valid}=report;
   results.push(structuredClone({...report,elapsedMs}));
   const tr=document.querySelector('tbody').insertRow();
-  const {fps,p95,p99,cycle,pattern}=summary;
+  const {fps,p95,p99,cycle,pattern,width,height,peakPostResetMs}=summary;
+  const profile=labels[modes.indexOf(initial.effective)]??initial.effective;
+  const software=report.adapter.acceleration==='software';
+  const result=valid?'OK':'Revisar';
   const label=cycle?cycle+' · '+(pattern==='breach'?'Brecha':'Derrumbe'):names[cases.indexOf(report.case)]??'Reparación';
-  for(const value of [initial.profile,label,fps.toFixed(1),p95.toFixed(1),p99.toFixed(1),valid?'OK':'Revisar'])
-    tr.insertCell().textContent=value;
+  const cells=[initial.profile==='auto'?'Auto · '+profile:profile,label,width+' × '+height,
+    fps.toFixed(1),p95.toFixed(1),p99.toFixed(1),peakPostResetMs?.toFixed(1)??'—',result];
+  for(const value of cells)tr.insertCell().textContent=value;
+  tr.lastElementChild.className=valid?'valid':'invalid';
+  const device=$('device');
+  device.textContent=(software?'Renderizado por software · ':'')+
+    (report.adapter.renderer??'Adaptador sin identificar')+' · '+report.adapter.api;
+  device.hidden=false;
 }
 $('form').onsubmit=e=>{
   e.preventDefault();
@@ -79,6 +88,7 @@ $('form').onsubmit=e=>{
   active=true;
   $('go').disabled=true;
   $('running').hidden=false;
+  $('device').hidden=true;
   document.querySelector('tbody').replaceChildren();
   function next(){
     const i=results.length,{profile,bench}=plan[i%plan.length];
