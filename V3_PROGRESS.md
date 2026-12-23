@@ -32,7 +32,7 @@ Rama feat/zona-cero-v3 · [PR #2 en borrador](https://github.com/Alejolora25/jue
 
 ## Fase actual y siguiente tarea
 
-Fases 10, 12 y 13. Comprobar la nueva métrica en JSON y CSV y verificar las sesiones de recuperación.
+Fases 10, 12 y 13. Revisar el desplazamiento del cupé, los resultados del ensayo de vida útil sin historial y la nueva tabla de diagnóstico.
 
 ### Superficies de la terminal · registro inicial 55920a4
 
@@ -87,3 +87,9 @@ tools/soak.mjs alterna reinicios durante el derrumbe y después de la segunda ca
 bench.html y matrix.js muestran perfil efectivo, resolución, API, adaptador e intervalo posterior al reinicio. diagnostics.js mide solo los sucesores disponibles. BENCHMARKS.md, tests/diagnostics.test.js y tests/matrix.spec.js cubren la interpretación y exportación. Pendiente validar en Xiaomi sin mezclar tiempos de CPU con presentación.
 
 [Recuperación 4](https://github.com/Alejolora25/juego-gta/actions/runs/51268252338) pasó 90 ciclos en 120 s. De 30 derrumbes, 15 se interrumpieron y 15 completaron la segunda caída. Ocho controles con 74 VAO JS vivos y heap de 15,8 a 17,4 MB. Revisar retención de filas de diagnóstico en sesiones más largas.
+
+### Evidencia y reparación de pruebas · medición a0e71dd
+
+[CI 389](https://github.com/Alejolora25/juego-gta/actions/runs/51268074516) registró un grupo de 36 paneles, dos contactos y dos montones de escombros. Pasó 21 pruebas Node. En Chromium pasaron 19 de 20. Se agotó la espera de movimiento tras la primera lectura del cupé ya desplazado. tests/sandbox.spec.js mide desde la posición estacionada conocida y exige desplazamiento horizontal, un disparo y dos ruedas. La causa temporal es una hipótesis. Comprobar en el siguiente CI.
+
+El ensayo de vida útil acumulaba sus propias métricas. tools/soak.mjs ahora solicita inventario sin historial en diagnostics.js. Verificar frameRows y evolución del heap. Se publican en la rama capturas reales de la ejecución visual 20 y se actualizan el diseño, la arquitectura, las pruebas y los créditos.

@@ -53,7 +53,7 @@ try{
     window.glCounts=counts;
     document.addEventListener('webglcontextlost',()=>window.contextLost=true,true);
   });
-  await page.goto('http://127.0.0.1:4173/juego-gta/?qa&matrix=1&profile=low&map=port&seed=25');
+  await page.goto('http://127.0.0.1:4173/juego-gta/?qa&inventory&matrix=1&profile=low&map=port&seed=25');
   await page.click('#start');
   await page.waitForFunction(()=>window.inspectRange().position[1]<2);
   result.setup=await page.evaluate(async()=>{
@@ -118,8 +118,10 @@ try{
     assert.deepEqual(errors,[]);
     i++;
   }while(performance.now()-begin<seconds*1000);
+  result.frameRows=await page.evaluate(()=>window.rangeReport().rows.length);
+  assert.equal(result.frameRows,0);
   result.elapsedSeconds=(performance.now()-begin)/1000;
-  result.summary={cycles:i,collapses:samples.filter(x=>x.collapse).length,
+  result.summary={cycles:i,frameRows:result.frameRows,collapses:samples.filter(x=>x.collapse).length,
     interrupted:samples.filter(x=>x.collapse&&x.hit.groups>0).length,
     landed:samples.filter(x=>x.collapse&&x.hit.groups===0&&x.hit.secondary>=2).length,
     first:samples[5]?.restored.gl,last:samples.at(-1).restored.gl,

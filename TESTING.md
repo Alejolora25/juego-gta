@@ -36,3 +36,11 @@ Con la distribución servida bajo /juego-gta/ y Chromium instalado por Playwrigh
 En Chromium, matrix.spec.js prueba una partida rápida, exportación y rechazo de perfiles múltiples. sections.spec.js satura los grupos, instability.spec.js cubre pisos altos y sandbox.spec.js prueba las envolventes de vehículos. distribution.spec.js comprueba movimiento, cámara y disparo simultáneos con zonas invertidas y rotación al tamaño táctil máximo. Las imágenes de la comparativa se generan con tools/capture.mjs. No acreditan el rendimiento en un dispositivo real.
 
 La prueba de la camioneta lanza rayos laterales por encima y a través de la pared de la caja, y verticales hacia el fondo y el borde. Repite la lectura después de dañar y restaurar el vehículo. La referencia de la rama desde 9fcc9ae es de 794 colisionadores en Puerto y 89 en Patio. Los valores anteriores en los informes históricos pertenecen a sus respectivos commits.
+
+## Verificaciones V3 adicionales
+
+- tests/audio.spec.js observa la salida del compresor en Web Audio con ambiente a cero y comprueba suspensión y reanudación. La calidad percibida requiere escucha en el dispositivo.
+- tests/isolation.spec.js simula las cabeceras del documento local. Hace una operación atómica en memoria WebAssembly con un Worker y exige un disparo con daño real del juego.
+- tests/distribution.spec.js verifica gestos de dos y tres dedos mediante CDP, arrastre sobre Disparar, bloqueo del toque accidental y cancelación de la palanca.
+- tests/instability.spec.js comprueba los dos contactos, el número de lotes y la recuperación. tools/soak.mjs alterna reinicios tras el primer contacto y tras el segundo. Usa qa e inventory para que la propia medición no retenga el historial de fotogramas. Comprueba que frameRows sea cero. La grabación de métricas de una partida normal sigue disponible.
+- tests/matrix.spec.js comprueba la resolución interna y el máximo del intervalo siguiente al reinicio, en pantalla y exportaciones.

@@ -20,3 +20,9 @@ Los chasis dañados permanecen en el mundo hasta reiniciar. Pueden volver a desp
 ## Reto de cinco pulsos
 
 El intento se cuenta desde el inicio del mapa. Activa el reto para ver el progreso. Alcanzar 1.500 puntos cierra el intento con victoria y fija la puntuación de ese instante. Si disparas el quinto pulso sin alcanzar el objetivo, el juego espera a que terminen los proyectiles, avisos de inestabilidad y grupos físicos que aún podrían sumar puntos. El sexto disparo cierra cualquier intento pendiente antes de sumar nuevos daños. Puedes seguir jugando libremente. En pausa se muestra la mejor puntuación final registrada en ese mapa durante la sesión. Reiniciar conserva el récord. Recargar la página lo borra.
+
+## Juego con dos pulgares
+
+En Ajustes y controles, activa **Correr al extender la palanca** para acelerar al cruzar el 88 % de su radio. El botón Correr se ilumina. Reduce el recorrido por debajo del 68 % para caminar o usa Bajar para agacharte. Por defecto se mantiene la carrera manual.
+
+Al tocar Disparar se lanza un pulso si está disponible. Mantén el dedo sobre ese botón y arrastra para seguir apuntando durante la recarga. Suéltalo antes del siguiente disparo. Si ya estabas apuntando con otro dedo, ese dedo conserva la cámara. Desactiva **Disparar al tocar la escena** para evitar lanzamientos accidentales al corregir la vista. El ratón conserva su funcionamiento.

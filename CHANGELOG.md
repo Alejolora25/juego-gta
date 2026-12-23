@@ -1,5 +1,12 @@
 # Cambios de Zona Cero
 
+## 3.0.0-alpha.2 · candidata de desarrollo
+
+- Caídas en dos etapas, prismas por material e instancias para los fragmentos pequeños.
+- Terminal con acabados interiores y techos diferenciados. Nuevos remolinos de humo, trazos incandescentes e impactos de madera y goma.
+- Carrera con palanca, apuntado desde Disparar y opción para desactivar el disparo al tocar la escena.
+- Medición del cuadro siguiente al reinicio, aislamiento en el laboratorio y recuperación con historial de cuadros desactivado.
+
 ## 3.0.0-alpha.1 · desarrollo sin publicar
 
 - Escombros sobre pisos supervivientes, descarte de caras tapadas, colisiones de vehículos ajustadas y cajas de carga diferenciadas.

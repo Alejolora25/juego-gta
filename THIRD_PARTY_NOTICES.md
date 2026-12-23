@@ -9,3 +9,5 @@
 No se ha comprobado una licencia de redistribución de Spawn o Aftershock. No integrarlos sin verificar condiciones. El audit de npm cubre los paquetes instalados y no certifica dependencias remotas.
 
 La carrocería de la camioneta, el detalle del camión, los restos elevados y la muestra PCM de carrocería dañada se generan en el proyecto. No añaden archivos de terceros ni cambian las licencias de los motores. Las capturas en docs/compare proceden de Chromium ejecutando el proyecto.
+
+Las variantes de fachada, los prismas, las texturas de humo y las muestras PCM de madera y goma de esta revisión son procedurales y originales. Las capturas v3-latest se generaron con tools/capture.mjs en 1b190ca. Sin nuevas bibliotecas de ejecución.

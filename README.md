@@ -16,6 +16,19 @@ python3 tools/serve-site.py
 
 Abrir [el juego](http://127.0.0.1:4173/juego-gta/) o [las series automáticas](http://127.0.0.1:4173/juego-gta/bench.html). Consulta [las instrucciones del Xiaomi](BENCHMARKS.md). No hay servicio de cuentas ni subida automática de resultados.
 
+## Última revisión jugable
+
+[Registro por fase](V3_PROGRESS.md) · [Secuencia original del ensayo en Chromium](https://github.com/Alejolora25/juego-gta/actions/runs/51268063866)
+
+Puerto, Bajo y semilla 25 en 1b190ca. Las capturas se obtuvieron durante impactos de diagnóstico. En la segunda línea se ven los paneles que aún permanecen unidos al caer. En la última fila, el Patio con la opción de carrera al extender la palanca y el botón de disparo invertido.
+
+| Terminal | Impacto | Dispersión |
+|---|---|---|
+| ![Puerto](docs/compare/v3-latest-facade.jpg) | ![Destello](docs/compare/v3-latest-flash.jpg) | ![Nube](docs/compare/v3-latest-smoke.jpg) |
+| ![Sección](docs/compare/v3-latest-drop1.jpg) | ![Segundo tramo](docs/compare/v3-latest-drop3.jpg) | ![Restos](docs/compare/v3-latest-rubble.jpg) |
+| ![Humo](docs/compare/v3-latest-soot.jpg) | ![Brecha abierta](docs/compare/v3-latest-breach.jpg) | ![Interior](docs/compare/v3-latest-inside.jpg) |
+| ![Chasis](docs/compare/v3-latest-wreck.jpg) | ![Carrera táctil emulada](docs/compare/v3-latest-sprint.jpg) | [Cómo medir en el teléfono](BENCHMARKS.md) |
+
 ## Antes y después
 
 Capturas de Chromium sobre SwiftShader, perfil bajo, semilla 25. La sesión V2 usa 21d64ec. La V3 de esta comparación es 17df18a con el nuevo cielo y las ruedas separables. Las tomas de acción usan impactos de diagnóstico. Las secuencias ilustran la evolución de la escena en cuadros sucesivos, sin asegurar el mismo instante físico.

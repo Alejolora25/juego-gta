@@ -69,11 +69,14 @@ const events={
 };
 
 export function diagnostics(app,options,seed,dispose){
+  // The recovery probe needs the adapter and the initial profile only.
+  // Do not retain a growing array of measurements in a heap lifetime test.
+  const inventoryOnly=options.has('qa')&&options.has('inventory')&&!options.has('bench');
   const device=app.graphicsDevice,gl=device.gl;
   // The release build omits profiler counters. Observe triangle submissions on
   // this diagnostic context only, including the shadow pass, without GPU readback.
   let submitted=0;
-  if(gl){
+  if(gl&&!inventoryOnly){
     for(const name of ['drawElements','drawArrays','drawElementsInstanced','drawArraysInstanced']){
       const original=gl[name].bind(gl);
       gl[name]=(...args)=>{
@@ -91,7 +94,7 @@ export function diagnostics(app,options,seed,dispose){
     api:gl?.getParameter(gl.VERSION)??device.deviceType,
     acceleration:/swiftshader|llvmpipe|softpipe|software rasterizer/i.test(renderer)?'software':'unknown'};
   // Optional asynchronous GPU samples. Never block the frame or substitute CPU time.
-  const extTimer=gl?.getExtension('EXT_disjoint_timer_query_webgl2');
+  const extTimer=!inventoryOnly&&gl?.getExtension('EXT_disjoint_timer_query_webgl2');
   const queue=[];
   let current=null;
   if(extTimer){
@@ -210,6 +213,7 @@ export function diagnostics(app,options,seed,dispose){
       ticks++;
     },
     frame(scene,effects,settings,simMs,physicsMs,playerMs){
+      if(inventoryOnly&&initial)return;
       if(panel.hidden)panel.hidden=false;
       const now=performance.now(),last=previous;
       const triangles=gl?submitted:null;
@@ -222,6 +226,7 @@ export function diagnostics(app,options,seed,dispose){
           initial.batches=scene.batchCount();
         }
         first=false;
+        if(inventoryOnly)return;
       }
       const gpu=gpuMs();
       if(warming||ticks===0||done||last===null||now<=last)return;

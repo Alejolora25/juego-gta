@@ -60,3 +60,14 @@ La [prueba de 15 minutos](https://github.com/Alejolora25/juego-gta/actions/runs/
 El saldo de altas menos borrados explícitos de VertexArray creció de 109 a 4.185. [PlayCanvas 2.23.0](https://github.com/playcanvas/engine/blob/v2.23.0/src/platform/graphics/webgl/webgl-vertex-buffer.js) desvincula el VAO individual al destruir el búfer. El navegador puede recuperar la envoltura sin llamar desde JS a deleteVertexArray. La segunda versión del ensayo guarda referencias débiles y registra liveArrays en una tarea posterior a la recolección. Solo mide envolturas JS alcanzables.
 
 En la [verificación de 121,4 s](https://github.com/Alejolora25/juego-gta/actions/runs/51201884851) de 5c01101 se completaron 59 ciclos, 19 con derrumbe. En los seis puntos con recolección quedaron **73 VAO visibles mediante WeakRef** mientras el contador bruto pasó de 109 a 423. Esta muestra descarta interpretar el contador bruto como fuga confirmada. No prueba estabilidad térmica, memoria total del controlador ni el resultado con otras GPU.
+
+## Impactos y lotes de V3
+
+Puerto industrial, semilla 25, Bajo, 432 × 259, 270 pasos y 45 intervalos en Chromium con SwiftShader. Máximos de la prueba de derrumbe. Los resultados son ejecuciones distintas en runners de GitHub y no permiten atribuir una diferencia de FPS a una sola modificación.
+
+| Revisión | Piezas destruidas | Escombros | Llamadas | Triángulos | FPS medios |
+|---|---:|---:|---:|---:|---:|
+| [268978b](https://github.com/Alejolora25/juego-gta/actions/runs/51264883354) | 111 | 38 | 97 | 44.796 | 2,08 |
+| [ecd47fb](https://github.com/Alejolora25/juego-gta/actions/runs/51265565172) | 111 | 38 | 63 | 42.940 | 2,09 |
+
+La segunda revisión usó hasta cuatro lotes de fragmentos. No hubo muestras de tiempo GPU. En [recuperación 4](https://github.com/Alejolora25/juego-gta/actions/runs/51268252338) el mismo mundo completó 90 ciclos en 120 s. Se interrumpieron 15 derrumbes y otros 15 completaron ambas etapas. En ocho puntos de control había 74 VAO accesibles y el heap JS pasó de 15,8 a 17,4 MB. El ensayo recogía filas de diagnóstico durante toda la sesión. La siguiente revisión desactiva ese historial solo al solicitar inventario con QA. Medir de nuevo antes de concluir si hay retención anómala.

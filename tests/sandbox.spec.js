@@ -106,8 +106,15 @@ test('touch controls can aim, launch and move a vehicle wreck',async({browser})=
     await page.tap('#fire');
     await page.waitForFunction(()=>window.inspectRange().wrecks>0,null,{timeout:8000});
     expect(await page.evaluate(()=>window.inspectRange().wheels)).toBe(2);
-    const a=await page.evaluate(()=>window.inspectRange().wreckPosition);
-    await page.waitForFunction(start=>window.inspectRange().wreckPosition?.some((v,i)=>Math.abs(v-start[i])>.05),a,{timeout:6000});
+    // A slow host can finish the motion before the first round trip to
+    // Playwright. Compare against the parked centre, not a late sample.
+    await page.waitForFunction(()=>{
+      const p=window.inspectRange().wreckPosition;
+      return p&&Math.hypot(p[0]+7,p[2]-7)>.05;
+    },null,{timeout:6000});
+    const {wreckPosition:[x,,z],shots}=await page.evaluate(()=>window.inspectRange());
+    expect(shots).toBe(1);
+    console.log('COUPE_TRAVEL',Math.hypot(x+7,z-7));
     await page.tap('#pause');
     await expect(page.locator('#reset')).toBeVisible();
     expect(errors).toEqual([]);
