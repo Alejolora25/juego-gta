@@ -64,6 +64,10 @@ try{
       const blocks=app.root.find(n=>n.name==='Block'&&n.render);
       return {cells:blocks.length,hidden:blocks.filter(n=>!n.enabled).length,
         sections:app.root.find(n=>n.name==='Section'&&n.render).length,
+        chips:state.chipCount,chipBatches:state.chipBatches,
+        visibleChips:app.root.find(n=>n.name.startsWith('Chips ')&&n.enabled).length,
+        stagedDrops:state.stagedDrops,retainedPanels:state.retainedPanels,
+        secondary:state.secondary,visual:state.visualGroups,
         colliders:state.colliders,debris:state.debris,piles:state.piles,groups:state.groups,
         lost:!!window.contextLost,same:app===Application.getApplication(),gl:{...window.glCounts}};
     };
@@ -79,9 +83,15 @@ try{
       if(full)for(const [x,z] of [[0,.14],[0,-9],[-4,-8],[4,-8],[-4,-2]])window.qaHit(x,.45,z);
       else window.qaHit(0,1.6,.14);
     },collapse);
-    await page.waitForFunction(full=>full?window.inspectRange().secondary>0:window.inspectRange().debris>0,collapse,{timeout:40000});
+    // Alternate an interrupted fall with a fully landed upper group.
+    const complete=collapse&&i%6===5;
+    await page.waitForFunction(([full,land])=>{
+      const s=window.inspectRange();
+      return full?s.stagedDrops>0&&(!land||s.secondary>=2&&s.groups===0):s.debris>0;
+    },[collapse,complete],{timeout:40000});
     const hit=await page.evaluate(()=>window.sampleWorld());
     assert.ok(hit.hidden>0);
+    if(collapse)assert.ok(hit.retainedPanels>=8);
     await page.keyboard.press('r');
     await page.waitForFunction(()=>window.inspectRange().destroyed===0);
     await wait();
@@ -102,12 +112,16 @@ try{
     assert.equal(restored.cells,result.setup.initial.cells);
     assert.equal(restored.colliders,result.setup.initial.colliders);
     assert.equal(restored.hidden+restored.debris+restored.groups+restored.sections+restored.piles,0);
+    assert.equal(restored.chips+restored.chipBatches+restored.visibleChips+restored.visual+
+      restored.stagedDrops+restored.retainedPanels+restored.secondary,0);
     assert.ok(!restored.lost&&restored.same);
     assert.deepEqual(errors,[]);
     i++;
   }while(performance.now()-begin<seconds*1000);
   result.elapsedSeconds=(performance.now()-begin)/1000;
   result.summary={cycles:i,collapses:samples.filter(x=>x.collapse).length,
+    interrupted:samples.filter(x=>x.collapse&&x.hit.groups>0).length,
+    landed:samples.filter(x=>x.collapse&&x.hit.groups===0&&x.hit.secondary>=2).length,
     first:samples[5]?.restored.gl,last:samples.at(-1).restored.gl,
     liveArrays:samples.filter(x=>x.checkpoint).map(x=>x.restored.liveArrays),
     heap:samples.filter(x=>x.checkpoint).map(x=>x.heap.usedSize)};

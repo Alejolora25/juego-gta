@@ -75,3 +75,7 @@ index.html, styles/sandbox.css y ui.js permiten apuntar arrastrando desde Dispar
 [CI 386](https://github.com/Alejolora25/juego-gta/actions/runs/51266894818) pasó 20 pruebas Node y 20 Chromium, incluido aislamiento local. [Visual 19](https://github.com/Alejolora25/juego-gta/actions/runs/51267557726) muestra carrera activa con la palanca derecha en emulación.
 
 destruction.js y sections.js permiten una segunda caída del sector superior conectado. Al primer impacto el cuerpo mantiene su transformación y pierde solo los colisionadores inferiores. world.js y diagnostics.js registran stagedDrops y retainedPanels. tests/destruction.test.js y tests/instability.spec.js comprueban la partición y la recuperación. tools/capture.mjs distingue crest de rubble. Falta verificar CI y capturas antes de cerrar este tramo.
+
+### Prueba de recuperación · 1b190ca
+
+tools/soak.mjs alterna reinicios durante el derrumbe y después de la segunda caída. Comprueba que no queden grupos, instancias visibles, chips, contadores o colisionadores extras tras reparar la terminal. Comparar los controles de referencias vivas con la base de la misma ejecución. Las mallas reutilizables se crean en el primer impacto de cada material.
