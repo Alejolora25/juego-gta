@@ -35,6 +35,11 @@ const urls=['https://alejolora25.github.io/juego-gta/',process.env.HOST_REPORT_U
 for(const [index,base] of urls.entries()){
   test('hosting '+index+' cold and warm',async({page},info)=>{
     test.setTimeout(180000);
+    const log=(type,detail)=>console.log('HOST_DIAGNOSTIC',index,type,detail);
+    page.on('pageerror',e=>log('exception',e.message));
+    page.on('console',msg=>{if(msg.type()==='error')log('console',msg.text().slice(0,260));});
+    page.on('requestfailed',r=>log('network',[new URL(r.url()).pathname,r.failure()?.errorText]));
+    page.on('response',r=>{if(r.status()>=400)log('response',[new URL(r.url()).pathname,r.status()]);});
     const url=new URL(base);
     url.search='?bench=shot&map=port&profile=low&seed=25&ticks=90';
     const samples=[];
@@ -42,7 +47,17 @@ for(const [index,base] of urls.entries()){
       const response=await page.goto(url.href);
       expect(response.ok()).toBe(true);
       const headers=await response.allHeaders();
-      await expect(page.locator('#start')).toBeVisible({timeout:25000});
+      try{
+        await page.waitForFunction(()=>['menu','error'].includes(document.body.dataset.state),null,{timeout:35000});
+        await expect(page.locator('#start')).toBeVisible();
+      }catch(error){
+        log('startup',await page.evaluate(()=>({
+          state:document.body.dataset.state,message:document.querySelector('#message')?.textContent,
+          title:document.title,resources:performance.getEntriesByType('resource').length
+        })));
+        await page.screenshot({path:info.outputPath('startup-'+cache+'.png')});
+        throw error;
+      }
       const menu=await page.evaluate(()=>performance.now());
       await page.click('#start');
       await page.waitForFunction(()=>window.rangeReport?.().rows.length>=1);

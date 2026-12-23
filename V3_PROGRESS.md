@@ -59,3 +59,7 @@ lab/README.md incorpora límites y condiciones de Vercel Hobby y Netlify Free. t
 ### Impactos · laboratorio de6deea
 
 effects.js ordena los planos translúcidos por profundidad sin cambiar el orden de reciclaje. La columna de humo combina un centro ascendente y remolinos laterales. Los trazos luminosos se enfrían y el coste de la ráfaga se adapta al límite de partículas. Se inicializa la velocidad de caída de los neumáticos. tools/capture.mjs incorpora soot después de 900 ms simulados del impacto. Comparar con flash y smoke, comprobar el presupuesto de efectos y revisar los tiempos de cuadro.
+
+### Control de distribución · 130aece
+
+[Visual 18](https://github.com/Alejolora25/juego-gta/actions/runs/51266884159) verde. En el Puerto se distinguen el pulso, una nube ascendente, la abertura permanente y el vehículo humeante. [Laboratorio 3](https://github.com/Alejolora25/juego-gta/actions/runs/51266883532) validó las tres escenas pero el botón de inicio de la URL de V2 permaneció oculto 25 segundos. Se amplía la evidencia de carga en lab/compare.spec.js con errores de red, estado, consola y captura. Comprobar la repetición sin intervenir en producción.
