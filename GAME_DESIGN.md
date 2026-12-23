@@ -13,7 +13,7 @@ Pulso 25, sus anillos luminosos, animaciones de carga, retroceso y guante son fi
 
 En Ajustes y controles, Palanca a la derecha intercambia las zonas de movimiento y acción sin invertir los ejes de la cámara. Margen lateral acerca las zonas a los pulgares. Los márgenes respetan el área segura y se reducen en pantallas estrechas. En horizontal de hasta 320 px de alto se limita el tamaño al 100 % para dejar espacio al HUD. Los ajustes se mantienen al reiniciar dentro de la misma página.
 
-Hay un cupé, un sedán, una camioneta abierta y dos camiones de reparto. La cabina y el compartimento de carga cuentan como parte del vehículo al apuntar. El volumen es una aproximación convexa que puede cubrir parcialmente el espacio vacío sobre la caja abierta. La separación de ruedas y la versión dañada comparten el presupuesto de fragmentos.
+Hay un cupé, un sedán, una camioneta abierta y dos camiones de reparto. La cabina y el compartimento de carga cuentan como parte del vehículo al apuntar. En la camioneta los disparos pueden pasar por encima del borde de la caja abierta y golpear su fondo. Los accesorios finos siguen siendo decorativos. La separación de ruedas y la versión dañada comparten el presupuesto de fragmentos.
 
 Los chasis dañados permanecen en el mundo hasta reiniciar. Pueden volver a desplazarse por otro impacto. Las ruedas sueltas y los fragmentos pequeños caducan. Durante los primeros nueve segundos simulados puede salir humo con destellos si hay suficiente presupuesto de partículas. Los chasis dormidos dejan de exigir nuevas sombras mientras la cámara y la escena estén quietas.
 

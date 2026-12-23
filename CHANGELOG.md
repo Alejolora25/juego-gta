@@ -4,6 +4,7 @@
 
 - Escombros sobre pisos supervivientes, descarte de caras tapadas, colisiones de vehículos ajustadas y cajas de carga diferenciadas.
 - Caída visual al saturar los grupos físicos. Chasis persistentes, humo y resonancia metálica original. Liberación de Rapier y Web Audio al salir de un ensayo.
+- La camioneta conserva la caja abierta para los impactos laterales y verticales. Sigue siendo una pieza jugable.
 - El reto espera al último impacto y sus reacciones. Guarda el mejor intento de la sesión por mapa.
 - Palanca reversible, margen táctil y control de zonas tras rotar. Partida continua con resúmenes por ciclo y prueba de recursos WebGL.
 
