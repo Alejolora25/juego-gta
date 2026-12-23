@@ -15,7 +15,7 @@ Rama feat/zona-cero-v3 · [PR #2 en borrador](https://github.com/Alejolora25/jue
 | 6. Edificios y vehículos | 72 % | Cristales, caras interiores y paneles de servicio en el atlas. Revisar las capturas en el teléfono |
 | 7. Luz y efectos | 72 % | Cielo, sombras y humo con presupuesto. Faltan comparaciones de cerca y coste en móvil |
 | 8. Audio | 72 % | PCM original espacial, límites y buses. Faltan escucha crítica en altavoz y auriculares |
-| 9. Primera persona y controles | 80 % | Pulso 25, guante, tacto simultáneo, inversión y márgenes. Falta prueba física |
+| 9. Primera persona y controles | 85 % | Pulso 25, guante, tacto simultáneo, inversión y márgenes. Falta prueba física |
 | 10. Optimización | 70 % | Mallas locales, reactivación, descarte de caras y ensayo prolongado. Falta P99 en Xiaomi |
 | 11. Jugabilidad | 60 % | Dos mapas y reto de cinco pulsos con récord. Pendiente evaluación del jugador |
 | 12. Benchmarks | 85 % | Ocho casos más reparación, perfiles, sesión continua, JSON y CSV. Pendiente matriz térmica real |
@@ -32,7 +32,7 @@ Rama feat/zona-cero-v3 · [PR #2 en borrador](https://github.com/Alejolora25/jue
 
 ## Fase actual y siguiente tarea
 
-Fases 7 y 13. Revisar explosión, humo y caída en capturas. Comprobar la nueva prueba de aislamiento y el mezclador de sonido.
+Fases 9 y 13. Validar el control con dos dedos, su cancelación y el gesto de tres dedos en Chromium. Comparar con una sesión en Xiaomi.
 
 ### Superficies de la terminal · registro inicial 55920a4
 
@@ -63,3 +63,9 @@ effects.js ordena los planos translúcidos por profundidad sin cambiar el orden 
 ### Control de distribución · 130aece
 
 [Visual 18](https://github.com/Alejolora25/juego-gta/actions/runs/51266884159) verde. En el Puerto se distinguen el pulso, una nube ascendente, la abertura permanente y el vehículo humeante. [Laboratorio 3](https://github.com/Alejolora25/juego-gta/actions/runs/51266883532) validó las tres escenas pero el botón de inicio de la URL de V2 permaneció oculto 25 segundos. Se amplía la evidencia de carga en lab/compare.spec.js con errores de red, estado, consola y captura. Comprobar la repetición sin intervenir en producción.
+
+### Tacto · diagnóstico 3db548f
+
+[CI 385](https://github.com/Alejolora25/juego-gta/actions/runs/51266215032) verde con 20 pruebas Node y 19 Chromium. Señal RMS tras el impacto de 0,0262 con el ambiente silenciado. [Laboratorio 4](https://github.com/Alejolora25/juego-gta/actions/runs/51267277180) pasó los cuatro casos. V2 en Pages inició la partida en 3318 ms y 2560 ms con caché fría y caliente en SwiftShader. No se reprodujo el fallo previo y su causa queda abierta. Sin aislamiento ni memoria compartida en Pages.
+
+index.html, styles/sandbox.css y ui.js permiten apuntar arrastrando desde Disparar, omitir disparos al tocar la escena y correr al extender la palanca con indicación visual. Se conserva el modo manual por defecto. main.js, tests/distribution.spec.js y tools/capture.mjs incorporan validación de dos dedos y de cancelación de punteros. En el teléfono probar también el margen máximo, orientación horizontal, la palanca derecha y la alternancia entre caminar y correr.

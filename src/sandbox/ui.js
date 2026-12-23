@@ -57,7 +57,7 @@ export function createUI() {
   selectQuality();
   for (const hint of document.querySelectorAll('.hint')) {
     hint.textContent = touch
-      ? 'Mueve la palanca y arrastra por la escena para apuntar. En vuelo, usa Saltar y Bajar para cambiar de altura.'
+      ? 'Arrastra por la escena para apuntar. También puedes deslizar desde Disparar para seguir apuntando. En vuelo, usa Saltar y Bajar.'
       : 'WASD mover · Ratón o arrastre para apuntar · Clic disparar · Espacio saltar · C agacharse · Shift correr · F vuelo · T cámara lenta · R reiniciar · P pausa';
   }
   function show(state) {
@@ -78,8 +78,9 @@ export function createUI() {
       input.z = Number(keys.has('KeyW')) - Number(keys.has('KeyS'));
     }
     input.ascend = keys.has('Space') || held.has('jump');
-    input.run = held.has('run') || keys.has('ShiftLeft') || keys.has('ShiftRight');
     input.crouch = held.has('crouch') || keys.has('KeyC') || keys.has('ControlLeft');
+    input.run = !input.crouch && (held.has('run') || keys.has('ShiftLeft') || keys.has('ShiftRight') || !!stick?.sprinting);
+    byId('run').classList.toggle('sprinting',input.run);
   }
   function stop() {
     drag = stick = null;
@@ -176,13 +177,13 @@ export function createUI() {
   };
   canvas.onpointerup = e => {
     if (drag?.id !== e.pointerId) return;
-    if (drag.distance < 6) input.fire = true;
+    if (drag.distance < 6 && (e.pointerType!=='touch'||settings.tapShot)) input.fire = true;
     drag = null;
   };
   canvas.onlostpointercapture = e => {if (drag?.id === e.pointerId) drag = null;};
   const pad = byId('stick');
   pad.onpointerdown = e => {
-    if (stick) return;
+    if (stick||input.paused) return;
     const rect = pad.getBoundingClientRect();
     pad.setPointerCapture(e.pointerId);
     stick = {id:e.pointerId,radius:rect.width/2,x:rect.left+rect.width/2,y:rect.top+rect.height/2};
@@ -195,18 +196,35 @@ export function createUI() {
     const gain=Math.min(1,Math.max(0,distance-4)/(stick.radius*30/57));
     input.x = gain*dx/(distance||1);
     input.z = -gain*dy/(distance||1);
+    // Hysteresis avoids a walk/run flicker near the edge of the pad.
+    stick.sprinting=settings.autoRun&&distance>stick.radius*(stick.sprinting ? .68 : .88);
+    move();
     pad.firstElementChild.style.transform = 'translate('+34*input.x+'px,'+-34*input.z+'px)';
   };
-  pad.onlostpointercapture = () => {stick = null;pad.firstElementChild.style.transform = '';move();};
+  pad.onlostpointercapture = e => {if(stick?.id!==e.pointerId)return;stick = null;pad.firstElementChild.style.transform = '';move();};
   for (const id of ['run','crouch','fire','jump']) {
     const button = byId(id);
+    let owner=null;
+    if(id==='fire')button.onpointermove=canvas.onpointermove;
     button.onpointerdown = e => {
-      button.setPointerCapture(e.pointerId);
+      if(input.paused||(owner!==null&&button.hasPointerCapture(owner)))return;
+      owner=e.pointerId;
+      button.setPointerCapture(owner);
+      // A second thumb can track a target during reload without firing twice.
+      if(id==='fire'&&!drag&&e.pointerType==='touch'){
+        drag={id:owner,x:e.clientX,y:e.clientY,distance:0};
+      }
       held.add(id);
       if (id === 'jump' || id === 'fire') input[id] = true;
       move();
     };
-    button.onlostpointercapture = () => {held.delete(id); move();};
+    button.onlostpointercapture = e => {
+      if(e.pointerId!==owner)return;
+      if(drag?.id===owner)drag=null;
+      owner=null;
+      held.delete(id);
+      move();
+    };
   }
   function update(stats) {
     for (const id of ['destroyed','shots','collapses','debris','score','ammo','fps']) {

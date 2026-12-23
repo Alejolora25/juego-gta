@@ -104,11 +104,21 @@ try{
     await mobile.tap('#pause');
     await mobile.tap('#settingsButton');
     await mobile.check('#leftHand');
+    await mobile.check('#autoRun');
     await mobile.locator('#padInset').fill('40');
     await mobile.locator('#padSize').fill('115');
     await mobile.tap('#closeSettings');
     await mobile.tap('#start');
     await snap(mobile,'southpaw');
+    const cdp=await mobile.context().newCDPSession(mobile);
+    const b=await mobile.locator('#stick').boundingBox();
+    const point={id:1,x:b.x+b.width/2,y:b.y+b.height/2};
+    await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[point]});
+    point.y-=b.height*.48;
+    await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[point]});
+    await mobile.waitForFunction(()=>window.inspectRange().running);
+    await snap(mobile,'sprint');
+    await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
   }
   await mobile.close();
   assert.deepEqual(errors,[]);

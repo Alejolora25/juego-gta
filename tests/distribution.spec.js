@@ -37,6 +37,8 @@ test('three concurrent touch pointers drive, look and fire in a single gesture',
     await page.goto(site+'?qa&map=yard&profile=low');
     await page.tap('#settingsButton');
     await page.check('#leftHand');
+    await page.check('#autoRun');
+    await page.uncheck('#tapShot');
     await page.locator('#padInset').fill('45');
     await page.locator('#padSize').fill('125');
     await page.tap('#closeSettings');
@@ -62,6 +64,25 @@ test('three concurrent touch pointers drive, look and fire in a single gesture',
       return s.shots===1&&s.position[2]<15.6&&Math.abs(s.direction[0])>.05;
     });
     await send('touchEnd');
+    await page.waitForFunction(()=>window.inspectRange().reload===0);
+    await page.touchscreen.tap(350,168);
+    await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve(true)))));
+    const before=await page.evaluate(()=>window.inspectRange());
+    expect(before.shots).toBe(1);
+    // Two thumbs only. Extend the stick, then drag out of Fire without releasing.
+    const pad=await center('#stick',5),aim=await center('#fire',6);
+    await send('touchStart',pad);
+    pad.y-=70;
+    await send('touchMove',pad);
+    await send('touchStart',pad,aim);
+    aim.x+=110;
+    await send('touchMove',pad,aim);
+    await page.waitForFunction(direction=>{
+      const s=window.inspectRange();
+      return s.running&&s.shots===2&&Math.abs(s.direction[0]-direction)>.05;
+    },before.direction[0]);
+    await send('touchCancel');
+    await page.waitForFunction(()=>!window.inspectRange().running);
     await page.tap('#pause');
     await expect(page.locator('#reset')).toBeVisible();
   }finally{await page.close();}
