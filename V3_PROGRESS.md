@@ -14,7 +14,7 @@ Rama feat/zona-cero-v3 · [PR #2 en borrador](https://github.com/Alejolora25/jue
 | 5. Destrucción | 85 % | Integridad, secciones, colisiones y sobrecarga. Revisar transiciones visuales y materiales |
 | 6. Edificios y vehículos | 72 % | Cristales, caras interiores y paneles de servicio en el atlas. Revisar las capturas en el teléfono |
 | 7. Luz y efectos | 60 % | Cielo, sombras y humo con presupuesto. Faltan comparaciones de cerca y coste en móvil |
-| 8. Audio | 60 % | PCM original espacial, límites y buses. Faltan variación y escucha crítica |
+| 8. Audio | 72 % | PCM original espacial, límites y buses. Faltan escucha crítica en altavoz y auriculares |
 | 9. Primera persona y controles | 80 % | Pulso 25, guante, tacto simultáneo, inversión y márgenes. Falta prueba física |
 | 10. Optimización | 70 % | Mallas locales, reactivación, descarte de caras y ensayo prolongado. Falta P99 en Xiaomi |
 | 11. Jugabilidad | 60 % | Dos mapas y reto de cinco pulsos con récord. Pendiente evaluación del jugador |
@@ -32,7 +32,7 @@ Rama feat/zona-cero-v3 · [PR #2 en borrador](https://github.com/Alejolora25/jue
 
 ## Fase actual y siguiente tarea
 
-Fases 6 y 7. En la captura de brecha los cristales se leen muy oscuros y la cara inferior de los pisos se confunde con el fondo. Comparar el mismo encuadre del Puerto antes y después, sin añadir llamadas por ventana. Continuar con controles de audio y validación de la sección 32. Registrar aquí cambios, resultados, siguiente acción y riesgos después de cada avance.
+Fases 8, 10 y 13. Validar el mezclador, los fragmentos y el aislamiento de navegador de la sección 32.
 
 ### Superficies de la terminal · registro inicial 55920a4
 
@@ -45,3 +45,7 @@ detail.js y geometry.js reservan cuatro acabados dentro del atlas existente de 1
 ### Fragmentos de impacto · interiores f5a2321
 
 shards.js y world.js reemplazan los conos y bloques pequeños por prismas irregulares con instancias de vidrio, piedra, madera o metal. Los cuerpos Rapier siguen siendo independientes. Se omiten las sombras de los fragmentos pequeños. diagnostics.js exporta peakChipBatches y peakChips. Comprobar mallas, reinicio y coste del envío con CI antes de concluir sobre el rendimiento.
+
+### Audio y pausa · fragmentos ecd47fb
+
+CI 383 pasó 20 pruebas Node y 18 Chromium en 268978b. En [capturas 16](https://github.com/Alejolora25/juego-gta/actions/runs/51265552550) se distinguen armarios, techo, paredes interiores y astillas. Se retira la inferencia de madera por anchura y se marca el acabado de las cajas en city.js. audio.js varía el contacto según la caída virtual y distingue madera, metal, goma, piedra y cristal. La pausa desvanece el sonido y suspende el reloj de Web Audio. tests/audio.spec.js mide señal a la salida del compresor, pausa y reanudación. Confirmar CI y comprobar que el teléfono reanude el audio tras cambiar de pestaña.

@@ -87,7 +87,7 @@ export function createWorld(app,camera,physics,settings,effects,random=Math.rand
     const [w,h,d]=[part.w,part.h,part.d].map(v=>Math.min(v,Math.max(.09,size*v)));
     const point=[part.x,part.y,part.z].map((c,i)=>c+([part.w-w,part.h-h,part.d-d][i])*(random()-.5));
     const node=large?geometry.batch([part],part):null;
-    const finish=part.kind==='glass'?'glass':part.kind==='tree'||part.kind==='prop'&&part.w===1.18?'wood':
+    const finish=part.kind==='glass'?'glass':part.kind==='tree'||part.finish==='wood'?'wood':
       part.kind==='door'||part.kind==='prop'||part.kind==='car'?'metal':'stone';
     const scale=large?null:new pc.Vec3(w,h,d);
     if(large)node.setPosition(...point);
@@ -105,7 +105,7 @@ export function createWorld(app,camera,physics,settings,effects,random=Math.rand
     away.z+=random()*2-1;
     body.applyImpulse(away.normalize().mulScalar(speed),true);
     body.setAngvel({x:random()*7,y:random()*4,z:random()*8-4},true);
-    debris.push({node,body,finish,scale,kind:part.kind,large,time:tuning.lifetime,smoke:0,falling:false});
+    debris.push({node,body,finish,scale,kind:part.kind,large,time:tuning.lifetime,smoke:0,fallSpeed:0});
   }
   function looseWheel(car,side){
     if(debris.length>=limit()&&!makeRoom())return;
@@ -210,7 +210,7 @@ export function createWorld(app,camera,physics,settings,effects,random=Math.rand
       marks.push(mark);
       if(marks.length>20) marks.shift().destroy();
     }
-    const kind=vehicles.length?'car':broken.some(p=>p.kind==='glass')?'glass':broken[0]?.kind;
+    const kind=vehicles.length?'car':broken.some(p=>p.kind==='glass')?'glass':broken[0]?.finish??broken[0]?.kind;
     effects.explode(origin,broken.length,kind);
     shake=.15;
   }
@@ -263,11 +263,11 @@ export function createWorld(app,camera,physics,settings,effects,random=Math.rand
       if(asleep)continue;
       moving++;
       const vy=p.body.linvel().y;
-      if(p.falling&&vy>-.4&&lastSound<=0){
-        effects.collide(new pc.Vec3(t.x,t.y,t.z),p.kind);
+      if(p.fallSpeed>3&&vy>-.4&&lastSound<=0){
+        effects.collide(new pc.Vec3(t.x,t.y,t.z),p.kind==='tyre'?'tyre':p.finish,p.fallSpeed);
         lastSound=.11;
       }
-      p.falling=vy<-3;
+      p.fallSpeed=vy<-.4?Math.max(p.fallSpeed,-vy):0;
     }
     stats.chipBatches=chips.flush();
     stats.debris=debris.length;

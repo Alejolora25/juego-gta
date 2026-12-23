@@ -102,11 +102,21 @@ function bake(ctx){
     g(.02,3.9,.58,72,44,.42,.12);
     g(.14,3.7,.47,147,87,.93,.065);
   });
+  // A hollow knock followed by splinters, and a short rubber bounce.
+  sample('wood',.73,g=>{
+    g(0,.22,.83,126,74,.49,.38);
+    g(.012,.16,.31,349,23,.33,.65);
+    for(let i=0;i<14;i++)g(.03+i*.041+.018*noise(),.09,.67-i*.04,713+461*noise(),92,.82,.97);
+  });
+  sample('tyre',.32,g=>{
+    g(0,.23,.74,73,39,.36,.12);
+    g(.01,.31,.69,145,95,.94,.19);
+  });
   return bank;
 }
 
 export function soundscape(camera,settings){
-  let ctx,bank,master,fx,air,echo,paused=false,nextImpact=0;
+  let suspension,ctx,bank,master,fx,air,echo,paused=false,nextImpact=0;
   const voices=new Set(),loops=[];
   const rand=(a,b)=>a+Math.random()*(b-a);
   function mix(){
@@ -193,7 +203,10 @@ export function soundscape(camera,settings){
     };
     source.start(ctx.currentTime+delay);
   }
-  const material=kind=>kind==='glass'?'glass':kind==='car'||kind==='prop'?'steel':'gravel';
+  const material=kind=>({
+    glass:'glass',car:'steel',prop:'steel',metal:'steel',door:'steel',
+    wood:'wood',tree:'wood',tyre:'tyre'
+  })[kind]??'gravel';
   return {
     unlock(){
       if(!window.AudioContext)return;
@@ -202,6 +215,7 @@ export function soundscape(camera,settings){
     },
     destroy(){
       if(!ctx)return;
+      clearTimeout(suspension);
       paused=true;
       for(const source of loops)source.stop();
       loops.length=0;
@@ -209,7 +223,18 @@ export function soundscape(camera,settings){
       voices.clear();
       ctx.close().catch(()=>{});
     },
-    pause(on){paused=on;mix();},
+    pause(on){
+      clearTimeout(suspension);
+      paused=on;
+      mix();
+      if(!ctx)return;
+      if(on){
+        // Fade first. Freeze the audio clock, including delayed voices.
+        suspension=setTimeout(()=>{
+          if(paused&&ctx.state==='running')ctx.suspend().catch(()=>{});
+        },150);
+      }else if(ctx.state==='suspended')ctx.resume().catch(()=>{});
+    },
     reset(){
       nextImpact=0;
       for(const v of voices)v.source.stop();
@@ -222,10 +247,10 @@ export function soundscape(camera,settings){
     step(){sound('step',rand(.18,.23));},
     fire(){sound('launch',.79,null,0,true);},
     load(){sound('cell',.34);},
-    collide(p,kind){
+    collide(p,kind,speed=6){
       if(!ctx||ctx.currentTime<nextImpact)return;
       nextImpact=ctx.currentTime+.08;
-      sound(material(kind),.28,p);
+      sound(material(kind),Math.min(.46,.08+.033*speed),p);
     },
     explode(p,count,kind){
       sound(kind==='collapse'?'collapse':'blast',1.54,p,0,true);

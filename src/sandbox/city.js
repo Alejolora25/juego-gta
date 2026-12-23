@@ -6,8 +6,8 @@ const paint=[ocean,orange,'#4874a6','#a64837','#29716e'];
 
 export function buildCity(add,scenario='port'){
   const port=scenario==='port';
-  const box=(kind,x,y,z,w,h,d,color,details=[],group,level)=>
-    add({kind,x,y,z,w,h,d,color,details,group,level});
+  const box=(kind,x,y,z,w,h,d,color,details=[],group,level,finish)=>
+    add({kind,x,y,z,w,h,d,color,details,group,level,finish});
   const ground=(x,z,w,d,color,y=.016)=>box('decor',x,y,z,w,.01,d,color);
   const post=(x,z,h,color=ink)=>box('prop',x,h/2,z,.22,h,.22,color,[
     [0,.5*h,0,1.35,.2,.46,ink],[0,.5*h-.12,0,1.1,.06,.4,white],
@@ -212,7 +212,7 @@ export function buildCity(add,scenario='port'){
     box('prop',x,.59,z,1.18,1.18,1.18,'#b47840',[
       [0,0,-.39,1.23,1.22,.12,sand],[0,0,.39,1.23,1.22,.12,sand],
       [-.4,0,0,.12,1.22,1.23,sand],[.4,0,0,.12,1.22,1.23,sand]
-    ]);
+    ],undefined,undefined,'wood');
 
   for(const x of [-16,7,21,32])for(const z of [3.5,17.6,-25])post(x,z,4.85);
   for(const x of [-32,-12,23,31,54])for(const z of [3,19,48]){

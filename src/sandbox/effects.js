@@ -347,7 +347,7 @@ function plume(app,camera,settings,random) {
     },
     contact(p,kind){
       if(!settings.effects||active>cap()*.8)return;
-      if(kind==='car'||kind==='glass'||kind==='prop')spray(p,kind,settings.low?1:3);
+      if(kind==='metal'||kind==='glass')spray(p,kind==='metal'?'prop':kind,settings.low?1:3);
       else spawn(p,0xd0b597,.25,.77,.72,0,.74,0,0,.49);
     },
     explode(p,count,kind){
@@ -496,6 +496,6 @@ export function createEffects(app,camera,settings,random=Math.random){
     destroy:audio.destroy,
     unlock:audio.unlock,
     pause:audio.pause,
-    collide(p,kind='wall'){fx.contact(p,kind);audio.collide(p,kind);}
+    collide(p,kind='wall',speed){fx.contact(p,kind);audio.collide(p,kind,speed);}
   };
 }
