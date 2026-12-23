@@ -1,3 +1,4 @@
+import {createChips} from './shards.js';
 import * as pc from 'playcanvas';
 import {buildCity} from './city.js';
 import {rubbleField} from './rubble.js';
@@ -10,7 +11,8 @@ import {tuning} from './config.js';
 export function createWorld(app,camera,physics,settings,effects,random=Math.random){
   const {world,rapier:R}=physics;
   const parts=[], debris=[], marks=[], objects=primitives(app);
-  const stats={movingDebris:0,coolWrecks:0,groups:0,visualGroups:0,visualSettled:0,groupsCreated:0,secondary:0,chains:0,maxCompound:0,destroyed:0,shots:0,collapses:0,debris:0,ammo:tuning.capacity,reload:0};
+  const chips=createChips(app,120);
+  const stats={chipBatches:0,chipCount:0,movingDebris:0,coolWrecks:0,groups:0,visualGroups:0,visualSettled:0,groupsCreated:0,secondary:0,chains:0,maxCompound:0,destroyed:0,shots:0,collapses:0,debris:0,ammo:tuning.capacity,reload:0};
   const player=createPlayer(world,R,camera);
   physics.addFloor(420);
   parts.push({kind:'decor',x:0,y:-.12,z:0,w:400,h:.22,d:400,color:'#657477'});
@@ -69,7 +71,7 @@ export function createWorld(app,camera,physics,settings,effects,random=Math.rand
   physics.step(tuning.step);
   let shake=0,lastSound=0;
   const remove=piece=>{
-    piece.node.destroy();
+    piece.node?.destroy();
     world.removeRigidBody(piece.body);
   };
   // The five wrecks share the physics limit with loose fragments. Never
@@ -84,7 +86,10 @@ export function createWorld(app,camera,physics,settings,effects,random=Math.rand
     const size=large?1:.15+random()*.28;
     const [w,h,d]=[part.w,part.h,part.d].map(v=>Math.min(v,Math.max(.09,size*v)));
     const point=[part.x,part.y,part.z].map((c,i)=>c+([part.w-w,part.h-h,part.d-d][i])*(random()-.5));
-    const node=large?geometry.batch([part],part):objects.spawn(part.kind==='glass'?'cone':'box',part.kind==='glass'?'#7db8bd':part.color,...point,w,h,d);
+    const node=large?geometry.batch([part],part):null;
+    const finish=part.kind==='glass'?'glass':part.kind==='tree'||part.kind==='prop'&&part.w===1.18?'wood':
+      part.kind==='door'||part.kind==='prop'||part.kind==='car'?'metal':'stone';
+    const scale=large?null:new pc.Vec3(w,h,d);
     if(large)node.setPosition(...point);
     const body=world.createRigidBody(R.RigidBodyDesc.dynamic().setTranslation(...point)
       .setLinearDamping(.26).setAngularDamping(.6));
@@ -100,7 +105,7 @@ export function createWorld(app,camera,physics,settings,effects,random=Math.rand
     away.z+=random()*2-1;
     body.applyImpulse(away.normalize().mulScalar(speed),true);
     body.setAngvel({x:random()*7,y:random()*4,z:random()*8-4},true);
-    debris.push({node,body,kind:part.kind,large,time:tuning.lifetime,smoke:0,falling:false});
+    debris.push({node,body,finish,scale,kind:part.kind,large,time:tuning.lifetime,smoke:0,falling:false});
   }
   function looseWheel(car,side){
     if(debris.length>=limit()&&!makeRoom())return;
@@ -228,6 +233,8 @@ export function createWorld(app,camera,physics,settings,effects,random=Math.rand
     while(debris.length>limit())if(!makeRoom())break;
     lastSound-=dt;
     let cooled=0,moving=0;
+    chips.begin();
+    stats.chipCount=0;
     for(let i=debris.length-1;i>=0;i--){
       const p=debris[i];
       if(p.time>0)p.time-=dt;
@@ -243,11 +250,18 @@ export function createWorld(app,camera,physics,settings,effects,random=Math.rand
         debris.splice(i,1);
         continue;
       }
-      if(p.body.isSleeping())continue;
-      moving++;
+      const asleep=p.body.isSleeping();
+      if(asleep&&p.node)continue;
       const t=p.body.translation(),r=p.body.rotation();
-      p.node.setPosition(t.x,t.y,t.z);
-      p.node.setRotation(r.x,r.y,r.z,r.w);
+      if(p.node){
+        p.node.setPosition(t.x,t.y,t.z);
+        p.node.setRotation(r.x,r.y,r.z,r.w);
+      }else{
+        chips.add(p,t,r);
+        stats.chipCount++;
+      }
+      if(asleep)continue;
+      moving++;
       const vy=p.body.linvel().y;
       if(p.falling&&vy>-.4&&lastSound<=0){
         effects.collide(new pc.Vec3(t.x,t.y,t.z),p.kind);
@@ -255,6 +269,7 @@ export function createWorld(app,camera,physics,settings,effects,random=Math.rand
       }
       p.falling=vy<-3;
     }
+    stats.chipBatches=chips.flush();
     stats.debris=debris.length;
     stats.coolWrecks=cooled;
     stats.movingDebris=moving;
@@ -265,6 +280,8 @@ export function createWorld(app,camera,physics,settings,effects,random=Math.rand
   // Retain the broad phase, materials, and untouched cells on a same-map reset.
   function restore(nextRandom){
     falling.clear();
+    chips.begin();
+    chips.flush();
     while(debris.length)remove(debris.pop());
     rubble.clear();
     while(marks.length)marks.pop().destroy();
@@ -294,7 +311,8 @@ export function createWorld(app,camera,physics,settings,effects,random=Math.rand
   }
   return {batchCount:geometry.batchCount,budget:limit,activeDebris:()=>debris.length,wheels:()=>debris.filter(p=>p.kind==='tyre').length,scenario,restore,wrecks,player,stats,sync,blast,objects,world,R,afterStep,positions:falling.positions,destroy(){
     falling.destroy();
-    for(const p of debris) p.node.destroy();
+    chips.destroy();
+    for(const p of debris) p.node?.destroy();
     rubble.clear();
     for(const node of marks) node.destroy();
     geometry.destroy();

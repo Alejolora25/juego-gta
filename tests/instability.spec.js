@@ -31,11 +31,15 @@ test('a connected remnant releases, settles and can be rebuilt twice',async({pag
     const after=await page.evaluate(()=>window.inspectRange());
     expect(after.cascades).toBe(1);
     expect(after.piles).toBeGreaterThan(0);
+    expect(after.chipBatches).toBeGreaterThan(0);
+    expect(after.chipBatches).toBeLessThanOrEqual(4);
+    expect(after.chipCount).toBeGreaterThan(after.chipBatches);
+    console.log('CHIP_BATCHES',after.chipCount,after.chipBatches);
     await page.screenshot({path:info.outputPath('landed-'+i+'.jpg')});
     await page.keyboard.press('r');
     await page.waitForFunction(()=>window.inspectRange().destroyed===0);
     const fresh=await page.evaluate(()=>window.inspectRange());
-    expect(fresh).toMatchObject({colliders:794,piles:0,groups:0,debris:0,unstable:0});
+    expect(fresh).toMatchObject({chipCount:0,chipBatches:0,colliders:794,piles:0,groups:0,debris:0,unstable:0});
     expect(fresh.repaired).toBeGreaterThan(74);
     expect(fresh.dirtyCells).toBeGreaterThan(0);
     expect(fresh.reactivationMs).toBeGreaterThanOrEqual(0);

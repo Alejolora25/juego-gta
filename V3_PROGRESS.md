@@ -41,3 +41,7 @@ detail.js y geometry.js reservan cuatro acabados dentro del atlas existente de 1
 ### Revisión visual · 268978b
 
 [Capturas 15](https://github.com/Alejolora25/juego-gta/actions/runs/51264871766). En la terminal se distinguían los techos, pero el número 25 se repetía en todas las paredes. Se retiró del acabado genérico, se centró una señal por planta, se añadieron armarios laterales y se alternó el detalle de servicio. Se mantienen elementos decorativos en el lote de su propio panel. Revisar que no queden objetos suspendidos tras los impactos.
+
+### Fragmentos de impacto · interiores f5a2321
+
+shards.js y world.js reemplazan los conos y bloques pequeños por prismas irregulares con instancias de vidrio, piedra, madera o metal. Los cuerpos Rapier siguen siendo independientes. Se omiten las sombras de los fragmentos pequeños. diagnostics.js exporta peakChipBatches y peakChips. Comprobar mallas, reinicio y coste del envío con CI antes de concluir sobre el rendimiento.
