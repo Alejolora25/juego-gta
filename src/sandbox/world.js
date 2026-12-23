@@ -24,19 +24,45 @@ export function createWorld(app,camera,physics,settings,effects,random=Math.rand
   const pristine={...stats};
   const fixed=new Map();
   const scenario=settings.scenario;
-  function chassis(part,wreck=false){
+  function hull(rings){
     const points=[];
-    for(const [y,a,b,w] of part.shell){
-      const height=wreck&&y===part.shell[6][0]?y*.63:y;
-      for(const x of [a,b])points.push(x,height,-w,x,height,w);
+    for(const [y,a,b,w] of rings){
+      for(const x of [a,b])points.push(x,y,-w,x,y,w);
     }
     return R.ColliderDesc.convexHull(new Float32Array(points));
   }
+  function chassis(part,emit,wreck=false){
+    const rings=part.shell.slice();
+    const [height,a,b,w]=rings[6];
+    rings[6]=[height*(wreck?.63:1)+.065,a,b,w];
+    if(part.model!=='pickup'){
+      emit(hull(rings),0,0,0);
+      return;
+    }
+    // One convex hull would fill the space between the cab and tailgate.
+    // Use five shapes on the same body, all owned by the same game piece.
+    const base=rings.slice(0,5);
+    base.push([.332,.44,1.88,.8]);
+    emit(hull(base),0,0,0);
+    emit(hull(rings.slice(5)),0,0,0);
+    for(const s of [-1,1])emit(R.ColliderDesc.cuboid(.75,.155,.074),1.18,.485,s*.845);
+    emit(R.ColliderDesc.cuboid(.07,.14,.82),1.88,.46,0);
+  }
   function attach(p){
-    const shape=p.shell?chassis(p):R.ColliderDesc.cuboid(p.w/2,p.h/2,p.d/2);
-    p.collider=world.createCollider(shape
-      .setTranslation(p.x,p.y,p.z).setFriction(.73));
-    fixed.set(p.collider.handle,p);
+    function place(shape,x,y,z){
+      const collider=world.createCollider(shape.setTranslation(p.x+x,p.y+y,p.z+z).setFriction(.73));
+      fixed.set(collider.handle,p);
+      if(p.shell)p.hulls.push(collider);
+      else p.collider=collider;
+    }
+    if(p.shell){
+      p.hulls=[];
+      chassis(p,place);
+    }else place(R.ColliderDesc.cuboid(p.w/2,p.h/2,p.d/2),0,0,0);
+  }
+  function detach(collider){
+    fixed.delete(collider.handle);
+    world.removeCollider(collider,true);
   }
   for(const p of parts)if(p.kind!=='decor')attach(p);
   const geometry=createGeometry(app,parts);
@@ -62,8 +88,10 @@ export function createWorld(app,camera,physics,settings,effects,random=Math.rand
     if(large)node.setPosition(...point);
     const body=world.createRigidBody(R.RigidBodyDesc.dynamic().setTranslation(...point)
       .setLinearDamping(.26).setAngularDamping(.6));
-    const shape=large?chassis(part,true):R.ColliderDesc.cuboid(w/2,h/2,d/2);
-    world.createCollider(shape.setDensity(large?1.4:.7)
+    if(large){
+      chassis(part,(shape,x,y,z)=>world.createCollider(shape.setTranslation(x,y,z)
+        .setDensity(1.4).setRestitution(.24).setFriction(.68),body),true);
+    }else world.createCollider(R.ColliderDesc.cuboid(w/2,h/2,d/2).setDensity(.7)
       .setRestitution(.24).setFriction(.68),body);
     const away=new pc.Vec3(...point).sub(origin);
     const speed=tuning.impulse*body.mass()*(large?.63:1)/(1+away.length()*.18);
@@ -140,8 +168,10 @@ export function createWorld(app,camera,physics,settings,effects,random=Math.rand
     for(const p of removed){
       p.dead=true;
       p.state='broken';
-      fixed.delete(p.collider.handle);
-      world.removeCollider(p.collider,true);
+      if(p.hulls){
+        for(const collider of p.hulls)detach(collider);
+        p.hulls.length=0;
+      }else detach(p.collider);
       geometry.dirty.add(p.cell);
     }
     for(const id of new Set(removed.map(p=>p.group).filter(Boolean)))integrity.inspect(id);

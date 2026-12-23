@@ -170,8 +170,8 @@ async function boot(){
   });
   if(options.has('qa')){
     window.qaHit=(x,y,z)=>scene.blast(new pc.Vec3(x,y,z));
-    window.qaProbe=(x,y,z)=>{
-      const ray=new scene.R.Ray({x,y,z},{x:0,y:0,z:-1});
+    window.qaProbe=(x,y,z,down=false)=>{
+      const ray=new scene.R.Ray({x,y,z},down?{x:0,y:-1,z:0}:{x:0,y:0,z:-1});
       return scene.world.castRay(ray,4,true)?.timeOfImpact??null;
     };
   }

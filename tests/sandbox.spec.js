@@ -16,7 +16,7 @@ test('Zona Cero opens a passage, simulates debris, pauses and restores both maps
   };
   const read=()=>page.evaluate(()=>window.inspectRange());
   const startup=Date.now()-start;
-  await page.waitForFunction(()=>window.inspectRange().colliders===790);
+  await page.waitForFunction(()=>window.inspectRange().colliders===794);
   await snapshot('menu');
   await page.click('#settingsButton');
   await page.uncheck('#infinite');
@@ -125,6 +125,16 @@ test('cabins and cargo stop virtual shots at the rendered height before and afte
     window.qaProbe(7,1.63,16),window.qaProbe(7,2,16),
     window.qaProbe(2.8,1.64,38),window.qaProbe(4.6,1.85,38)
   ]);
+  const bed=()=>page.evaluate(()=>[
+    window.qaProbe(3.85,1.52,38),window.qaProbe(3.85,1.35,38),
+    window.qaProbe(3.85,3,35,true),window.qaProbe(3.85,3,35.845,true)
+  ]);
+  const profile=await bed();
+  console.log('OPEN_BED',profile);
+  expect(profile[0]).toBeNull();
+  expect(profile[1]).toBeCloseTo(2.081,2);
+  expect(profile[2]).toBeCloseTo(1.858,2);
+  expect(profile[3]).toBeCloseTo(1.55,2);
   const first=await probe();
   console.log('VEHICLE_HEIGHTS',first);
   for(let i=0;i<first.length;i+=2){
@@ -142,6 +152,12 @@ test('cabins and cargo stop virtual shots at the rendered height before and afte
   await page.keyboard.press('r');
   await page.waitForFunction(()=>window.inspectRange().wrecks===0);
   expect(await probe()).toEqual(first);
+  await page.evaluate(()=>window.qaHit(3.85,1.35,35.85));
+  await page.waitForFunction(()=>window.inspectRange().wrecks===1);
+  await page.keyboard.press('r');
+  await page.waitForFunction(()=>window.inspectRange().wrecks===0);
+  expect(await bed()).toEqual(profile);
+  expect(await page.evaluate(()=>window.inspectRange().colliders)).toBe(794);
 });
 
 

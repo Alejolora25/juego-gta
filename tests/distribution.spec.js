@@ -74,7 +74,7 @@ test('seeded resets release bodies and preserve settings for the new session',as
   await page.click('#start');
   await page.waitForFunction(()=>window.rangeReport()?.done,null,{timeout:55000});
   const row=await page.evaluate(()=>window.rangeReport().rows.at(-1));
-  expect(row).toMatchObject({resets:3,scenario:'yard',colliders:85,awake:0,sleeping:0,profile:'low'});
+  expect(row).toMatchObject({resets:3,scenario:'yard',colliders:89,awake:0,sleeping:0,profile:'low'});
   await page.keyboard.press('f');
   await page.keyboard.press('t');
   await page.keyboard.down('Space');

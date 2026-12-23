@@ -100,7 +100,7 @@ try{
       console.log('CHECKPOINT',i,Math.round(t),heap.usedSize,JSON.stringify(restored));
     }
     assert.equal(restored.cells,result.setup.initial.cells);
-    assert.equal(restored.colliders,790);
+    assert.equal(restored.colliders,result.setup.initial.colliders);
     assert.equal(restored.hidden+restored.debris+restored.groups+restored.sections+restored.piles,0);
     assert.ok(!restored.lost&&restored.same);
     assert.deepEqual(errors,[]);

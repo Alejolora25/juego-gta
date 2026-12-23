@@ -12,7 +12,7 @@ test('the yard loses supports, drops one compound roof, fractures and resets',as
   await page.check('#low');
   await page.click('#closeSettings');
   await page.click('#start');
-  await page.waitForFunction(()=>window.inspectRange().colliders===85);
+  await page.waitForFunction(()=>window.inspectRange().colliders===89);
   const release=await page.evaluate(()=>{
     for(const [x,z] of [[0,.14],[0,-9],[-4,-8],[4,-8],[-4,-2],[4,-2]])window.qaHit(x,.45,z);
     return window.inspectRange();
@@ -32,7 +32,7 @@ test('the yard loses supports, drops one compound roof, fractures and resets',as
   expect(end.debris).toBeLessThanOrEqual(38);
   await page.keyboard.press('r');
   await page.waitForFunction(()=>window.inspectRange().destroyed===0);
-  expect(await page.evaluate(()=>window.inspectRange().colliders)).toBe(85);
+  expect(await page.evaluate(()=>window.inspectRange().colliders)).toBe(89);
   expect(errors).toEqual([]);
 });
 
@@ -64,6 +64,6 @@ test('overflow groups finish a visible descent without exceeding the low physics
   await page.keyboard.press('r');
   await page.waitForFunction(()=>window.inspectRange().destroyed===0);
   expect(await page.evaluate(()=>window.inspectRange())).toMatchObject({
-    groups:0,visualGroups:0,visualSettled:0,piles:0,colliders:790
+    groups:0,visualGroups:0,visualSettled:0,piles:0,colliders:794
   });
 });

@@ -7,7 +7,7 @@ test('damaged cells, transient batches and colliders return to baseline across m
   page.on('pageerror',e=>errors.push(e.message));
   await page.setViewportSize({width:520,height:320});
   await page.goto(site+'?qa&matrix=1&profile=low&seed=25');
-  await page.waitForFunction(()=>window.inspectRange?.().colliders===790);
+  await page.waitForFunction(()=>window.inspectRange?.().colliders===794);
   await page.evaluate(async()=>{
     const {Application}=await import('playcanvas');
     const root=Application.getApplication().root;
@@ -25,7 +25,7 @@ test('damaged cells, transient batches and colliders return to baseline across m
   const inventory=()=>page.evaluate(()=>window.inventory());
   for(const [map,profile] of [['port','low'],['yard','high'],['port','high'],['yard','low']]){
     await page.selectOption('#scenario',map);
-    await page.waitForFunction(n=>window.inspectRange().colliders===n,map==='port'?790:85);
+    await page.waitForFunction(n=>window.inspectRange().colliders===n,map==='port'?794:89);
     await page.click('#settingsButton');
     await page.selectOption('#profile',profile);
     await page.click('#closeSettings');

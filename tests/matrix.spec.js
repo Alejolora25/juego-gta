@@ -62,7 +62,7 @@ test('one mobile session repairs two breaches and a collapse without reloading',
       expect(r.rows).toBeUndefined();
       expect(r.summary.cycle).toBe(i+1);
       expect(r.summary.resets).toBe(1);
-      expect(r.summary.endColliders).toBe(790);
+      expect(r.summary.endColliders).toBe(794);
       expect(r.summary.endBatches).toBe(r.initial.batches);
       expect(r.summary.totalElapsedMs).toBeGreaterThan(reports[i-1]?.summary.totalElapsedMs??0);
     }

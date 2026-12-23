@@ -35,7 +35,7 @@ test('a connected remnant releases, settles and can be rebuilt twice',async({pag
     await page.keyboard.press('r');
     await page.waitForFunction(()=>window.inspectRange().destroyed===0);
     const fresh=await page.evaluate(()=>window.inspectRange());
-    expect(fresh).toMatchObject({colliders:790,piles:0,groups:0,debris:0,unstable:0});
+    expect(fresh).toMatchObject({colliders:794,piles:0,groups:0,debris:0,unstable:0});
     expect(fresh.repaired).toBeGreaterThan(74);
     expect(fresh.dirtyCells).toBeGreaterThan(0);
     expect(fresh.reactivationMs).toBeGreaterThanOrEqual(0);
@@ -67,5 +67,5 @@ test('an upper group leaves rubble on the surviving floor, then resets cleanly',
   await page.screenshot({path:info.outputPath('upper-floor.jpg')});
   await page.keyboard.press('r');
   await page.waitForFunction(()=>window.inspectRange().destroyed===0);
-  expect(await page.evaluate(()=>window.inspectRange())).toMatchObject({colliders:790,piles:0,elevatedPiles:0,groups:0});
+  expect(await page.evaluate(()=>window.inspectRange())).toMatchObject({colliders:794,piles:0,elevatedPiles:0,groups:0});
 });
