@@ -8,7 +8,7 @@ Rama feat/zona-cero-v3 · [PR #2 en borrador](https://github.com/Alejolora25/jue
 |---|---:|---|
 | 0. Contexto | 100 % | Inventario, recuperación y referencia física V2 documentados |
 | 1. Retirada de campaña | 100 % | Urban Legacy fuera del producto, recuperable con urban-legacy-stable-38decca |
-| 2. Investigación | 80 % | Motores, licencias y referencias estudiados. Faltan comprobaciones comerciales de proveedores |
+| 2. Investigación | 86 % | Motores, licencias y referencias estudiados. Resta contrastar límites efectivos de la cuenta y medir proveedores |
 | 3. Laboratorio | 65 % | Tres renderizadores, 54 cuerpos, capturas y mediciones en software. Falta una GPU física representativa |
 | 4. Arquitectura | 100 % | ADR 0003 vigente. PlayCanvas 2.23.0, Rapier 0.19.3, WebGL 2 y distribución estática. Revisar solo ante evidencia nueva |
 | 5. Destrucción | 85 % | Integridad, secciones, colisiones y sobrecarga. Revisar transiciones visuales y materiales |
@@ -49,3 +49,9 @@ shards.js y world.js reemplazan los conos y bloques pequeños por prismas irregu
 ### Audio y pausa · fragmentos ecd47fb
 
 CI 383 pasó 20 pruebas Node y 18 Chromium en 268978b. En [capturas 16](https://github.com/Alejolora25/juego-gta/actions/runs/51265552550) se distinguen armarios, techo, paredes interiores y astillas. Se retira la inferencia de madera por anchura y se marca el acabado de las cajas en city.js. audio.js varía el contacto según la caída virtual y distingue madera, metal, goma, piedra y cristal. La pausa desvanece el sonido y suspende el reloj de Web Audio. tests/audio.spec.js mide señal a la salida del compresor, pausa y reanudación. Confirmar CI y comprobar que el teléfono reanude el audio tras cambiar de pestaña.
+
+### Distribución y laboratorio · audio 7df6a35
+
+lab/README.md incorpora límites y condiciones de Vercel Hobby y Netlify Free. tests/isolation.spec.js comprueba COOP y COEP sobre la compilación estática local, memoria WASM compartida con Worker y un disparo que debe dañar el escenario. No se ha creado una cuenta ni desplegado una web alternativa. Falta contrastar las cabeceras efectivas y caché en previews independientes.
+
+[CI 384](https://github.com/Alejolora25/juego-gta/actions/runs/51265565172) superó 20 pruebas Node y 18 Chromium. PORT_COLLAPSE de 383 a 384 conservó 38 escombros, 111 piezas destruidas y una fragmentación secundaria. Máximos de 97 a 63 llamadas de dibujo y de 44.796 a 42.940 triángulos con cuatro lotes de fragmentos. Media de 2,08 a 2,09 FPS en SwiftShader, sin evidencia de ganancia de fluidez en el teléfono.
