@@ -30,6 +30,17 @@ test('a connected remnant releases, settles and can be rebuilt twice',async({pag
     await page.waitForFunction(()=>window.inspectRange().secondary>0,null,{timeout:25000});
     const after=await page.evaluate(()=>window.inspectRange());
     expect(after.cascades).toBe(1);
+    expect(after.stagedDrops).toBe(1);
+    expect(after.retainedPanels).toBeGreaterThanOrEqual(8);
+    if(i===1){
+      await page.waitForFunction(()=>{
+        const s=window.inspectRange();
+        return s.groups===0&&s.secondary>=2;
+      },null,{timeout:25000});
+      const s=await page.evaluate(()=>window.inspectRange());
+      console.log('STAGED_DROP',s.stagedDrops,s.retainedPanels,s.secondary,s.piles);
+      expect(s.piles).toBeGreaterThanOrEqual(2);
+    }
     expect(after.piles).toBeGreaterThan(0);
     expect(after.chipBatches).toBeGreaterThan(0);
     expect(after.chipBatches).toBeLessThanOrEqual(4);
@@ -39,7 +50,7 @@ test('a connected remnant releases, settles and can be rebuilt twice',async({pag
     await page.keyboard.press('r');
     await page.waitForFunction(()=>window.inspectRange().destroyed===0);
     const fresh=await page.evaluate(()=>window.inspectRange());
-    expect(fresh).toMatchObject({chipCount:0,chipBatches:0,colliders:794,piles:0,groups:0,debris:0,unstable:0});
+    expect(fresh).toMatchObject({stagedDrops:0,retainedPanels:0,chipCount:0,chipBatches:0,colliders:794,piles:0,groups:0,debris:0,unstable:0});
     expect(fresh.repaired).toBeGreaterThan(74);
     expect(fresh.dirtyCells).toBeGreaterThan(0);
     expect(fresh.reactivationMs).toBeGreaterThanOrEqual(0);

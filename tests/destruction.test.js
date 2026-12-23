@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {damage,structureIndex,spatialIndex} from '../src/sandbox/destruction.js';
+import {splitOnLanding,damage,structureIndex,spatialIndex} from '../src/sandbox/destruction.js';
 
 test('cutting the last bridge releases only its connected island, not a whole storey',()=>{
   const parts=[0,1,2].flatMap(level=>[-1,1].map(x=>({
@@ -96,4 +96,19 @@ test('ordinary opening does not start a countdown',()=>{
   clock.inspect('terminal');
   assert.equal(groups.get('terminal').integrity,'damaged');
   assert.equal(clock.size,0);
+});
+
+test('staged landing keeps only one connected crest and accounts for every tile once',()=>{
+  const tiles=Array.from({length:32},(_,i)=>({level:i<16?1:2,links:[]}));
+  for(let i=1;i<32;i++){
+    if(i===27)continue;
+    tiles[i].links.push(tiles[i-1]);
+    tiles[i-1].links.push(tiles[i]);
+  }
+  const {retained,landed}=splitOnLanding(tiles);
+  assert.deepEqual(retained,tiles.slice(16,27));
+  assert.equal(retained.length+landed.length,tiles.length);
+  assert.equal(new Set([...landed,...retained]).size,32);
+  assert.equal(splitOnLanding(retained),null);
+  assert.equal(splitOnLanding(tiles.map(p=>({...p,level:0}))),null);
 });

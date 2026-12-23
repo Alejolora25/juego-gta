@@ -12,7 +12,7 @@ export function createWorld(app,camera,physics,settings,effects,random=Math.rand
   const {world,rapier:R}=physics;
   const parts=[], debris=[], marks=[], objects=primitives(app);
   const chips=createChips(app,120);
-  const stats={chipBatches:0,chipCount:0,movingDebris:0,coolWrecks:0,groups:0,visualGroups:0,visualSettled:0,groupsCreated:0,secondary:0,chains:0,maxCompound:0,destroyed:0,shots:0,collapses:0,debris:0,ammo:tuning.capacity,reload:0};
+  const stats={stagedDrops:0,retainedPanels:0,chipBatches:0,chipCount:0,movingDebris:0,coolWrecks:0,groups:0,visualGroups:0,visualSettled:0,groupsCreated:0,secondary:0,chains:0,maxCompound:0,destroyed:0,shots:0,collapses:0,debris:0,ammo:tuning.capacity,reload:0};
   const player=createPlayer(world,R,camera);
   physics.addFloor(420);
   parts.push({kind:'decor',x:0,y:-.12,z:0,w:400,h:.22,d:400,color:'#657477'});

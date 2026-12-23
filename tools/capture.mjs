@@ -80,6 +80,10 @@ try{
   await page.evaluate(()=>{for(const [x,z] of [[0,-9],[-4,-8],[4,-8],[-4,-2],[4,-2],[-7,-7],[7,-7],[-7,-2],[7,-2]])window.qaHit(x,.45,z);});
   for(let i=0;i<4;i++)await view('drop'+i,[12,6,17],[0,3,-3]);
   await page.waitForFunction(()=>window.inspectRange().secondary>0);
+  if(version==='v3'){
+    await view('crest',[12,6,17],[0,3,-3]);
+    await page.waitForFunction(()=>window.inspectRange().groups===0);
+  }
   await view('rubble',[12,6,17],[0,3,-3]);
   if(version==='v3'){
     await page.keyboard.press('r');

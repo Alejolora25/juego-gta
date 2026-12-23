@@ -143,6 +143,7 @@ export function diagnostics(app,options,seed,dispose){
     const stats={...summary(rows),peakDebris:peak('debris'),peakBroken:peak('broken'),
       peakParticles:peak('particles'),peakChipBatches:peak('chipBatches'),peakChips:peak('chipCount'),peakDraws:peak('draws'),peakTriangles:peak('triangles'),
       peakBodies:peak('awake'),peakHeap:peak('heapBytes')||null,peakResetMs:peak('resetMs'),peakRestoreMeshMs:peak('reactivationMs'),maxRepaired:peak('repaired'),peakResetFrameMs:rows.reduce((v,r)=>r.resetEvent?Math.max(v,r.ms):v,0),resets,
+      stagedDrops:peak('stagedDrops'),retainedPanels:peak('retainedPanels'),
       secondary:peak('secondary'),shots:peak('shots'),width:rows[0]?.width,height:rows[0]?.height,
       gpuSamples:gpu.length,gpuMeanMs:gpu.length?gpu.reduce((n,r)=>n+r.gpuMs,0)/gpu.length:null};
     if(continuous)Object.assign(stats,{cycle:cycle+1,pattern:cycle%3===2?'collapse':'breach',
@@ -227,6 +228,7 @@ export function diagnostics(app,options,seed,dispose){
         resets,resetMs,resetEvent,repaired:resetEvent?scene.stats.repaired??0:0,
         dirtyCells:resetEvent?scene.stats.dirtyCells??0:0,reactivationMs:resetEvent?scene.stats.reactivationMs??0:0,
         colliders:scene.world.colliders.len(),shots:scene.stats.shots,secondary:scene.stats.secondary,
+        stagedDrops:scene.stats.stagedDrops,retainedPanels:scene.stats.retainedPanels,
         chipBatches:scene.stats.chipBatches,chipCount:scene.stats.chipCount,
         debris:scene.stats.debris,broken:scene.stats.destroyed,groups:scene.stats.groups??0,visualGroups:scene.stats.visualGroups??0,
         heapBytes:performance.memory?.usedJSHeapSize??null};

@@ -1,3 +1,4 @@
+import {splitOnLanding} from './destruction.js';
 import * as pc from 'playcanvas';
 
 // A detached island uses one rigid body and one visual batch. Local boxes retain
@@ -53,14 +54,15 @@ export function sections({world,R,geometry,effects,stats,settings,random,scatter
     node.setPosition(center);
     const body=world.createRigidBody(R.RigidBodyDesc.dynamic()
       .setTranslation(center.x,center.y,center.z).setAngularDamping(.5));
+    const hulls=new Map();
     for(const p of parts){
       p.state='falling';
-      world.createCollider(R.ColliderDesc.cuboid(p.w/2,p.h/2,p.d/2)
+      hulls.set(p,world.createCollider(R.ColliderDesc.cuboid(p.w/2,p.h/2,p.d/2)
         .setTranslation(p.x-center.x,p.y-center.y,p.z-center.z)
-        .setDensity(.65).setFriction(.8),body);
+        .setDensity(.65).setFriction(.8),body));
     }
     body.setAngvel({x:random()-.5,y:.12,z:random()-.5},true);
-    active.push({node,body,center,parts,peakFall:0,age:0});
+    active.push({node,body,center,parts,hulls,peakFall:0,age:0,split:false});
     stats.groupsCreated++;
     stats.maxCompound=Math.max(stats.maxCompound,parts.length);
     effects.explode(center,parts.length,'collapse');
@@ -86,6 +88,7 @@ export function sections({world,R,geometry,effects,stats,settings,random,scatter
       node.setPosition(t.x,t.y,t.z);
       node.setRotation(q.x,q.y,q.z,q.w);
       section.age+=dt;
+      if(section.split&&section.age<.14)continue;
       const vy=body.linvel().y;
       // A wide roof can brake over several successive contacts with loose debris.
       // Keep the approach speed until a contact confirms the accumulated slowdown.
@@ -105,17 +108,38 @@ export function sections({world,R,geometry,effects,stats,settings,random,scatter
         if(contact){
           const point=new pc.Vec3(contact.point.x,contact.point.y,contact.point.z);
           const rotation=node.getRotation();
-          const samples=Math.min(parts.length,settings.low?8:18);
+          const handle=contact.other.handle;
+          const split=section.split?null:splitOnLanding(parts);
+          const landed=split?.landed??parts;
+          const samples=Math.min(landed.length,settings.low?8:18);
           for(let j=0;j<samples;j++){
-            const p=parts[Math.floor(j*parts.length/samples)];
+            const p=landed[Math.floor(j*landed.length/samples)];
             const pos=new pc.Vec3(p.x,p.y,p.z).sub(center);
             rotation.transformVector(pos,pos).add(t);
             scatter({...p,x:pos.x,y:pos.y,z:pos.z},point);
           }
           stats.secondary++;
-          effects.explode(point,parts.length,'collapse');
-          const handle=contact.other.handle;
-          retire(section);
+          effects.explode(point,landed.length,'collapse');
+          if(split){
+            // Keep the same body, pivot and transform. Removing lower hulls
+            // lets the crest continue falling without adding another island.
+            settle(landed,center,node);
+            for(const p of landed){
+              world.removeCollider(section.hulls.get(p),true);
+              section.hulls.delete(p);
+              p.state='rubble';
+            }
+            section.parts=split.retained;
+            const next=geometry.batch(section.parts,center);
+            next.setPosition(t.x,t.y,t.z);
+            next.setRotation(rotation);
+            section.node=next;
+            node.destroy();
+            section.split=true;
+            section.age=section.peakFall=0;
+            stats.stagedDrops++;
+            stats.retainedPanels+=section.parts.length;
+          }else retire(section);
           chain(handle,point);
           continue;
         }

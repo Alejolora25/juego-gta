@@ -32,7 +32,7 @@ Rama feat/zona-cero-v3 · [PR #2 en borrador](https://github.com/Alejolora25/jue
 
 ## Fase actual y siguiente tarea
 
-Fases 9 y 13. Validar el control con dos dedos, su cancelación y el gesto de tres dedos en Chromium. Comparar con una sesión en Xiaomi.
+Fases 5, 10 y 13. Comprobar la caída en dos etapas del Puerto con el mismo presupuesto, los reinicios en mitad de la caída y la recuperación de recursos.
 
 ### Superficies de la terminal · registro inicial 55920a4
 
@@ -69,3 +69,9 @@ effects.js ordena los planos translúcidos por profundidad sin cambiar el orden 
 [CI 385](https://github.com/Alejolora25/juego-gta/actions/runs/51266215032) verde con 20 pruebas Node y 19 Chromium. Señal RMS tras el impacto de 0,0262 con el ambiente silenciado. [Laboratorio 4](https://github.com/Alejolora25/juego-gta/actions/runs/51267277180) pasó los cuatro casos. V2 en Pages inició la partida en 3318 ms y 2560 ms con caché fría y caliente en SwiftShader. No se reprodujo el fallo previo y su causa queda abierta. Sin aislamiento ni memoria compartida en Pages.
 
 index.html, styles/sandbox.css y ui.js permiten apuntar arrastrando desde Disparar, omitir disparos al tocar la escena y correr al extender la palanca con indicación visual. Se conserva el modo manual por defecto. main.js, tests/distribution.spec.js y tools/capture.mjs incorporan validación de dos dedos y de cancelación de punteros. En el teléfono probar también el margen máximo, orientación horizontal, la palanca derecha y la alternancia entre caminar y correr.
+
+### Caída progresiva · tacto 9366b9b
+
+[CI 386](https://github.com/Alejolora25/juego-gta/actions/runs/51266894818) pasó 20 pruebas Node y 20 Chromium, incluido aislamiento local. [Visual 19](https://github.com/Alejolora25/juego-gta/actions/runs/51267557726) muestra carrera activa con la palanca derecha en emulación.
+
+destruction.js y sections.js permiten una segunda caída del sector superior conectado. Al primer impacto el cuerpo mantiene su transformación y pierde solo los colisionadores inferiores. world.js y diagnostics.js registran stagedDrops y retainedPanels. tests/destruction.test.js y tests/instability.spec.js comprueban la partición y la recuperación. tools/capture.mjs distingue crest de rubble. Falta verificar CI y capturas antes de cerrar este tramo.

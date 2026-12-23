@@ -147,3 +147,25 @@ export function integrityClock(groups){
   }
   return {inspect,advance,get size(){return pending.size;}};
 }
+
+// Arcade staging. Keep one connected upper silhouette for a second drop.
+// Disconnected leftovers turn into rubble at the first contact instead of
+// travelling as if still glued. The caller permits at most one split.
+export function splitOnLanding(parts){
+  if(parts.length<24)return null;
+  const top=Math.max(...parts.map(p=>p.level));
+  const candidates=new Set(parts.filter(p=>p.level===top));
+  if(parts.length-candidates.size<6)return null;
+  let retained=[];
+  for(const first of candidates){
+    const island=[first];
+    candidates.delete(first);
+    for(const p of island)for(const next of p.links){
+      if(candidates.delete(next))island.push(next);
+    }
+    if(island.length>retained.length)retained=island;
+  }
+  if(retained.length<8)return null;
+  const keep=new Set(retained);
+  return {retained,landed:parts.filter(p=>!keep.has(p))};
+}
