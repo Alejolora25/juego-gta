@@ -244,7 +244,7 @@ function makeAtlas(device){
     const n=.46*field(u,v)+.28*field(2*u,2*v)+.17*field(4*u,4*v)+.09*field(8*u,8*v);
     const edge=clamp((.97-r)*6),cloud=clamp((1.02-r)*1.18+(n-.52)*2.5);
     const masks=[
-      cloud*edge*(.22+.78*n),
+      cloud*edge*(.38+.62*n),
       edge*clamp(1.24-r*1.86+(n-.4)*3.4),
       clamp(1-r)**2,
       edge*Math.exp(-(((r-.806-.043*n)*24)**2))*(.36+n)
@@ -252,7 +252,7 @@ function makeAtlas(device){
     for(let tile=0;tile<4;tile++){
       const offset=4*(i+(tile%2)*size+(j+(tile>>1)*size)*size*2);
       // Light and dark lobes reveal the rolling silhouette even against concrete.
-      const shade=tile===0?clamp(.21+1.08*n+.14*y):tile===1 ? .7+.3*cloud:1;
+      const shade=tile===0?clamp(.13+1.2*n+.24*y-.1*x):tile===1 ? .48+.52*cloud:1;
       image.data[offset]=image.data[offset+1]=image.data[offset+2]=255*shade;
       image.data[offset+3]=255*masks[tile];
     }
@@ -270,6 +270,10 @@ function plume(app,camera,settings,random) {
   const rnd=between(random);
   const max=140;
   const pool=Array.from({length:max},()=>({life:0}));
+  // Alpha blending needs depth order even after expired slots are swapped.
+  // Sort references only. Keep the pool and eviction order independent.
+  const draw=[];
+  const farFirst=(a,b)=>b.depth-a.depth;
   const positions=new Float32Array(max*12), colors=new Uint8Array(max*16);
   const uv=new Float32Array(max*8), idx=[];
   for(let i=0;i<max;i++){
@@ -304,7 +308,7 @@ function plume(app,camera,settings,random) {
   const cap=()=>settings.particleLimit??(settings.low?52:settings.profile==='medium'?92:max);
 
   function spawn(pos,color,size,expand,duration,vx,vy,vz,g=0,alpha=1,stretch=1,tile=0) {
-    const limit=cap();
+    const limit=Math.min(max,cap());
     const particle=pool[active<limit?active++:cursor++%limit];
     Object.assign(particle,{x:pos.x,y:pos.y,z:pos.z,color,size,expand,stretch,
       tile,angle:rnd(0,6.28),spin:rnd(-1.52,1.52),duration,life:duration,vx,vy,vz,g,alpha,fresh:true});
@@ -358,14 +362,16 @@ function plume(app,camera,settings,random) {
         return;
       }
       const collapse=kind==='collapse',metal=kind==='car'||kind==='prop',glass=kind==='glass';
-      const k=settings.effects*(settings.low ? .38:settings.profile==='medium' ? .72:1);
+      // Scale a whole burst to its budget. A volley must leave room for
+      // dust and soot even on Low or a custom 30-particle device.
+      const k=settings.effects*Math.min(1,cap()/(metal?158:132));
       // One transient point light. The low preset gets the textured bloom only.
       if(!collapse&&!settings.low){
         glow=.31;
         flash.setPosition(p.x,p.y+1,p.z);
         flash.enabled=true;
       }
-      const dust=glass?0xb9dce2:collapse?0xd2b491:0xcfb28d;
+      const dust=glass?0xafd2dd:collapse?0xd2b491:kind==='wood'?0xdf9954:0xcfb28d;
       const steps=Math.ceil((collapse?23:15)*k);
       for(let i=0;i<steps;i++){
         const a=2*Math.PI*i/steps,drift=rnd(6,13);
@@ -373,23 +379,37 @@ function plume(app,camera,settings,random) {
           rnd(.1,1.92),Math.cos(a)*drift,0,.84);
       }
       // A column of soot decelerates before rising. Wisps drift sideways.
-      const smoke=(collapse?38:metal?26:16)+Math.min(14,count);
+      const smoke=(collapse?38:metal?24:18)+Math.min(12,count);
       for(let i=0;i<smoke*k;i++){
-        const shade=collapse?i%2?dust:0x978577:metal?0x32333b:i%2?0x454754:0x817e7b;
+        const shade=collapse?i%2?dust:0x978577:metal?0x282834:i%2?0x353643:0x76685b;
         const duration=rnd(1.9,metal?5.1:3.65);
-        spawn(p,shade,.51,rnd(1.76,3.2),duration,rnd(-5,6),rnd(1,6),rnd(-5,5),0,.96);
+        // Alternate a rising, slowly rolling core with lateral curls of soot.
+        const core=i%3===0;
+        spawn(p,shade,core?.98:.55,rnd(2.1,3.7),duration,
+          core?rnd(-1,2):rnd(-7,8),core?rnd(6,10):rnd(1,5),core?rnd(-2,2):rnd(-6,6),0,.98);
       }
       if(collapse)return;
       // Fire rolls upward, changing from white to amber to charcoal. Thin
       // cyan arcs and shard streaks signal a pulse striking glass or steel.
-      for(let i=0;i<(metal?29:22)*k;i++){
-        spawn(p,i%3?0xff5616:0xffcd49,rnd(.68,1.08),1.52,rnd(.37,metal?1.2:.78),
-          rnd(-6,6),rnd(.2,8),rnd(-6,6),-6,.99,1,1);
+      for(let i=0;i<(metal?25:19)*k;i++){
+        spawn(p,i%3?0xff5616:0xffcd49,rnd(.61,1.13),1.62,rnd(.36,metal?1.22:.84),
+          rnd(-8,8),rnd(.2,9),rnd(-7,7),-6,.99,1,1);
       }
-      spawn(p,0xffe496,2.55,2.28,.31,0,1,0,0,.98,1,2);
+      spawn(p,0xffac3b,3.4,2.28,.26,0,1,0,0,.98,1,2);
       spawn(p,0xfffdf0,.86,.52,.166,0,1,0,0,1,1,2);
       spawn(p,glass?0x70f4ff:0xffe5ae,.51,5.6,.39,0,1,0,0,.56,1,3);
-      spray(p,kind,Math.ceil((metal?49:36)*k));
+      // Up to six short-lived incandescent trails fan out, then cool into ash.
+      const jets=Math.ceil(6*k);
+      for(let j=0;j<jets;j++){
+        const angle=(j+rnd(.12,.88))*Math.PI*2/jets;
+        const speed=rnd(8,14),rise=rnd(3,13);
+        for(let i=0;i<3;i++){
+          const v=(1-i*.25)*speed;
+          spawn(p,i?0x6d5042:0xff9136,.24-i*.046,.73,.47+i*.16,
+            Math.cos(angle)*v,rise*(1-i*.25),Math.sin(angle)*v,0,.95,1,i?0:1);
+        }
+      }
+      spray(p,kind,Math.ceil((metal?34:24)*k));
       if(metal){
         // Delayed embers in the smoke.
         for(let i=0;i<9*k;i++){
@@ -407,7 +427,7 @@ function plume(app,camera,settings,random) {
       active=Math.min(active,cap());
       obj.enabled=active>0;
       if(!active)return;
-      const right=camera.right, up=camera.up;
+      const right=camera.right, up=camera.up, forward=camera.forward;
       let n=0;
       for(let index=0;index<active;){
         const p=pool[index];
@@ -419,7 +439,7 @@ function plume(app,camera,settings,random) {
           continue;
         }
         index++;
-        const t=p.life/p.duration,age=1-t;
+        const t=p.life/p.duration;
         const cloud=p.tile===0,fire=p.tile===1;
         if(cloud||fire){
           const drag=Math.exp(-elapsed*1.55);
@@ -429,6 +449,16 @@ function plume(app,camera,settings,random) {
         }else p.vy+=elapsed*p.g;
         p.x+=elapsed*p.vx;p.y+=elapsed*p.vy;p.z+=elapsed*p.vz;
         if(cloud&&p.y<.08)p.y=.08;
+        // Bias the brief core and sparks towards the viewer at birth.
+        p.depth=p.x*forward.x+p.y*forward.y+p.z*forward.z-
+          (p.tile>=2?.55:fire?.27:0)*t;
+        draw[index-1]=p;
+      }
+      draw.length=active;
+      draw.sort(farFirst);
+      for(const p of draw){
+        const t=p.life/p.duration,age=1-t;
+        const cloud=p.tile===0,fire=p.tile===1;
         const r=p.size+p.expand*(cloud||fire?age*(2-age):age);
         const turn=p.angle+p.spin*age;
         let cos=Math.cos(turn),sin=Math.sin(turn);
@@ -439,10 +469,10 @@ function plume(app,camera,settings,random) {
           cos=y/length;sin=x/length;
         }
         const alpha=255*p.alpha*(cloud?t*clamp(age*12):Math.sqrt(t));
-        const heat=clamp(1.21-age*1.43);
-        const red=fire?97+158*clamp(heat*2):p.color>>16;
-        const green=fire?53+(p.color>>8&255)*heat*heat:p.color>>8&255;
-        const blue=fire?43+93*heat**6:p.color&255;
+        const heat=clamp(1.16-age*1.52);
+        const red=fire?64+191*clamp(heat*2):p.color>>16;
+        const green=fire?35+(p.color>>8&255)*heat**3:p.color>>8&255;
+        const blue=fire?28+82*heat**7:p.color&255;
         for(let i=0;i<4;i++){
           const left=i===0||i===3;
           uv[n*2]=(p.tile%2+(left ? .004:.996))*.5;

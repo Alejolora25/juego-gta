@@ -13,7 +13,7 @@ Rama feat/zona-cero-v3 · [PR #2 en borrador](https://github.com/Alejolora25/jue
 | 4. Arquitectura | 100 % | ADR 0003 vigente. PlayCanvas 2.23.0, Rapier 0.19.3, WebGL 2 y distribución estática. Revisar solo ante evidencia nueva |
 | 5. Destrucción | 85 % | Integridad, secciones, colisiones y sobrecarga. Revisar transiciones visuales y materiales |
 | 6. Edificios y vehículos | 72 % | Cristales, caras interiores y paneles de servicio en el atlas. Revisar las capturas en el teléfono |
-| 7. Luz y efectos | 60 % | Cielo, sombras y humo con presupuesto. Faltan comparaciones de cerca y coste en móvil |
+| 7. Luz y efectos | 72 % | Cielo, sombras y humo con presupuesto. Faltan comparaciones de cerca y coste en móvil |
 | 8. Audio | 72 % | PCM original espacial, límites y buses. Faltan escucha crítica en altavoz y auriculares |
 | 9. Primera persona y controles | 80 % | Pulso 25, guante, tacto simultáneo, inversión y márgenes. Falta prueba física |
 | 10. Optimización | 70 % | Mallas locales, reactivación, descarte de caras y ensayo prolongado. Falta P99 en Xiaomi |
@@ -32,7 +32,7 @@ Rama feat/zona-cero-v3 · [PR #2 en borrador](https://github.com/Alejolora25/jue
 
 ## Fase actual y siguiente tarea
 
-Fases 8, 10 y 13. Validar el mezclador, los fragmentos y el aislamiento de navegador de la sección 32.
+Fases 7 y 13. Revisar explosión, humo y caída en capturas. Comprobar la nueva prueba de aislamiento y el mezclador de sonido.
 
 ### Superficies de la terminal · registro inicial 55920a4
 
@@ -55,3 +55,7 @@ CI 383 pasó 20 pruebas Node y 18 Chromium en 268978b. En [capturas 16](https://
 lab/README.md incorpora límites y condiciones de Vercel Hobby y Netlify Free. tests/isolation.spec.js comprueba COOP y COEP sobre la compilación estática local, memoria WASM compartida con Worker y un disparo que debe dañar el escenario. No se ha creado una cuenta ni desplegado una web alternativa. Falta contrastar las cabeceras efectivas y caché en previews independientes.
 
 [CI 384](https://github.com/Alejolora25/juego-gta/actions/runs/51265565172) superó 20 pruebas Node y 18 Chromium. PORT_COLLAPSE de 383 a 384 conservó 38 escombros, 111 piezas destruidas y una fragmentación secundaria. Máximos de 97 a 63 llamadas de dibujo y de 44.796 a 42.940 triángulos con cuatro lotes de fragmentos. Media de 2,08 a 2,09 FPS en SwiftShader, sin evidencia de ganancia de fluidez en el teléfono.
+
+### Impactos · laboratorio de6deea
+
+effects.js ordena los planos translúcidos por profundidad sin cambiar el orden de reciclaje. La columna de humo combina un centro ascendente y remolinos laterales. Los trazos luminosos se enfrían y el coste de la ráfaga se adapta al límite de partículas. Se inicializa la velocidad de caída de los neumáticos. tools/capture.mjs incorpora soot después de 900 ms simulados del impacto. Comparar con flash y smoke, comprobar el presupuesto de efectos y revisar los tiempos de cuadro.

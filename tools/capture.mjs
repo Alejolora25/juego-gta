@@ -62,10 +62,17 @@ try{
     await view('pickup',[7.6,3,39],[3,.87,35]);
   }
   await view('facade',[10,5,11],[0,4,-2]);
-  await page.evaluate(()=>window.qaHit(0,1.4,0));
+  await page.evaluate(()=>{
+    if(window.rangeReport)window.impactFrame=window.rangeReport().rows.length;
+    window.qaHit(0,1.4,0);
+  });
   await view('flash',[3,2,9],[0,2,0]);
   await view('smoke',[3,2,9],[0,2,0]);
   if(version==='v3'){
+    // Sample the soot after the initial flash using simulated time.
+    await page.waitForFunction(()=>window.rangeReport().rows.slice(window.impactFrame).reduce((sum,r)=>sum+r.simMs,0)>=900 ||
+      window.rangeReport().rows.at(-1)?.particles===0);
+    await view('soot',[3,2,9],[0,2,0]);
     await page.waitForFunction(()=>window.rangeReport().rows.at(-1)?.particles===0);
     await view('breach',[1,1.64,5],[0,2,-5]);
     await view('inside',[.2,1.64,-3],[1.3,1.8,-9]);

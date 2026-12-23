@@ -119,7 +119,7 @@ export function createWorld(app,camera,physics,settings,effects,random=Math.rand
       .setFriction(.84).setRestitution(.45),body);
     body.setLinvel({x:-3-random()*3,y:2+random()*3,z:side*(2+random())},true);
     body.setAngvel({x:.9,y:side*.8,z:10},true);
-    debris.push({node,body,kind:'tyre',time:tuning.lifetime});
+    debris.push({node,body,kind:'tyre',fallSpeed:0,time:tuning.lifetime});
   }
   const limit=()=>settings.debrisLimit??(settings.low?tuning.mobileDebris:tuning.debris);
   // Leave a cheap, non-blocking pile after a collapse even when Rapier debris expires.
