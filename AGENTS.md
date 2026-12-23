@@ -1,6 +1,6 @@
 # Lora25 · Zona Cero
 
-- Trabajar en español. Leer README.md, ROADMAP.md, ARCHITECTURE.md, TESTING.md, BENCHMARKS.md, DESTRUCTION.md, THIRD_PARTY_NOTICES.md, docs/adr/0003-v3.md y el último punto de recuperación antes de editar.
+- Trabajar en español. Leer primero V3_PROGRESS.md, README.md, ROADMAP.md, ARCHITECTURE.md, TESTING.md, BENCHMARKS.md, DESTRUCTION.md, THIRD_PARTY_NOTICES.md, docs/adr/0003-v3.md y el último punto de recuperación antes de editar.
 - La rama V3 es feat/zona-cero-v3. Verificar SHA real, cambios locales, PR y CI. Conservar cambios ajenos. No fusionar, publicar, usar servicios de pago o eliminar referencias sin autorización. main sigue siendo V2 21d64ec. Mantener el PR en borrador hasta revisión del propietario.
 - Urban Legacy salió del producto. Conservar urban-legacy-stable-38decca. La antigua rama de archivo se retiró tras restaurar la etiqueta. No restablecer la campaña en el menú ni exigir pruebas de sus misiones.
 - Mantener distribución estática, rutas relativas y WebGL 2. Un solo motor físico autoritativo. Reglas de juego abstractas y arte original o con licencia comprobada. Preservar semilla y separar acciones del jugador e impactos sintéticos. Mantener el laboratorio fuera de dist.
@@ -8,3 +8,4 @@
 - El dispositivo físico de referencia es el Xiaomi 17 Ultra. Distinguir GPU física, SwiftShader y tacto emulado. No mezclar tiempos CPU y GPU. Registrar condiciones, perfil efectivo, URL y SHA. No versionar identificadores personales de dispositivos.
 - Actualizar el punto de recuperación con cambios, riesgos, evidencias y siguiente acción. No repetir un laboratorio concluido salvo cambio relevante o control de reproducibilidad.
 - Distinguir Serie por perfiles (mundos nuevos), Partida continua (un mundo con reinicios) y tools/soak.mjs (prueba de recursos con recolección forzada). No presentar el saldo de create/delete de WebGL como memoria viva. Verificar también la recuperación de grupos visuales y pisos elevados.
+- Actualizar V3_PROGRESS.md después de cada avance importante con estimaciones, pruebas, decisiones, referencias de commits y siguiente acción. Conservar el registro de ROADMAP.md como histórico.
