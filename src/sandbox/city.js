@@ -123,6 +123,15 @@ export function buildCity(add,scenario='port'){
         if(industrial){
           rear.push([0,-.41,.17,3,.37,.07,rib]);
           if(bay)rear.push([0,1.28,.21,2.08,.15,.25,white]);
+          else if(!l&&(j===0||j===bays-1)){
+            rear.push([.17,-.32,.31,1.63,2.48,.29,enamel],
+              [.17,.95,.34,1.74,.1,.4,steel]);
+            for(const s of [-1,1]){
+              rear.push([.17+s*.395,-.29,.47,.76,2.38,.05,j===0?steel:ocean],
+                [.17+s*.11,-.24,.52,.045,.33,.07,amber],
+                [.17+s*.395,.49,.51,.48,.26,.037,shadow]);
+            }
+          }
         }
         panel('wall',x,1.68,back,3,3.36,.3,plaster,rear);
         for(let k=0;k<rows;k++){

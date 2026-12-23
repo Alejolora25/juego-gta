@@ -172,9 +172,7 @@ export function dockAtlas(device){
     rect(0,148,256,108,'#43656b');
     rect(0,141,256,6,'#ed9f45');
     for(let x=15;x<245;x+=38)rect(x,0,2,256,'#22323937');
-    rect(87,51,81,57,'#263b44');
-    rect(90,55,75,49,'#19575b');
-    c.fillStyle='#ffe9c6';c.font='bold 37px sans-serif';c.fillText('25',106,92);
+
     for(let y=181;y<225;y+=7)rect(137,y,79,4,'#152b34');
     rect(0,235,256,21,'#23343c');
   });

@@ -235,7 +235,11 @@ function panelFinish(p,industrial,bay){
     return {0:edge,1:edge,4:edge,5:edge,3:{color:0xfaf7e9,tile:18,gain:2.06}};
   }
   if(industrial&&p.kind==='wall'&&p.h===3.36&&p.d===.3)
-    return {4:{color:0xfff5dc,tile:19}};
+    return {4:{color:p.level%2?0xd8e5e4:0xfff5dc,tile:19}};
+  if(industrial&&p.kind==='wall'&&p.w===.3){
+    const side=p.details[0][0]>0?1:0;
+    return {[side]:{color:0xbcd4d2,tile:19}};
+  }
   return null;
 }
 
@@ -306,10 +310,16 @@ function facade(b,p,x,y,z,moving){
     box(0,-1.5,.19,3,.33,.09,'#0b1c24');
     box(0,1.18,.19,3,.064,.087,nickel);
     if(industrial){
+      const center=p.details.some(a=>a[1]===1.28);
+      if(center){
+        box(0,.44,.208,1.49,.69,.063,white,7);
+        box(0,.02,.205,1.47,.08,.057,'#ffaa37',13);
+      }
+      if(!center&&Math.floor(p.x/3)%2===0)return;
       box(-.92,-.18,.19,.068,2.72,.087,nickel);
       box(-.92,.25,.245,.43,.58,.146,'#3d535a',6);
       box(-.92,.35,.325,.27,.08,.027,'#ffb84d',13);
-      if(!p.level)box(.96,.09,.24,.12,2.58,.12,'#bb4623',8);
+      if(!p.level&&!center)box(.96,.09,.24,.12,2.58,.12,'#bb4623',8);
     }
   }
 }

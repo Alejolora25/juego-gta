@@ -37,3 +37,7 @@ Fases 6 y 7. En la captura de brecha los cristales se leen muy oscuros y la cara
 ### Superficies de la terminal · registro inicial 55920a4
 
 detail.js y geometry.js reservan cuatro acabados dentro del atlas existente de 1024 px. Las ventanas conservan variantes frías y cálidas y los pisos distinguen borde y techo. Se mantiene la malla agrupada de cada celda. tools/capture.mjs añade dos cámaras a altura de jugador después de disiparse el humo. Comprobar las vistas breach e inside de Visual evidence y contrastar el recuento en PORT_COLLAPSE con CI 382.
+
+### Revisión visual · 268978b
+
+[Capturas 15](https://github.com/Alejolora25/juego-gta/actions/runs/51264871766). En la terminal se distinguían los techos, pero el número 25 se repetía en todas las paredes. Se retiró del acabado genérico, se centró una señal por planta, se añadieron armarios laterales y se alternó el detalle de servicio. Se mantienen elementos decorativos en el lote de su propio panel. Revisar que no queden objetos suspendidos tras los impactos.
