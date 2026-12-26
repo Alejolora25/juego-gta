@@ -85,6 +85,8 @@ test('Pulso 25 cuts a suspended moving roof once, retains the rim and clears it 
   await page.goto(site+'?qa&matrix=1&map=yard&profile=low&seed=25');
   await page.click('#start');
   await page.waitForFunction(()=>window.inspectRange().position[1]<2);
+  await page.keyboard.press('q');
+  await page.waitForFunction(()=>window.inspectRange().fov<45);
   const initial=await page.evaluate(()=>{
     for(const [x,z] of [[0,.14],[0,-9],[-4,-8],[4,-8],[-4,-2],[4,-2]])window.qaHit(x,.45,z);
     window.qaFireFrom([0,7,-4.5],[0,0,-4.5]);
@@ -97,6 +99,7 @@ test('Pulso 25 cuts a suspended moving roof once, retains the rim and clears it 
     });
   const cut=await page.evaluate(()=>window.inspectRange());
   console.log('IMPACT_TEST',cut.airPanels,cut.groupsCreated,cut.score,initial.score);
+  expect(cut.feedback).toMatchObject({kind:'cut',label:'CORTE ×1'});
   expect(cut.airPanels).toBe(1);
   expect(cut.groupsCreated).toBe(2);
   expect(cut.score).toBe(initial.score);
@@ -106,5 +109,5 @@ test('Pulso 25 cuts a suspended moving roof once, retains the rim and clears it 
   expect(await page.evaluate(()=>window.inspectRange().secondary)).toBeGreaterThan(0);
   await page.keyboard.press('r');
   await page.waitForFunction(()=>window.inspectRange().airHits===0);
-  expect(await page.evaluate(()=>window.inspectRange())).toMatchObject({airPanels:0,colliders:89,groups:0,piles:0});
+  expect(await page.evaluate(()=>window.inspectRange())).toMatchObject({airPanels:0,fov:70,feedback:null,colliders:89,groups:0,piles:0});
 });

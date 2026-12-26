@@ -230,3 +230,24 @@ progress::-moz-progress-bar{background:var(--orange)}
   .play-options{grid-template-columns:1fr;gap:0}
   .play-options .map{margin:4px 0}
 }
+
+#focusAim{display:none}
+@media(any-pointer:coarse){
+  #focusAim{display:grid;place-items:center;position:absolute;
+    top:calc(var(--top) + 52px);right:calc(var(--right) + 120px);
+    width:44px;height:44px;padding:0;border-radius:50%}
+  #focusAim svg{width:24px}
+}
+@media(any-pointer:coarse) and (max-width:475px){
+  #focusAim{top:calc(var(--top) + 108px);right:var(--right)}
+}
+@media(any-pointer:coarse) and (max-height:320px){
+  #focusAim{right:calc(var(--right) + 98px);top:calc(var(--top) + 46px)}
+}
+#focusAim[aria-pressed=true]~.reticle{width:29px;stroke:#9ffae5}
+#feedback{position:absolute;bottom:calc(50% + 26px);left:50%;transform:translateX(-50%);
+  border-radius:3px;background:#03161ccc;padding:4px 8px;
+  color:#fff;white-space:nowrap;font:var(--mono);font-weight:bold;font-size:12px}
+#feedback[data-kind=cut]{color:#a4ffec}
+#feedback[data-kind=drop]{color:#ffd09a}
+#feedback:not([hidden])~.reticle{stroke:#ffbe62}

@@ -204,7 +204,7 @@ function instrument(app, camera) {
     reset(){ age=phase=stride=0;shotAge=1; },
     fire(){shotAge=0;},
     muzzle(){return mount.getWorldTransform().transformPoint(new pc.Vec3(0,0,-380));},
-    update(dt,reload,moving,run,crouch){
+    update(dt,reload,moving,run,crouch,focus){
       age+=dt;
       stride+=(Number(!!moving)-stride)*(1-Math.exp(-12*dt));
       phase+=dt*(2+stride*(run?12:crouch?4:8));
@@ -214,7 +214,7 @@ function instrument(app, camera) {
       const load=Math.sin(Math.PI*clamp((reload-.1)/.7));
       const bob=Math.sin(phase)*(.0015+stride*(run ? .007 : .004));
       const equip=Math.pow(1-clamp(age/.6),3);
-      mount.setLocalPosition(.139+bob,-.163+.005*Math.cos(phase*2)-load*.061-equip*.36,-.416+kick*.053);
+      mount.setLocalPosition(.139-.060*focus+bob*(1-.6*focus),-.163+.034*focus+.005*Math.cos(phase*2)-load*.061-equip*.36,-.416-.075*focus+kick*.053);
       mount.setLocalEulerAngles(5+kick*9-16*equip,9+kick*1.4,-4-load*21+kick*3);
       cell.setLocalPosition(-53*load,-103*load,36*load);
       cell.setLocalEulerAngles(0,8*load,-19*load);
@@ -520,7 +520,7 @@ export function createEffects(app,camera,settings,random=Math.random){
   const audio=soundscape(camera,settings);
   let previous=0,step=0;
   return {
-    update(dt,{reload,moving,run=false,crouch=false}){
+    update(dt,{focus=0,reload,moving,run=false,crouch=false}){
       if(previous>.2&&reload<=.2)audio.load();
       previous=reload;
       step-=dt;
@@ -528,7 +528,7 @@ export function createEffects(app,camera,settings,random=Math.random){
         audio.step();
         step=run ? .25 : crouch ? .49 : .34;
       }
-      weapon.update(dt,reload,moving,run,crouch);
+      weapon.update(dt,reload,moving,run,crouch,focus);
       fx.update(dt);
       audio.update();
     },

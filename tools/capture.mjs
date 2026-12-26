@@ -145,6 +145,16 @@ try{
   }
   await snap(mobile,'mobile');
   if(version==='v3'){
+    await mobile.tap('#focusAim');
+    await mobile.waitForFunction(()=>window.inspectRange().fov<45);
+    await snap(mobile,'focus');
+    await mobile.tap('#slow');
+    await mobile.tap('#fire');
+    await mobile.waitForSelector('#feedback');
+    await snap(mobile,'feedback');
+    await mobile.tap('#pause');
+    await mobile.tap('#reset');
+    await mobile.waitForFunction(()=>window.inspectRange().fov===70);
     await mobile.tap('#pause');
     await mobile.tap('#settingsButton');
     await mobile.check('#leftHand');

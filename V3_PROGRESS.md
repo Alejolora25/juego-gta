@@ -21,7 +21,7 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 | 11. Efectos | 81 % | Destello y humo observados en #35. Comprobar rastros y lectura en móvil |
 | 12. Iluminación | 68 % | Sombras por perfil, cielo y luz temporal, pendiente contraste |
 | 13. Sonido | 79 % | Aviso, separación y aterrizaje diferenciados, falta escucha física |
-| 14. Pulso 25 | 80 % | Modelo, recarga y primera persona, falta valoración |
+| 14. Pulso 25 | 83 % | Enfoque, guía de impacto y corte. Verificar su legibilidad en móvil |
 | 15. Escenarios | 77 % | Suelos, zona de carga, arbolado y embalajes. Evaluar el Patio en el teléfono |
 | 16. Jugabilidad | 75 % | Dos retos disponibles y sandbox, pendiente valoración del jugador |
 | 17. Controles | 85 % | Dos y tres dedos probados en emulación, falta Android |
@@ -71,7 +71,7 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 
 ## Fase actual y siguiente tarea
 
-Fases 7 y 13. Revisar toma trace del Puerto, 20 huellas en una malla y resultado de CI 408.
+Fases 9 y 13. Revisar focus y feedback en Chromium y comprobar CI del Patio.
 
 ### Superficies de la terminal · registro inicial 55920a4
 
@@ -216,3 +216,7 @@ Standalone #2 en d8ebe1d pasó en Chromium desconectado. HTML de 7.023.560 bytes
 ### Cubierta en vuelo y rastros de impacto · base f6a672b
 
 CI 404–405 fallaron por el disparo vertical de prueba. La corrección f6a672b pasó Visual #35, con la vista cenital antes del disparo, el corte y la caída del anillo. Se incorporan rastros con máscara procedural en un único lote, sin alterar la semilla de física. Comprobar límite y limpieza con Chromium.
+
+### Enfoque y confirmación de daño · base 5fa4abe
+
+[Visual #36](https://github.com/Alejolora25/juego-gta/actions/runs/52022917135) en 5fa4abe mostró el rastro bajo la brecha sin cubrir la carretera. La lupa y Q ajustan progresivamente el campo visual, la ganancia y el balanceo del instrumento. El indicador breve se alimenta de impactos reales, distingue el corte y se borra al reiniciar. Pendientes toma móvil y regresión.

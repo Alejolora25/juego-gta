@@ -5,7 +5,7 @@ const touch = matchMedia('(any-pointer:coarse)').matches;
 export function createUI() {
   const canvas = byId('game');
   const input = {x:0,z:0,lookX:0,lookY:0,jump:false,crouch:false,run:false,fire:false,
-    reset:false,paused:true,fly:false,slow:false};
+    focusAim:false,reset:false,paused:true,fly:false,slow:false};
   const settings = {scenario:'port'};
   const keys = new Set();
   const records=new Map();
@@ -81,8 +81,8 @@ export function createUI() {
   selectQuality();
   for (const hint of document.querySelectorAll('.hint')) {
     hint.textContent = touch
-      ? 'Arrastra por la escena para apuntar. También puedes deslizar desde Disparar para seguir apuntando. En vuelo, usa Saltar y Bajar.'
-      : 'WASD mover · Ratón o arrastre para apuntar · Clic disparar · Espacio saltar · C agacharse · Shift correr · F vuelo · T cámara lenta · R reiniciar · P pausa';
+      ? 'Arrastra por la escena para apuntar. Usa la lupa para apuntar con precisión. Puedes arrastrar desde Disparar. En vuelo, usa Saltar y Bajar.'
+      : 'WASD mover · Ratón o arrastre · Q enfoque · Clic disparar · Espacio saltar · C agacharse · Shift correr · F vuelo · T cámara lenta · R reiniciar · P pausa';
   }
   function show(state) {
     document.body.dataset.state = state;
@@ -141,6 +141,7 @@ export function createUI() {
     input.reset = true;
     toggle('fly',false);
     toggle('slow',false);
+    toggle('focusAim',false);
   }
   byId('start').onclick = begin;
   byId('pause').onclick = pause;
@@ -152,6 +153,7 @@ export function createUI() {
     reset();
   };
   byId('fly').onclick = () => toggle('fly');
+  byId('focusAim').onclick = () => toggle('focusAim');
   byId('slow').onclick = () => toggle('slow');
   document.addEventListener('pointerlockchange', () => {
     lockTime = performance.now();
@@ -169,6 +171,7 @@ export function createUI() {
     switch (e.code) {
       case 'KeyP': case 'Escape': pause(); break;
       case 'Space': input.jump = true; break;
+      case 'KeyQ': toggle('focusAim'); break;
       case 'KeyF': toggle('fly'); break;
       case 'KeyT': toggle('slow'); break;
       case 'KeyR': reset(); break;
@@ -251,7 +254,17 @@ export function createUI() {
       move();
     };
   }
+  const feedback=byId('feedback');
+  let lastHit=null;
   function update(stats) {
+    if(lastHit!==stats.feedback){
+      lastHit=stats.feedback;
+      feedback.hidden=!lastHit;
+      if(lastHit){
+        feedback.dataset.kind=lastHit.kind;
+        feedback.textContent=lastHit.label;
+      }
+    }
     for (const id of ['destroyed','shots','collapses','debris','score','ammo','fps']) {
       const value = id === 'ammo' && settings.infinite ? '∞'
         : id === 'fps' ? Math.round(stats.fps)+' FPS' : String(stats[id]);

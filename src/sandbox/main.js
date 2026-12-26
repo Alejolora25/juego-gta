@@ -86,10 +86,11 @@ async function boot(){
   let preview=true;
   const mount=camera.findByName('Impulse projector');
   mount.enabled=false;
-  let hadMotion=false;
+  let hadMotion=false,focus=0;
   const lastView=new Float32Array(16);
   app.on('update',dt=>{
     if(input.reset){
+      focus=0;
       const t=performance.now();
       reset();
       meter?.reset(performance.now()-t);
@@ -109,11 +110,15 @@ async function boot(){
       effects.pause(paused);
       if(paused){input.fire=false;gun.cancel();meter?.pause();}
     }
+    const target=input.focusAim ? 1 : 0;
+    if(!paused)focus+=(target-focus)*(1-Math.exp(-16*dt));
+    if((!target&&paused)||Math.abs(target-focus)<.002)focus=target;
+    const fov=settings.fov*(1-.36*focus);
     const shadows=settings.shadows&&!low;
-    if(sun.light.castShadows!==shadows||camera.camera.fov!==settings.fov){
+    if(sun.light.castShadows!==shadows||camera.camera.fov!==fov){
       shadowDirty=true;
       sun.light.castShadows=shadows;
-      camera.camera.fov=settings.fov;
+      camera.camera.fov=fov;
       app.renderNextFrame=true;
     }
     if(!paused) app.renderNextFrame=true;
@@ -147,7 +152,7 @@ async function boot(){
         accumulator-=tuning.step;
       }
       scene.sync(elapsed);
-      effects.update(elapsed,{reload:stats.reload,moving:player.moving,run:input.run,crouch:input.crouch});
+      effects.update(elapsed,{focus,reload:stats.reload,moving:player.moving,run:input.run,crouch:input.crouch});
       meter?.frame(scene,effects,settings,steps*tuning.step*1000,physicsMs,playerMs);
     }
     if(app.renderNextFrame)sky();
@@ -183,7 +188,7 @@ async function boot(){
     };
   }
   if(diagnose){
-    window.inspectRange=()=>({...scene.stats,running:input.run,wheels:scene.wheels(),sections:scene.positions(),wrecks:scene.wrecks().length,wreckPosition:scene.wrecks()[0],position:camera.getPosition().toArray(),
+    window.inspectRange=()=>({...scene.stats,fov:camera.camera.fov,running:input.run,wheels:scene.wheels(),sections:scene.positions(),wrecks:scene.wrecks().length,wreckPosition:scene.wrecks()[0],position:camera.getPosition().toArray(),
       direction:camera.forward.toArray(),colliders:scene.world.colliders.len(),
       settings:{...settings},fps});
   }
