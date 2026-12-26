@@ -2,7 +2,7 @@
 
 Rama feat/zona-cero-v3 · [PR #2 en borrador](https://github.com/Alejolora25/juego-gta/pull/2). V2 sigue publicada desde main en 21d64ec. No fusionar, desplegar ni contratar servicios. El historial detallado está en [ROADMAP.md](ROADMAP.md). Antes de reanudar, verificar la cabecera remota y las acciones de esa revisión. Los porcentajes son estimaciones de alcance, no notas de calidad ni tiempos restantes.
 
-## Estado global · 78 % estimado
+## Estado global · 79 % estimado
 
 Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cobertura. No mide calidad percibida, esfuerzo restante ni cumplimiento de los FPS. Las fases organizan el trabajo y se solapan con estas secciones.
 
@@ -16,7 +16,7 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 | 6. Reutilización | 76 % | Licencias e investigación registradas, arte propio |
 | 7. Laboratorio | 65 % | Tres escenas en SwiftShader, falta GPU física |
 | 8. Destrucción | 89 % | Integridad, grupos, dos contactos, pendientes casos límite |
-| 9. Edificios | 76 % | Acabados, interiores y brechas, falta mayor variedad |
+| 9. Edificios | 80 % | Acabados, interiores y brechas, falta mayor variedad |
 | 10. Vehículos | 73 % | Carrocerías biseladas y lunas propias, comprobar en móvil |
 | 11. Efectos | 79 % | Humo, chispas y polvo, falta valorar en móvil |
 | 12. Iluminación | 68 % | Sombras por perfil, cielo y luz temporal, pendiente contraste |
@@ -29,9 +29,9 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 | 19. Optimización | 80 % | Instancias, reinicio y sesiones, medir transferencias |
 | 20. Benchmarks | 92 % | Matriz y recuperación, falta serie física V3 |
 | 21. Metas de rendimiento | 35 % | Objetivos por comprobar en teléfono y ordenador |
-| 22. Web | 75 % | Chromium y HTML portátil, faltan otros navegadores |
+| 22. Web | 83 % | Chromium, Firefox y WebKit Linux. Android, Safari y Edge pendientes |
 | 23. Dependencias | 88 % | Versiones fijas. Reintento ante fallos de CDN. Falta prueba sin conexión |
-| 24. QA | 76 % | Pruebas unitarias y Chromium, falta matriz física |
+| 24. QA | 82 % | Pruebas unitarias y Chromium, falta matriz física |
 | 25. Evidencias | 86 % | Capturas reales, falta comparación en teléfono |
 | 26. GitHub | 90 % | PR en borrador y artefactos, sin autorización de publicación |
 | 27. Documentación | 90 % | Guías, licencias, ADR y registro por sección |
@@ -58,7 +58,7 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 | 10. Optimización | 80 % | Mallas locales, reactivación, descarte de caras y ensayo prolongado. Falta P99 en Xiaomi |
 | 11. Jugabilidad | 75 % | Dos mapas, Libre, 1.500 puntos y Trío desde el menú y la pausa. Pendiente evaluación del jugador |
 | 12. Benchmarks | 92 % | Ocho casos más reparación, perfiles, sesión continua, JSON y CSV. Pendiente matriz térmica real |
-| 13. Validación | 65 % | Chromium y tacto emulado. Pendientes otros navegadores, Android y GPU física |
+| 13. Validación | 77 % | Chromium, Firefox y WebKit Linux. Faltan Edge, Android, Safari y GPU física |
 | 14. Distribución | 75 % | HTML portátil y sitio dist en Actions. Sección 32 parcialmente validada. Falta HTTPS de prueba independiente |
 | 15. Perfeccionamiento | 35 % | En curso. Contrastar cada iteración con capturas y pruebas de usuario |
 
@@ -176,3 +176,9 @@ Se sustituye la entrada estática de index.html por importación con gestión de
 ### Laboratorio de navegadores · arranque a16bb90
 
 Nuevo flujo browser-lab.yml aislado del despliegue. lab/browser.mjs solicita Firefox y WebKit de Playwright bajo X11 con Mesa por software. Comprueba WebGL 2, WASM, Trío, avance, disparo, daños, reinicio y pausa en el Puerto. Inspeccionar BOOT y PLAY antes de declarar compatibilidad. Sin equivalencia a Safari, Android o una GPU real.
+
+### Identidad de edificios · laboratorio 5a565d2
+
+[Firefox y WebKit](https://github.com/Alejolora25/juego-gta/actions/runs/51977665970) superaron el ensayo del Puerto. WebKit indica Apple GPU bajo Mesa en Ubuntu, un identificador que no certifica hardware Apple. [CI 397](https://github.com/Alejolora25/juego-gta/actions/runs/51976882697) aprobó 23 Node y 22 Chromium, con 2 avisos, 2 separaciones y 4 contactos con señal de audio en dos derrumbes.
+
+city.js, detail.js y geometry.js distinguen el Patio del Puerto y el hotel de los lofts con rótulos que se desprenden con el techo. Se reutiliza la mitad de la celda de metal acanalado. Revisar encuadre y lectura en el HUD móvil. tests/destruction.test.js verifica que el rótulo pertenece al panel del techo. tools/capture.mjs añade el hotel.

@@ -58,6 +58,7 @@ try{
   };
   await view('vehicle',[11,2.3,17],[7,.8,13]);
   if(version==='v3'){
+    await view('hotel',[17,10,9],[26,9,-5]);
     await view('apron',[2.5,1.45,5.55],[4.8,.65,1]);
     await view('coupe',[-11,2.05,10.6],[-7,.85,7]);
     await view('freight',[31,3.1,11],[26,1.3,7]);

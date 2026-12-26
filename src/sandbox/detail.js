@@ -198,6 +198,19 @@ export function dockAtlas(device){
     for(let y=181;y<225;y+=7)rect(137,y,79,4,'#152b34');
     rect(0,235,256,21,'#23343c');
   });
+  // The right half of the ribbed metal tile holds four district marquees.
+  for(const [i,label] of ['PUERTO','PATIO','HOTEL','LOFTS'].entries()){
+    c.save();
+    c.translate(896,768+64*i);
+    rect(0,0,128,64,'#051922');
+    rect(7,9,114,3,i%2?'#5cd5ca':'#ffaa35');
+    rect(7,52,114,2,'#60848d');
+    c.font='900 28px sans-serif';
+    c.textAlign='center';
+    c.fillStyle='#fff1c6';
+    c.fillText(label,64,43,104);
+    c.restore();
+  }
   const pixels=c.getImageData(0,0,1024,1024);
   for(let y=0;y<1024;y++)for(let x=0;x<1024;x++){
     const tileId=(x>>8)+(y>>8)*4;

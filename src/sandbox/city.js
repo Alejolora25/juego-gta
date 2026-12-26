@@ -60,7 +60,9 @@ export function buildCity(add,scenario='port'){
     for(let l=0;l<levels;l++){
       const base=l*3.6;
       function panel(kind,x,y,z,w,h,d,color,details){
-        box(kind,x,base+y,z,w,h,d,color,details,id,l);
+        const sign=kind==='roof'&&z===front-1.5&&x===cx?
+          (dock?(port?'port':'yard'):hotel?'hotel':loft?'loft':null):null;
+        box(kind,x,base+y,z,w,h,d,color,details,id,l,sign??undefined);
       }
       for(let j=0;j<bays;j++){
         const x=left+3*j+1.5;

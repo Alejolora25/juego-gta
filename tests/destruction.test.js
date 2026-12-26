@@ -112,3 +112,16 @@ test('staged landing keeps only one connected crest and accounts for every tile 
   assert.equal(splitOnLanding(retained),null);
   assert.equal(splitOnLanding(tiles.map(p=>({...p,level:0}))),null);
 });
+
+test('each map identifies the terminal with trim owned by its destructible roof',()=>{
+  for(const map of ['port','yard']){
+    const parts=[];
+    buildCity(p=>parts.push(p),map);
+    const signs=parts.filter(p=>p.group==='terminal'&&p.finish===map);
+    assert.equal(signs.length,1);
+    const [piece]=signs;
+    assert.equal(piece.kind,'roof');
+    const groups=structureIndex(parts);
+    assert.ok(damage([piece],groups,piece,.1).broken.includes(piece));
+  }
+});

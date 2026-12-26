@@ -7,7 +7,8 @@ const cubeFaces=[
 ];
 const corners=[[-1,-1],[1,-1],[1,1],[-1,1]];
 const ink='#030b12',rubber='#010305',nickel='#8d9ca0',white='#fff7d4';
-const gloss=[48,22,206,15,14,10,82,62,208,24,46,60,143,55,18,30,216,186,24,38,232];
+const gloss=[48,22,206,15,14,10,82,62,208,24,46,60,143,55,18,30,216,186,24,38,232,85,85,85,85];
+const marquees={port:21,yard:22,hotel:23,loft:24};
 
 function vertex(b,p,normal,hex,light,tile,u,v){
   b.positions.push(...p);
@@ -15,6 +16,8 @@ function vertex(b,p,normal,hex,light,tile,u,v){
   b.colors.push((hex>>16)*light,((hex>>8)&255)*light,(hex&255)*light,gloss[tile]);
   if(tile===0)b.uv.push(.006,.006);
   else if(tile===8||tile===20)b.uv.push(((tile===8?0:.5)+.025+.45*u)/4,(2.025+.95*v)/4);
+  else if(tile===15)b.uv.push((3.025+.44*u)/4,(3.025+.95*v)/4);
+  else if(tile>=21)b.uv.push((3.525+.45*u)/4,(3+(tile-21+.05+.9*v)/4)/4);
   else if(tile>=16)b.uv.push((tile%2+.105+.79*u)/8,(Math.floor((tile-16)/2)+.105+.79*v)/8);
   else b.uv.push((tile%4+.025+.95*u)/4,((tile>>2)+.025+.95*v)/4);
 }
@@ -368,6 +371,14 @@ function facade(b,p,x,y,z,moving){
         for(let k=-2;k<=2;k++)box(k*.61,-.54,1.19,.035,.79,.04,ink);
       }
     }
+  }
+  if(kind==='roof'&&marquees[p.finish]){
+    // The sign and its brackets inherit this one roof panel's exact transform.
+    for(const side of [-1,1])box(side*.98,.64,1.21,.09,1.28,.13,ink);
+    box(0,1.02,1.31,2.96,1.28,.19,ink);
+    patch(b,[[x-1.46,y+.4,z+1.412],[x+1.46,y+.4,z+1.412],
+      [x+1.46,y+1.64,z+1.412],[x-1.46,y+1.64,z+1.412]],'#ffffff',marquees[p.finish]);
+    box(0,1.67,1.33,3,.06,.33,nickel);
   }
   if(kind==='roof'&&p.details.some(a=>a[1]===.55)){
     box(0,.62,.735,1.92,.44,.07,'#596b73',6);
