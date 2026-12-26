@@ -71,7 +71,7 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 
 ## Fase actual y siguiente tarea
 
-Fases 12–14. Confirmar CI del audio 002dcf7, exportación de las tendencias, ensayo offline y documentar la compilación.
+Fases 6 y 13. Inspeccionar cargo en Visual evidence y verificar FREIGHT_SPLIT en Chromium. Comprobar CI de audio y del banco de pruebas.
 
 ### Superficies de la terminal · registro inicial 55920a4
 
@@ -228,3 +228,7 @@ CI 404–405 fallaron por el disparo vertical de prueba. La corrección f6a672b 
 ### Medición de estabilidad en el tiempo · base 002dcf7
 
 [CI 409](https://github.com/Alejolora25/juego-gta/actions/runs/52022924568) pasó 27 Node y 24 Chromium. TRACE_BATCH 20 1 120 confirmó 20 marcas en una malla de 40 triángulos y el reinicio sin marcas. [Visual 37](https://github.com/Alejolora25/juego-gta/actions/runs/52023284311) muestra el Patio con enfoque y +80 tras ocho piezas. Partida continua compara medianas de tres ciclos iniciales y tres finales por carga y resolución. Sin lecturas físicas de V3.
+
+### Caja de carga desprendible · base ced71a3
+
+La revisión ced71a3 añadió el seguimiento por tipo de ciclo. El camión ahora reutiliza la misma malla de la caja en dos estados. La caja y el chasis dañado con cabina independiente colisionan por separado y consumen el presupuesto global. La prueba del camión cubre desplazamiento, conservación bajo saturación y reinicio.

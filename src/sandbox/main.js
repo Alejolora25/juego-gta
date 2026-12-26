@@ -188,7 +188,7 @@ async function boot(){
     };
   }
   if(diagnose){
-    window.inspectRange=()=>({...scene.stats,fov:camera.camera.fov,running:input.run,wheels:scene.wheels(),sections:scene.positions(),wrecks:scene.wrecks().length,wreckPosition:scene.wrecks()[0],position:camera.getPosition().toArray(),
+    window.inspectRange=()=>({...scene.stats,fov:camera.camera.fov,running:input.run,wheels:scene.wheels(),cargo:scene.cargo(),sections:scene.positions(),wrecks:scene.wrecks().length,wreckPosition:scene.wrecks()[0],position:camera.getPosition().toArray(),
       direction:camera.forward.toArray(),colliders:scene.world.colliders.len(),
       settings:{...settings},fps});
   }

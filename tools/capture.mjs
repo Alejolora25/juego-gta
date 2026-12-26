@@ -104,6 +104,9 @@ try{
     const [x,y,z]=await page.evaluate(()=>window.inspectRange().wreckPosition);
     await view('wreck',[x+5,y+3,z+5],[x,y+.6,z]);
 
+    await page.evaluate(()=>window.qaHit(26.8,2.6,7.95));
+    await page.waitForFunction(()=>window.inspectRange().cargo[0]?.[0]>27.65);
+    await view('cargo',[34,6,13],[26,1.5,6]);
     // Trigger a real projectile from above the released Patio roof and
     // sample from the same elevated camera before and after the cut.
     await page.keyboard.press('p');

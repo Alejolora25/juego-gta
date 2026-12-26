@@ -151,10 +151,18 @@ test('cabins and cargo stop virtual shots at the rendered height before and afte
   }
   await page.evaluate(()=>window.qaHit(26.8,2.6,7.95));
   await page.waitForFunction(()=>window.inspectRange().wrecks>0);
+  await page.waitForFunction(()=>{
+    const {cargo,wreckPosition}=window.inspectRange();
+    return cargo.length===1&&Math.hypot(...cargo[0].map((v,i)=>v-wreckPosition[i]))>1.7;
+  });
+  console.log('FREIGHT_SPLIT',await page.evaluate(()=>window.inspectRange().cargo));
   // A second full debris budget used to delete the truck immediately.
   await page.evaluate(()=>window.qaHit(0,1.6,.14));
   expect(await page.evaluate(()=>window.inspectRange().wrecks)).toBe(1);
   await page.waitForFunction(()=>window.inspectRange().coolWrecks===1,null,{timeout:70000});
+  const settled=await page.evaluate(()=>window.inspectRange());
+  expect(settled.cargo).toHaveLength(1);
+  expect(settled.debris).toBeLessThanOrEqual(38);
   const transfers=await page.evaluate(()=>{
     const {summary,rows}=window.rangeReport();
     return {uploads:summary.chipUploads,reused:summary.unchangedBatches,
@@ -167,6 +175,7 @@ test('cabins and cargo stop virtual shots at the rendered height before and afte
   expect(await page.evaluate(()=>window.inspectRange().wrecks)).toBe(1);
   await page.keyboard.press('r');
   await page.waitForFunction(()=>window.inspectRange().wrecks===0);
+  expect(await page.evaluate(()=>window.inspectRange().cargo)).toEqual([]);
   expect(await probe()).toEqual(first);
   await page.evaluate(()=>window.qaHit(3.85,1.35,35.85));
   await page.waitForFunction(()=>window.inspectRange().wrecks===1);

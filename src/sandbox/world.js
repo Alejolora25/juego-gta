@@ -37,8 +37,15 @@ export function createWorld(app,camera,physics,settings,effects,random=Math.rand
   }
   function chassis(part,emit,wreck=false){
     const rings=part.shell.slice();
+    if(wreck&&part.model==='freight')rings.pop();
     const [height,a,b,w]=rings[6];
     rings[6]=[height*(wreck?.63:1)+.065,a,b,w];
+    if(wreck&&part.model==='freight'){
+      // The empty bed has no sloping invisible lid after release.
+      emit(hull(rings.slice(0,5)),0,0,0);
+      emit(hull(rings.slice(5)),0,0,0);
+      return;
+    }
     if(part.model!=='pickup'){
       emit(hull(rings),0,0,0);
       return;
@@ -76,10 +83,10 @@ export function createWorld(app,camera,physics,settings,effects,random=Math.rand
     piece.node?.destroy();
     world.removeRigidBody(piece.body);
   };
-  // The five wrecks share the physics limit with loose fragments. Never
+  // Wrecks and detached cargo share the physics limit with loose fragments. Never
   // retire a whole vehicle to make room for a small visual chip.
   function makeRoom(){
-    const index=debris.findIndex(p=>!p.large);
+    const index=debris.findIndex(p=>!p.large&&!p.cargo);
     if(index<0)return false;
     remove(debris.splice(index,1)[0]);
     return true;
@@ -109,6 +116,19 @@ export function createWorld(app,camera,physics,settings,effects,random=Math.rand
     body.applyImpulse(away.normalize().mulScalar(speed),true);
     body.setAngvel({x:random()*7,y:random()*4,z:random()*8-4},true);
     debris.push({node,body,finish,scale,kind:part.kind,large,time:tuning.lifetime,smoke:0,fallSpeed:0});
+  }
+  function cargo(car,origin){
+    const at={x:car.x+.69,y:car.y+1.14,z:car.z};
+    const node=geometry.batch([{...at,kind:'cargo',color:car.color}],at);
+    node.setPosition(at.x,at.y,at.z);
+    const body=world.createRigidBody(R.RigidBodyDesc.dynamic()
+      .setTranslation(at.x,at.y,at.z).setLinearDamping(.29).setAngularDamping(.82));
+    world.createCollider(R.ColliderDesc.cuboid(1.28,.815,1.02)
+      .setDensity(.37).setFriction(.82).setRestitution(.19),body);
+    const side=origin.z>car.z?-1:1;
+    body.setLinvel({x:2.8+random(),y:5+random(),z:side*(3.3+random())},true);
+    body.setAngvel({x:-side*2.2,y:random()-.5,z:-1.45},true);
+    debris.push({node,body,kind:'cargo',cargo:true,finish:'metal',fallSpeed:0,time:0});
   }
   function looseWheel(car,side){
     if(debris.length>=limit()&&!makeRoom())return;
@@ -223,13 +243,15 @@ export function createWorld(app,camera,physics,settings,effects,random=Math.rand
     }
     const distant=camera.getPosition().distance(origin)>35;
     const vehicles=broken.filter(p=>p.kind==='car');
-    const reserved=debris.filter(p=>p.large).length+vehicles.length*2;
+    const trucks=vehicles.filter(p=>p.model==='freight');
+    const reserved=debris.filter(p=>p.large||p.cargo).length+vehicles.length*2+trucks.length;
     const count=Math.min(limit()-reserved,broken.length*(distant?1:4));
-    while(debris.length+count>limit())if(!makeRoom())break;
+    while(debris.length+count+trucks.length>limit())if(!makeRoom())break;
     for(let i=0;i<count;i++){
       const p=vehicles[i]??broken[Math.floor(i*broken.length/count)];
       fragment(p,origin,i<vehicles.length);
     }
+    for(const truck of trucks)cargo(truck,origin);
     for(const car of vehicles)for(const side of [-1,1])looseWheel(car,side);
     if(!tiles&&!chain)stats.traces=marks.add(origin);
     const kind=vehicles.length?'car':broken.some(p=>p.kind==='glass')?'glass':broken[0]?.finish??broken[0]?.kind;
@@ -275,7 +297,7 @@ export function createWorld(app,camera,physics,settings,effects,random=Math.rand
           effects.smoulder(new pc.Vec3(at.x,at.y+.72,at.z));
           p.smoke=settings.low?.36:.2;
         }
-      }else if(p.time<=0){
+      }else if(!p.cargo&&p.time<=0){
         remove(p);
         debris.splice(i,1);
         continue;
@@ -341,7 +363,7 @@ export function createWorld(app,camera,physics,settings,effects,random=Math.rand
     player.reset();
     physics.step(tuning.step);
   }
-  return {batchCount:geometry.batchCount,budget:limit,activeDebris:()=>debris.length,wheels:()=>debris.filter(p=>p.kind==='tyre').length,scenario,restore,wrecks,player,stats,sync,blast,impact,objects,world,R,afterStep,positions:falling.positions,destroy(){
+  return {batchCount:geometry.batchCount,budget:limit,activeDebris:()=>debris.length,cargo:()=>debris.filter(p=>p.cargo).map(p=>p.node.getPosition().toArray()),wheels:()=>debris.filter(p=>p.kind==='tyre').length,scenario,restore,wrecks,player,stats,sync,blast,impact,objects,world,R,afterStep,positions:falling.positions,destroy(){
     falling.destroy();
     chips.destroy();
     for(const p of debris) p.node?.destroy();

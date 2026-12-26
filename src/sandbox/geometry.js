@@ -76,6 +76,24 @@ function wheel(b,x,y,z,r,d,color){
   }
 }
 
+// Share the freight shell between the stationary batch and its own body.
+function cargoBox(b,x,y,z,paint){
+  const box=(u,v,w,...rest)=>appendBox(b,x+u-.69,y+v-1.14,z+w,...rest);
+  for(const sign of [-1,1]){
+    box(.69,1.13,sign*1.013,2.58,1.61,.056,'#d5c9b0',7);
+    box(.69,.56,sign*1.045,2.59,.24,.03,paint);
+  }
+  box(.69,1.14,0,2.58,1.66,1.99,'#b9b5a5',11);
+  box(.69,1.99,0,2.68,.09,2.09,nickel);
+  box(2,1.15,0,.08,1.7,.07,rubber);
+  for(const s of [-1,1]){
+    box(2.024,1.15,.58*s,.05,1.51,.045,nickel,8);
+    box(2.069,.92,.43*s,.06,.067,.37,ink);
+    box(2.031,.44,.5*s,.06,.107,.9,paint);
+    for(const h of [.65,1.69])box(2.02,h,.91*s,.048,.11,.19,ink);
+  }
+}
+
 function vehicle(b,p,x,y,z,wreck){
   const truck=p.model==='freight',sport=p.model==='coupe',pickup=p.model==='pickup';
   const paint=wreck?'#55362c':p.color,glass=wreck?14:20,coat=wreck?14:8;
@@ -161,10 +179,7 @@ function vehicle(b,p,x,y,z,wreck){
       box(2.067,-.206,sign*.592,.055,.07,.205,trim);
       box(2.1,-.206,sign*.592,.027,.048,.163,rubber);
     }
-    if(truck){
-      box(.69,1.13,sign*1.013,2.58,1.61,.056,'#d5c9b0',7);
-      box(.69,.56,sign*1.045,2.59,.24,.03,paint);
-    }
+
     if(pickup){
       box(1.18,.43,.845*sign,1.48,.32,.12,paint,coat);
       box(1.18,.61,.845*sign,1.53,.06,.16,ink);
@@ -195,14 +210,10 @@ function vehicle(b,p,x,y,z,wreck){
   box(-2.161,-.12,0,.04,.15,.43,white);
   if(truck||pickup)box(2.042,-.029,0,.028,.17,.51,white);
   if(truck){
-    box(.69,1.14,0,2.58,1.66,1.99,'#b9b5a5',11);
-    box(.69,1.99,0,2.68,.09,2.09,nickel);
-    box(2,1.15,0,.08,1.7,.07,rubber);
-    for(const s of [-1,1]){
-      box(2.024,1.15,.58*s,.05,1.51,.045,nickel,8);
-      box(2.069,.92,.43*s,.06,.067,.37,ink);
-      box(2.031,.44,.5*s,.06,.107,.9,paint);
-      for(const h of [.65,1.69])box(2.02,h,.91*s,.048,.11,.19,ink);
+    if(!wreck)cargoBox(b,x+.69,y+1.14,z,paint);
+    else{
+      for(const side of [-1,1])box(.75,.34,.6*side,2.35,.12,.08,ink);
+      box(.7,.35,0,1.18,.14,.84,rubber,6);
     }
     box(-1.18,1.46,0,.38,.09,1.28,'#fa790a');
   }else if(pickup){
@@ -425,6 +436,7 @@ function facade(b,p,x,y,z,moving){
 
 function appendPart(b,p,origin){
   const x=p.x-(origin?.x??0),y=p.y-(origin?.y??0),z=p.z-(origin?.z??0);
+  if(p.kind==='cargo')return cargoBox(b,x,y,z,p.color);
   if(p.kind==='tyre'){
     wheel(b,x,y,z,.46,.27,rubber);
     for(const side of [-1,1]){
