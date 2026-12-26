@@ -77,6 +77,7 @@ export function createUI() {
     selectQuality();
   };
   if(['low','medium','high','ultra','custom'].includes(options.get('profile')))profile.value=options.get('profile');
+  if(options.get('light')==='dusk')settings.dusk=byId('dusk').checked=true;
   if(options.get('map')==='yard')settings.scenario=byId('scenario').value='yard';
   selectQuality();
   for (const hint of document.querySelectorAll('.hint')) {

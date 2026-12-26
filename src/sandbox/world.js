@@ -363,7 +363,7 @@ export function createWorld(app,camera,physics,settings,effects,random=Math.rand
     player.reset();
     physics.step(tuning.step);
   }
-  return {batchCount:geometry.batchCount,budget:limit,activeDebris:()=>debris.length,cargo:()=>debris.filter(p=>p.cargo).map(p=>p.node.getPosition().toArray()),wheels:()=>debris.filter(p=>p.kind==='tyre').length,scenario,restore,wrecks,player,stats,sync,blast,impact,objects,world,R,afterStep,positions:falling.positions,destroy(){
+  return {lighting:geometry.lighting,batchCount:geometry.batchCount,budget:limit,activeDebris:()=>debris.length,cargo:()=>debris.filter(p=>p.cargo).map(p=>p.node.getPosition().toArray()),wheels:()=>debris.filter(p=>p.kind==='tyre').length,scenario,restore,wrecks,player,stats,sync,blast,impact,objects,world,R,afterStep,positions:falling.positions,destroy(){
     falling.destroy();
     chips.destroy();
     for(const p of debris) p.node?.destroy();

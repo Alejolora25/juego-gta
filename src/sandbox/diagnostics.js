@@ -10,7 +10,7 @@ export function xiaomiReference(report){
   const {initial:i,summary:s}=report;
   const values=baseline[report.case];
   if(!Array.isArray(values)||!report.valid||!report.done||report.seed!==25||report.limit!==600||
-      i?.scenario!=='port'||i.effective!=='low'||i.shadows||!s.stableResolution||
+      i?.scenario!=='port'||i.effective!=='low'||i.shadows||i.dusk||!s.stableResolution||
       s.width!==557||s.height!==213)return null;
   const [v2Fps,v2P95,v2P99]=values;
   return {v2Fps,v2P95,v2P99};
@@ -23,7 +23,7 @@ export function drift(reports,current){
   if(!s.cycle||!current.valid||!s.stableResolution)return null;
   const peers=reports.filter(r=>r.valid&&r.summary.cycle&&r.summary.stableResolution&&
     r.summary.pattern===s.pattern&&r.initial.scenario===current.initial.scenario&&
-    r.initial.effective===current.initial.effective&&r.summary.width===s.width&&
+    !!r.initial.dusk===!!current.initial.dusk&&r.initial.effective===current.initial.effective&&r.summary.width===s.width&&
     r.summary.height===s.height&&r.seed===current.seed);
   peers.push(current);
   if(peers.length<6)return null;

@@ -15,11 +15,11 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 | 5. Elección tecnológica | 90 % | Conservar PlayCanvas y Rapier según ADR 0003 |
 | 6. Reutilización | 76 % | Licencias e investigación registradas, arte propio |
 | 7. Laboratorio | 65 % | Tres escenas en SwiftShader, falta GPU física |
-| 8. Destrucción | 92 % | Corte y puntuación verificados en CI 408. Pendiente validación física |
+| 8. Destrucción | 93 % | Derrumbe de 67 paneles por enlace único en Visual 41. Falta teléfono |
 | 9. Edificios | 80 % | Acabados, interiores y brechas, falta mayor variedad |
 | 10. Vehículos | 79 % | Camión con carga y chasis separados, dos ruedas y límite. Revisar en el Xiaomi |
 | 11. Efectos | 84 % | Impactos persistentes en una malla. Confirmado límite y reinicio. Medir GPU física |
-| 12. Iluminación | 68 % | Sombras por perfil, cielo y luz temporal, pendiente contraste |
+| 12. Iluminación | 76 % | Atardecer y ventanas emisivas sin luces por objeto. Pendiente comparar capturas |
 | 13. Sonido | 83 % | Pasos por superficie y aterrizaje confirmados en CI 412. Falta valoración del timbre |
 | 14. Pulso 25 | 85 % | Lupa y confirmación de daño observadas en Visual 37. Falta teléfono físico |
 | 15. Escenarios | 77 % | Suelos, zona de carga, arbolado y embalajes. Evaluar el Patio en el teléfono |
@@ -71,7 +71,7 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 
 ## Fase actual y siguiente tarea
 
-Fase 5. Comprobar SINGLE_TILE, el reposo de la cubierta en Visual evidence y el reinicio en la revisión de la regla de contacto.
+Fases 7, 10 y 12. Validar atardecer y coste visual, después revisar escalado automático bajo presión sostenida.
 
 ### Superficies de la terminal · registro inicial 55920a4
 
@@ -244,3 +244,7 @@ Fechas y orden exactos en Git de feat/zona-cero-v3, PR 2 borrador. 353eca9 y 0a7
 ### Terminal colgada de una única baldosa · base 639d00b
 
 La rama coincide con el PR 2, sin cambios adicionales remotos al recuperar 639d00b. CI 413–415 y Standalone 4 pasaron. Se reprodujo un caso adicional con 75 piezas conectadas que la regla anterior dejaba fijas. La comparación lógica con la nueva regla separó un panel y un grupo de 67, conservando siete piezas de pared. Se añadieron regresiones Node y Chromium y las tomas joint, jointFall y jointRest. El entorno local sigue indisponible, las pruebas de navegador se ejecutan en Actions.
+
+### Atardecer opcional y comparación controlada · base b12976d
+
+Visual 41 de b12976d muestra el bloque desprendido y la calle tras caer. Luz seleccionable con ?light=dusk, ajustes y banco. Atlas emisivo compartido ligado a cada panel. CSV y JSON conservan el estado. La referencia Xiaomi fuerza día y las tendencias separan ambientes. Pendiente revisar la captura comparada y la matriz móvil.

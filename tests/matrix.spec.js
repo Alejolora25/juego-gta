@@ -13,6 +13,7 @@ test('mobile matrix completes two runs and exports verified data',async({browser
     await expect(page.locator('#cases input:checked')).toHaveCount(8);
     await page.locator('#cases input').evaluateAll(els=>els.forEach(e=>e.checked=['shot','resets'].includes(e.value)));
     await page.selectOption('#map','yard');
+    await page.selectOption('#light','dusk');
     await expect(page.locator('#reference')).toBeHidden();
     await page.tap('#go');
     await expect(page.locator('#message')).toContainText('Serie terminada',{timeout:190000});
@@ -26,7 +27,7 @@ test('mobile matrix completes two runs and exports verified data',async({browser
       if(format==='json'){
         const reports=JSON.parse(data);
         expect(reports.map(r=>r.case)).toEqual(['shot','resets']);
-        expect(reports.every(r=>r.valid&&r.done&&r.summary.width>0&&r.warmup===60)).toBeTruthy();
+        expect(reports.every(r=>r.initial.dusk&&r.valid&&r.done&&r.summary.width>0&&r.warmup===60)).toBeTruthy();
         expect(reports.every(r=>r.summary.firstPlayMs>=r.menuMs&&r.summary.clickToPlayMs>=0)).toBeTruthy();
         expect(reports[0].summary.v2Fps).toBeNull();
         expect(reports[1].summary.resets).toBe(9);

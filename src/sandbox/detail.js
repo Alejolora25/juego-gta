@@ -243,3 +243,43 @@ export function dockAtlas(device){
   atlases.set(device,tex);
   return tex;
 }
+
+// Half-size emission atlas. Lights live in UV space so every pane, marquee
+// and ceiling light follows the panel, including while it is falling.
+const lights=new WeakMap();
+export function eveningAtlas(device){
+  if(lights.has(device))return lights.get(device);
+  const canvas=document.createElement('canvas');
+  canvas.width=canvas.height=512;
+  const c=canvas.getContext('2d');
+  const rect=(x,y,w,h,tint)=>{c.fillStyle=tint;c.fillRect(x,y,w,h);};
+  rect(0,0,512,512,'black');
+  for(const x of [0,64]){
+    const tint=x?'#ffb35d':'#8cbdcf';
+    for(const a of [7,27,48]){
+      rect(x+a,14,11,2,tint);
+      rect(x+a,16,11,7,x?'#824829':'#2b4654');
+    }
+    for(let i=0;i<8;i++)for(let j=0;j<5;j++){
+      if((i*17+j*3+x)%7>2)continue;
+      rect(x+2+i*8,24+j*4,3,1.8,x?'#ff9144':'#f7c784');
+    }
+  }
+  for(const y of [86,89])rect(19,y,26,2,'#ffdda3');
+  rect(64,99,64,2,'#f78c32');
+  for(let i=0;i<4;i++){
+    rect(452,388+i*32,56,2,i%2?'#77efff':'#ffaf36');
+    rect(452,394+i*32,56,12,'#8b5a2a');
+  }
+  for(let y=268;y<380;y+=12.5)for(let x=263;x<382;x+=24){
+    if((Math.floor(y)+x)%5<2)rect(x,y,17,5,'#ffb05c');
+  }
+  // Reserved slivers in the metal swatch supply front and rear lamps.
+  rect(2,258,7,7,'#ffe2ab');
+  rect(2,270,7,7,'#ff3512');
+  const tex=new pc.Texture(device,{name:'Evening lights',width:512,height:512,
+    format:pc.PIXELFORMAT_SRGBA8,mipmaps:true,flipY:false});
+  tex.setSource(canvas);
+  lights.set(device,tex);
+  return tex;
+}

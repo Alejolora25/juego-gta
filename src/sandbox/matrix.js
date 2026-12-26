@@ -32,7 +32,7 @@ function finish(message){
 }
 function save(format){
   const values=results.map(({summary,initial,adapter,rows,...rest})=>({
-    ...rest,profile:initial.profile,effective:initial.effective,scale:initial.scale,map:initial.scenario,...summary,...adapter
+    ...rest,profile:initial.profile,effective:initial.effective,scale:initial.scale,map:initial.scenario,dusk:!!initial.dusk,...summary,...adapter
   }));
   const quote=v=>'"'+String(v??'').replaceAll('"','""')+'"';
   const columns=Object.keys(values[0]);
@@ -63,6 +63,7 @@ $('xiaomi').onclick=()=>{
   $('repair').checked=false;
   $('mode').value='series';
   $('map').value='port';
+  $('light').value='day';
   $('duration').value='0';
   $('repeat').value='1';
   modeChanged();
@@ -123,7 +124,7 @@ $('form').onsubmit=e=>{
   const plan=selected('profiles').flatMap(profile=>queue.map(bench=>({profile,bench})));
   if(!plan.length)return finish('Elige al menos un perfil y un ensayo.');
   const minutes=+$('duration').value;
-  const scenario=$('map').value;
+  const scenario=$('map').value,light=$('light').value;
   const start=performance.now(),end=start+minutes*60000;
   const total=continuous?3:plan.length*Number($('repeat').value);
   results=[];
@@ -137,7 +138,7 @@ $('form').onsubmit=e=>{
   document.querySelector('tbody').replaceChildren();
   function next(){
     const i=results.length,{profile,bench}=plan[i%plan.length];
-    const params=new URLSearchParams({matrix:'1',map:scenario,profile,bench,seed:25,ticks:600,warmup:60});
+    const params=new URLSearchParams({matrix:'1',map:scenario,light,profile,bench,seed:25,ticks:600,warmup:60});
     frame=document.createElement('iframe');
     fitReference();
     frame.title='Zona Cero · '+bench;

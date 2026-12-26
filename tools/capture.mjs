@@ -64,6 +64,17 @@ try{
     await view('coupe',[-11,2.05,10.6],[-7,.85,7]);
     await view('freight',[31,3.1,11],[26,1.3,7]);
     await view('pickup',[7.6,3,39],[3,.87,35]);
+    const evening=async checked=>page.evaluate(on=>{
+      const el=document.querySelector('#dusk');
+      el.checked=on;
+      el.dispatchEvent(new Event('input'));
+      return new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve(true))));
+    },checked);
+    await view('dayQuay',[11,2.3,17],[3,3,3]);
+    await evening(true);
+    await view('duskQuay',[11,2.3,17],[3,3,3]);
+    await view('duskHotel',[15,10,12],[26,9,-5]);
+    await evening(false);
   }
   await view('facade',[10,5,11],[0,4,-2]);
   await page.evaluate(()=>{

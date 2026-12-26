@@ -37,7 +37,18 @@ async function boot(){
   app.scene.fog.color=new pc.Color(.67,.82,.88);
   app.scene.fog.density=.012;
   let low,quality,scale;
-  let shadowDirty=true;
+  let shadowDirty=true,evening=false;
+  function atmosphere(dusk){
+    evening=dusk;
+    sun.setEulerAngles(...(dusk?[20,-53,0]:[48,-32,0]));
+    sun.light.color=new pc.Color(...(dusk?[1,.48,.23]:[1,.82,.58]));
+    fill.light.intensity=dusk ? .41 : .52;
+    rim.light.intensity=dusk ? .48 : .22;
+    app.scene.ambientLight.set(...(dusk?[.28,.29,.49]:[.43,.48,.56]));
+    app.scene.fog.color=new pc.Color(...(dusk?[.84,.48,.44]:[.67,.82,.88]));
+    scene.lighting(dusk);
+    shadowDirty=app.renderNextFrame=true;
+  }
   app.autoRender=false;
   function resize(){
     low=settings.low;
@@ -70,7 +81,10 @@ async function boot(){
     effects.reset();
     const rng=diagnose?generator(seed):Math.random;
     if(scene)scene.restore(rng);
-    else scene=createWorld(app,camera,physics,settings,effects,rng);
+    else{
+      scene=createWorld(app,camera,physics,settings,effects,rng);
+      if(settings.dusk||evening)atmosphere(settings.dusk);
+    }
     gun=launcher(scene,camera,settings,effects);
     accumulator=0;
     input.reset=input.fire=input.jump=input.fly=input.slow=false;
@@ -97,7 +111,8 @@ async function boot(){
       app.renderNextFrame=true;
     }
     if(low!==settings.low||quality!==settings.profile||scale!==settings.scale) resize();
-    const intensity=1.65*settings.exposure;
+    if(evening!==settings.dusk)atmosphere(settings.dusk);
+    const intensity=(evening?1.48:1.65)*settings.exposure;
     if(camera.camera.farClip!==settings.far||sun.light.intensity!==intensity){
       camera.camera.farClip=settings.far;
       sun.light.intensity=intensity;
@@ -155,7 +170,7 @@ async function boot(){
       effects.update(elapsed,{landing:player.landed(),focus,reload:stats.reload,moving:player.moving,run:input.run,crouch:input.crouch});
       meter?.frame(scene,effects,settings,steps*tuning.step*1000,physicsMs,playerMs);
     }
-    if(app.renderNextFrame)sky();
+    if(app.renderNextFrame)sky(evening);
     // A stationary camera with no live debris reuses the directional shadow map.
     if(shadows){
       const view=camera.getWorldTransform().data;

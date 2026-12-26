@@ -1,6 +1,6 @@
 import * as pc from 'playcanvas';
 import {coveredFaces,embeddedFaces} from './occlusion.js';
-import {dockAtlas} from './detail.js';
+import {dockAtlas,eveningAtlas} from './detail.js';
 
 const cubeFaces=[
   [0,1,2,1],[0,2,1,-1],[1,2,0,1],[1,0,2,-1],[2,0,1,1],[2,1,0,-1]
@@ -13,8 +13,9 @@ const marquees={port:21,yard:22,hotel:23,loft:24};
 function vertex(b,p,normal,hex,light,tile,u,v){
   b.positions.push(...p);
   b.normals.push(...normal);
-  b.colors.push((hex>>16)*light,((hex>>8)&255)*light,(hex&255)*light,gloss[tile]);
+  b.colors.push((hex>>16)*light,((hex>>8)&255)*light,(hex&255)*light,gloss[tile]??0);
   if(tile===0)b.uv.push(.006,.006);
+  else if(tile===26||tile===27)b.uv.push(5.5/512,(261.5+(tile-26)*12)/512);
   else if(tile===8||tile===20)b.uv.push(((tile===8?0:.5)+.025+.45*u)/4,(2.025+.95*v)/4);
   else if(tile===25)b.uv.push((2.525+.45*u)/4,(3.025+.95*v)/4);
   else if(tile===14)b.uv.push((2.025+.45*u)/4,(3.025+.95*v)/4);
@@ -170,10 +171,10 @@ function vehicle(b,p,x,y,z,wreck){
       box(.89,.185,.985*sign,.19,.045,.04,nickel);
     }
     box(-2.084,.07,sign*.69,.055,.165,.49,rubber);
-    box(-2.117,.092,sign*.68,.04,.08,.46,wreck?ink:white);
+    box(-2.117,.092,sign*.68,.04,.08,.46,wreck?ink:white,wreck?0:26);
     box(-2.124,.092,sign*.92,.01,.084,.08,'#ff7f09');
     box(2.035,.08,sign*.64,.07,.16,.59,wreck?ink:'#cc1408');
-    box(2.088,.09,sign*.65,.021,.052,.42,wreck?rubber:'#ff7354');
+    box(2.088,.09,sign*.65,.021,.052,.42,wreck?rubber:'#ff7354',wreck?0:27);
     box(2.088,.036,sign*.765,.024,.029,.12,wreck?ink:white);
     if(!truck&&!pickup){
       box(2.067,-.206,sign*.592,.055,.07,.205,trim);
@@ -371,13 +372,14 @@ function facade(b,p,x,y,z,moving){
     if(!moving)appendBox(b,x,y-.556,z,1.29,.01,1.31,'#312621',0,true);
   }
   if(kind==='prop'&&p.w===.22){
+    box(0,.5*p.h-.16,.46,1.04,.08,.23,white,26);
     box(0,.8,.136,.48,.63,.053,'#e4e2d3');
     box(0,.8,.166,.42,.56,.025,'#164852');
     box(0,.61,.187,.42,.13,.022,white,13);
     box(-.034,.49*p.h,.23,.036,.18,.085,'#ffaa14');
   }
   if(door){
-    box(0,1.05,.173,2.35,.13,.075,white);
+    box(0,1.05,.173,2.35,.13,.075,white,26);
     box(0,-1.27,.255,2.4,.18,.04,white,13);
     box(-1.1,-.28,.215,.12,.25,.09,ink);
     box(-1.1,-.25,.263,.081,.065,.01,'#40ebc4');
@@ -525,7 +527,13 @@ export function createGeometry(app,parts) {
     dirty.clear();
   }
   flush();
-  return {dirty,flush,batch,batchCount:()=>liveBatches,destroy(){
+  function lighting(dusk){
+    material.emissiveMap=dusk?eveningAtlas(app.graphicsDevice):null;
+    const level=dusk?1.32:0;
+    material.emissive=new pc.Color(level,level,level);
+    material.update();
+  }
+  return {dirty,flush,batch,lighting,batchCount:()=>liveBatches,destroy(){
     for(const cell of cells.values()){
       if(cell.entity!==cell.original)cell.entity?.destroy();
       cell.original?.destroy();
