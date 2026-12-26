@@ -23,10 +23,10 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 | 13. Sonido | 72 % | Mezcla espacial y pausa, pendiente escucha crítica |
 | 14. Pulso 25 | 80 % | Modelo, recarga y primera persona, falta valoración |
 | 15. Escenarios | 68 % | Patio y Puerto, faltan detalles e identidad ambiental |
-| 16. Jugabilidad | 70 % | Dos retos disponibles y sandbox, pendiente valoración del jugador |
+| 16. Jugabilidad | 75 % | Dos retos disponibles y sandbox, pendiente valoración del jugador |
 | 17. Controles | 85 % | Dos y tres dedos probados en emulación, falta Android |
 | 18. Perfiles | 81 % | Seis opciones, revisar coste y calidad en GPU física |
-| 19. Optimización | 76 % | Instancias, reinicio y sesiones, medir transferencias |
+| 19. Optimización | 80 % | Instancias, reinicio y sesiones, medir transferencias |
 | 20. Benchmarks | 90 % | Matriz y recuperación, falta serie física V3 |
 | 21. Metas de rendimiento | 35 % | Objetivos por comprobar en teléfono y ordenador |
 | 22. Web | 70 % | Chromium y HTML portátil, faltan otros navegadores |
@@ -55,8 +55,8 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 | 7. Luz y efectos | 72 % | Cielo, sombras y humo con presupuesto. Faltan comparaciones de cerca y coste en móvil |
 | 8. Audio | 72 % | PCM original espacial, límites y buses. Faltan escucha crítica en altavoz y auriculares |
 | 9. Primera persona y controles | 85 % | Pulso 25, guante, tacto simultáneo, inversión y márgenes. Falta prueba física |
-| 10. Optimización | 76 % | Mallas locales, reactivación, descarte de caras y ensayo prolongado. Falta P99 en Xiaomi |
-| 11. Jugabilidad | 60 % | Dos mapas y reto de cinco pulsos con récord. Pendiente evaluación del jugador |
+| 10. Optimización | 80 % | Mallas locales, reactivación, descarte de caras y ensayo prolongado. Falta P99 en Xiaomi |
+| 11. Jugabilidad | 75 % | Dos mapas, Libre, 1.500 puntos y Trío desde el menú y la pausa. Pendiente evaluación del jugador |
 | 12. Benchmarks | 90 % | Ocho casos más reparación, perfiles, sesión continua, JSON y CSV. Pendiente matriz térmica real |
 | 13. Validación | 65 % | Chromium y tacto emulado. Pendientes otros navegadores, Android y GPU física |
 | 14. Distribución | 75 % | HTML portátil y sitio dist en Actions. Sección 32 parcialmente validada. Falta HTTPS de prueba independiente |
@@ -148,3 +148,11 @@ geometry.js suaviza el contorno con ocho vértices por anillo y separa las luces
 ### Trío · carrocerías 8fcc55d
 
 [Visual 23](https://github.com/Alejolora25/juego-gta/actions/runs/51975577565) muestra el cupé con franjas, lunas diferenciadas, pilotos y camioneta. Sin cambios en posición o colisión. El nuevo reto opcional de cinco pulsos premia alcanzar cristal, caja de madera y vehículo. Datos en world.js y challenge.js, presentación en ui.js, index.html y sandbox.css. Se conservan puntuación y modo libre. Verificar pruebas de último disparo, gestos y récords independientes.
+
+### Selección directa · Trío 12ee1d0
+
+El menú, la pausa y Ajustes comparten el modo. Libre sigue activo por defecto. tools/capture.mjs guarda el inicio de Trío y su HUD táctil. [CI 392](https://github.com/Alejolora25/juego-gta/actions/runs/51975365723) aprobó 22 pruebas Node y 21 Chromium. Con escombros visibles hubo 170 transferencias y 95 reutilizaciones en 265 cuadros. No se extrapola a FPS. Revisar el nuevo reto en Chromium y los acabados de suelo.
+
+![Cupé en Chromium](docs/compare/garage-coupe.jpg)
+![Vehículo del Puerto](docs/compare/garage-vehicle.jpg)
+![Camioneta](docs/compare/garage-pickup.jpg)

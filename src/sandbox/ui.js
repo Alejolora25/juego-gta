@@ -29,7 +29,20 @@ export function createUI() {
     sync();
   }
   const round=byId('round'),mode=byId('goalMode');
+  const playMode=byId('playMode');
+  playMode.onchange=()=>{
+    const enabled=playMode.value!=='free';
+    byId('challenge').checked=settings.challenge=enabled;
+    if(enabled)mode.value=playMode.value;
+    selectRound();
+  };
   function selectRound(){
+    playMode.value=settings.challenge?mode.value:'free';
+    byId('summary').textContent={
+      free:'Derriba muros. Abre tu propio camino.',
+      points:'Suma 1.500 puntos en cinco pulsos.',
+      circuit:'Cinco pulsos para romper cristal, caja y vehículo.'
+    }[playMode.value];
     settings.goalMode=mode.value;
     round.hidden=!settings.challenge;
     byId('goalHelp').textContent=mode.value==='circuit'

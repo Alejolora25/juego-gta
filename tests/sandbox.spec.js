@@ -204,10 +204,10 @@ test('Trío completes using touch aim and real projectiles, and keeps a separate
   const page=await browser.newPage({viewport:{width:800,height:420},hasTouch:true,isMobile:true});
   try{
     await page.goto(site+'?qa&seed=25&profile=low');
-    await page.tap('#settingsButton');
-    await page.check('#challenge');
-    await page.selectOption('#goalMode','circuit');
-    await page.tap('#closeSettings');
+    await expect(page.locator('#playMode')).toHaveValue('free');
+    await page.selectOption('#playMode','circuit');
+    await expect(page.locator('#challenge')).toBeChecked();
+    await expect(page.locator('#summary')).toContainText('cristal');
     await page.tap('#start');
     await page.waitForFunction(()=>window.inspectRange().position[1]<2);
     const cdp=await page.context().newCDPSession(page);
@@ -237,6 +237,7 @@ test('Trío completes using touch aim and real projectiles, and keeps a separate
     await page.tap('#settingsButton');
     await page.selectOption('#goalMode','points');
     await page.tap('#closeSettings');
+    await expect(page.locator('#playMode')).toHaveValue('points');
     await expect(page.locator('#record')).toContainText('mapa · —');
   }finally{await page.close();}
 });

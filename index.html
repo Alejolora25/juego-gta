@@ -49,12 +49,21 @@
       <h1 id="title">ZONA <em>CERO</em></h1>
       <p id="summary">Derriba muros. Abre tu propio camino.</p>
       <div id="stats" hidden>Disparos <b id="shots">0</b> · Puntos <b id="score">0</b> · Escombros activos <b id="debris">0</b><div id="record" hidden></div></div>
+      <div class="play-options">
       <label class="map"><span>Escenario</span>
         <select id="scenario" aria-label="Escenario">
           <option value="port">01 &nbsp; Puerto industrial</option>
           <option value="yard">02 &nbsp; Patio de pruebas</option>
         </select>
       </label>
+      <label class="map"><span>Modo</span>
+        <select id="playMode" aria-label="Modo">
+          <option value="free">Libre</option>
+          <option value="points">1.500 puntos</option>
+          <option value="circuit">Trío</option>
+        </select>
+      </label>
+      </div>
       <button id="start" class="primary"><span>Entrar al distrito</span><svg viewBox="0 0 32 20" aria-hidden="true"><path d="M1 10h28M20 1l9 9-9 9"/></svg></button>
       <div class="row">
         <button id="settingsButton"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M1 7h5m5 0h12M1 17h12m5 0h5"/><circle cx="8.5" cy="7" r="2.5"/><circle cx="15.5" cy="17" r="2.5"/></svg>Ajustes y controles</button>

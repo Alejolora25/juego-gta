@@ -102,8 +102,20 @@ try{
   }
   await page.close();
   const mobile=await scene('yard',true);
+  if(version==='v3'){
+    await mobile.selectOption('#playMode','circuit');
+    await snap(mobile,'trioMenu');
+  }
   await mobile.tap('#start');
   await mobile.waitForFunction(()=>window.inspectRange().position[1]<2);
+  if(version==='v3'){
+    await mobile.waitForSelector('#objective');
+    await snap(mobile,'trio');
+    await mobile.tap('#pause');
+    await mobile.selectOption('#playMode','free');
+    await mobile.tap('#start');
+    await mobile.waitForSelector('#objective',{state:'hidden'});
+  }
   await snap(mobile,'mobile');
   if(version==='v3'){
     await mobile.tap('#pause');
