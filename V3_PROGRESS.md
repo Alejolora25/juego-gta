@@ -71,7 +71,7 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 
 ## Fase actual y siguiente tarea
 
-Fases 5, 7 y 13. Comparar flash, smoke, roofBefore, roofCut y roofFall en Visual evidence. Confirmar corte de un panel en el Patio y que la envolvente aterriza.
+Fase 14 en paralelo a 5 y 7. Verificar licencias y huellas de los dos paquetes. Probar el HTML autónomo con la red desactivada y comprobar los cortes en CI.
 
 ### Superficies de la terminal · registro inicial 55920a4
 
@@ -200,3 +200,7 @@ El disparo alcanzaba el cuerpo móvil pero la consulta de daños solo veía piez
 ### Lectura del impacto · base 353eca9
 
 En effects.js se reserva el final del búfer para el destello y el anillo. Se distinguen mejor la fase brillante y la de enfriamiento con el mismo techo de partículas. tools/capture.mjs añade tres vistas cenitales del Patio con gravedad de juego 2 y un disparo de QA desde arriba. Sin modificación del juego por la cámara de pruebas.
+
+### Distribución autónoma, inspección previa · base 0a70662
+
+El HTML ligero depende de dos descargas externas. El flujo aislado standalone.yml usa tools/standalone.mjs para verificar versión, licencia, integridad, entradas ESM y avisos disponibles antes de empaquetar. Sin instalar dependencias de ejecución adicionales ni modificar Pages.
