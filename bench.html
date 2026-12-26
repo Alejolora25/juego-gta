@@ -32,11 +32,16 @@ td,th{white-space:nowrap;font-variant-numeric:tabular-nums}td:nth-child(n+3){tex
 <label>Series <select id="repeat"><option>1</option><option>2</option><option>3</option></select></label>
 </section>
 <p id="seriesHelp">La prueba rápida mide 600 pasos por ensayo tras un segundo de calentamiento simulado. La prolongada repite la selección durante el tiempo indicado. Semilla 25.</p>
-<p id="enduranceHelp" hidden>Elige un solo perfil. El juego alterna dos brechas y un derrumbe sin recargar la página. La rápida dura tres ciclos. Las sesiones de 15 y 30 minutos terminan al cerrar el ciclo actual. Puedes detenerlas y guardar los ciclos completos.</p>
+<p id="enduranceHelp" hidden>Elige un solo perfil. Las sesiones largas muestran la evolución de FPS y P95 a partir de seis ciclos equivalentes. El juego alterna dos brechas y un derrumbe sin recargar la página. La rápida dura tres ciclos. Las sesiones de 15 y 30 minutos terminan al cerrar el ciclo actual. Puedes detenerlas y guardar los ciclos completos.</p>
 <footer><button id="go">Iniciar serie</button><a href="./?diagnostic">Medición libre</a>
 <button type="button" disabled id="json">↓ JSON</button><button type="button" disabled id="csv">↓ CSV</button></footer>
 <label id="extra"><input type="checkbox" id="repair"> Añadir prueba de reinicio con daño previo</label></form><p role="status" id="message"></p>
 <p id="device" hidden></p>
+<aside id="trends" hidden>
+<strong>Evolución de la partida</strong>
+<div id="breach"></div><div id="collapse"></div>
+<p class="legend">Cambio de la mediana de los tres primeros ciclos válidos a los tres últimos con la misma carga y resolución. Un P95 positivo indica cuadros más lentos. La causa requiere medición adicional.</p>
+</aside>
 <div id="results"><table><thead><tr><th>Perfil</th><th>Caso</th><th>Resolución</th><th>FPS</th><th>P95 ms</th><th>P99 ms</th><th>Tras reiniciar · ms</th><th>Control</th><th>V2 · FPS</th><th>V2 · P95 ms</th><th>V2 · P99 ms</th></tr></thead><tbody></tbody></table></div>
 <p class="legend">Tras reiniciar muestra el mayor intervalo del cuadro siguiente a un reinicio. OK confirma que el ensayo ejecutó sus acciones. Evalúa la fluidez con FPS y percentiles.</p>
 <div id="host"></div><div id="running" hidden><span id="progress"></span> <button id="stop">Detener</button></div>

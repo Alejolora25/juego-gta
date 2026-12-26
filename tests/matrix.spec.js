@@ -61,6 +61,7 @@ test('one mobile session repairs two breaches and a collapse without reloading',
     page.on('frameattached',()=>sessions++);
     await page.tap('#go');
     await expect(page.locator('#message')).toContainText('Partida completa',{timeout:190000});
+    await expect(page.locator('#trends')).toBeHidden();
     expect(sessions).toBe(1);
     await expect(page.locator('iframe')).toHaveCount(0);
     const event=page.waitForEvent('download');
@@ -73,6 +74,8 @@ test('one mobile session repairs two breaches and a collapse without reloading',
       expect(r.valid&&r.done&&r.synthetic).toBeTruthy();
       expect(r.rows).toBeUndefined();
       expect(r.summary.cycle).toBe(i+1);
+      expect(r.summary.deltaFps).toBeNull();
+      expect(r.summary.peakTraces).toBeGreaterThan(0);
       expect(r.summary.resets).toBe(1);
       expect(r.summary.endColliders).toBe(794);
       expect(r.summary.endBatches).toBe(r.initial.batches);

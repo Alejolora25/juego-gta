@@ -1,4 +1,4 @@
-import {cases,xiaomiReference} from './diagnostics.js';
+import {cases,xiaomiReference,drift} from './diagnostics.js';
 const $=id=>document.getElementById(id);
 const names=['Reposo','Exploración','Disparo','Serie de disparos','Brecha','Derrumbe','Escombros','Reinicios'];
 const labels=['Automático','Bajo','Medio','Alto','Ultra','Personalizado'];
@@ -92,6 +92,19 @@ function append(report,elapsedMs){
     fps.toFixed(1),p95.toFixed(1),p99.toFixed(1),peakPostResetMs?.toFixed(1)??'—',result];
   const ref=referenceMode?xiaomiReference(report):null;
   Object.assign(report.summary,{v2Fps:ref?.v2Fps??null,v2P95:ref?.v2P95??null,v2P99:ref?.v2P99??null});
+  const delta=drift(results,report);
+  Object.assign(summary,{
+    matchedCycles:delta?.samples??null,deltaFps:delta?.fps??null,
+    deltaP95Ms:delta?.p95??null,deltaHeapBytes:delta?.heap??null,
+    deltaPostResetMs:delta?.reset??null
+  });
+  if(delta){
+    const signed=v=>v==null?'—':(v>0?'+':'')+v.toFixed(1);
+    const name=pattern==='breach'?'Brechas':'Derrumbes';
+    $(pattern).textContent=name+' · '+width+' × '+height+' · '+delta.samples+' ciclos · '+
+      signed(delta.fps)+' FPS · '+signed(delta.p95)+' ms P95 · '+signed(delta.reset)+' ms tras reinicio';
+    $('trends').hidden=false;
+  }
   results.push(structuredClone({...report,elapsedMs}));
   for(const key of ['v2Fps','v2P95','v2P99'])cells.push(ref?.[key]?.toFixed(key==='v2Fps'?2:1)??'—');
   for(const value of cells)tr.insertCell().textContent=value;
@@ -114,6 +127,8 @@ $('form').onsubmit=e=>{
   const start=performance.now(),end=start+minutes*60000;
   const total=continuous?3:plan.length*Number($('repeat').value);
   results=[];
+  $('trends').hidden=true;
+  $('breach').textContent=$('collapse').textContent='';
   active=true;
   $('xiaomi').disabled=true;
   $('go').disabled=true;

@@ -18,7 +18,7 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 | 8. Destrucción | 92 % | Corte y puntuación verificados en CI 408. Pendiente validación física |
 | 9. Edificios | 80 % | Acabados, interiores y brechas, falta mayor variedad |
 | 10. Vehículos | 73 % | Carrocerías biseladas y lunas propias, comprobar en móvil |
-| 11. Efectos | 81 % | Destello y humo observados en #35. Comprobar rastros y lectura en móvil |
+| 11. Efectos | 84 % | Impactos persistentes en una malla. Confirmado límite y reinicio. Medir GPU física |
 | 12. Iluminación | 68 % | Sombras por perfil, cielo y luz temporal, pendiente contraste |
 | 13. Sonido | 79 % | Aviso, separación y aterrizaje diferenciados, falta escucha física |
 | 14. Pulso 25 | 83 % | Enfoque, guía de impacto y corte. Verificar su legibilidad en móvil |
@@ -27,7 +27,7 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 | 17. Controles | 85 % | Dos y tres dedos probados en emulación, falta Android |
 | 18. Perfiles | 81 % | Seis opciones, revisar coste y calidad en GPU física |
 | 19. Optimización | 81 % | CI 403 reutilizó 100 de 280 lotes visibles. Medir coste en hardware |
-| 20. Benchmarks | 94 % | Matriz y recuperación, falta serie física V3 |
+| 20. Benchmarks | 95 % | Medianas por patrón, resolución y perfil. Validar deriva en sesiones prolongadas reales |
 | 21. Metas de rendimiento | 35 % | Objetivos por comprobar en teléfono y ordenador |
 | 22. Web | 83 % | Chromium, Firefox y WebKit Linux. Android, Safari y Edge pendientes |
 | 23. Dependencias | 92 % | Standalone #2 verificó los dos motores y su ejecución sin CDN en Chromium |
@@ -52,12 +52,12 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 | 4. Arquitectura | 100 % | ADR 0003 vigente. PlayCanvas 2.23.0, Rapier 0.19.3, WebGL 2 y distribución estática. Revisar solo ante evidencia nueva |
 | 5. Destrucción | 91 % | Integridad, secciones, colisiones y sobrecarga. Revisar transiciones visuales y materiales |
 | 6. Edificios y vehículos | 75 % | Cristales, caras interiores y paneles de servicio en el atlas. Revisar las capturas en el teléfono |
-| 7. Luz y efectos | 79 % | Cielo, sombras y humo con presupuesto. Faltan comparaciones de cerca y coste en móvil |
+| 7. Luz y efectos | 84 % | Cielo, sombras y humo con presupuesto. Faltan comparaciones de cerca y coste en móvil |
 | 8. Audio | 79 % | PCM original espacial, límites y buses. Faltan escucha crítica en altavoz y auriculares |
 | 9. Primera persona y controles | 85 % | Pulso 25, guante, tacto simultáneo, inversión y márgenes. Falta prueba física |
 | 10. Optimización | 80 % | Mallas locales, reactivación, descarte de caras y ensayo prolongado. Falta P99 en Xiaomi |
 | 11. Jugabilidad | 75 % | Dos mapas, Libre, 1.500 puntos y Trío desde el menú y la pausa. Pendiente evaluación del jugador |
-| 12. Benchmarks | 92 % | Ocho casos más reparación, perfiles, sesión continua, JSON y CSV. Pendiente matriz térmica real |
+| 12. Benchmarks | 95 % | Ocho casos más reparación, perfiles, sesión continua, JSON y CSV. Pendiente matriz térmica real |
 | 13. Validación | 77 % | Chromium, Firefox y WebKit Linux. Faltan Edge, Android, Safari y GPU física |
 | 14. Distribución | 75 % | HTML portátil y sitio dist en Actions. Sección 32 parcialmente validada. Falta HTTPS de prueba independiente |
 | 15. Perfeccionamiento | 35 % | En curso. Contrastar cada iteración con capturas y pruebas de usuario |
@@ -71,7 +71,7 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 
 ## Fase actual y siguiente tarea
 
-Fases 8, 9 y 13. Confirmar STEP_LAND en CI, inspeccionar la lupa y verificar marcas y reinicio con CI 409.
+Fases 12–14. Confirmar CI del audio 002dcf7, exportación de las tendencias, ensayo offline y documentar la compilación.
 
 ### Superficies de la terminal · registro inicial 55920a4
 
@@ -224,3 +224,7 @@ CI 404–405 fallaron por el disparo vertical de prueba. La corrección f6a672b 
 ### Sonido de movimiento y aterrizaje · base abfecef
 
 [CI 408](https://github.com/Alejolora25/juego-gta/actions/runs/52022691760) en f6a672b pasó 27 Node y 24 Chromium. IMPACT_TEST confirmó 1 panel y 2 grupos acumulados, marcador 510 antes y después. 5fa4abe añadió huellas y abfecef el modo de precisión. Ahora la mezcla elige muestras para piso, asfalto, puente y canal. Detectar aterrizajes en el paso fijo evita perderlos entre fotogramas. Verificar Web Audio y escucha en móvil.
+
+### Medición de estabilidad en el tiempo · base 002dcf7
+
+[CI 409](https://github.com/Alejolora25/juego-gta/actions/runs/52022924568) pasó 27 Node y 24 Chromium. TRACE_BATCH 20 1 120 confirmó 20 marcas en una malla de 40 triángulos y el reinicio sin marcas. [Visual 37](https://github.com/Alejolora25/juego-gta/actions/runs/52023284311) muestra el Patio con enfoque y +80 tras ocho piezas. Partida continua compara medianas de tres ciclos iniciales y tres finales por carga y resolución. Sin lecturas físicas de V3.

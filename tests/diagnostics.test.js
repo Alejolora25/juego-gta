@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {resetTiming,generator,summary,script} from '../src/sandbox/diagnostics.js';
+import {drift,resetTiming,generator,summary,script} from '../src/sandbox/diagnostics.js';
 
 test('sampling reports elapsed time, percentiles and deterministic random streams',()=>{
   const a=generator(25),b=generator(25);
@@ -94,4 +94,20 @@ test('all eight Xiaomi V2 readings stay gated on scenario, quality, resolution a
     {summary:{...report.summary,stableResolution:false}},{summary:{...report.summary,width:559}}]){
     assert.equal(xiaomiReference({...report,...change}),null);
   }
+});
+
+test('session trends require six comparable cycles and preserve unavailable readings',()=>{
+  const row=(cycle,fps)=>({seed:25,valid:true,initial:{effective:'low',scenario:'port'},
+    summary:{cycle,fps,pattern:'breach',stableResolution:true,width:557,height:213,
+      p95:80-fps,peakPostResetMs:90-fps,endHeap:null}});
+  const data=[60,59,62,40,51].map((fps,i)=>row(i+1,fps));
+  const end=row(6,50);
+  const other=row(7,8);
+  other.summary.pattern='collapse';
+  const wide=row(8,5);
+  wide.summary.width=940;
+  const bad={...row(9,1),valid:false};
+  assert.equal(drift([...data.slice(1),other,wide,bad],end),null);
+  assert.deepEqual(drift([...data,other,wide,bad],end),{samples:6,fps:-10,p95:10,heap:null,reset:10});
+  assert.equal(drift(data,bad),null);
 });
