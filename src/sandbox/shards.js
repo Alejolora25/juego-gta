@@ -58,26 +58,42 @@ export function createChips(app,capacity){
     node.addComponent('render',{meshInstances:[instance],castShadows:false});
     node.enabled=false;
     app.root.addChild(node);
-    const b={node,instance,buffer,mat,data:new Float32Array(capacity*16),n:0};
+    const b={node,instance,buffer,mat,data:new Float32Array(capacity*16),n:0,dirty:false};
     batches.set(name,b);
     return b;
   }
+  let uploads=0;
   function begin(){
-    for(const b of batches.values())b.n=0;
+    uploads=0;
+    for(const b of batches.values()){
+      b.n=0;
+      b.dirty=false;
+    }
   }
-  function add(piece,t,q){
+  function add(piece,asleep){
     const b=batches.get(piece.finish)??batch(piece.finish);
+    const slot=b.n++;
+    // Draw slots are dense. When an older neighbour expires or a new chip
+    // arrives, re-pack even sleeping pieces whose index has changed.
+    if(asleep&&piece.wasAsleep&&piece.slot===slot)return;
+    piece.wasAsleep=asleep;
+    piece.slot=slot;
+    b.dirty=true;
+    const t=piece.body.translation(),q=piece.body.rotation();
     pos.set(t.x,t.y,t.z);
     rot.set(q.x,q.y,q.z,q.w);
     matrix.setTRS(pos,rot,piece.scale);
-    b.data.set(matrix.data,b.n++*16);
+    b.data.set(matrix.data,slot*16);
   }
   function flush(){
     let draws=0;
     for(const b of batches.values()){
       b.node.enabled=b.n>0;
       if(!b.n)continue;
-      b.buffer.setData(b.data.buffer);
+      if(b.dirty){
+        b.buffer.setData(b.data.buffer);
+        uploads++;
+      }
       b.instance.instancingCount=b.n;
       draws++;
     }
@@ -91,5 +107,5 @@ export function createChips(app,capacity){
     }
     batches.clear();
   }
-  return {begin,add,flush,destroy};
+  return {begin,add,flush,destroy,get uploads(){return uploads;}};
 }

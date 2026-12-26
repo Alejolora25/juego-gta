@@ -136,3 +136,7 @@ El ensayo de vida útil acumulaba sus propias métricas. tools/soak.mjs ahora so
 ### Reanudación desde fc2743f
 
 Se recuperó feat/zona-cero-v3 de GitHub sin diferencias con el PR 2. El entorno local previo no estaba disponible. [CI 391](https://github.com/Alejolora25/juego-gta/actions/runs/51269173618) pasó 22 Node y 20 Chromium. Desplazamiento del cupé 1,226 unidades, nueve intervalos posteriores al reinicio y máximo de 53,9 ms en SwiftShader. [Visual 21](https://github.com/Alejolora25/juego-gta/actions/runs/51269165240) verde. [Recuperación 5](https://github.com/Alejolora25/juego-gta/actions/runs/51269165224) registró 94 ciclos en 120,14 s con 16 caídas interrumpidas y 15 completas, cero filas de instrumentación, 74 VAO en ocho controles y heap de 15,71 a 16,80 MB. No es una prueba térmica ni certifica ausencia de fugas.
+
+### Instancias en reposo · seguimiento 6ace926
+
+shards.js omite matrices solo en dos cuadros dormidos consecutivos y si la pieza conserva su posición en el lote. world.js evita consultar la transformación en ese caso. diagnostics.js suma chipUploads y unchangedBatches para comparar con la política anterior de una transferencia por lote visible en cada cuadro. tests/instability.spec.js y tests/sandbox.spec.js cubren cambio de posición, despertar y una colisión real en Chromium. Comprobar CHIP_STREAM y regresión en la siguiente ejecución.

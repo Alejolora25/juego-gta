@@ -155,6 +155,15 @@ test('cabins and cargo stop virtual shots at the rendered height before and afte
   await page.evaluate(()=>window.qaHit(0,1.6,.14));
   expect(await page.evaluate(()=>window.inspectRange().wrecks)).toBe(1);
   await page.waitForFunction(()=>window.inspectRange().coolWrecks===1,null,{timeout:70000});
+  const transfers=await page.evaluate(()=>{
+    const {summary,rows}=window.rangeReport();
+    return {uploads:summary.chipUploads,reused:summary.unchangedBatches,
+      visible:rows.reduce((sum,r)=>sum+r.chipBatches,0)};
+  });
+  console.log('CHIP_STREAM',JSON.stringify(transfers));
+  expect(transfers.uploads).toBeGreaterThan(0);
+  expect(transfers.reused).toBeGreaterThan(0);
+  expect(transfers.visible).toBe(transfers.uploads+transfers.reused);
   expect(await page.evaluate(()=>window.inspectRange().wrecks)).toBe(1);
   await page.keyboard.press('r');
   await page.waitForFunction(()=>window.inspectRange().wrecks===0);

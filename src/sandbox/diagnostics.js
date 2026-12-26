@@ -156,7 +156,9 @@ export function diagnostics(app,options,seed,dispose){
       repair:resets===9&&rows.filter(r=>r.resetEvent&&r.repaired>0&&r.dirtyCells>0).length===9,
       resets:resets>0&&resets===Math.floor((limit-1)/60)}[label]??null;
     const stats={...summary(rows),...resetTiming(rows),peakDebris:peak('debris'),peakBroken:peak('broken'),
-      peakParticles:peak('particles'),peakChipBatches:peak('chipBatches'),peakChips:peak('chipCount'),peakDraws:peak('draws'),peakTriangles:peak('triangles'),
+      peakParticles:peak('particles'),chipUploads:rows.reduce((n,r)=>n+r.chipUploads,0),
+      unchangedBatches:rows.reduce((n,r)=>n+r.chipBatches-r.chipUploads,0),
+      peakChipBatches:peak('chipBatches'),peakChips:peak('chipCount'),peakDraws:peak('draws'),peakTriangles:peak('triangles'),
       peakBodies:peak('awake'),peakHeap:peak('heapBytes')||null,peakResetMs:peak('resetMs'),peakRestoreMeshMs:peak('reactivationMs'),maxRepaired:peak('repaired'),peakResetFrameMs:rows.reduce((v,r)=>r.resetEvent?Math.max(v,r.ms):v,0),resets,
       stagedDrops:peak('stagedDrops'),retainedPanels:peak('retainedPanels'),
       secondary:peak('secondary'),shots:peak('shots'),width:rows[0]?.width,height:rows[0]?.height,
@@ -246,7 +248,7 @@ export function diagnostics(app,options,seed,dispose){
         dirtyCells:resetEvent?scene.stats.dirtyCells??0:0,reactivationMs:resetEvent?scene.stats.reactivationMs??0:0,
         colliders:scene.world.colliders.len(),shots:scene.stats.shots,secondary:scene.stats.secondary,
         stagedDrops:scene.stats.stagedDrops,retainedPanels:scene.stats.retainedPanels,
-        chipBatches:scene.stats.chipBatches,chipCount:scene.stats.chipCount,
+        chipUploads:scene.stats.chipUploads,chipBatches:scene.stats.chipBatches,chipCount:scene.stats.chipCount,
         debris:scene.stats.debris,broken:scene.stats.destroyed,groups:scene.stats.groups??0,visualGroups:scene.stats.visualGroups??0,
         heapBytes:performance.memory?.usedJSHeapSize??null};
       if(continuous)row.batches=scene.batchCount();

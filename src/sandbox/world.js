@@ -12,7 +12,7 @@ export function createWorld(app,camera,physics,settings,effects,random=Math.rand
   const {world,rapier:R}=physics;
   const parts=[], debris=[], marks=[], objects=primitives(app);
   const chips=createChips(app,120);
-  const stats={stagedDrops:0,retainedPanels:0,chipBatches:0,chipCount:0,movingDebris:0,coolWrecks:0,groups:0,visualGroups:0,visualSettled:0,groupsCreated:0,secondary:0,chains:0,maxCompound:0,destroyed:0,shots:0,collapses:0,debris:0,ammo:tuning.capacity,reload:0};
+  const stats={stagedDrops:0,retainedPanels:0,chipBatches:0,chipUploads:0,chipCount:0,movingDebris:0,coolWrecks:0,groups:0,visualGroups:0,visualSettled:0,groupsCreated:0,secondary:0,chains:0,maxCompound:0,destroyed:0,shots:0,collapses:0,debris:0,ammo:tuning.capacity,reload:0};
   const player=createPlayer(world,R,camera);
   physics.addFloor(420);
   parts.push({kind:'decor',x:0,y:-.12,z:0,w:400,h:.22,d:400,color:'#657477'});
@@ -252,24 +252,26 @@ export function createWorld(app,camera,physics,settings,effects,random=Math.rand
       }
       const asleep=p.body.isSleeping();
       if(asleep&&p.node)continue;
-      const t=p.body.translation(),r=p.body.rotation();
       if(p.node){
+        const t=p.body.translation(),r=p.body.rotation();
         p.node.setPosition(t.x,t.y,t.z);
         p.node.setRotation(r.x,r.y,r.z,r.w);
       }else{
-        chips.add(p,t,r);
+        chips.add(p,asleep);
         stats.chipCount++;
       }
       if(asleep)continue;
       moving++;
       const vy=p.body.linvel().y;
       if(p.fallSpeed>3&&vy>-.4&&lastSound<=0){
+        const t=p.body.translation();
         effects.collide(new pc.Vec3(t.x,t.y,t.z),p.kind==='tyre'?'tyre':p.finish,p.fallSpeed);
         lastSound=.11;
       }
       p.fallSpeed=vy<-.4?Math.max(p.fallSpeed,-vy):0;
     }
     stats.chipBatches=chips.flush();
+    stats.chipUploads=chips.uploads;
     stats.debris=debris.length;
     stats.coolWrecks=cooled;
     stats.movingDebris=moving;

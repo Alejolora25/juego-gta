@@ -84,3 +84,28 @@ test('an upper group leaves rubble on the surviving floor, then resets cleanly',
   await page.waitForFunction(()=>window.inspectRange().destroyed===0);
   expect(await page.evaluate(()=>window.inspectRange())).toMatchObject({colliders:794,piles:0,elevatedPiles:0,groups:0});
 });
+
+test('sleeping chip matrices survive a reorder and refresh on wake',async({page})=>{
+  await page.setViewportSize({width:460,height:275});
+  await page.goto(site+'?qa&profile=low');
+  await page.waitForFunction(()=>window.inspectRange);
+  const result=await page.evaluate(async()=>{
+    const {Application}=await import('playcanvas');
+    const {createChips}=await import('./src/sandbox/shards.js');
+    const app=Application.getApplication(),batch=createChips(app,2);
+    const piece=x=>({finish:'wood',scale:{x:1,y:1,z:1},body:{
+      translation:()=>({x,y:0,z:0}),rotation:()=>({x:0,y:0,z:0,w:1})}});
+    const one=piece(1),two=piece(2);
+    function frame(asleep,...parts){
+      batch.begin();
+      for(const p of parts)batch.add(p,asleep);
+      const draws=batch.flush();
+      return [draws,batch.uploads];
+    }
+    try{
+      return [frame(true,one,two),frame(true,one,two),frame(true,two),
+        frame(true,two),frame(false,two),frame(true,two),frame(true,two),frame(true)];
+    }finally{batch.destroy();}
+  });
+  expect(result).toEqual([[1,1],[1,0],[1,1],[1,0],[1,1],[1,1],[1,0],[0,0]]);
+});
