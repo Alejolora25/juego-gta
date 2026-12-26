@@ -2,6 +2,45 @@
 
 Rama feat/zona-cero-v3 · [PR #2 en borrador](https://github.com/Alejolora25/juego-gta/pull/2). V2 sigue publicada desde main en 21d64ec. No fusionar, desplegar ni contratar servicios. El historial detallado está en [ROADMAP.md](ROADMAP.md). Antes de reanudar, verificar la cabecera remota y las acciones de esa revisión. Los porcentajes son estimaciones de alcance, no notas de calidad ni tiempos restantes.
 
+## Estado global · 76 % estimado
+
+Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cobertura. No mide calidad percibida, esfuerzo restante ni cumplimiento de los FPS. Las fases organizan el trabajo y se solapan con estas secciones.
+
+| Sección V3 | Avance | Evidencia y pendiente |
+|---|---:|---|
+| 1. Misión | 76 % | V3 jugable, falta valoración del propietario |
+| 2. Experiencia Xiaomi | 65 % | Prioridades aplicadas, repetir encuesta V3 |
+| 3. Referencia física | 78 % | Ocho registros V2 en PERFORMANCE, sin originales JSON ni sesión V3 |
+| 4. Retirada | 100 % | Fuera del producto y recuperación documentada |
+| 5. Elección tecnológica | 90 % | Conservar PlayCanvas y Rapier según ADR 0003 |
+| 6. Reutilización | 76 % | Licencias e investigación registradas, arte propio |
+| 7. Laboratorio | 65 % | Tres escenas en SwiftShader, falta GPU física |
+| 8. Destrucción | 89 % | Integridad, grupos, dos contactos, pendientes casos límite |
+| 9. Edificios | 76 % | Acabados, interiores y brechas, falta mayor variedad |
+| 10. Vehículos | 66 % | Cinco vehículos, piezas y colisiones, revisar siluetas |
+| 11. Efectos | 75 % | Humo, chispas y polvo, falta valorar en móvil |
+| 12. Iluminación | 68 % | Sombras por perfil, cielo y luz temporal, pendiente contraste |
+| 13. Sonido | 72 % | Mezcla espacial y pausa, pendiente escucha crítica |
+| 14. Pulso 25 | 80 % | Modelo, recarga y primera persona, falta valoración |
+| 15. Escenarios | 68 % | Patio y Puerto, faltan detalles e identidad ambiental |
+| 16. Jugabilidad | 60 % | Reto de cinco disparos y sandbox, falta variedad |
+| 17. Controles | 85 % | Dos y tres dedos probados en emulación, falta Android |
+| 18. Perfiles | 81 % | Seis opciones, revisar coste y calidad en GPU física |
+| 19. Optimización | 76 % | Instancias, reinicio y sesiones, medir transferencias |
+| 20. Benchmarks | 90 % | Matriz y recuperación, falta serie física V3 |
+| 21. Metas de rendimiento | 35 % | Objetivos por comprobar en teléfono y ordenador |
+| 22. Web | 70 % | Chromium y HTML portátil, faltan otros navegadores |
+| 23. Dependencias | 85 % | Versiones fijadas, npm audit limpio, riesgo CDN |
+| 24. QA | 76 % | Pruebas unitarias y Chromium, falta matriz física |
+| 25. Evidencias | 86 % | Capturas reales, falta comparación en teléfono |
+| 26. GitHub | 90 % | PR en borrador y artefactos, sin autorización de publicación |
+| 27. Documentación | 90 % | Guías, licencias, ADR y registro por sección |
+| 28. Fases | 77 % | Priorización según tabla de fases |
+| 29. Continuidad | 90 % | Commits incrementales y registro de recuperación |
+| 30. Aceptación | 62 % | Validación del propietario y rendimiento pendientes |
+| 31. Informe | 72 % | Resultados por revisión, falta cierre final |
+| 32. Alojamiento | 68 % | Pages y simulación aislada, faltan pruebas idénticas entre proveedores |
+
 ## Fases del Prompt Maestro V3
 
 | Fase | Estimación | Avance comprobable y pendiente |
@@ -32,7 +71,7 @@ Rama feat/zona-cero-v3 · [PR #2 en borrador](https://github.com/Alejolora25/jue
 
 ## Fase actual y siguiente tarea
 
-Fases 10, 12 y 13. Revisar el desplazamiento del cupé, los resultados del ensayo de vida útil sin historial y la nueva tabla de diagnóstico.
+Fase 10. Medir envíos de instancias antes y después de dormir, reactivar y reordenar fragmentos. Después revisar los vehículos y el reto con evidencia en Chromium.
 
 ### Superficies de la terminal · registro inicial 55920a4
 
@@ -93,3 +132,7 @@ bench.html y matrix.js muestran perfil efectivo, resolución, API, adaptador e i
 [CI 389](https://github.com/Alejolora25/juego-gta/actions/runs/51268074516) registró un grupo de 36 paneles, dos contactos y dos montones de escombros. Pasó 21 pruebas Node. En Chromium pasaron 19 de 20. Se agotó la espera de movimiento tras la primera lectura del cupé ya desplazado. tests/sandbox.spec.js mide desde la posición estacionada conocida y exige desplazamiento horizontal, un disparo y dos ruedas. La causa temporal es una hipótesis. Comprobar en el siguiente CI.
 
 El ensayo de vida útil acumulaba sus propias métricas. tools/soak.mjs ahora solicita inventario sin historial en diagnostics.js. Verificar frameRows y evolución del heap. Se publican en la rama capturas reales de la ejecución visual 20 y se actualizan el diseño, la arquitectura, las pruebas y los créditos.
+
+### Reanudación desde fc2743f
+
+Se recuperó feat/zona-cero-v3 de GitHub sin diferencias con el PR 2. El entorno local previo no estaba disponible. [CI 391](https://github.com/Alejolora25/juego-gta/actions/runs/51269173618) pasó 22 Node y 20 Chromium. Desplazamiento del cupé 1,226 unidades, nueve intervalos posteriores al reinicio y máximo de 53,9 ms en SwiftShader. [Visual 21](https://github.com/Alejolora25/juego-gta/actions/runs/51269165240) verde. [Recuperación 5](https://github.com/Alejolora25/juego-gta/actions/runs/51269165224) registró 94 ciclos en 120,14 s con 16 caídas interrumpidas y 15 completas, cero filas de instrumentación, 74 VAO en ocho controles y heap de 15,71 a 16,80 MB. No es una prueba térmica ni certifica ausencia de fugas.
