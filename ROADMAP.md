@@ -2,6 +2,10 @@
 
 Rama de desarrollo **feat/zona-cero-v3**. V2 pública fijada en 21d64ec. Usar la cabecera del PR en borrador y comprobar los checks antes de continuar. No fusionar ni cambiar Pages. Para reproducir la base consultar README. Última revisión verde antes del ensayo de saturación en 298cc30. El registro al final de esta página detalla las revisiones posteriores.
 
+## Reanudación de alpha 3
+
+El estado vigente por sección se conserva en [V3_PROGRESS.md](V3_PROGRESS.md). Se añadió corte en vuelo, suelo marcado, enfoque, cargas separables y mezcla por superficie. Siguiente validación en el teléfono del propietario con [el banco](BENCHMARKS.md). La versión sin CDN permite aislar problemas de descarga. Elegir proveedor tras mediciones de la misma revisión y autorización para cualquier publicación definitiva.
+
 ## Fases del Prompt Maestro V3
 
 | Fase | Estado y alcance | Pendiente concreto |

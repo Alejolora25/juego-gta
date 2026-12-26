@@ -2,7 +2,7 @@
 
 Rama feat/zona-cero-v3 · [PR #2 en borrador](https://github.com/Alejolora25/juego-gta/pull/2). V2 sigue publicada desde main en 21d64ec. No fusionar, desplegar ni contratar servicios. El historial detallado está en [ROADMAP.md](ROADMAP.md). Antes de reanudar, verificar la cabecera remota y las acciones de esa revisión. Los porcentajes son estimaciones de alcance, no notas de calidad ni tiempos restantes.
 
-## Estado global · 80 % estimado
+## Estado global · 81 % estimado
 
 Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cobertura. No mide calidad percibida, esfuerzo restante ni cumplimiento de los FPS. Las fases organizan el trabajo y se solapan con estas secciones.
 
@@ -17,29 +17,29 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 | 7. Laboratorio | 65 % | Tres escenas en SwiftShader, falta GPU física |
 | 8. Destrucción | 92 % | Corte y puntuación verificados en CI 408. Pendiente validación física |
 | 9. Edificios | 80 % | Acabados, interiores y brechas, falta mayor variedad |
-| 10. Vehículos | 73 % | Carrocerías biseladas y lunas propias, comprobar en móvil |
+| 10. Vehículos | 79 % | Camión con carga y chasis separados, dos ruedas y límite. Revisar en el Xiaomi |
 | 11. Efectos | 84 % | Impactos persistentes en una malla. Confirmado límite y reinicio. Medir GPU física |
 | 12. Iluminación | 68 % | Sombras por perfil, cielo y luz temporal, pendiente contraste |
-| 13. Sonido | 79 % | Aviso, separación y aterrizaje diferenciados, falta escucha física |
-| 14. Pulso 25 | 83 % | Enfoque, guía de impacto y corte. Verificar su legibilidad en móvil |
+| 13. Sonido | 83 % | Pasos por superficie y aterrizaje confirmados en CI 412. Falta valoración del timbre |
+| 14. Pulso 25 | 85 % | Lupa y confirmación de daño observadas en Visual 37. Falta teléfono físico |
 | 15. Escenarios | 77 % | Suelos, zona de carga, arbolado y embalajes. Evaluar el Patio en el teléfono |
 | 16. Jugabilidad | 75 % | Dos retos disponibles y sandbox, pendiente valoración del jugador |
-| 17. Controles | 85 % | Dos y tres dedos probados en emulación, falta Android |
+| 17. Controles | 87 % | Control de precisión y simultaneidad en emulación. Pendiente ergonomía física |
 | 18. Perfiles | 81 % | Seis opciones, revisar coste y calidad en GPU física |
 | 19. Optimización | 81 % | CI 403 reutilizó 100 de 280 lotes visibles. Medir coste en hardware |
 | 20. Benchmarks | 95 % | Medianas por patrón, resolución y perfil. Validar deriva en sesiones prolongadas reales |
 | 21. Metas de rendimiento | 35 % | Objetivos por comprobar en teléfono y ordenador |
-| 22. Web | 83 % | Chromium, Firefox y WebKit Linux. Android, Safari y Edge pendientes |
+| 22. Web | 86 % | Chromium sin CDN, dos cargas aisladas y motores cacheados. Falta móvil real |
 | 23. Dependencias | 92 % | Standalone #2 verificó los dos motores y su ejecución sin CDN en Chromium |
-| 24. QA | 85 % | 27 pruebas Node y 24 Chromium en CI 408. Volver a comprobar últimas revisiones |
-| 25. Evidencias | 86 % | Capturas reales, falta comparación en teléfono |
+| 24. QA | 87 % | CI 412, 29 Node y 24 Chromium. Confirmar pruebas del camión en CI 413 |
+| 25. Evidencias | 90 % | Comparativas en README y nuevas vistas de corte y carga. Resta revisión física |
 | 26. GitHub | 90 % | PR en borrador y artefactos, sin autorización de publicación |
-| 27. Documentación | 90 % | Guías, licencias, ADR y registro por sección |
+| 27. Documentación | 94 % | Guías, licencias y pruebas actualizadas para alpha 3 |
 | 28. Fases | 77 % | Priorización según tabla de fases |
 | 29. Continuidad | 90 % | Commits incrementales y registro de recuperación |
 | 30. Aceptación | 62 % | Validación del propietario y rendimiento pendientes |
 | 31. Informe | 72 % | Resultados por revisión, falta cierre final |
-| 32. Alojamiento | 75 % | Pages y simulación aislada, faltan pruebas idénticas entre proveedores |
+| 32. Alojamiento | 82 % | Sitio autónomo con _headers comprobado en localhost. Sin medición externa |
 
 ## Fases del Prompt Maestro V3
 
@@ -51,15 +51,15 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 | 3. Laboratorio | 65 % | Tres renderizadores, 54 cuerpos, capturas y mediciones en software. Falta una GPU física representativa |
 | 4. Arquitectura | 100 % | ADR 0003 vigente. PlayCanvas 2.23.0, Rapier 0.19.3, WebGL 2 y distribución estática. Revisar solo ante evidencia nueva |
 | 5. Destrucción | 91 % | Integridad, secciones, colisiones y sobrecarga. Revisar transiciones visuales y materiales |
-| 6. Edificios y vehículos | 75 % | Cristales, caras interiores y paneles de servicio en el atlas. Revisar las capturas en el teléfono |
+| 6. Edificios y vehículos | 79 % | Cristales, caras interiores y paneles de servicio en el atlas. Revisar las capturas en el teléfono |
 | 7. Luz y efectos | 84 % | Cielo, sombras y humo con presupuesto. Faltan comparaciones de cerca y coste en móvil |
-| 8. Audio | 79 % | PCM original espacial, límites y buses. Faltan escucha crítica en altavoz y auriculares |
-| 9. Primera persona y controles | 85 % | Pulso 25, guante, tacto simultáneo, inversión y márgenes. Falta prueba física |
+| 8. Audio | 83 % | PCM original espacial, límites y buses. Faltan escucha crítica en altavoz y auriculares |
+| 9. Primera persona y controles | 87 % | Pulso 25, guante, tacto simultáneo, inversión y márgenes. Falta prueba física |
 | 10. Optimización | 80 % | Mallas locales, reactivación, descarte de caras y ensayo prolongado. Falta P99 en Xiaomi |
 | 11. Jugabilidad | 75 % | Dos mapas, Libre, 1.500 puntos y Trío desde el menú y la pausa. Pendiente evaluación del jugador |
 | 12. Benchmarks | 95 % | Ocho casos más reparación, perfiles, sesión continua, JSON y CSV. Pendiente matriz térmica real |
 | 13. Validación | 77 % | Chromium, Firefox y WebKit Linux. Faltan Edge, Android, Safari y GPU física |
-| 14. Distribución | 75 % | HTML portátil y sitio dist en Actions. Sección 32 parcialmente validada. Falta HTTPS de prueba independiente |
+| 14. Distribución | 84 % | HTML portátil y sitio dist en Actions. Sección 32 parcialmente validada. Falta HTTPS de prueba independiente |
 | 15. Perfeccionamiento | 35 % | En curso. Contrastar cada iteración con capturas y pruebas de usuario |
 
 ## Base recuperada
@@ -71,7 +71,7 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 
 ## Fase actual y siguiente tarea
 
-Fase 14. Revisar SITE_TEST, cargo y CI de audio. Mantener como referencia dist con CDN y como alternativa el HTML portátil sin conexión.
+Fases 13–15. Confirmar CI 413 y 414, las validaciones de alpha 3 y el paquete descargable. Repetir desde el Xiaomi con Usar referencia Xiaomi V2 y conservar los JSON en privado para comparar con los ocho casos.
 
 ### Superficies de la terminal · registro inicial 55920a4
 
@@ -236,3 +236,7 @@ La revisión ced71a3 añadió el seguimiento por tipo de ciclo. El camión ahora
 ### Sitio estático de un solo origen · base d5218ef
 
 Tras el camión d5218ef, build:offline genera además dist-local con módulos locales versionados y sus avisos. El flujo independiente sirve /juego-gta/ en loopback con las reglas de _headers, comprueba dos tiros en contextos de caché fría y caliente, aislamiento y solicitudes. Pendiente verificación. No se desplegó en un proveedor.
+
+### Alpha 3 · evidencias y distribución · base dccf46c
+
+Fechas y orden exactos en Git de feat/zona-cero-v3, PR 2 borrador. 353eca9 y 0a70662 incorporaron impactos y efectos. Tras CI 404 a 407 fallidos por el disparo vertical, f6a672b y siguientes pasaron CI 408 a 412. CI 412 en ced71a3 confirmó 29 Node, 24 Chromium, auditoría limpia, una muestra de aterrizaje de 430 ms, mezcla audible y los tres ciclos con 794 colisionadores. [Visual #40](https://github.com/Alejolora25/juego-gta/actions/runs/52023984238) confirma la carga del camión d5218ef. [Standalone #3](https://github.com/Alejolora25/juego-gta/actions/runs/52024177439) en dccf46c probó el archivo offline, dos visitas independientes del sitio bajo /juego-gta/ y cero bytes de transferencia de motores en la segunda. Evidencia en README y PERFORMANCE. Se versiona como alpha.3 sin cambio de dependencias. El entorno local no estuvo disponible durante esta reanudación. El trabajo y pruebas están en la rama y en Actions.

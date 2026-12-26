@@ -44,3 +44,17 @@ La prueba de la camioneta lanza rayos laterales por encima y a través de la par
 - tests/distribution.spec.js verifica gestos de dos y tres dedos mediante CDP, arrastre sobre Disparar, bloqueo del toque accidental y cancelación de la palanca.
 - tests/instability.spec.js comprueba los dos contactos, el número de lotes y la recuperación. tools/soak.mjs alterna reinicios tras el primer contacto y tras el segundo. Usa qa e inventory para que la propia medición no retenga el historial de fotogramas. Comprueba que frameRows sea cero. La grabación de métricas de una partida normal sigue disponible.
 - tests/matrix.spec.js comprueba la resolución interna y el máximo del intervalo siguiente al reinicio, en pantalla y exportaciones.
+
+## Alpha 3
+
+La suite de secciones dispara desde arriba contra la cubierta ya en vuelo. Verificar IMPACT_TEST 1 2 510 510 y TRACE_BATCH 20 1 120. La prueba del camión verifica la separación de la caja, su persistencia tras saturación y la restauración. STEP_LAND identifica las duraciones de las muestras y AUDIO_IMPACT_RMS mide la señal de la mezcla. La prueba confirma emisión, no preferencia de escucha.
+
+Para las copias autónomas ejecutar tras npm ci y la instalación del Chromium de Playwright
+
+```sh
+npm run build:offline
+node tools/offline-check.mjs
+node tools/local-site-check.mjs
+```
+
+El primer ensayo desactiva la red, toca Disparar, reinicia y entra en la serie del Xiaomi. El segundo abre dos veces un servidor temporal que lee las reglas generadas de dist-local/_headers. Comprueba el aislamiento, la ausencia de solicitudes externas, el número de descargas y los bytes de caché. Los flujos se ejecutan sin permisos de despliegue. Al probar otro alojamiento verificar las cabeceras reales, pues algunos servidores ignoran _headers. No activar caché inmutable para el HTML ni para los módulos de la aplicación sin versiones.

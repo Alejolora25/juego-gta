@@ -1,6 +1,13 @@
 # Cambios de Zona Cero
 
-## 3.0.0-alpha.2 · candidata de desarrollo
+## 3.0.0-alpha.3 · rama de pruebas
+
+- Cortes en vuelo, destello y hollín, huellas persistentes y separación de la caja de los camiones.
+- Enfoque táctil y con Q, confirmación de daño, pasos por superficie y aterrizajes.
+- Evolución por patrón en partidas continuas. Dos distribuciones alternativas con motores incluidos y licencias, sin despliegue.
+- [Capturas en Chromium](README.md) y [medición local de caché](PERFORMANCE.md).
+
+## 3.0.0-alpha.2
 
 - Caídas en dos etapas, prismas por material e instancias para los fragmentos pequeños.
 - Terminal con acabados interiores y techos diferenciados. Nuevos remolinos de humo, trazos incandescentes e impactos de madera y goma.

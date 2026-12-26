@@ -71,3 +71,16 @@ Puerto industrial, semilla 25, Bajo, 432 × 259, 270 pasos y 45 intervalos en Ch
 | [ecd47fb](https://github.com/Alejolora25/juego-gta/actions/runs/51265565172) | 111 | 38 | 63 | 42.940 | 2,09 |
 
 La segunda revisión usó hasta cuatro lotes de fragmentos. No hubo muestras de tiempo GPU. En [recuperación 4](https://github.com/Alejolora25/juego-gta/actions/runs/51268252338) el mismo mundo completó 90 ciclos en 120 s. Se interrumpieron 15 derrumbes y otros 15 completaron ambas etapas. En ocho puntos de control había 74 VAO accesibles y el heap JS pasó de 15,8 a 17,4 MB. El ensayo recogía filas de diagnóstico durante toda la sesión. La siguiente revisión desactiva ese historial solo al solicitar inventario con QA. Medir de nuevo antes de concluir si hay retención anómala.
+
+## Ensayo local de distribución dccf46c
+
+[Standalone candidate 3](https://github.com/Alejolora25/juego-gta/actions/runs/52024177439) ejecutó dos navegaciones HTTP locales con la misma caché, Chromium móvil emulado de 540 × 320 CSS, Bajo, Puerto, semilla 25, 90 pasos, WebGL 2 sobre SwiftShader. Los dos ensayos validaron el disparo y crossOriginIsolated. Valores de una pareja de ensayos cortos.
+
+| Caché de motores | Bytes transferidos de motores | TTFB ms | Menú ms | Clic a envío ms | FPS | P95 ms | P99 ms |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Fría | 4.790.191 | 6,50 | 486,71 | 239,96 | 7,20 | 274,71 | 274,71 |
+| Caliente | 0 | 1,50 | 239,42 | 203,88 | 7,37 | 271,86 | 271,86 |
+
+El servidor atendió dos solicitudes de módulos entre ambas cargas. La cantidad decodificada fue 4.789.591 bytes en cada navegación. Es una comprobación del uso de caché local. Para comparar proveedores se necesitan varias repeticiones y HTTPS en los dominios de prueba. La pareja carece de potencia para comparar FPS. El Xiaomi de referencia sigue con ocho valores V2 transcritos.
+
+[CI 412](https://github.com/Alejolora25/juego-gta/actions/runs/52023798133) registró una malla y 120 índices para las 20 marcas. Los tres ciclos continuos terminaron con 110 lotes y 794 colisionadores cada uno. En el tercero se repararon 108 piezas y se registraron dos fragmentaciones secundarias. Una sesión de tres ciclos no caracteriza una sesión térmica de media hora.

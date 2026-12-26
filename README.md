@@ -4,6 +4,8 @@ Versión de desarrollo del sandbox de destrucción en primera persona. La [versi
 
 ## Probar la candidata
 
+La forma más sencilla de evaluar la rama es descargar **zona-cero-sin-conexion** desde una [ejecución correcta de Standalone candidate](https://github.com/Alejolora25/juego-gta/actions/workflows/standalone.yml?query=branch%3Afeat%2Fzona-cero-v3). Inicia sesión en GitHub, extrae el ZIP y abre Zona-Cero-V3.html en Chrome. El menú incluye Diagnóstico. Si Android abre un visor que restringe JavaScript, usa el sitio HTTP **zona-cero-web-local** siguiendo [BENCHMARKS.md](BENCHMARKS.md). Ambos incluyen los motores. Para generarlos ejecuta `npm ci` y `npm run build:offline` con Node 22, npm, tar y acceso al registro durante la compilación.
+
 En la ejecución verde de Game regression tests de esta rama, descargar **abrir-en-navegador**, descomprimir y abrir Zona-Cero-V3.html en Chrome con Internet. El archivo incluye el código del juego y carga PlayCanvas y Rapier desde jsDelivr. Los visores de archivos que bloquean JavaScript no son compatibles. El artefacto **zona-cero-v3** contiene el sitio estático para HTTP.
 
 Con Node 22 y Python 3 en una copia de la rama ejecutar
@@ -16,7 +18,20 @@ python3 tools/serve-site.py
 
 Abrir [el juego](http://127.0.0.1:4173/juego-gta/) o [las series automáticas](http://127.0.0.1:4173/juego-gta/bench.html). Consulta [las instrucciones del Xiaomi](BENCHMARKS.md). No hay servicio de cuentas ni subida automática de resultados.
 
-## Última revisión jugable
+## 3.0.0-alpha.3 · Qué probar
+
+En el Patio usa Q o la lupa para reducir el campo de visión y seguir un objetivo. Con **Lenta** puedes ver el proyectil y la separación de piezas. En el Puerto busca el camión amarillo al otro lado de la avenida. Tras el impacto, comprueba si puedes desplazar la caja con otro pulso. Reinicia con R o desde Pausa.
+
+Capturas de Chromium con semilla 25 y perfil bajo. Las tres primeras filas proceden de [Visual 37](https://github.com/Alejolora25/juego-gta/actions/runs/52023284311). La vista cenital usa impactos de preparación y un tiro vertical de prueba. El resto del techo cae alrededor del hueco. La última fila muestra el camión en [Visual 40](https://github.com/Alejolora25/juego-gta/actions/runs/52023984238).
+
+| Antes | Acción | Resultado |
+|---|---|---|
+| ![Techo del Patio](docs/compare/alpha3-roofBefore.jpg) | ![Corte en vuelo](docs/compare/alpha3-roofCut.jpg) | ![Techo abierto](docs/compare/alpha3-roofFall.jpg) |
+| ![Vista normal](docs/compare/alpha3-mobile.jpg) | ![Enfoque táctil](docs/compare/alpha3-focus.jpg) | ![Impacto y puntos](docs/compare/alpha3-feedback.jpg) |
+| ![Destello](docs/compare/alpha3-flash.jpg) | ![Pluma](docs/compare/alpha3-smoke.jpg) | ![Huellas en el Puerto](docs/compare/alpha3-trace.jpg) |
+| ![Camión en reposo](docs/compare/alpha3-freight.jpg) | ![Caja en rotación](docs/compare/alpha3-cargo.jpg) | La carga y el chasis conservan colisiones propias. |
+
+## Evidencias anteriores
 
 [Registro por fase](V3_PROGRESS.md) · [Secuencia original del ensayo en Chromium](https://github.com/Alejolora25/juego-gta/actions/runs/51268063866)
 

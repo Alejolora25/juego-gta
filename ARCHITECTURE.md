@@ -23,3 +23,9 @@ Los ensayos continuos conservan la instancia del juego y del mundo. diagnostics.
 ## Tramo de impacto
 
 destruction.js calcula la partición sobre las conexiones originales. sections.js mantiene la asociación entre paneles y colisionadores hasta terminar la caída. world.js conserva el inventario de cuerpos y entrega transformaciones a shards.js. El búfer de cada material se reutiliza entre reinicios y se libera al cambiar de mapa. effects.js mantiene los planos translúcidos ordenados por profundidad en una sola malla, independiente de la lista de reciclaje. audio.js prepara las muestras PCM y suspende su contexto tras el fundido de pausa. Los tiempos del mezclador son independientes del reloj de simulación.
+
+## Alpha 3
+
+El proyectil entrega a world.impact el colisionador alcanzado por el barrido. sections.hit transforma el contacto a coordenadas de la malla, recorta la pieza y conserva las componentes conectadas. El mundo emite una confirmación breve desde el impacto. La interfaz no toma decisiones sobre el daño.
+
+La máscara de suelo se genera una vez por mundo. scorchField conserva 20 quads en un buffer circular y agrupa las escrituras de cada fotograma. El chasis y la caja comparten material y atlas, con geometría separada al soltar la carga. El controlador acumula el mayor aterrizaje entre fotogramas para que el mezclador de audio lo consuma una sola vez.

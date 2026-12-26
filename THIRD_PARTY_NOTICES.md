@@ -15,3 +15,5 @@ Las variantes de fachada, los prismas, las texturas de humo y las muestras PCM d
 ## Artefacto opcional sin conexión
 
 La copia autónoma incluye las distribuciones originales de npm de PlayCanvas 2.23.0 (playcanvas.min.mjs, MIT, Copyright 2011–2026 PlayCanvas Ltd.) y @dimforge/rapier3d-compat 0.19.3 (rapier.mjs, Dimforge, Apache 2.0). El empaquetador comprueba el SHA-512 de cada archivo de npm antes de extraer módulos sin modificaciones. Se incluyen la licencia MIT del paquete y [la licencia de Rapier de la etiqueta oficial](https://github.com/dimforge/rapier.js/blob/v0.19.3/LICENSE) en LICENSES.txt y en el código fuente del HTML. El archivo de Rapier proviene del blob e579674df63f86fde1903c3295a7125d15d83826. Conservar estas licencias al redistribuir la copia autónoma.
+
+La variante HTTP dist-local sirve estos mismos módulos verificados desde vendor con sus licencias en vendor/LICENSES.txt. Conservar el directorio completo. Las texturas de impacto, los nuevos sonidos de pisada y las piezas del camión se generan en el proyecto. Las imágenes alpha3 de docs/compare son capturas de Chromium.

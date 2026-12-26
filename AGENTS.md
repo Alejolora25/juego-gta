@@ -9,3 +9,6 @@
 - Actualizar el punto de recuperación con cambios, riesgos, evidencias y siguiente acción. No repetir un laboratorio concluido salvo cambio relevante o control de reproducibilidad.
 - Distinguir Serie por perfiles (mundos nuevos), Partida continua (un mundo con reinicios) y tools/soak.mjs (prueba de recursos con recolección forzada). No presentar el saldo de create/delete de WebGL como memoria viva. Verificar también la recuperación de grupos visuales y pisos elevados.
 - Actualizar V3_PROGRESS.md después de cada avance importante con estimaciones, pruebas, decisiones, referencias de commits y siguiente acción. Conservar el registro de ROADMAP.md como histórico.
+
+- Para cambios de empaquetado ejecutar además npm run build:offline, node tools/offline-check.mjs y node tools/local-site-check.mjs. No reemplazar el sitio publicado. El servidor local de comprobación reproduce cabeceras de aislamiento y caché en la subruta. No atribuir sus resultados a un proveedor.
+- Confirmar que el ensayo del techo usa la trayectoria de Pulso 25, respeta la puntuación y no deja colisionadores extra. Mantener el presupuesto de cada perfil al separar cargas. Revisar capturas de la lupa y probar con el joystick invertido.
