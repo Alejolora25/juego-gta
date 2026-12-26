@@ -1,3 +1,4 @@
+import {scorchField} from './scorch.js';
 import {targetFlags} from './challenge.js';
 import {createChips} from './shards.js';
 import * as pc from 'playcanvas';
@@ -11,9 +12,9 @@ import {tuning} from './config.js';
 
 export function createWorld(app,camera,physics,settings,effects,random=Math.random){
   const {world,rapier:R}=physics;
-  const parts=[], debris=[], marks=[], objects=primitives(app);
+  const parts=[], debris=[], marks=scorchField(app), objects=primitives(app);
   const chips=createChips(app,120);
-  const stats={airHits:0,airPanels:0,targets:0,circuitResult:null,circuitShots:0,stagedDrops:0,retainedPanels:0,chipBatches:0,chipUploads:0,chipCount:0,movingDebris:0,coolWrecks:0,groups:0,visualGroups:0,visualSettled:0,groupsCreated:0,secondary:0,chains:0,maxCompound:0,destroyed:0,shots:0,collapses:0,debris:0,ammo:tuning.capacity,reload:0};
+  const stats={traces:0,airHits:0,airPanels:0,targets:0,circuitResult:null,circuitShots:0,stagedDrops:0,retainedPanels:0,chipBatches:0,chipUploads:0,chipCount:0,movingDebris:0,coolWrecks:0,groups:0,visualGroups:0,visualSettled:0,groupsCreated:0,secondary:0,chains:0,maxCompound:0,destroyed:0,shots:0,collapses:0,debris:0,ammo:tuning.capacity,reload:0};
   const player=createPlayer(world,R,camera);
   physics.addFloor(420);
   parts.push({kind:'decor',x:0,y:-.12,z:0,w:400,h:.22,d:400,color:'#657477'});
@@ -222,11 +223,7 @@ export function createWorld(app,camera,physics,settings,effects,random=Math.rand
       fragment(p,origin,i<vehicles.length);
     }
     for(const car of vehicles)for(const side of [-1,1])looseWheel(car,side);
-    if(origin.y<.16){
-      const mark=objects.spawn('cylinder','#302e2e',origin.x,.09,origin.z,2.2,.012,2.2);
-      marks.push(mark);
-      if(marks.length>20) marks.shift().destroy();
-    }
+    if(!tiles&&!chain)stats.traces=marks.add(origin);
     const kind=vehicles.length?'car':broken.some(p=>p.kind==='glass')?'glass':broken[0]?.finish??broken[0]?.kind;
     // Automatic releases and chain contacts are not new launcher impacts.
     if(tiles||chain){
@@ -253,6 +250,7 @@ export function createWorld(app,camera,physics,settings,effects,random=Math.rand
     });
   }
   function sync(dt){
+    marks.flush();
     while(debris.length>limit())if(!makeRoom())break;
     lastSound-=dt;
     let cooled=0,moving=0;
@@ -309,7 +307,7 @@ export function createWorld(app,camera,physics,settings,effects,random=Math.rand
     chips.flush();
     while(debris.length)remove(debris.pop());
     rubble.clear();
-    while(marks.length)marks.pop().destroy();
+    marks.clear();
     let repaired=0;
     for(const p of parts){
       if(!p.dead)continue;
@@ -339,7 +337,7 @@ export function createWorld(app,camera,physics,settings,effects,random=Math.rand
     chips.destroy();
     for(const p of debris) p.node?.destroy();
     rubble.clear();
-    for(const node of marks) node.destroy();
+    marks.destroy();
     geometry.destroy();
     objects.destroy();
     world.free();

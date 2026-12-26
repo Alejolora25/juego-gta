@@ -2,7 +2,7 @@
 
 Rama feat/zona-cero-v3 · [PR #2 en borrador](https://github.com/Alejolora25/juego-gta/pull/2). V2 sigue publicada desde main en 21d64ec. No fusionar, desplegar ni contratar servicios. El historial detallado está en [ROADMAP.md](ROADMAP.md). Antes de reanudar, verificar la cabecera remota y las acciones de esa revisión. Los porcentajes son estimaciones de alcance, no notas de calidad ni tiempos restantes.
 
-## Estado global · 79 % estimado
+## Estado global · 80 % estimado
 
 Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cobertura. No mide calidad percibida, esfuerzo restante ni cumplimiento de los FPS. Las fases organizan el trabajo y se solapan con estas secciones.
 
@@ -15,10 +15,10 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 | 5. Elección tecnológica | 90 % | Conservar PlayCanvas y Rapier según ADR 0003 |
 | 6. Reutilización | 76 % | Licencias e investigación registradas, arte propio |
 | 7. Laboratorio | 65 % | Tres escenas en SwiftShader, falta GPU física |
-| 8. Destrucción | 89 % | Integridad, grupos, dos contactos, pendientes casos límite |
+| 8. Destrucción | 91 % | Corte localizado en vuelo confirmado en Visual #35. Validar puntuación y reinicio |
 | 9. Edificios | 80 % | Acabados, interiores y brechas, falta mayor variedad |
 | 10. Vehículos | 73 % | Carrocerías biseladas y lunas propias, comprobar en móvil |
-| 11. Efectos | 79 % | Humo, chispas y polvo, falta valorar en móvil |
+| 11. Efectos | 81 % | Destello y humo observados en #35. Comprobar rastros y lectura en móvil |
 | 12. Iluminación | 68 % | Sombras por perfil, cielo y luz temporal, pendiente contraste |
 | 13. Sonido | 79 % | Aviso, separación y aterrizaje diferenciados, falta escucha física |
 | 14. Pulso 25 | 80 % | Modelo, recarga y primera persona, falta valoración |
@@ -50,7 +50,7 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 | 2. Investigación | 86 % | Motores, licencias y referencias estudiados. Resta contrastar límites efectivos de la cuenta y medir proveedores |
 | 3. Laboratorio | 65 % | Tres renderizadores, 54 cuerpos, capturas y mediciones en software. Falta una GPU física representativa |
 | 4. Arquitectura | 100 % | ADR 0003 vigente. PlayCanvas 2.23.0, Rapier 0.19.3, WebGL 2 y distribución estática. Revisar solo ante evidencia nueva |
-| 5. Destrucción | 89 % | Integridad, secciones, colisiones y sobrecarga. Revisar transiciones visuales y materiales |
+| 5. Destrucción | 91 % | Integridad, secciones, colisiones y sobrecarga. Revisar transiciones visuales y materiales |
 | 6. Edificios y vehículos | 75 % | Cristales, caras interiores y paneles de servicio en el atlas. Revisar las capturas en el teléfono |
 | 7. Luz y efectos | 79 % | Cielo, sombras y humo con presupuesto. Faltan comparaciones de cerca y coste en móvil |
 | 8. Audio | 79 % | PCM original espacial, límites y buses. Faltan escucha crítica en altavoz y auriculares |
@@ -71,7 +71,7 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 
 ## Fase actual y siguiente tarea
 
-Fases 5 y 13. Confirmar la trayectoria y comprobar corte y aterrizaje con la captura.
+Fases 7 y 13. Revisar toma trace del Puerto, 20 huellas en una malla y resultado de CI 408.
 
 ### Superficies de la terminal · registro inicial 55920a4
 
@@ -212,3 +212,7 @@ El HTML ligero depende de dos descargas externas. El flujo aislado standalone.ym
 ### Prueba sin conexión y revisión del tiro vertical · base d8ebe1d
 
 Standalone #2 en d8ebe1d pasó en Chromium desconectado. HTML de 7.023.560 bytes, un tiro y 16 piezas. Visual #34 agotó el tiempo esperando el impacto en vuelo. El ensayo ahora define el vector vertical directamente y registra estado en caso de fallo. El jugador sigue usando la cámara.
+
+### Cubierta en vuelo y rastros de impacto · base f6a672b
+
+CI 404–405 fallaron por el disparo vertical de prueba. La corrección f6a672b pasó Visual #35, con la vista cenital antes del disparo, el corte y la caída del anillo. Se incorporan rastros con máscara procedural en un único lote, sin alterar la semilla de física. Comprobar límite y limpieza con Chromium.
