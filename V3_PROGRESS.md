@@ -71,7 +71,7 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 
 ## Fase actual y siguiente tarea
 
-Fases 6 y 13. Inspeccionar cargo en Visual evidence y verificar FREIGHT_SPLIT en Chromium. Comprobar CI de audio y del banco de pruebas.
+Fase 14. Revisar SITE_TEST, cargo y CI de audio. Mantener como referencia dist con CDN y como alternativa el HTML portátil sin conexión.
 
 ### Superficies de la terminal · registro inicial 55920a4
 
@@ -232,3 +232,7 @@ CI 404–405 fallaron por el disparo vertical de prueba. La corrección f6a672b 
 ### Caja de carga desprendible · base ced71a3
 
 La revisión ced71a3 añadió el seguimiento por tipo de ciclo. El camión ahora reutiliza la misma malla de la caja en dos estados. La caja y el chasis dañado con cabina independiente colisionan por separado y consumen el presupuesto global. La prueba del camión cubre desplazamiento, conservación bajo saturación y reinicio.
+
+### Sitio estático de un solo origen · base d5218ef
+
+Tras el camión d5218ef, build:offline genera además dist-local con módulos locales versionados y sus avisos. El flujo independiente sirve /juego-gta/ en loopback con las reglas de _headers, comprueba dos tiros en contextos de caché fría y caliente, aislamiento y solicitudes. Pendiente verificación. No se desplegó en un proveedor.

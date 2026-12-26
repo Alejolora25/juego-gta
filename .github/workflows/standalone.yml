@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
   push:
     branches: ['feat/zona-cero-v3']
-    paths: ['tools/standalone.mjs', 'tools/offline-check.mjs', 'tools/portable.mjs', '.github/workflows/standalone.yml']
+    paths: ['tools/standalone.mjs', 'tools/offline-check.mjs', 'tools/portable.mjs', 'tools/local-site-check.mjs', 'package.json', '.github/workflows/standalone.yml']
 permissions:
   contents: read
 jobs:
@@ -20,6 +20,12 @@ jobs:
       - run: npm ci && npm run build:offline
       - run: npx playwright install --with-deps chromium
       - run: node tools/offline-check.mjs
+      - run: node tools/local-site-check.mjs
+      - uses: actions/upload-artifact@v6
+        with:
+          name: zona-cero-web-local
+          path: dist-local/
+          retention-days: 14
       - uses: actions/upload-artifact@v6
         with:
           name: zona-cero-sin-conexion

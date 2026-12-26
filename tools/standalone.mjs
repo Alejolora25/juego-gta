@@ -1,7 +1,7 @@
 // Keep the two audited releases outside the application dependency graph.
 import {execFileSync} from 'node:child_process';
 import {createHash} from 'node:crypto';
-import {mkdtempSync,readFileSync,rmSync,mkdirSync,writeFileSync} from 'node:fs';
+import {cpSync,mkdtempSync,readFileSync,rmSync,mkdirSync,writeFileSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 const engines=[
@@ -43,3 +43,32 @@ const html=output+'\n<script type="text/plain" id="third-party-notices">'+notice
 writeFileSync('offline/Zona-Cero-V3.html',html);
 writeFileSync('offline/LICENSES.txt',notices);
 console.log('OFFLINE_HTML',Buffer.byteLength(html),createHash('sha256').update(html).digest('hex'));
+
+// A second, ordinary ES module site for testing under a subpath. Unlike the
+// single-file preview, an HTTP browser can cache both versioned engines.
+const root='dist-local';
+mkdirSync(root,{recursive:true});
+const names=[pc[0]+'.min.mjs',rapier[0].split('/').at(-1)+'.mjs'];
+const physics='src/infrastructure/physics/PhysicsWorld.js';
+const edit=(file,find,replace)=>{
+  const text=readFileSync(root+'/'+file,'utf8');
+  if(!text.includes(find))throw Error('Missing import in '+file);
+  writeFileSync(root+'/'+file,text.replace(find,replace)
+    .replace('Revisa la conexión a jsDelivr.','Comprueba los módulos locales.')
+    .replace('el acceso a los módulos de jsDelivr','el acceso a los módulos locales'));
+};
+for(const path of ['index.html','sandbox.html','bench.html','styles','src'])
+  cpSync('dist/'+path,root+'/'+path,{recursive:true});
+mkdirSync(root+'/vendor',{recursive:true});
+for(const [i,file] of names.entries())writeFileSync(root+'/vendor/'+file,Buffer.from(runtime[i],'base64'));
+writeFileSync(root+'/vendor/LICENSES.txt',notices);
+edit('index.html','https://cdn.jsdelivr.net/npm/'+pc[0]+'/build/playcanvas.mjs','./vendor/'+names[0]);
+edit(physics,'https://cdn.jsdelivr.net/npm/'+rapier[0]+'/+esm','../../../vendor/'+names[1]);
+writeFileSync(root+'/_headers',`/*
+  Cross-Origin-Opener-Policy: same-origin
+  Cross-Origin-Embedder-Policy: require-corp
+  Cross-Origin-Resource-Policy: same-origin
+  X-Content-Type-Options: nosniff
+/vendor/*
+  Cache-Control: public, max-age=31536000, immutable
+`);
