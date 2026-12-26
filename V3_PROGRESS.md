@@ -71,7 +71,7 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 
 ## Fase actual y siguiente tarea
 
-Fase 14 en paralelo a 5 y 7. Verificar licencias y huellas de los dos paquetes. Probar el HTML autónomo con la red desactivada y comprobar los cortes en CI.
+Fase 14. Revisar Standalone candidate, el caso de corte del Patio y el antes y después visual. Si hay fallos, corregir antes de distribuir la candidata.
 
 ### Superficies de la terminal · registro inicial 55920a4
 
@@ -204,3 +204,7 @@ En effects.js se reserva el final del búfer para el destello y el anillo. Se di
 ### Distribución autónoma, inspección previa · base 0a70662
 
 El HTML ligero depende de dos descargas externas. El flujo aislado standalone.yml usa tools/standalone.mjs para verificar versión, licencia, integridad, entradas ESM y avisos disponibles antes de empaquetar. Sin instalar dependencias de ejecución adicionales ni modificar Pages.
+
+### Copia sin CDN · base 754fd32
+
+[Inspección de paquetes](https://github.com/Alejolora25/juego-gta/actions/runs/52022222896) completada. El modo opcional npm run build:offline verifica huellas fijas y ensambla los módulos oficiales sin instalar scripts, con ambas licencias. tools/offline-check.mjs desactiva la red y comprueba la entrada, un disparo, daños, reinicio y el arranque de la serie Xiaomi. El flujo standalone.yml solo conserva el artefacto si supera esas pruebas. Sin cambios en dist ni en main.

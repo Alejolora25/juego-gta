@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
   push:
     branches: ['feat/zona-cero-v3']
-    paths: ['tools/standalone.mjs', '.github/workflows/standalone.yml']
+    paths: ['tools/standalone.mjs', 'tools/offline-check.mjs', 'tools/portable.mjs', '.github/workflows/standalone.yml']
 permissions:
   contents: read
 jobs:
@@ -17,5 +17,11 @@ jobs:
       - uses: actions/setup-node@v6
         with:
           node-version: '22'
-      - name: Check runtime package provenance without installing scripts
-        run: node tools/standalone.mjs
+      - run: npm ci && npm run build:offline
+      - run: npx playwright install --with-deps chromium
+      - run: node tools/offline-check.mjs
+      - uses: actions/upload-artifact@v6
+        with:
+          name: zona-cero-sin-conexion
+          path: offline/
+          retention-days: 14

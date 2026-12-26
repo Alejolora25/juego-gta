@@ -1,0 +1,33 @@
+import {chromium} from '@playwright/test';
+import assert from 'node:assert/strict';
+import {pathToFileURL} from 'node:url';
+const browser=await chromium.launch({args:['--enable-unsafe-swiftshader']});
+const page=await browser.newPage({viewport:{width:720,height:360},offline:true,hasTouch:true,isMobile:true});
+const requests=[],errors=[];
+page.on('request',r=>{if(/^https?:/.test(r.url()))requests.push(r.url());});
+page.on('pageerror',e=>errors.push(e.message));
+page.on('console',m=>{if(m.type()==='error')console.log('CONSOLE',m.text().slice(0,240));});
+try{
+  await page.goto(pathToFileURL('offline/Zona-Cero-V3.html').href+'?qa&profile=low');
+  await page.waitForFunction(()=>['error','menu'].includes(document.body.dataset.state));
+  assert.equal(await page.getAttribute('body','data-state'),'menu');
+  await page.tap('#start');
+  await page.tap('#fire');
+  await page.waitForFunction(()=>window.inspectRange().destroyed>0);
+  const state=await page.evaluate(()=>window.inspectRange());
+  console.log('OFFLINE_PLAY',state.shots,state.destroyed,state.colliders);
+  await page.tap('#pause');
+  await page.tap('#reset');
+  await page.waitForFunction(()=>window.inspectRange().destroyed===0);
+  await page.tap('#pause');
+  await page.click('a[href="#series"]');
+  await page.click('#xiaomi');
+  await page.click('#go');
+  const game=page.frameLocator('iframe').locator('#game');
+  await page.frameLocator('iframe').locator('#hud').waitFor({state:'visible'});
+  assert.deepEqual(await game.evaluate(el=>[el.width,el.height]),[557,213]);
+  await page.click('#stop');
+  console.log('OFFLINE_TEST',requests,errors);
+  assert.deepEqual(errors,[]);
+  assert.deepEqual(requests,[]);
+}finally{await browser.close();}
