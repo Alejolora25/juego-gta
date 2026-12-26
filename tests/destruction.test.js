@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {damage,structureIndex,spatialIndex} from '../src/sandbox/destruction.js';
+import {splitOnLanding,damage,structureIndex,spatialIndex} from '../src/sandbox/destruction.js';
 
 test('cutting the last bridge releases only its connected island, not a whole storey',()=>{
   const parts=[0,1,2].flatMap(level=>[-1,1].map(x=>({
@@ -58,5 +58,70 @@ test('broad phase preserves ordering and exact damage near boundaries and wide f
       const ids=list=>damage(list,groups,p,3.65).broken.map(v=>v.id);
       assert.deepEqual(ids(query(p,3.65)),ids(parts));
     }
+  }
+});
+
+import {integrityClock} from '../src/sandbox/destruction.js';
+
+for(const map of ['yard','port'])test(map+' cannot hang from the final connected strip',()=>{
+  const parts=[];
+  buildCity(p=>parts.push(p),map);
+  const groups=structureIndex(parts),clock=integrityClock(groups);
+  const building=groups.get('terminal');
+  function blast(point,list=parts,radius=3.65){
+    const result=damage(list,groups,point,radius);
+    for(const p of result.broken)p.dead=true;
+    for(const c of result.collapses)for(const p of c.pieces)p.dead=true;
+    clock.inspect('terminal');
+    return result;
+  }
+  assert.equal(building.integrity,'intact');
+  for(let tick=0;tick<=132;tick++)script('collapse',tick,{blast});
+  assert.equal(building.integrity,'unstable');
+  assert.ok(building.some(p=>p.anchor&&!p.dead));
+  clock.advance(.3,()=>assert.fail('released early'));
+  clock.advance(.4,tiles=>{
+    const {collapses}=blast(tiles[0],tiles,Infinity);
+    assert.ok(collapses.some(c=>c.pieces.length>=9));
+  });
+  assert.equal(clock.size,0);
+  assert.equal(building.integrity,'collapsed');
+});
+
+test('ordinary opening does not start a countdown',()=>{
+  const parts=[];
+  buildCity(p=>parts.push(p),'port');
+  const groups=structureIndex(parts),clock=integrityClock(groups);
+  for(const p of damage(parts,groups,{x:0,y:1.6,z:.14},3.65).broken)p.dead=true;
+  clock.inspect('terminal');
+  assert.equal(groups.get('terminal').integrity,'damaged');
+  assert.equal(clock.size,0);
+});
+
+test('staged landing keeps only one connected crest and accounts for every tile once',()=>{
+  const tiles=Array.from({length:32},(_,i)=>({level:i<16?1:2,links:[]}));
+  for(let i=1;i<32;i++){
+    if(i===27)continue;
+    tiles[i].links.push(tiles[i-1]);
+    tiles[i-1].links.push(tiles[i]);
+  }
+  const {retained,landed}=splitOnLanding(tiles);
+  assert.deepEqual(retained,tiles.slice(16,27));
+  assert.equal(retained.length+landed.length,tiles.length);
+  assert.equal(new Set([...landed,...retained]).size,32);
+  assert.equal(splitOnLanding(retained),null);
+  assert.equal(splitOnLanding(tiles.map(p=>({...p,level:0}))),null);
+});
+
+test('each map identifies the terminal with trim owned by its destructible roof',()=>{
+  for(const map of ['port','yard']){
+    const parts=[];
+    buildCity(p=>parts.push(p),map);
+    const signs=parts.filter(p=>p.group==='terminal'&&p.finish===map);
+    assert.equal(signs.length,1);
+    const [piece]=signs;
+    assert.equal(piece.kind,'roof');
+    const groups=structureIndex(parts);
+    assert.ok(damage([piece],groups,piece,.1).broken.includes(piece));
   }
 });

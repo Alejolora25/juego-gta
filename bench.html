@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Zona Cero · Banco de pruebas</title><link rel="icon" href="data:,">
+<style>
+*{box-sizing:border-box}[hidden]{display:none!important}body{margin:auto;max-width:840px;background:#06191e;color:#fff9eb;font:16px/1.45 system-ui;padding:20px}
+header,footer,fieldset,section{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header,small{font:bold 13px monospace;letter-spacing:.06em;color:#74e2ce}
+h1{font-size:clamp(30px,6vw,62px);margin:26px 0 0;letter-spacing:-.04em}em{color:#ff863e}
+a{color:inherit}fieldset,section{border:1px solid #30505a;padding:18px;margin:14px 0;justify-content:flex-start;border-radius:8px}
+legend{color:#9ddad4;font-weight:bold}label{min-width:102px;cursor:pointer}input{accent-color:#ff9140;vertical-align:middle}
+select,button{border:1px solid #58727b;background:#10323b;color:inherit;padding:10px 12px;border-radius:4px;font-weight:bold;cursor:pointer}
+#go{background:#ff863e;color:#091f23}button:disabled{opacity:.5}iframe{border:0;position:fixed;inset:0;width:100%;height:100%;background:#06191e}
+#running{position:fixed;top:19%;right:1%;background:#081c24df;padding:6px;border-radius:6px;font-size:12px}
+table{width:100%;font-size:14px;text-align:left;border-collapse:collapse}td,th{padding:6px;border-bottom:1px solid #30505a}
+#results{overflow:auto}#message{color:#ffb479}progress{width:100%;accent-color:#ff863e}
+td,th{white-space:nowrap;font-variant-numeric:tabular-nums}td:nth-child(n+3){text-align:right}
+#device,.legend{font-size:13px;color:#acd0cd;overflow-wrap:anywhere}
+.valid{color:#74e2ce}.invalid{color:#ffb479}
+</style></head>
+<body><header>LORA25 / ZONA CERO V3 <a href="./">Volver al juego</a></header>
+<h1>Banco de <em>pruebas</em></h1>
+<p>Gira el teléfono en horizontal. Deja esta pestaña visible y evita tocar el juego. Descarga los resultados antes de salir.</p>
+<p><button id="xiaomi" type="button">Usar referencia Xiaomi V2</button></p>
+<p id="reference" class="legend" hidden>Puerto · Bajo · 557 × 213 internos · 8 ensayos · semilla 25. Pulsa Iniciar serie. Cambiar la selección vuelve al tamaño normal. La referencia es una transcripción de V2 en Adreno 840. Usar el mismo tamaño no reproduce el teléfono.</p>
+<form id="form">
+<fieldset id="profiles"><legend>01 · Perfiles</legend></fieldset>
+<fieldset id="cases"><legend>02 · Ensayos</legend></fieldset>
+<section>
+<label>Modo <select id="mode"><option value="series">Serie por perfiles</option><option value="endurance">Partida continua</option></select></label>
+<label>Mapa <select id="map"><option value="port">Puerto industrial</option><option value="yard">Patio de pruebas</option></select></label>
+<label>Duración <select id="duration"><option value="0">Rápida</option><option value="15">15 minutos</option><option value="30">30 minutos</option></select></label>
+<label>Series <select id="repeat"><option>1</option><option>2</option><option>3</option></select></label>
+</section>
+<p id="seriesHelp">La prueba rápida mide 600 pasos por ensayo tras un segundo de calentamiento simulado. La prolongada repite la selección durante el tiempo indicado. Semilla 25.</p>
+<p id="enduranceHelp" hidden>Elige un solo perfil. El juego alterna dos brechas y un derrumbe sin recargar la página. La rápida dura tres ciclos. Las sesiones de 15 y 30 minutos terminan al cerrar el ciclo actual. Puedes detenerlas y guardar los ciclos completos.</p>
+<footer><button id="go">Iniciar serie</button><a href="./?diagnostic">Medición libre</a>
+<button type="button" disabled id="json">↓ JSON</button><button type="button" disabled id="csv">↓ CSV</button></footer>
+<label id="extra"><input type="checkbox" id="repair"> Añadir prueba de reinicio con daño previo</label></form><p role="status" id="message"></p>
+<p id="device" hidden></p>
+<div id="results"><table><thead><tr><th>Perfil</th><th>Caso</th><th>Resolución</th><th>FPS</th><th>P95 ms</th><th>P99 ms</th><th>Tras reiniciar · ms</th><th>Control</th><th>V2 · FPS</th><th>V2 · P95 ms</th><th>V2 · P99 ms</th></tr></thead><tbody></tbody></table></div>
+<p class="legend">Tras reiniciar muestra el mayor intervalo del cuadro siguiente a un reinicio. OK confirma que el ensayo ejecutó sus acciones. Evalúa la fluidez con FPS y percentiles.</p>
+<div id="host"></div><div id="running" hidden><span id="progress"></span> <button id="stop">Detener</button></div>
+<script type="module" src="./src/sandbox/matrix.js"></script></body></html>

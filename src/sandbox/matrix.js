@@ -1,0 +1,171 @@
+import {cases,xiaomiReference} from './diagnostics.js';
+const $=id=>document.getElementById(id);
+const names=['Reposo','Exploración','Disparo','Serie de disparos','Brecha','Derrumbe','Escombros','Reinicios'];
+const labels=['Automático','Bajo','Medio','Alto','Ultra','Personalizado'];
+const modes=['auto','low','medium','high','ultra','custom'];
+function choices(id,values,labels){
+  values.forEach((value,i)=>{
+    const label=document.createElement('label');
+    const input=document.createElement('input');
+    input.type='checkbox';
+    input.checked=id==='cases'||value==='low';
+    input.value=value;
+    label.append(input,' '+labels[i]);
+    $(id).append(label);
+  });
+}
+choices('profiles',modes,labels);
+choices('cases',cases,names);
+const selected=id=>Array.from($(id).querySelectorAll(':checked'),input=>input.value);
+let results=[],active=false,frame,interval;
+function finish(message){
+  active=false;
+  $('xiaomi').disabled=false;
+  clearInterval(interval);
+  frame?.contentWindow?.releaseBenchmark?.();
+  frame?.remove();
+  frame=null;
+  $('message').textContent=message;
+  $('running').hidden=true;
+  $('go').disabled=false;
+  $('json').disabled=$('csv').disabled=!results.length;
+}
+function save(format){
+  const values=results.map(({summary,initial,adapter,rows,...rest})=>({
+    ...rest,profile:initial.profile,effective:initial.effective,scale:initial.scale,map:initial.scenario,...summary,...adapter
+  }));
+  const quote=v=>'"'+String(v??'').replaceAll('"','""')+'"';
+  const columns=Object.keys(values[0]);
+  const csv=[columns.join(','),...values.map(v=>columns.map(k=>quote(v[k])).join(','))].join('\r\n');
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([format==='csv'?csv:JSON.stringify(results)],{type:format==='csv'?'text/csv':'application/json'}));
+  a.download='zona-cero-v3-'+Date.now()+'.'+format;
+  a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href),3000);
+}
+$('json').onclick=()=>save('json');
+$('csv').onclick=()=>save('csv');
+$('stop').onclick=()=>finish('Serie detenida. Puedes guardar las pruebas completadas.');
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&active)$('stop').click();});
+function modeChanged(){
+  const continuous=$('mode').value==='endurance';
+  $('repeat').disabled=continuous||+$('duration').value>0;
+  for(const id of ['cases','seriesHelp','extra'])$(id).hidden=continuous;
+  $('enduranceHelp').hidden=!continuous;
+}
+$('duration').onchange=$('mode').onchange=modeChanged;
+modeChanged();
+let referenceMode=false;
+$('xiaomi').onclick=()=>{
+  if(active)return;
+  for(const el of $('profiles').querySelectorAll('input'))el.checked=el.value==='low';
+  for(const el of $('cases').querySelectorAll('input'))el.checked=true;
+  $('repair').checked=false;
+  $('mode').value='series';
+  $('map').value='port';
+  $('duration').value='0';
+  $('repeat').value='1';
+  modeChanged();
+  referenceMode=true;
+  $('reference').hidden=false;
+};
+$('form').addEventListener('change',()=>{
+  if(active)return;
+  referenceMode=false;
+  $('reference').hidden=true;
+});
+function fitReference(){
+  if(!frame||!referenceMode)return;
+  const scale=Math.min(innerWidth/774,innerHeight/296,1);
+  Object.assign(frame.style,{width:'774px',height:'296px',left:'50%',top:'50%',transform:'translate(-50%,-50%) scale('+scale+')'});
+}
+window.addEventListener('resize',fitReference);
+function append(report,elapsedMs){
+  const {initial,summary,valid}=report;
+  const tr=document.querySelector('tbody').insertRow();
+  const {fps,p95,p99,cycle,pattern,width,height,peakPostResetMs}=summary;
+  const profile=labels[modes.indexOf(initial.effective)]??initial.effective;
+  const software=report.adapter.acceleration==='software';
+  const result=valid?'OK':'Revisar';
+  const label=cycle?cycle+' · '+(pattern==='breach'?'Brecha':'Derrumbe'):names[cases.indexOf(report.case)]??'Reparación';
+  const cells=[initial.profile==='auto'?'Auto · '+profile:profile,label,width+' × '+height,
+    fps.toFixed(1),p95.toFixed(1),p99.toFixed(1),peakPostResetMs?.toFixed(1)??'—',result];
+  const ref=referenceMode?xiaomiReference(report):null;
+  Object.assign(report.summary,{v2Fps:ref?.v2Fps??null,v2P95:ref?.v2P95??null,v2P99:ref?.v2P99??null});
+  results.push(structuredClone({...report,elapsedMs}));
+  for(const key of ['v2Fps','v2P95','v2P99'])cells.push(ref?.[key]?.toFixed(key==='v2Fps'?2:1)??'—');
+  for(const value of cells)tr.insertCell().textContent=value;
+  tr.cells[7].className=valid?'valid':'invalid';
+  const device=$('device');
+  device.textContent=(software?'Renderizado por software · ':'')+
+    (report.adapter.renderer??'Adaptador sin identificar')+' · '+report.adapter.api;
+  device.hidden=false;
+}
+$('form').onsubmit=e=>{
+  e.preventDefault();
+  const continuous=$('mode').value==='endurance';
+  if(continuous&&selected('profiles').length!==1)return finish('Elige un solo perfil para la partida continua.');
+  const queue=continuous?['endurance']:selected('cases');
+  if(!continuous&&$('repair').checked)queue.push('repair');
+  const plan=selected('profiles').flatMap(profile=>queue.map(bench=>({profile,bench})));
+  if(!plan.length)return finish('Elige al menos un perfil y un ensayo.');
+  const minutes=+$('duration').value;
+  const scenario=$('map').value;
+  const start=performance.now(),end=start+minutes*60000;
+  const total=continuous?3:plan.length*Number($('repeat').value);
+  results=[];
+  active=true;
+  $('xiaomi').disabled=true;
+  $('go').disabled=true;
+  $('running').hidden=false;
+  $('device').hidden=true;
+  document.querySelector('tbody').replaceChildren();
+  function next(){
+    const i=results.length,{profile,bench}=plan[i%plan.length];
+    const params=new URLSearchParams({matrix:'1',map:scenario,profile,bench,seed:25,ticks:600,warmup:60});
+    frame=document.createElement('iframe');
+    fitReference();
+    frame.title='Zona Cero · '+bench;
+    if(window.portableGame){
+      frame.srcdoc=window.portableGame.replace('<head>','<head><script>window.testQuery='+JSON.stringify(params.toString())+';</script>');
+    }else frame.src='./?'+params;
+    $('host').append(frame);
+    $('progress').textContent=(i+1)+(minutes?'':'/'+total)+' · '+profile+' / '+bench;
+    const opened=performance.now();
+    let started=false,watchdog=opened;
+    interval=setInterval(()=>{
+      if(!active)return;
+      const win=frame.contentWindow;
+      if(performance.now()-watchdog>240000||win.document.body?.dataset.state==='error')
+        return finish('Fallo de carga o tiempo agotado en '+profile+' / '+bench);
+      if(!started&&win.document.body?.dataset.state==='menu'){
+        win.document.getElementById('start').click();
+        started=true;
+      }
+      if(continuous&&started){
+        for(const report of win.takeCycles?.()??[]){
+          watchdog=performance.now();
+          const elapsed=report.summary.totalElapsedMs;
+          append(report,elapsed);
+          $('progress').textContent=results.length+' ciclos · '+Math.floor(elapsed/1000)+' s · '+profile;
+          if(minutes?elapsed>=minutes*60000:results.length>=total)
+            return finish('Partida completa · '+results.length+' ciclos. Descarga los resultados antes de salir.');
+        }
+        return;
+      }
+      if(!started||!win.benchmarkDone?.())return;
+      const report=win.rangeReport();
+      if(minutes)delete report.rows;
+      // Copy into the parent realm so old frames and WebGL contexts can be collected.
+      append(report,performance.now()-start);
+      clearInterval(interval);
+      win.releaseBenchmark?.();
+      frame.remove();
+      frame=null;
+      if(minutes?performance.now()>=end:results.length>=total)
+        finish('Serie terminada · '+results.length+' ensayos. Descarga los resultados antes de salir.');
+      else next();
+    },250);
+  }
+  next();
+};

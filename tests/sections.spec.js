@@ -12,7 +12,7 @@ test('the yard loses supports, drops one compound roof, fractures and resets',as
   await page.check('#low');
   await page.click('#closeSettings');
   await page.click('#start');
-  await page.waitForFunction(()=>window.inspectRange().colliders===85);
+  await page.waitForFunction(()=>window.inspectRange().colliders===89);
   const release=await page.evaluate(()=>{
     for(const [x,z] of [[0,.14],[0,-9],[-4,-8],[4,-8],[-4,-2],[4,-2]])window.qaHit(x,.45,z);
     return window.inspectRange();
@@ -32,6 +32,38 @@ test('the yard loses supports, drops one compound roof, fractures and resets',as
   expect(end.debris).toBeLessThanOrEqual(38);
   await page.keyboard.press('r');
   await page.waitForFunction(()=>window.inspectRange().destroyed===0);
-  expect(await page.evaluate(()=>window.inspectRange().colliders)).toBe(85);
+  expect(await page.evaluate(()=>window.inspectRange().colliders)).toBe(89);
   expect(errors).toEqual([]);
+});
+
+
+test('overflow groups finish a visible descent without exceeding the low physics budget',async({page})=>{
+  test.setTimeout(95000);
+  await page.setViewportSize({width:530,height:300});
+  await page.goto(site+'?qa&matrix=1&profile=low&seed=25');
+  await page.click('#start');
+  const atRelease=await page.evaluate(()=>{
+    // Synthetic burst in three virtual groups during one update.
+    for(const [x,z,w,d] of [[0,0,15,9],[-11,-15,9,9],[-30,1,9,12]]){
+      for(let i=0;i<=w;i+=w/Math.ceil(w/5)){
+        for(let k=0;k<=d;k+=d/Math.ceil(d/5)){
+          if(!i||!k||i===w||k===d)window.qaHit(x-w/2+i,1.62,z-k);
+        }
+      }
+    }
+    return window.inspectRange();
+  });
+  console.log('OVERFLOW',atRelease.groups,atRelease.visualGroups,atRelease.groupsCreated);
+  expect(atRelease).toMatchObject({groups:4,visualGroups:2,groupsCreated:6,visualSettled:0});
+  expect(atRelease.sections).toHaveLength(6);
+  await page.waitForFunction(()=>window.inspectRange().visualSettled>=2,null,{timeout:40000});
+  const landed=await page.evaluate(()=>window.inspectRange());
+  expect(landed.piles).toBeGreaterThanOrEqual(2);
+  expect(landed.groups).toBeLessThanOrEqual(4);
+  expect(landed.debris).toBeLessThanOrEqual(38);
+  await page.keyboard.press('r');
+  await page.waitForFunction(()=>window.inspectRange().destroyed===0);
+  expect(await page.evaluate(()=>window.inspectRange())).toMatchObject({
+    groups:0,visualGroups:0,visualSettled:0,piles:0,colliders:794
+  });
 });

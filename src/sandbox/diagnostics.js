@@ -1,5 +1,21 @@
 export const cases=['idle','walk','shot','burst','partial','collapse','debris','resets'];
 
+// Reported by the owner on Xiaomi 17 Ultra. Never use these as current measurements.
+const baseline={
+  idle:[60.09,17.6,18.3],walk:[60.27,17.6,19.1],shot:[60.01,18.2,26.4],
+  burst:[59.98,18.3,20.4],partial:[59.86,17.9,20.3],collapse:[60.19,19.2,27],
+  debris:[60.02,18.2,27.7],resets:[58.40,17.9,73.2]
+};
+export function xiaomiReference(report){
+  const {initial:i,summary:s}=report;
+  const values=baseline[report.case];
+  if(!Array.isArray(values)||!report.valid||!report.done||report.seed!==25||report.limit!==600||
+      i?.scenario!=='port'||i.effective!=='low'||i.shadows||!s.stableResolution||
+      s.width!==557||s.height!==213)return null;
+  const [v2Fps,v2P95,v2P99]=values;
+  return {v2Fps,v2P95,v2P99};
+}
+
 export function generator(seed){
   let state=seed>>>0;
   return ()=>{
@@ -19,8 +35,29 @@ export function summary(rows){
     physicsMs:total('physicsMs'),playerMs:total('playerMs'),meshMs:total('meshMs')};
 }
 
+// The presentation interval spanning the NEXT update may contain the
+// first render of the repaired scene. Keep it distinct from reset CPU.
+export function resetTiming(rows){
+  let next=0,peak=null;
+  for(let i=1;i<rows.length;i++){
+    if(!rows[i-1].resetEvent)continue;
+    next++;
+    peak=Math.max(peak??0,rows[i].ms);
+  }
+  return {postResetSamples:next,peakPostResetMs:peak};
+}
+
 // Fixed simulation ticks, not wall-clock delays. Direct impacts isolate structure from aiming.
 export function script(name,tick,scene,gun,input){
+  if(name==='endurance'){
+    // Two ordinary breaches followed by a connected remnant. Each cycle ends
+    // with a reset and a quiet interval to inspect the restored world.
+    const local=tick%360;
+    if(Math.floor(tick/360)%3===2){
+      if(local<150)script('collapse',local,scene,gun,input);
+    }else if(local===12)scene.blast({x:0,y:1.6,z:.14});
+    if(local===300)input.reset=true;
+  }
   if(name==='walk'){
     input.z=tick<120?1:tick<240?-1:0;
     input.x=tick>=240&&tick<360?1:0;
@@ -28,6 +65,14 @@ export function script(name,tick,scene,gun,input){
   if(name==='shot'&&tick===12) gun.fire();
   if(name==='burst'&&tick%85===12) gun.fire();
   if(name==='resets'&&tick>0&&tick%60===0) input.reset=true;
+  if(name==='repair'&&tick<540&&tick%60===12)scene.blast({x:0,y:1.6,z:.14});
+  if(name==='repair'&&tick>0&&tick%60===0)input.reset=true;
+  if(name==='debris'&&tick===222&&scene.activeDebris){
+    for(const [x,z] of [[-4,-8],[4,-8],[0,0]]){
+      if(scene.activeDebris()>=scene.budget())break;
+      scene.blast({x,y:1,z});
+    }
+  }
   const hits=events;
   const hit=hits[name]?.[(tick-12)/30];
   if(hit)scene.blast({x:hit[0],y:hit[1],z:hit[2]});
@@ -39,12 +84,34 @@ const events={
     debris:[[0,1.6,0],[-7,1,7],[7,1,13],[-13,1,-2],[3,1,35],[24,1,0],[0,1.6,-9]]
 };
 
-export function diagnostics(app,options,seed){
+// Browser timing entries are relative to this document's navigation. Restrict
+// byte counts to resources the browser exposes and never export visited URLs.
+export function deliveryMetrics(nav,resources,network){
+  const engines=resources.filter(r=>/playcanvas@|rapier3d-compat@/.test(r.name));
+  const visible=engines.filter(r=>r.decodedBodySize>0);
+  const bytes=key=>engines.length===2&&visible.length===2
+    ?visible.reduce((sum,r)=>sum+r[key],0):null;
+  const duration=pattern=>engines.find(r=>r.name.includes(pattern))?.duration??null;
+  return {
+    ttfbMs:network&&nav?.responseStart>0?nav.responseStart-nav.startTime:null,
+    htmlDownloadMs:network&&nav?.responseStart>0?nav.responseEnd-nav.responseStart:null,
+    htmlTransferBytes:network&&nav?.decodedBodySize>0?nav.transferSize:null,
+    htmlEncodedBytes:network&&nav?.decodedBodySize>0?nav.encodedBodySize:null,
+    htmlDecodedBytes:network&&nav?.decodedBodySize>0?nav.decodedBodySize:null,
+    engineTransferBytes:bytes('transferSize'),engineDecodedBytes:bytes('decodedBodySize'),
+    playcanvasFetchMs:duration('playcanvas@'),rapierFetchMs:duration('rapier3d-compat@')
+  };
+}
+
+export function diagnostics(app,options,seed,dispose){
+  // The recovery probe needs the adapter and the initial profile only.
+  // Do not retain a growing array of measurements in a heap lifetime test.
+  const inventoryOnly=options.has('qa')&&options.has('inventory')&&!options.has('bench');
   const device=app.graphicsDevice,gl=device.gl;
   // The release build omits profiler counters. Observe triangle submissions on
   // this diagnostic context only, including the shadow pass, without GPU readback.
   let submitted=0;
-  if(gl){
+  if(gl&&!inventoryOnly){
     for(const name of ['drawElements','drawArrays','drawElementsInstanced','drawArraysInstanced']){
       const original=gl[name].bind(gl);
       gl[name]=(...args)=>{
@@ -61,77 +128,194 @@ export function diagnostics(app,options,seed){
   const adapter={renderer,vendor:ext?gl.getParameter(ext.UNMASKED_VENDOR_WEBGL):null,
     api:gl?.getParameter(gl.VERSION)??device.deviceType,
     acceleration:/swiftshader|llvmpipe|softpipe|software rasterizer/i.test(renderer)?'software':'unknown'};
+  // Optional asynchronous GPU samples. Never block the frame or substitute CPU time.
+  const extTimer=!inventoryOnly&&gl?.getExtension('EXT_disjoint_timer_query_webgl2');
+  const queue=[];
+  let current=null;
+  if(extTimer){
+    app.on('prerender',()=>{
+      if(done||queue.length>=6||gl.getQuery(extTimer.TIME_ELAPSED_EXT,gl.CURRENT_QUERY))return;
+      current=gl.createQuery();
+      if(current)gl.beginQuery(extTimer.TIME_ELAPSED_EXT,current);
+    });
+    app.on('postrender',()=>{
+      if(!current)return;
+      gl.endQuery(extTimer.TIME_ELAPSED_EXT);
+      queue.push(current);
+      current=null;
+    });
+  }
+  function gpuMs(){
+    if(!queue.length)return null;
+    if(gl.getParameter(extTimer.GPU_DISJOINT_EXT)){
+      for(const q of queue)gl.deleteQuery(q);
+      queue.length=0;
+      return null;
+    }
+    if(!gl.getQueryParameter(queue[0],gl.QUERY_RESULT_AVAILABLE))return null;
+    const query=queue.shift();
+    const ms=gl.getQueryParameter(query,gl.QUERY_RESULT)/1e6;
+    gl.deleteQuery(query);
+    return ms;
+  }
+  const warmup=Math.min(600,Math.max(0,Math.floor(+options.get('warmup')||0)));
+  let warming=warmup;
   const bench=options.get('bench');
-  const label=cases.includes(bench)?bench:'manual';
-  const limit=Math.min(3600,Math.max(60,Number(options.get('ticks'))||600));
+  const continuous=bench==='endurance'&&options.has('matrix');
+  const label=(cases.includes(bench)||bench==='repair'||continuous)?bench:'manual';
+  const completed=[];
+  let baseline=null,cycle=0,elapsedMs=0;
+  // Cap the retained frame samples to one cycle even on high-refresh devices.
+  if(continuous)window.takeCycles=()=>completed.splice(0);
+  const limit=continuous?360:Math.min(3600,Math.max(60,Number(options.get('ticks'))||600));
   const rows=[];
   const menuMs=performance.now();
+  const delivery=deliveryMetrics(performance.getEntriesByType('navigation')[0],
+    performance.getEntriesByType('resource'),/^https?:$/.test(location.protocol));
+  let clicked=null,firstPlayMs=null;
+  document.getElementById('start').addEventListener('click',()=>{
+    clicked=performance.now();
+  },{once:true,capture:true});
   let previous=null, ticks=0, done=false, first=true, initial;
-  let resets=0;
+  let resets=0,resetMs=0,resetEvent=false;
   const panel=document.createElement('aside');
   panel.style.cssText='position:fixed;z-index:80;bottom:6px;left:50%;transform:translateX(-50%);background:#071c21ed;color:white;padding:6px 10px;border-radius:8px;font:12px monospace;white-space:nowrap';
   const labelNode=document.createElement('span');
   panel.append(labelNode);
   function report(){
-    return {version:2,case:label,seed,ticks,limit,done,menuMs,adapter,
-      browser:navigator.userAgent,dpr:devicePixelRatio,initial,summary:summary(rows),rows};
+    const peak=k=>rows.reduce((v,r)=>Math.max(v,r[k]??0),0);
+    const moved=rows.some(r=>Math.abs(r.z-16)>.1||Math.abs(r.x)>.1);
+    const gpu=rows.filter(r=>r.gpuMs!=null);
+    const last=rows.at(-1);
+    const valid={endurance:resets===1&&peak('repaired')>0&&last?.colliders===baseline&&last?.debris===0&&last?.groups===0&&last?.visualGroups===0&&last?.broken===0&&last?.batches===initial?.batches&&
+        (cycle%3!==2||peak('secondary')>0&&peak('collapses')>0),
+      idle:!peak('broken')&&!peak('shots')&&!moved,walk:moved,
+      shot:peak('shots')===1&&peak('broken')>0,burst:peak('shots')>=2&&peak('broken')>0,
+      partial:peak('broken')>0&&peak('collapses')===0,
+      collapse:peak('secondary')>0&&peak('collapses')>0,
+      debris:peak('debris')>=initial?.debrisLimit,
+      repair:resets===9&&rows.filter(r=>r.resetEvent&&r.repaired>0&&r.dirtyCells>0).length===9,
+      resets:resets>0&&resets===Math.floor((limit-1)/60)}[label]??null;
+    const stats={...summary(rows),...delivery,firstPlayMs,
+      clickToPlayMs:firstPlayMs==null||clicked==null?null:firstPlayMs-clicked,...resetTiming(rows),peakDebris:peak('debris'),peakBroken:peak('broken'),
+      peakParticles:peak('particles'),chipUploads:rows.reduce((n,r)=>n+r.chipUploads,0),
+      unchangedBatches:rows.reduce((n,r)=>n+r.chipBatches-r.chipUploads,0),
+      peakChipBatches:peak('chipBatches'),peakChips:peak('chipCount'),peakDraws:peak('draws'),peakTriangles:peak('triangles'),
+      peakBodies:peak('awake'),peakHeap:peak('heapBytes')||null,peakResetMs:peak('resetMs'),peakRestoreMeshMs:peak('reactivationMs'),maxRepaired:peak('repaired'),peakResetFrameMs:rows.reduce((v,r)=>r.resetEvent?Math.max(v,r.ms):v,0),resets,
+      stagedDrops:peak('stagedDrops'),retainedPanels:peak('retainedPanels'),
+      stableResolution:rows.length>0&&rows.every(r=>r.width===rows[0].width&&r.height===rows[0].height),
+      secondary:peak('secondary'),shots:peak('shots'),width:rows[0]?.width,height:rows[0]?.height,
+      gpuSamples:gpu.length,gpuMeanMs:gpu.length?gpu.reduce((n,r)=>n+r.gpuMs,0)/gpu.length:null};
+    if(continuous)Object.assign(stats,{cycle:cycle+1,pattern:cycle%3===2?'collapse':'breach',
+      endHeap:last?.heapBytes??null,endColliders:last?.colliders,endBatches:last?.batches,
+      peakBatches:peak('batches'),totalElapsedMs:elapsedMs});
+    return {version:3,case:label,seed,ticks,limit,warmup,done,menuMs,adapter,valid,
+      synthetic:continuous||['partial','collapse','debris','repair'].includes(label),isolated:window.crossOriginIsolated,
+      browser:navigator.userAgent,dpr:devicePixelRatio,initial,summary:stats,rows};
   }
-  function download(){
+  function download(csv=false){
     const a=document.createElement('a');
-    a.href=URL.createObjectURL(new Blob([JSON.stringify(report())],{type:'application/json'}));
-    a.download='zona-cero-'+label+'-'+seed+'.json';
+    a.href=URL.createObjectURL(new Blob([csv&&rows.length?[Object.keys(rows[0]),...rows.map(Object.values)].map(line=>line.join(',')).join('\r\n'):JSON.stringify(report())],{type:csv?'text/csv':'application/json'}));
+    a.download='zona-cero-'+label+'-'+seed+(csv?'.csv':'.json');
     a.click();
     setTimeout(()=>URL.revokeObjectURL(a.href),3000);
   }
   const button=document.createElement('button');
   button.textContent=' ↓ JSON';
   button.style.cssText='display:inline-block;background:none;color:#70efda;border:0;cursor:pointer';
-  button.onclick=download;
-  panel.append(button);
-  if(options.has('diagnostic')||bench){
+  button.onclick=()=>download();
+  const csv=button.cloneNode(true);
+  csv.textContent=' ↓ CSV';
+  csv.onclick=()=>download(true);
+  panel.append(button,csv);
+  if(!options.has('matrix')&&(options.has('diagnostic')||bench)){
     document.body.append(panel);
     if(!matchMedia('(any-pointer:coarse)').matches)labelNode.textContent='Diagnóstico · ';
     document.addEventListener('keydown',event=>{if(event.code==='KeyJ')download();});
   }
   window.rangeReport=report;
+  window.benchmarkDone=()=>done;
+  function clearQueries(){
+    for(const q of queue)gl.deleteQuery(q);
+    queue.length=0;
+  }
+  window.releaseBenchmark=()=>{
+    clearQueries();
+    window.releaseBenchmark=null;
+    try{dispose?.();}finally{app.destroy();}
+  };
   panel.hidden=true;
   return {
     pause(){previous=null;submitted=0;},
-    reset(){resets++;},
+    reset(ms){resets++;resetMs=ms;resetEvent=true;},
     step(scene,gun,input){
+      if(warming>0){warming--;return;}
       if(done||label!=='manual'&&ticks>=limit){
         if(label==='walk') input.x=input.z=0;
         return;
       }
-      if(label!=='manual')script(label,ticks,scene,gun,input);
+      if(label!=='manual')script(label,continuous?cycle*limit+ticks:ticks,scene,gun,input);
       ticks++;
     },
     frame(scene,effects,settings,simMs,physicsMs,playerMs){
+      if(inventoryOnly&&initial)return;
       if(panel.hidden)panel.hidden=false;
       const now=performance.now(),last=previous;
       const triangles=gl?submitted:null;
       submitted=0;
       previous=now;
-      if(first){initial={...settings};first=false;}
-      if(done||last===null||now<=last)return;
+      if(first){
+        app.once('postrender',()=>{firstPlayMs=performance.now();});
+        initial={...settings};
+        if(continuous){
+          baseline=scene.world.colliders.len();
+          initial.batches=scene.batchCount();
+        }
+        first=false;
+        if(inventoryOnly)return;
+      }
+      const gpu=gpuMs();
+      if(warming||ticks===0||done||last===null||now<=last)return;
       let awake=0,sleeping=0;
       scene.world.bodies.forEach(b=>{
         if(b.isDynamic())b.isSleeping()?sleeping++:awake++;
       });
       const frame=app.stats.frame;
-      const row={ms:now-last,simMs,physicsMs,playerMs,meshMs:scene.stats.meshMs??0,
+      const pos=scene.player.body.translation();
+      const row={ms:now-last,x:pos.x,z:pos.z,collapses:scene.stats.collapses,cascades:scene.stats.cascades,
+        gpuMs:gpu,effective:settings.effective,simMs,physicsMs,playerMs,meshMs:scene.stats.meshMs??0,
         width:device.width,height:device.height,shadows:settings.shadows&&!settings.low,
         profile:settings.profile,low:settings.low,scenario:settings.scenario,
         draws:app.stats.drawCalls.total??null,triangles,renderCpuMs:frame.renderTime??null,
         awake,sleeping,particles:effects.activeParticles?.()??null,
-        resets,colliders:scene.world.colliders.len(),shots:scene.stats.shots,secondary:scene.stats.secondary,
-        debris:scene.stats.debris,broken:scene.stats.destroyed,groups:scene.stats.groups??0,
+        resets,resetMs,resetEvent,repaired:resetEvent?scene.stats.repaired??0:0,
+        dirtyCells:resetEvent?scene.stats.dirtyCells??0:0,reactivationMs:resetEvent?scene.stats.reactivationMs??0:0,
+        colliders:scene.world.colliders.len(),shots:scene.stats.shots,secondary:scene.stats.secondary,
+        stagedDrops:scene.stats.stagedDrops,retainedPanels:scene.stats.retainedPanels,
+        chipUploads:scene.stats.chipUploads,chipBatches:scene.stats.chipBatches,chipCount:scene.stats.chipCount,
+        debris:scene.stats.debris,broken:scene.stats.destroyed,groups:scene.stats.groups??0,visualGroups:scene.stats.visualGroups??0,
         heapBytes:performance.memory?.usedJSHeapSize??null};
+      if(continuous)row.batches=scene.batchCount();
       rows.push(row);
-      if(rows.length>12000||label!=='manual'&&ticks>=limit)done=true;
-      if(done||rows.length%10===1){
+      resetEvent=false;
+      resetMs=0;
+      if(continuous&&ticks>=limit){
+        elapsedMs+=rows.reduce((n,r)=>n+r.ms,0);
+        const result=report();
+        delete result.rows;
+        completed.push({...result,done:true});
+        if(completed.length>8)completed.shift();
+        ticks=resets=rows.length=0;
+        cycle++;
+        return;
+      }
+      if(rows.length>=12000||label!=='manual'&&ticks>=limit){
+        done=true;
+        clearQueries();
+      }
+      if(!options.has('matrix')&&(done||rows.length%10===1)){
         const s=summary(rows.slice(-60));
-        labelNode.textContent=label+' · '+s.fps.toFixed(1)+' FPS · p95 '+Math.round(s.p95)+' ms'+(done?' · FIN':'');
+        labelNode.textContent=label+' '+device.width+'×'+device.height+' · '+s.fps.toFixed(1)+' FPS · p95 '+Math.round(s.p95)+' ms'+(done?' · FIN':'');
       }
     }
   };

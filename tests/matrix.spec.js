@@ -1,0 +1,83 @@
+import {test,expect} from '@playwright/test';
+import {readFile} from 'node:fs/promises';
+import {site} from './site.js';
+
+test('mobile matrix completes two runs and exports verified data',async({browser})=>{
+  test.setTimeout(210000);
+  const page=await browser.newPage({viewport:{width:500,height:310},hasTouch:true,isMobile:true});
+  const errors=[];
+  page.on('pageerror',e=>errors.push(e.message));
+  try{
+    await page.goto(site+'bench.html');
+    await expect(page.locator('#profiles input')).toHaveCount(6);
+    await expect(page.locator('#cases input:checked')).toHaveCount(8);
+    await page.locator('#cases input').evaluateAll(els=>els.forEach(e=>e.checked=['shot','resets'].includes(e.value)));
+    await page.selectOption('#map','yard');
+    await expect(page.locator('#reference')).toBeHidden();
+    await page.tap('#go');
+    await expect(page.locator('#message')).toContainText('Serie terminada',{timeout:190000});
+    await expect(page.locator('#device')).toBeVisible();
+    await expect(page.locator('tbody tr').last().locator('td').nth(2)).toHaveText(/\d+ × \d+/);
+    await expect(page.locator('tbody tr').last().locator('td').nth(6)).toHaveText(/^\d+\.\d$/);
+    for(const format of ['json','csv']){
+      const event=page.waitForEvent('download');
+      await page.tap('#'+format);
+      const data=await readFile(await (await event).path(),'utf8');
+      if(format==='json'){
+        const reports=JSON.parse(data);
+        expect(reports.map(r=>r.case)).toEqual(['shot','resets']);
+        expect(reports.every(r=>r.valid&&r.done&&r.summary.width>0&&r.warmup===60)).toBeTruthy();
+        expect(reports.every(r=>r.summary.firstPlayMs>=r.menuMs&&r.summary.clickToPlayMs>=0)).toBeTruthy();
+        expect(reports[0].summary.v2Fps).toBeNull();
+        expect(reports[1].summary.resets).toBe(9);
+        expect(reports[0].summary.peakPostResetMs).toBeNull();
+        expect(reports[1].summary.postResetSamples).toBe(9);
+        expect(reports[1].summary.peakPostResetMs).toBeGreaterThan(0);
+        console.log('RESTART_COST',JSON.stringify(reports[1].summary));
+      }else{
+        expect(data.trim().split('\n')).toHaveLength(3);
+        expect(data.split('\n')[0]).toContain('peakPostResetMs');
+      }
+    }
+    expect(errors).toEqual([]);
+  }finally{await page.close();}
+});
+
+test('one mobile session repairs two breaches and a collapse without reloading',async({browser})=>{
+  test.setTimeout(210000);
+  const page=await browser.newPage({viewport:{width:460,height:270},hasTouch:true,isMobile:true});
+  const errors=[];
+  page.on('pageerror',e=>errors.push(e.message));
+  try{
+    await page.goto(site+'bench.html');
+    await page.selectOption('#mode','endurance');
+    await expect(page.locator('#cases')).toBeHidden();
+    const extra=page.locator('#profiles input[value="medium"]');
+    await extra.check();
+    await page.tap('#go');
+    await expect(page.locator('#message')).toContainText('un solo perfil');
+    await extra.uncheck();
+    let sessions=0;
+    page.on('frameattached',()=>sessions++);
+    await page.tap('#go');
+    await expect(page.locator('#message')).toContainText('Partida completa',{timeout:190000});
+    expect(sessions).toBe(1);
+    await expect(page.locator('iframe')).toHaveCount(0);
+    const event=page.waitForEvent('download');
+    await page.tap('#json');
+    const reports=JSON.parse(await readFile(await (await event).path(),'utf8'));
+    console.log('SUSTAINED',JSON.stringify(reports.map(({valid,summary:s,initial:i})=>
+      [valid,s.cycle,s.pattern,s.maxRepaired,s.secondary,i.batches,s.endBatches,s.endColliders])));
+    expect(reports.map(r=>r.summary.pattern)).toEqual(['breach','breach','collapse']);
+    for(const [i,r] of reports.entries()){
+      expect(r.valid&&r.done&&r.synthetic).toBeTruthy();
+      expect(r.rows).toBeUndefined();
+      expect(r.summary.cycle).toBe(i+1);
+      expect(r.summary.resets).toBe(1);
+      expect(r.summary.endColliders).toBe(794);
+      expect(r.summary.endBatches).toBe(r.initial.batches);
+      expect(r.summary.totalElapsedMs).toBeGreaterThan(reports[i-1]?.summary.totalElapsedMs??0);
+    }
+    expect(errors).toEqual([]);
+  }finally{await page.close();}
+});

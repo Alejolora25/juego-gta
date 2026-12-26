@@ -1,41 +1,74 @@
 import * as pc from 'playcanvas';
+import {coveredFaces,embeddedFaces} from './occlusion.js';
+import {dockAtlas} from './detail.js';
 
 const cubeFaces=[
   [0,1,2,1],[0,2,1,-1],[1,2,0,1],[1,0,2,-1],[2,0,1,1],[2,1,0,-1]
 ];
 const corners=[[-1,-1],[1,-1],[1,1],[-1,1]];
+const ink='#030b12',rubber='#010305',nickel='#8d9ca0',white='#fff7d4';
+const gloss=[48,22,206,15,14,10,82,62,208,24,46,60,143,55,18,30,216,186,24,38,232,85,85,85,85,9];
+const marquees={port:21,yard:22,hotel:23,loft:24};
+
+function vertex(b,p,normal,hex,light,tile,u,v){
+  b.positions.push(...p);
+  b.normals.push(...normal);
+  b.colors.push((hex>>16)*light,((hex>>8)&255)*light,(hex&255)*light,gloss[tile]);
+  if(tile===0)b.uv.push(.006,.006);
+  else if(tile===8||tile===20)b.uv.push(((tile===8?0:.5)+.025+.45*u)/4,(2.025+.95*v)/4);
+  else if(tile===25)b.uv.push((2.525+.45*u)/4,(3.025+.95*v)/4);
+  else if(tile===14)b.uv.push((2.025+.45*u)/4,(3.025+.95*v)/4);
+  else if(tile===15)b.uv.push((3.025+.44*u)/4,(3.025+.95*v)/4);
+  else if(tile>=21)b.uv.push((3.525+.45*u)/4,(3+(tile-21+.05+.9*v)/4)/4);
+  else if(tile>=16)b.uv.push((tile%2+.105+.79*u)/8,(Math.floor((tile-16)/2)+.105+.79*v)/8);
+  else b.uv.push((tile%4+.025+.95*u)/4,((tile>>2)+.025+.95*v)/4);
+}
 
 // One vertex-coloured mesh per spatial cell. Details share their parent's lifetime.
-function appendBox(buffer,x,y,z,w,h,d,color) {
-  const center=[x,y,z],half=[w/2,h/2,d/2];
-  const hex=parseInt(color.slice(1),16);
-  for(const [axis,u,v,sign] of cubeFaces) {
+function appendBox(b,x,y,z,w,h,d,color,tile=0,topOnly=false,mask=0,finish=null){
+  const center=[x,y,z],half=[w/2,h/2,d/2],hex=parseInt(color.slice(1),16);
+  for(const [axis,u,v,sign] of cubeFaces){
+    if(mask&(1<<(axis*2+(sign<0?1:0))))continue;
+    if(topOnly&&(axis!==1||sign<0))continue;
+    const surface=finish?.[axis*2+(sign<0?1:0)];
     const normal=[0,0,0];
     normal[axis]=sign;
-    const base=buffer.positions.length/3;
-    for(const [a,b] of corners) {
+    const base=b.positions.length/3;
+    for(const [a,s] of corners){
       const p=center.slice();
       p[axis]+=half[axis]*sign;
       p[u]+=half[u]*a;
-      p[v]+=half[v]*b;
-      buffer.positions.push(...p);
-      buffer.normals.push(...normal);
-      const shade=axis===1?(sign>0?1:.62):p[1]<y?.82:1;
-      buffer.colors.push((hex>>16)*shade,((hex>>8)&255)*shade,(hex&255)*shade,255);
+      p[v]+=half[v]*s;
+      const shade=axis===1?(sign>0?1:.46):p[1]<y?.68:.97;
+      const tx=axis===0?-sign*(p[2]-z)/d:(axis===1?1:sign)*(p[0]-x)/w;
+      const ty=axis===1?(p[2]-z)/d:(y-p[1])/h;
+      vertex(b,p,normal,surface?.color??hex,shade*(surface?.gain??1),surface?.tile??tile,.5+tx,.5+ty);
     }
-    buffer.indices.push(base,base+1,base+2,base,base+2,base+3);
+    b.indices.push(base,base+1,base+2,base,base+2,base+3);
   }
 }
 
-// Axles along Z. Shared rings keep the additional vehicle vertex count bounded.
-function appendWheel(b,x,y,z,w,h,d,color){
-  const hex=parseInt(color.slice(1),16),n=10,base=b.positions.length/3;
+// Faceted patches use their own normals so roof, windshield, hood and wheel
+// arches retain highlights even on a single static mesh.
+function patch(b,points,color,tile=0,shade=1){
+  const base=b.positions.length/3,hex=parseInt(color.slice(1),16);
+  const [p,q,r]=points;
+  const u=q[0]-p[0],v=q[1]-p[1],w=q[2]-p[2];
+  const x=r[0]-p[0],y=r[1]-p[1],z=r[2]-p[2];
+  const a=v*z-w*y,c=w*x-u*z,d=u*y-v*x,len=Math.hypot(a,c,d)||1;
+  const normal=[a/len,c/len,d/len];
+  for(let i=0;i<points.length;i++)
+    vertex(b,points[i],normal,hex,shade,tile,i===0||i===3?0:1,i<2?1:0);
+  b.indices.push(base,base+1,base+2);
+  if(points.length===4)b.indices.push(base,base+2,base+3);
+}
+
+function wheel(b,x,y,z,r,d,color){
+  const hex=parseInt(color.slice(1),16),n=14,base=b.positions.length/3;
   for(let i=0;i<n;i++){
     const angle=i*Math.PI*2/n,u=Math.cos(angle),v=Math.sin(angle);
     for(const sign of [-1,1]){
-      b.positions.push(x+u*w/2,y+v*h/2,z+sign*d/2);
-      b.normals.push(u*.6,v*.6,sign*.8);
-      b.colors.push(hex>>16,(hex>>8)&255,hex&255,255);
+      vertex(b,[x+u*r,y+v*r,z+sign*d/2],[u*.6,v*.6,sign*.8],hex,1,0,.5,.5);
     }
     const j=base+i*2,k=base+((i+1)%n)*2;
     b.indices.push(j,k,k+1,j,k+1,j+1);
@@ -43,10 +76,396 @@ function appendWheel(b,x,y,z,w,h,d,color){
   }
 }
 
+function vehicle(b,p,x,y,z,wreck){
+  const truck=p.model==='freight',sport=p.model==='coupe',pickup=p.model==='pickup';
+  const paint=wreck?'#55362c':p.color,glass=wreck?14:20,coat=wreck?14:8;
+  const box=(u,v,w,...rest)=>appendBox(b,x+u,y+v,z+w,...rest);
+  // Horizontal sections of a pressed body. Each row defines height, nose,
+  // tail and half width. The cabin narrows in both directions.
+  // Chamfered plan sections give the belt line, hood and boot distinct
+  // highlights without another material or changing Rapier's shell.
+  function ring([v,a,c,r],corner){
+    const f=(u,w)=>[x+u,y+v,z+w];
+    const inset=Math.min(corner,(c-a)*.24);
+    return [f(a+inset,r),f(c-inset,r),f(c,r-inset),f(c,inset-r),
+      f(c-inset,-r),f(a+inset,-r),f(a,inset-r),f(a,r-inset)];
+  }
+  function loft(from,to,color,tile,corner=.135,lid=false){
+    const lower=ring(from,corner),upper=ring(to,corner);
+    for(let i=0;i<8;i++){
+      const j=(i+1)%8;
+      patch(b,[lower[i],lower[j],upper[j],upper[i]],color,tile,i%2?.91:1);
+    }
+    if(lid){
+      patch(b,[upper[0],upper[1],upper[4],upper[5]],color,tile);
+      for(const i of [1,5])
+        patch(b,[upper[i],upper[i+1],upper[i+2],upper[(i+3)%8]],color,tile);
+    }
+  }
+  box(0,-.43,0,3.96,.12,1.77,rubber);
+  const [,base,belt,shoulder,hood,sill,cap]=p.shell;
+  loft(base,belt,ink,coat);
+  loft(belt,shoulder,paint,coat);
+  loft(shoulder,hood,paint,coat,.135,true);
+  const [,start,end]=sill,[height,left,right]=cap;
+  const roof=height*(wreck?.63:1);
+  loft(sill,[roof,left,right,.74],wreck?'#3c3434':'#d8e8ee',glass,.072);
+  loft([roof,left,right,.74],[roof+.065,left+.092,right-.09,.68],paint,coat,.072,true);
+  const trim=wreck?rubber:nickel;
+  if(!truck&&!pickup){
+    // A recessed tail panel and a thin connected lamp strip.
+    box(2.034,.066,0,.064,.192,1.68,ink);
+    box(2.076,.106,0,.023,.037,1.58,wreck?rubber:'#e63217');
+    box(2.079,-.038,0,.028,.125,.46,trim);
+    box(2.028,-.19,0,.085,.142,1.66,rubber);
+    if(!wreck&&sport){
+      for(const side of [-1,1]){
+        const stripe=(u,v,w)=>[x+u,y+v,z+side*w];
+        const inlay=[stripe(-2.075,.16,.105),stripe(-1.543,.321,.105),
+          stripe(-1.543,.321,.205),stripe(-2.075,.16,.205)];
+        patch(b,side>0?inlay.reverse():inlay,ink,8);
+      }
+    }
+  }
+  for(const sign of [-1,1]){
+    // Pillars follow the window taper.
+    for(const [a,c,w] of [[start,left,.09],[(start+end)/2,(left+right)/2,.11],[end-.17,right-.17,.17]]){
+      const pt=(u,v,s)=>[x+u,y+v,z+sign*s];
+      const pts=[pt(a,.31,.926),pt(a+w,.31,.926),pt(c+w,roof,.75),pt(c,roof,.75)];
+      patch(b,sign>0?pts:pts.reverse(),paint,coat);
+    }
+    // The sill and shoulder follow the taper instead of floating over the doors.
+    const side=(u,v,w)=>[x+u,y+v,z+sign*w];
+    const line=[side(start+.035,.27,.927),side(end-.09,.27,.927),
+      side(end-.09,.312,.911),side(start+.035,.312,.911)];
+    patch(b,sign>0?line:line.reverse(),truck?ink:trim,8);
+    if(!truck){
+      box(-.21,-.122,sign*.986,1.63,.035,.018,sport?rubber:trim);
+      box(.29,-.204,sign*.968,1.38,.073,.043,ink);
+    }
+    box(start+.19,.42,sign, .19,.11,.31,ink);
+    box(start+.25,.42,1.1*sign,.1,.09,.12,nickel);
+    box(0,-.18,sign*.99,3.73,.044,.038,truck?'#ffc43f':ink);
+    box(truck?-1:.09,.185,.985*sign,.19,.045,.04,nickel);
+    if(!truck&&!pickup){
+      box(.12,-.01,sign*.989,.018,.32,.018,ink);
+      box(.89,.185,.985*sign,.19,.045,.04,nickel);
+    }
+    box(-2.084,.07,sign*.69,.055,.165,.49,rubber);
+    box(-2.117,.092,sign*.68,.04,.08,.46,wreck?ink:white);
+    box(-2.124,.092,sign*.92,.01,.084,.08,'#ff7f09');
+    box(2.035,.08,sign*.64,.07,.16,.59,wreck?ink:'#cc1408');
+    box(2.088,.09,sign*.65,.021,.052,.42,wreck?rubber:'#ff7354');
+    box(2.088,.036,sign*.765,.024,.029,.12,wreck?ink:white);
+    if(!truck&&!pickup){
+      box(2.067,-.206,sign*.592,.055,.07,.205,trim);
+      box(2.1,-.206,sign*.592,.027,.048,.163,rubber);
+    }
+    if(truck){
+      box(.69,1.13,sign*1.013,2.58,1.61,.056,'#d5c9b0',7);
+      box(.69,.56,sign*1.045,2.59,.24,.03,paint);
+    }
+    if(pickup){
+      box(1.18,.43,.845*sign,1.48,.32,.12,paint,coat);
+      box(1.18,.61,.845*sign,1.53,.06,.16,ink);
+    }
+    for(const axle of [-1.33,1.32]){
+      // Swept wheel lips with an exposed empty arch after wheel separation.
+      const edge=(a,r,s)=>[x+axle+r*Math.cos(a),y-.33+r*Math.sin(a),z+sign*s];
+      for(let i=0;i<8;i++){
+        const a=i*Math.PI/8,d=a+Math.PI/8;
+        const lip=[edge(a,.47,1.068),edge(a,.55,1.018),edge(d,.55,1.018),edge(d,.47,1.068)];
+        patch(b,sign>0?lip:lip.reverse(),ink,8);
+      }
+      if(wreck&&axle<0)continue;
+      wheel(b,x+axle,y-.33,z+.934*sign,.462,.26,rubber);
+      wheel(b,x+axle,y-.33,z+1.073*sign,.272,.036,nickel);
+      wheel(b,x+axle,y-.33,z+1.1*sign,.219,.037,ink);
+      for(let i=0;i<6;i++){
+        const angle=i*Math.PI/3;
+        const pt=(r,a)=>[x+axle+r*Math.cos(a),y-.33+r*Math.sin(a),z+1.123*sign];
+        const face=[pt(.06,angle-.4),pt(.25,angle-.11),pt(.25,angle+.16),pt(.06,angle+.3)];
+        patch(b,sign>0?face:face.reverse(),nickel,8);
+      }
+      wheel(b,x+axle,y-.33,z+1.121*sign,.077,.04,paint);
+    }
+  }
+  box(-2.11,-.021,0,.063,.258,.87,rubber,6);
+  box(-2.152,.047,0,.036,.042,.87,nickel);
+  box(-2.161,-.12,0,.04,.15,.43,white);
+  if(truck||pickup)box(2.042,-.029,0,.028,.17,.51,white);
+  if(truck){
+    box(.69,1.14,0,2.58,1.66,1.99,'#b9b5a5',11);
+    box(.69,1.99,0,2.68,.09,2.09,nickel);
+    box(2,1.15,0,.08,1.7,.07,rubber);
+    for(const s of [-1,1]){
+      box(2.024,1.15,.58*s,.05,1.51,.045,nickel,8);
+      box(2.069,.92,.43*s,.06,.067,.37,ink);
+      box(2.031,.44,.5*s,.06,.107,.9,paint);
+      for(const h of [.65,1.69])box(2.02,h,.91*s,.048,.11,.19,ink);
+    }
+    box(-1.18,1.46,0,.38,.09,1.28,'#fa790a');
+  }else if(pickup){
+    box(1.16,.323,0,1.45,.018,1.59,rubber,6);
+    box(1.88,.44,0,.14,.31,1.64,paint,coat);
+    box(1.96,.5,0,.04,.06,.35,ink);
+    for(const s of [-1,1])box(.53,.7,.71*s,.12,.78,.1,nickel,8);
+    box(.53,1.1,0,.12,.09,1.54,nickel,8);
+  }else if(sport&&!wreck){
+    for(const s of [-1,1])box(1.79,.46,.555*s,.12,.32,.086,ink);
+    box(1.79,.65,0,.34,.09,2.03,ink);
+  }
+}
+
+// Irregular ash trees with sloped crowns and a darker underside. The crowns
+// share the trunk's collider lifecycle. No alpha-tested planes or texture files.
+function canopy(b,p,x,y,z){
+  // Grates leave with the tree.
+  const base=y-p.h*.5;
+  appendBox(b,x,base+.023,z,1.78,.01,1.78,'#463e32',0,true);
+  appendBox(b,x,base+.037,z,1.64,.01,1.64,'#252c2c',6,true);
+  appendBox(b,x,base+.048,z,.95,.01,.95,'#170e09',9,true);
+  // Taper the trunk and carry two forks into the crown. The collision proxy
+  // stays unchanged. Use the foliage swatch on the original canopy triangles.
+  const trunk=(start,end,r,s)=>{
+    const ring=([a,h,c],rad,i)=>[a+Math.cos(i*Math.PI/3)*rad,h,c+Math.sin(i*Math.PI/3)*rad];
+    for(let i=0;i<6;i++){
+      patch(b,[ring(start,r,i+1),ring(start,r,i),ring(end,s,i),ring(end,s,i+1)],'#513c2c',9);
+    }
+  };
+  const fork=[x+.08,base+p.h*.67,z-.08];
+  trunk([x,base,z],fork,.32,.19);
+  for(const dir of [-1,1])trunk(fork,[x+dir*.73,base+p.h+.42,z+dir*.33],.17,.083);
+  for(const [u,v,w,width,h,depth] of p.details){
+    const px=x+u*1.48,py=y+v,pz=z+w*1.32;
+    const sides=7;
+    const tint=[0x354523,0x5e7228,0x193b27,0x294a22];
+    const pt=(i,layer)=>{
+      const theta=(i%sides)*Math.PI*2/sides+px*.13+layer*.29;
+      const scale=(layer===0?.47:.37)*(1+.19*Math.sin(theta*9+p.x));
+      return [px+Math.cos(theta)*scale*width,py+h*(layer*.46-.14+.17*Math.cos(theta*4)),pz+Math.sin(theta)*scale*depth];
+    };
+    for(let j=0;j<sides;j++){
+      const a=pt(j,0),c=pt(j+1,0),d=pt(j,1),e=pt(j+1,1);
+      patch(b,[a,c,[px,py-h*.56,pz]],'#182d1d',25);
+      const color='#'+tint[(j+Math.abs(Math.round(v*9)))%4].toString(16);
+      patch(b,[c,a,d,e],color,25);
+      patch(b,[e,d,[px,py+h*.63,pz]],j%2?'#819437':'#62832a',25);
+    }
+  }
+}
+
+// Paint shares the surface batch and has no physics handles.
+function loadingBay(b,x,y,z){
+  const strip=(u,v,w,d)=>appendBox(b,x+u,y,z+v,w,.01,d,'#e99121',0,true);
+  for(const side of [-1,1]){
+    strip(side*1.58,0,.095,3.32);
+    for(const end of [-1,1])strip(side*1.14,end*1.62,.79,.095);
+    for(const offset of [-.28,.28]){
+      const u=x+side*1.14,v=z+offset;
+      patch(b,[[u-.22,y+.005,v+.17],[u+.22,y+.005,v+.17],[u,y+.005,v-.12]],'#e6d5ac');
+    }
+  }
+}
+function ground(b,p,x,y,z){
+  if(p.color==='#c6bba2'&&p.w===120)loadingBay(b,x,y+.032,z+2.02);
+  const tile=p.color==='#455463'?4:p.color==='#c6bba2'?5:p.color==='#2a8e9e'?12:0;
+  const color=tile===4?'#38414d':tile===5?'#a5967b':tile===12?'#2d8388':p.color;
+  // Repeat the surface at a consistent scale along both road axes. Only the
+  // upward triangles are visible. Avoid stretching a single decal over 120 m.
+  const nx=tile?Math.ceil(p.w/11):1,nz=tile?Math.ceil(p.d/11):1;
+  const w=p.w/nx,d=p.d/nz;
+  for(let i=0;i<nx;i++)for(let j=0;j<nz;j++){
+    appendBox(b,x+(i+.5-nx/2)*w,y,z+(j+.5-nz/2)*d,w,p.h,d,color,tile,true);
+  }
+  if(tile===4&&p.w>11){
+    for(const dir of [-1,1]){
+      for(const u of [-11,16]){
+        const cx=x+u,cz=z+dir*2.68,py=y+.014;
+        appendBox(b,cx-dir*.32,py-.005,cz,2.4,.01,.26,'#cbc5b3',0,true);
+        patch(b,[[cx+dir*.83,py,cz+dir*.67],[cx+dir*1.91,py,cz],[cx+dir*.83,py,cz-dir*.67]],'#cbc5b3');
+      }
+    }
+    for(const s of [-1,1]){
+      appendBox(b,x,y+.005,z+s*5.4,p.w,.01,.17,'#111c21',0,true);
+      for(let k=-45;k<48;k+=12){
+        const cx=x+k;
+        if([-23,14,39].some(a=>Math.abs(cx-a)<6))continue;
+        appendBox(b,cx,y+.006,z+s*5.1,1.24,.01,.35,'#353e46',6,true);
+      }
+    }
+  }
+  if(tile===4&&p.w===11){
+    // Vertical roads have channels along the curb and short steel drains.
+    for(const s of [-1,1]){
+      appendBox(b,x+s*5.4,y+.006,z,.17,.01,p.d,'#111c21',0,true);
+      for(let k=-55;k<60;k+=14)
+        appendBox(b,x+s*5.1,y+.007,z+k,.32,.01,1.4,'#384046',6,true);
+    }
+  }
+}
+
+// Faces use the existing box orientation: +X, -X, +Y, -Y, +Z, -Z.
+function panelFinish(p,industrial,bay){
+  if(p.kind==='glass'&&!bay){
+    const warm=p.color==='#263d47'||(!industrial&&p.level%3===1);
+    return {4:{color:0xf3f9ff,tile:warm?17:16},5:{color:0xc2dce3,tile:16}};
+  }
+  if(p.kind==='floor'||p.kind==='roof'){
+    const edge={color:0xc6b59d,tile:14};
+    return {0:edge,1:edge,4:edge,5:edge,3:{color:0xfaf7e9,tile:18,gain:2.06}};
+  }
+  if(industrial&&p.kind==='wall'&&p.h===3.36&&p.d===.3)
+    return {4:{color:p.level%2?0xd8e5e4:0xfff5dc,tile:19}};
+  if(industrial&&p.kind==='wall'&&p.w===.3){
+    const side=p.details[0][0]>0?1:0;
+    return {[side]:{color:0xbcd4d2,tile:19}};
+  }
+  return null;
+}
+
+function facade(b,p,x,y,z,moving){
+  const box=(u,v,w,width,height,depth,color,tile=0)=>appendBox(
+    b,x+u,y+v,z+w,width,height,depth,color,tile,false,
+    embeddedFaces(p,u,v,w,width,height,depth));
+  const {kind,group}=p;
+  const glass=kind==='glass',wall=kind==='wall',door=kind==='door';
+  const container=kind==='prop'&&p.w>5,crate=kind==='prop'&&p.w===1.18;
+  const industrial=['warehouse','terminal','customs','annex'].includes(group);
+  const bay=glass&&p.details.some(detail=>detail[3]===2.94);
+  const tile=glass?2:wall?(group==='lofts'||group==='bungalow'?3:1):
+    container?11:crate?9:door?6:kind==='floor'||kind==='roof'?5:
+    kind==='decor'&&p.w===7?10:0;
+  const face=glass?(p.color==='#263d47'?'#bcb08a':'#778992'):
+    door?'#61737b':wall&&group==='terminal'?'#c2b39b':p.color;
+  const finish=panelFinish(p,industrial,bay);
+  appendBox(b,x,y,z,p.w,p.h,p.d,face,tile,false,moving?0:coveredFaces(p),finish);
+  for(const [u,v,w,width,height,depth,c] of p.details??[]){
+    // Replace flat reflection strips with the reflected skyline in the atlas.
+    if(glass&&!bay&&width>2.5&&depth<=.1&&w<.12)continue;
+    const siding=wall&&height>1.5&&Math.max(width,depth)>1.5;
+    const swatch=siding?2:container&&width===1.6?7:
+      industrial&&door&&v< -1.2?13:crate?9:0;
+    if(container&&width===1.24)continue;
+    box(u,v,w,width,height,depth,siding?'#98a4a6':c,swatch);
+  }
+  if(crate){
+    for(const s of [-1,1]){
+      box(0,s*.49,0,1.21,.091,1.205,'#72412b',9);
+      box(0,.08,s*.597,.55,.43,.012,white,7);
+      box(0,-.36,s*.597,.65,.105,.012,white,13);
+      box(s*.596,.08,0,.012,.43,.55,white,7);
+      box(s*.4,-.49,0,.13,.18,1.24,'#303c44',15);
+    }
+    if(!moving)appendBox(b,x,y-.556,z,1.29,.01,1.31,'#312621',0,true);
+  }
+  if(kind==='prop'&&p.w===.22){
+    box(0,.8,.136,.48,.63,.053,'#e4e2d3');
+    box(0,.8,.166,.42,.56,.025,'#164852');
+    box(0,.61,.187,.42,.13,.022,white,13);
+    box(-.034,.49*p.h,.23,.036,.18,.085,'#ffaa14');
+  }
+  if(door){
+    box(0,1.05,.173,2.35,.13,.075,white);
+    box(0,-1.27,.255,2.4,.18,.04,white,13);
+    box(-1.1,-.28,.215,.12,.25,.09,ink);
+    box(-1.1,-.25,.263,.081,.065,.01,'#40ebc4');
+  }
+  if(glass&&!bay){
+    box(0,-1.11,.19,2.55,.12,.46,'#192b33');
+    if(group==='terminal'||group==='warehouse'){
+      // Deep bays and slatted canopies cast dynamic shadows where enabled.
+      for(let i=0;i<3;i++)box(0,.69+i*.14,.495-i*.095,2.56,.055,.21,'#a59570');
+      box(-1.08,-.47,.12,.044,1.13,.11,nickel);
+      if(p.level===0)box(0,-.88,.145,2.52,.15,.058,white,13);
+    }else if(p.level>0&&(group==='hotel'||group==='lofts')){
+      if(p.details.some(a=>a[2]===1.12)){
+        for(let k=-2;k<=2;k++)box(k*.61,-.54,1.19,.035,.79,.04,ink);
+      }
+    }
+  }
+  if(kind==='roof'&&marquees[p.finish]){
+    // The sign and its brackets inherit this one roof panel's exact transform.
+    for(const side of [-1,1])box(side*.98,.64,1.21,.09,1.28,.13,ink);
+    box(0,1.02,1.31,2.96,1.28,.19,ink);
+    patch(b,[[x-1.46,y+.4,z+1.412],[x+1.46,y+.4,z+1.412],
+      [x+1.46,y+1.64,z+1.412],[x-1.46,y+1.64,z+1.412]],'#ffffff',marquees[p.finish]);
+    box(0,1.67,1.33,3,.06,.33,nickel);
+  }
+  if(kind==='roof'&&p.details.some(a=>a[1]===.55)){
+    box(0,.62,.735,1.92,.44,.07,'#596b73',6);
+    box(0,1.09,0,1.04,.06,1.04,'#455353',15);
+  }
+  if(container){
+    for(const s of [-1,1]){
+      box(s*3.053,0,0,.043,2.52,2.29,'#536068',15);
+      box(s*3.083,0,0,.043,2.52,.052,ink);
+      for(const end of [-1,1])box(s*3.1,0,end*.52,.068,2.36,.075,nickel);
+    }
+  }
+  if(wall&&p.h===3.36&&p.d===.3){
+    // Interior wall baseboards, conduit and bracketed luminaires are children
+    // of the actual rear panel. No floating adornments after an impact.
+    box(0,-1.5,.19,3,.33,.09,'#0b1c24');
+    box(0,1.18,.19,3,.064,.087,nickel);
+    if(industrial){
+      const center=p.details.some(a=>a[1]===1.28);
+      if(center){
+        box(0,.44,.208,1.49,.69,.063,white,7);
+        box(0,.02,.205,1.47,.08,.057,'#ffaa37',13);
+      }
+      if(!center&&Math.floor(p.x/3)%2===0)return;
+      box(-.92,-.18,.19,.068,2.72,.087,nickel);
+      box(-.92,.25,.245,.43,.58,.146,'#3d535a',6);
+      box(-.92,.35,.325,.27,.08,.027,'#ffb84d',13);
+      if(!p.level&&!center)box(.96,.09,.24,.12,2.58,.12,'#bb4623',8);
+    }
+  }
+}
+
+function appendPart(b,p,origin){
+  const x=p.x-(origin?.x??0),y=p.y-(origin?.y??0),z=p.z-(origin?.z??0);
+  if(p.kind==='tyre'){
+    wheel(b,x,y,z,.46,.27,rubber);
+    for(const side of [-1,1]){
+      wheel(b,x,y,z+.14*side,.28,.03,nickel);
+      wheel(b,x,y,z+.16*side,.17,.02,ink);
+    }
+    return;
+  }
+  if(p.kind==='rubble'){
+    const a=Math.sin(p.turn),c=Math.cos(p.turn);
+    const at=(u,v,h)=>[x+c*u*p.w-a*v*p.d,y+h*p.h,z+a*u*p.w+c*v*p.d];
+    const ring=[at(-.58,-.4,0),at(-.4,.5,0),at(.56,.38,0),at(.4,-.55,0)];
+    const cap=[at(-.39,-.29,.6),at(-.36,.33,.91),at(.45,.27,.38),at(.26,-.41,.24)];
+    patch(b,ring.slice().reverse(),'#363331',0,.67);
+    patch(b,cap,p.color,1);
+    for(let j=0;j<4;j++){
+      const k=(j+1)%4;
+      patch(b,[ring[j],ring[k],cap[k],cap[j]],p.color,5,.78);
+    }
+    return;
+  }
+  if(p.kind==='decor'&&p.h<=.22)return ground(b,p,x,y,z);
+  if(p.kind==='car'){
+    if(!origin){
+      // An inset contact patch is part of the chassis batch and disappears
+      // as soon as the car is dislodged, even with real-time shadows off.
+      appendBox(b,x,.05,z,4.04,.007,1.88,'#14202b',0,true);
+      appendBox(b,x,.055,z,3.72,.007,1.82,'#060d11',0,true);
+    }
+    vehicle(b,p,x,y,z,!!origin);
+  }else if(p.kind==='tree')canopy(b,p,x,y,z);
+  else facade(b,p,x,y,z,!!origin);
+}
+
 export function createGeometry(app,parts) {
   const material=new pc.StandardMaterial();
   material.diffuseVertexColor=true;
-  material.gloss=.19;
+  material.diffuseMap=dockAtlas(app.graphicsDevice);
+  material.glossVertexColor=true;
+  material.glossVertexColorChannel='a';
+  material.gloss=1;
   material.update();
   const cells=new Map();
   const dirty=new Set();
@@ -57,38 +476,48 @@ export function createGeometry(app,parts) {
     p.cell.parts.push(p);
     dirty.add(p.cell);
   }
+  let liveBatches=0;
   function batch(pieces,origin){
-      const b={positions:[],normals:[],colors:[],indices:[]};
+      const b={positions:[],normals:[],colors:[],indices:[],uv:[]};
       for(const p of pieces) {
         if(p.dead&&!origin)continue;
-        const px=p.x-(origin?.x??0),py=p.y-(origin?.y??0),pz=p.z-(origin?.z??0);
-        appendBox(b,px,py,pz,p.w,p.h,p.d,p.color);
-        for(const [x,y,z,w,h,d,c,type] of p.details??[])
-          (type==='wheel'?appendWheel:appendBox)(b,px+x,py+y,pz+z,w,h,d,c);
+        appendPart(b,p,origin);
       }
       if(!b.indices.length) return null;
       const mesh=new pc.Mesh(app.graphicsDevice);
       mesh.setPositions(b.positions);
       mesh.setNormals(b.normals);
+      mesh.setUvs(0,b.uv);
       mesh.setColors32(new Uint8Array(b.colors));
       mesh.setIndices(b.indices);
       mesh.update();
       const node=new pc.Entity(origin?'Section':'Block');
       node.addComponent('render',{meshInstances:[new pc.MeshInstance(mesh,material,node)]});
       app.root.addChild(node);
+      liveBatches++;
+      node.once('destroy',()=>liveBatches--);
       return node;
   }
+  // Retain at most one pristine batch per cell. Only damaged cells incur the
+  // extra memory cost. Reset can reactivate the original GPU mesh in place.
   function flush(){
     for(const cell of dirty){
-      cell.entity?.destroy();
-      cell.entity=null;
-      cell.entity=batch(cell.parts);
+      if(cell.entity!==cell.original)cell.entity?.destroy();
+      const pristine=!cell.parts.some(p=>p.dead);
+      if(cell.original)cell.original.enabled=pristine;
+      if(pristine){
+        cell.original??=batch(cell.parts);
+        cell.entity=cell.original;
+      }else cell.entity=batch(cell.parts);
     }
     dirty.clear();
   }
   flush();
-  return {dirty,flush,batch,destroy(){
-    for(const cell of cells.values()) cell.entity?.destroy();
+  return {dirty,flush,batch,batchCount:()=>liveBatches,destroy(){
+    for(const cell of cells.values()){
+      if(cell.entity!==cell.original)cell.entity?.destroy();
+      cell.original?.destroy();
+    }
     material.destroy();
   }};
 }

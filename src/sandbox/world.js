@@ -1,7 +1,10 @@
+import {targetFlags} from './challenge.js';
+import {createChips} from './shards.js';
 import * as pc from 'playcanvas';
 import {buildCity} from './city.js';
+import {rubbleField} from './rubble.js';
 import {sections} from './sections.js';
-import {damage,structureIndex,spatialIndex} from './destruction.js';
+import {damage,integrityClock,structureIndex,spatialIndex} from './destruction.js';
 import {createGeometry,primitives} from './geometry.js';
 import {createPlayer} from './player.js';
 import {tuning} from './config.js';
@@ -9,35 +12,92 @@ import {tuning} from './config.js';
 export function createWorld(app,camera,physics,settings,effects,random=Math.random){
   const {world,rapier:R}=physics;
   const parts=[], debris=[], marks=[], objects=primitives(app);
-  const stats={groups:0,groupsCreated:0,secondary:0,chains:0,maxCompound:0,destroyed:0,shots:0,collapses:0,debris:0,ammo:tuning.capacity,reload:0};
+  const chips=createChips(app,120);
+  const stats={targets:0,circuitResult:null,circuitShots:0,stagedDrops:0,retainedPanels:0,chipBatches:0,chipUploads:0,chipCount:0,movingDebris:0,coolWrecks:0,groups:0,visualGroups:0,visualSettled:0,groupsCreated:0,secondary:0,chains:0,maxCompound:0,destroyed:0,shots:0,collapses:0,debris:0,ammo:tuning.capacity,reload:0};
   const player=createPlayer(world,R,camera);
   physics.addFloor(420);
   parts.push({kind:'decor',x:0,y:-.12,z:0,w:400,h:.22,d:400,color:'#657477'});
   buildCity(part=>parts.push(part),settings.scenario);
   const groups=structureIndex(parts),near=spatialIndex(parts);
+  let integrity=integrityClock(groups);
+  stats.unstable=stats.cascades=stats.score=0;
+  stats.won=stats.pending=false;
+  stats.attemptScore=0;
+  stats.result=null;
+  const pristine={...stats};
   const fixed=new Map();
-  for(const p of parts){
-    if(p.kind==='decor') continue;
-    p.collider=world.createCollider(R.ColliderDesc.cuboid(p.w/2,p.h/2,p.d/2)
-      .setTranslation(p.x,p.y,p.z).setFriction(.73));
-    fixed.set(p.collider.handle,p);
+  const scenario=settings.scenario;
+  function hull(rings){
+    const points=[];
+    for(const [y,a,b,w] of rings){
+      for(const x of [a,b])points.push(x,y,-w,x,y,w);
+    }
+    return R.ColliderDesc.convexHull(new Float32Array(points));
   }
+  function chassis(part,emit,wreck=false){
+    const rings=part.shell.slice();
+    const [height,a,b,w]=rings[6];
+    rings[6]=[height*(wreck?.63:1)+.065,a,b,w];
+    if(part.model!=='pickup'){
+      emit(hull(rings),0,0,0);
+      return;
+    }
+    // One convex hull would fill the space between the cab and tailgate.
+    // Use five shapes on the same body, all owned by the same game piece.
+    const base=rings.slice(0,5);
+    base.push([.332,.44,1.88,.8]);
+    emit(hull(base),0,0,0);
+    emit(hull(rings.slice(5)),0,0,0);
+    for(const s of [-1,1])emit(R.ColliderDesc.cuboid(.75,.155,.074),1.18,.485,s*.845);
+    emit(R.ColliderDesc.cuboid(.07,.14,.82),1.88,.46,0);
+  }
+  function attach(p){
+    function place(shape,x,y,z){
+      const collider=world.createCollider(shape.setTranslation(p.x+x,p.y+y,p.z+z).setFriction(.73));
+      fixed.set(collider.handle,p);
+      if(p.shell)p.hulls.push(collider);
+      else p.collider=collider;
+    }
+    if(p.shell){
+      p.hulls=[];
+      chassis(p,place);
+    }else place(R.ColliderDesc.cuboid(p.w/2,p.h/2,p.d/2),0,0,0);
+  }
+  function detach(collider){
+    fixed.delete(collider.handle);
+    world.removeCollider(collider,true);
+  }
+  for(const p of parts)if(p.kind!=='decor')attach(p);
   const geometry=createGeometry(app,parts);
   physics.step(tuning.step);
   let shake=0,lastSound=0;
   const remove=piece=>{
-    piece.node.destroy();
+    piece.node?.destroy();
     world.removeRigidBody(piece.body);
   };
+  // The five wrecks share the physics limit with loose fragments. Never
+  // retire a whole vehicle to make room for a small visual chip.
+  function makeRoom(){
+    const index=debris.findIndex(p=>!p.large);
+    if(index<0)return false;
+    remove(debris.splice(index,1)[0]);
+    return true;
+  }
   function fragment(part,origin,large){
     const size=large?1:.15+random()*.28;
     const [w,h,d]=[part.w,part.h,part.d].map(v=>Math.min(v,Math.max(.09,size*v)));
     const point=[part.x,part.y,part.z].map((c,i)=>c+([part.w-w,part.h-h,part.d-d][i])*(random()-.5));
-    const node=large?geometry.batch([part],part):objects.spawn('box',part.color,...point,w,h,d);
+    const node=large?geometry.batch([part],part):null;
+    const finish=part.kind==='glass'?'glass':part.kind==='tree'||part.finish==='wood'?'wood':
+      part.kind==='door'||part.kind==='prop'||part.kind==='car'?'metal':'stone';
+    const scale=large?null:new pc.Vec3(w,h,d);
     if(large)node.setPosition(...point);
     const body=world.createRigidBody(R.RigidBodyDesc.dynamic().setTranslation(...point)
       .setLinearDamping(.26).setAngularDamping(.6));
-    world.createCollider(R.ColliderDesc.cuboid(w/2,h/2,d/2).setDensity(large?1.4:.7)
+    if(large){
+      chassis(part,(shape,x,y,z)=>world.createCollider(shape.setTranslation(x,y,z)
+        .setDensity(1.4).setRestitution(.24).setFriction(.68),body),true);
+    }else world.createCollider(R.ColliderDesc.cuboid(w/2,h/2,d/2).setDensity(.7)
       .setRestitution(.24).setFriction(.68),body);
     const away=new pc.Vec3(...point).sub(origin);
     const speed=tuning.impulse*body.mass()*(large?.63:1)/(1+away.length()*.18);
@@ -46,41 +106,95 @@ export function createWorld(app,camera,physics,settings,effects,random=Math.rand
     away.z+=random()*2-1;
     body.applyImpulse(away.normalize().mulScalar(speed),true);
     body.setAngvel({x:random()*7,y:random()*4,z:random()*8-4},true);
-    debris.push({node,body,kind:part.kind,large,time:tuning.lifetime,falling:false});
+    debris.push({node,body,finish,scale,kind:part.kind,large,time:tuning.lifetime,smoke:0,fallSpeed:0});
   }
-  const limit=()=>settings.low?tuning.mobileDebris:tuning.debris;
+  function looseWheel(car,side){
+    if(debris.length>=limit()&&!makeRoom())return;
+    const anchor={x:car.x-1.33,y:.56,z:car.z+side*1.27};
+    const node=geometry.batch([{...anchor,kind:'tyre'}],anchor);
+    node.setPosition(anchor.x,anchor.y,anchor.z);
+    const body=world.createRigidBody(R.RigidBodyDesc.dynamic()
+      .setTranslation(anchor.x,anchor.y,anchor.z).setAngularDamping(.43));
+    world.createCollider(R.ColliderDesc.cylinder(.14,.46)
+      .setRotation({x:Math.SQRT1_2,y:0,z:0,w:Math.SQRT1_2})
+      .setFriction(.84).setRestitution(.45),body);
+    body.setLinvel({x:-3-random()*3,y:2+random()*3,z:side*(2+random())},true);
+    body.setAngvel({x:.9,y:side*.8,z:10},true);
+    debris.push({node,body,kind:'tyre',fallSpeed:0,time:tuning.lifetime});
+  }
+  const limit=()=>settings.debrisLimit??(settings.low?tuning.mobileDebris:tuning.debris);
   // Leave a cheap, non-blocking pile after a collapse even when Rapier debris expires.
-  const piles=[];
-  function rubble(point){
-    const chips=Array.from({length:18},(_,i)=>{
-      const angle=i*2.4,r=Math.sqrt(i)*.53;
-      const h=.06+.18*(1-i/18);
-      return {x:point.x+Math.cos(angle)*r,y:.04+h/2,z:point.z+Math.sin(angle)*r,
-        w:.35+.15*(i%3),h,d:.45+.12*(i%4),color:['#70685b','#878375','#b5aa94'][i%3]};
-    });
-    piles.push(geometry.batch(chips));
-    if(piles.length>12)piles.shift().destroy();
-    stats.piles=piles.length;
+  const rubble=rubbleField(parts,geometry,stats);
+  rubble.clear();
+  function settle(parts,center,node){
+    // Decouple the long-lived silhouette from the active Rapier budget.
+    // Map the fallen pieces into the footprint of the landed group.
+    const chips=[],rot=node.getRotation(),at=node.getPosition();
+    const point=new pc.Vec3();
+    const n=Math.min(parts.length*3,settings.low?88:160);
+    for(let i=0;i<n;i++){
+      const p=parts[i%parts.length];
+      point.set(p.x,p.y,p.z).sub(center);
+      rot.transformVector(point,point).add(at);
+      const glass=p.kind==='glass';
+      const size=glass?.38:Math.min(2.1,Math.max(p.w,p.d)*.7);
+      const x=point.x+random()*1.7-.85,z=point.z+random()*1.7-.85;
+      const h=(.16+random()*.61)*(glass?.4:1);
+      const w=size*(.45+random()*.65),d=size*(.32+random()*.65);
+      chips.push({kind:'rubble',x,z,y:point.y,w,h,d,turn:random()*6.28,
+        color:glass?'#759da5':['#655f55','#c5ad8b',p.color,'#8d867a'][i%4]});
+    }
+    rubble.add(chips);
+    for(let i=0;i<chips.length;i+=10){
+      const {x,y,z}=chips[i];
+      effects.explode(new pc.Vec3(x,y+.12,z),4,'settle');
+    }
   }
   function scatter(p,point){
-    if(debris.length>=limit()) remove(debris.shift());
+    if(debris.length>=limit()&&!makeRoom())return;
     fragment(p,point,false);
   }
-  const falling=sections({world,R,geometry,effects,stats,settings,random,scatter});
-  function blast(origin,radius=tuning.radius){
-    const {broken,collapses}=damage(near(origin,radius),groups,origin,radius);
+  function clearance(parts,center,node){
+    const point=new pc.Vec3(),rotation=node.getRotation(),at=node.getPosition();
+    let drop=Infinity;
+    for(const p of parts){
+      point.set(p.x,p.y,p.z).sub(center);
+      rotation.transformVector(point,point).add(at);
+      const bottom=point.y-p.h*.5;
+      drop=Math.min(drop,bottom-rubble.deckBelow(point,bottom).height);
+    }
+    return Math.max(0,drop);
+  }
+  const falling=sections({world,R,geometry,effects,stats,settings,random:()=>random(),scatter,settle,clearance});
+  function blast(origin,radius=tuning.radius,tiles=null,chain=false){
+    const {broken,collapses}=damage(tiles??near(origin,radius),groups,origin,radius);
     const removed=broken.concat(collapses.flatMap(c=>c.pieces));
+    if(stats.shots>0&&!stats.circuitResult)stats.targets|=targetFlags(broken);
     stats.collapses+=collapses.length;
     stats.destroyed+=removed.length;
     for(const p of removed){
       p.dead=true;
       p.state='broken';
-      fixed.delete(p.collider.handle);
-      world.removeCollider(p.collider,true);
+      if(p.hulls){
+        for(const collider of p.hulls)detach(collider);
+        p.hulls.length=0;
+      }else detach(p.collider);
       geometry.dirty.add(p.cell);
     }
+    for(const id of new Set(removed.map(p=>p.group).filter(Boolean))){
+      const building=groups.get(id);
+      const warning=building.integrity==='unstable';
+      integrity.inspect(id);
+      if(!warning&&building.integrity==='unstable'){
+        const panel=building.layers.get(building.band).find(p=>!p.dead);
+        effects.strain(new pc.Vec3(panel.x,panel.y,panel.z));
+      }
+    }
+    stats.unstable=integrity.size;
+    stats.score+=removed.length*10+collapses.length*250+broken.filter(p=>p.kind==='car').length*50;
     const start=performance.now();
     geometry.flush();
+    if(removed.some(p=>p.kind==='floor'||p.kind==='roof'))rubble.refresh();
     for(const c of collapses)falling.release(c.pieces);
     stats.meshMs=(stats.meshMs??0)+performance.now()-start;
     for(const piece of debris){
@@ -92,59 +206,132 @@ export function createWorld(app,camera,physics,settings,effects,random=Math.rand
       }
     }
     const distant=camera.getPosition().distance(origin)>35;
-    const count=Math.min(limit(),broken.length*(distant?1:4));
-    while(debris.length+count>limit()) remove(debris.shift());
     const vehicles=broken.filter(p=>p.kind==='car');
+    const reserved=debris.filter(p=>p.large).length+vehicles.length*2;
+    const count=Math.min(limit()-reserved,broken.length*(distant?1:4));
+    while(debris.length+count>limit())if(!makeRoom())break;
     for(let i=0;i<count;i++){
       const p=vehicles[i]??broken[Math.floor(i*broken.length/count)];
       fragment(p,origin,i<vehicles.length);
     }
+    for(const car of vehicles)for(const side of [-1,1])looseWheel(car,side);
     if(origin.y<.16){
       const mark=objects.spawn('cylinder','#302e2e',origin.x,.09,origin.z,2.2,.012,2.2);
       marks.push(mark);
       if(marks.length>20) marks.shift().destroy();
     }
-    const kind=vehicles.length?'car':broken.some(p=>p.kind==='glass')?'glass':broken[0]?.kind;
-    effects.explode(origin,broken.length,kind);
-    shake=.15;
+    const kind=vehicles.length?'car':broken.some(p=>p.kind==='glass')?'glass':broken[0]?.finish??broken[0]?.kind;
+    // Automatic releases and chain contacts are not new launcher impacts.
+    if(tiles||chain){
+      if(!collapses.length&&broken.length)effects.separate(origin,broken);
+      shake=Math.max(shake,.07);
+    }else{
+      effects.explode(origin,broken.length,kind);
+      shake=.15;
+    }
   }
   function afterStep(dt){
+    integrity.advance(dt,tiles=>{
+      stats.cascades++;
+      const p=tiles[0];
+      // The input is restricted to the remaining tiles, so the next deck stays intact.
+      blast(new pc.Vec3(p.x,p.y,p.z),Infinity,tiles);
+    });
     falling.update(dt,(handle,point)=>{
-      if(point.y<1.2)rubble(point);
       const p=fixed.get(handle);
       if(p&&p.kind!=='solid'){
         stats.chains++;
-        blast(point,1.9);
+        blast(point,1.9,null,true);
       }
     });
   }
   function sync(dt){
-    while(debris.length>limit())remove(debris.shift());
+    while(debris.length>limit())if(!makeRoom())break;
     lastSound-=dt;
+    let cooled=0,moving=0;
+    chips.begin();
+    stats.chipCount=0;
     for(let i=debris.length-1;i>=0;i--){
       const p=debris[i];
-      p.time-=dt;
-      if(p.time<=0){remove(p);debris.splice(i,1);continue;}
-      if(p.body.isSleeping()) continue;
-      const t=p.body.translation(),r=p.body.rotation();
-      p.node.setPosition(t.x,t.y,t.z);
-      p.node.setRotation(r.x,r.y,r.z,r.w);
+      if(p.time>0)p.time-=dt;
+      if(p.large){
+        if(p.time<=0)cooled++;
+        else if((p.smoke-=dt)<=0){
+          const at=p.body.translation();
+          effects.smoulder(new pc.Vec3(at.x,at.y+.72,at.z));
+          p.smoke=settings.low?.36:.2;
+        }
+      }else if(p.time<=0){
+        remove(p);
+        debris.splice(i,1);
+        continue;
+      }
+      const asleep=p.body.isSleeping();
+      if(asleep&&p.node)continue;
+      if(p.node){
+        const t=p.body.translation(),r=p.body.rotation();
+        p.node.setPosition(t.x,t.y,t.z);
+        p.node.setRotation(r.x,r.y,r.z,r.w);
+      }else{
+        chips.add(p,asleep);
+        stats.chipCount++;
+      }
+      if(asleep)continue;
+      moving++;
       const vy=p.body.linvel().y;
-      if(p.falling&&vy>-.4&&lastSound<=0){
-        effects.collide(new pc.Vec3(t.x,t.y,t.z),p.kind);
+      if(p.fallSpeed>3&&vy>-.4&&lastSound<=0){
+        const t=p.body.translation();
+        effects.collide(new pc.Vec3(t.x,t.y,t.z),p.kind==='tyre'?'tyre':p.finish,p.fallSpeed);
         lastSound=.11;
       }
-      p.falling=vy<-3;
+      p.fallSpeed=vy<-.4?Math.max(p.fallSpeed,-vy):0;
     }
+    stats.chipBatches=chips.flush();
+    stats.chipUploads=chips.uploads;
     stats.debris=debris.length;
+    stats.coolWrecks=cooled;
+    stats.movingDebris=moving;
     player.position(shake*.5*Math.cos(105*shake)*settings.effects);
     shake=Math.max(0,shake-dt);
   }
   function wrecks(){return debris.filter(piece=>piece.large).map(piece=>piece.node.getPosition().toArray());}
-  return {wrecks,player,stats,sync,blast,objects,world,R,afterStep,positions:falling.positions,destroy(){
+  // Retain the broad phase, materials, and untouched cells on a same-map reset.
+  function restore(nextRandom){
+    falling.clear();
+    chips.begin();
+    chips.flush();
+    while(debris.length)remove(debris.pop());
+    rubble.clear();
+    while(marks.length)marks.pop().destroy();
+    let repaired=0;
+    for(const p of parts){
+      if(!p.dead)continue;
+      p.dead=false;
+      p.state='fixed';
+      attach(p);
+      geometry.dirty.add(p.cell);
+      repaired++;
+    }
+    for(const group of groups.values()){
+      group.integrity='intact';
+      group.band=null;
+    }
+    integrity=integrityClock(groups);
+    const dirtyCells=geometry.dirty.size;
+    const start=performance.now();
+    geometry.flush();
+    const reactivationMs=performance.now()-start;
+    shake=lastSound=0;
+    random=nextRandom;
+    Object.assign(stats,pristine,{piles:0,meshMs:0,repaired,dirtyCells,reactivationMs});
+    player.reset();
+    physics.step(tuning.step);
+  }
+  return {batchCount:geometry.batchCount,budget:limit,activeDebris:()=>debris.length,wheels:()=>debris.filter(p=>p.kind==='tyre').length,scenario,restore,wrecks,player,stats,sync,blast,objects,world,R,afterStep,positions:falling.positions,destroy(){
     falling.destroy();
-    for(const p of debris) p.node.destroy();
-    for(const node of piles)node.destroy();
+    chips.destroy();
+    for(const p of debris) p.node?.destroy();
+    rubble.clear();
     for(const node of marks) node.destroy();
     geometry.destroy();
     objects.destroy();

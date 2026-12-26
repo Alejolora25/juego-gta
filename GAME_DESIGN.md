@@ -1,15 +1,32 @@
-# Lora25 · Zona Cero V2
+# Diseño y controles
 
-Sandbox de destrucción 3D en primera persona. Entrar al puerto industrial o al patio de pruebas, reconocer una estructura, abrir paso con Pulso 25 y atravesar el hueco. Se puede observar el resultado desde arriba o ralentizar el tiempo. No hay enemigos ni objetivos obligatorios. Las estadísticas distinguen piezas rotas, derrumbes, disparos y fragmentos activos.
+Zona Cero propone dos escalas. El Patio permite ensayar una brecha y el Puerto combina locales, almacenes, vehículos y muelles. Se prioriza conservar caminos jugables y ver la transición desde una fachada intacta hasta su fragmentación.
 
-Cada impacto afecta a los paneles próximos según la distancia a su superficie. Los cristales son más frágiles y las losas más resistentes. Una componente sin camino hasta un apoyo en el suelo puede separarse y caer como conjunto. Esta regla lúdica no simula ingeniería estructural. Los fragmentos tienen tamaño, impulso y giro variables. Desaparecen pasado su tiempo de vida, pero los daños permanecen hasta restablecer el mapa.
+Elige escenario y pulsa Entrar al distrito. WASD desplaza, Shift corre, Espacio salta, C agacha, ratón apunta y clic dispara. F alterna vuelo, T cámara lenta, R reinicia y P pausa. Con vuelo se sube con Espacio y se baja con C. En táctil usa palanca, arrastre y disparo simultáneo. Ajusta tamaño y sensibilidad en pausa.
 
-El lanzador recarga automáticamente. La reserva limitada permite doce disparos por escenario. La cámara de vuelo permite inspeccionar el mapa, atraviesa sólidos y vuelve al cuerpo al desactivarla. Los vehículos son destructibles, sin conducción. El horizonte y el canal son decorativos. El modo reducido limita la resolución, desactiva sombras y baja el presupuesto de partículas y cuerpos.
+El sandbox permite munición ilimitada, gravedad variable y mezcla de volumen general, ambiente y efectos. En el reto opcional intenta alcanzar 1.500 puntos en cinco disparos. Cada pieza cuenta 10, cada sección desprendida suma 250 y cada vehículo 50 adicionales. El reto no detiene el sandbox. Reinicia antes de empezar otro intento. La señal de inestabilidad anuncia una posible caída.
 
-## Interacciones y perfiles
+Pulso 25, sus anillos luminosos, animaciones de carga, retroceso y guante son ficticios. Los efectos combinan un atlas de humo y fuego, destello y fragmentos. Los vehículos tienen estados estático y dañado. Las ruedas delanteras se separan. Conducción, interiores completos y deformación continua quedan pendientes.
 
-Una sección se desprende al perder su conexión al suelo. Ventanas, puertas y cubiertas conservan sus detalles al caer. Una caída fuerte puede fragmentarse y afectar a otro objeto. Las pilas de restos son visuales y no bloquean el paso. El disparo se alinea con la mira. La estela enlaza el emisor con el rayo barrido por pasos. Se admite una orden de disparo durante los últimos 180 ms simulados de recarga y se cancela en pausa.
 
-Perfiles automático, bajo, medio y alto. Baja prioriza el coste de píxeles, limita partículas, voces y cuerpos y desactiva sombras y luz de explosión. Media limita la resolución relativa a 1 y permite sombras manuales. Alta la limita a 1,4. La selección automática ajusta el arranque. En vuelo mantener salto para subir y agacharse para bajar. En pantalla táctil la palanca, el área de giro y el botón de disparo admiten identificadores de contacto independientes.
+## Control táctil y vehículos
 
-Urban Legacy queda como campaña histórica independiente. Sus personajes y sistemas podrán reutilizarse en futuras mecánicas compatibles. La partida actual comienza directamente en el menú de demolición. El progreso de la campaña no es requisito para acceder a ningún escenario.
+En Ajustes y controles, Palanca a la derecha intercambia las zonas de movimiento y acción sin invertir los ejes de la cámara. Margen lateral acerca las zonas a los pulgares. Los márgenes respetan el área segura y se reducen en pantallas estrechas. En horizontal de hasta 320 px de alto se limita el tamaño al 100 % para dejar espacio al HUD. Los ajustes se mantienen al reiniciar dentro de la misma página.
+
+Hay un cupé, un sedán, una camioneta abierta y dos camiones de reparto. La cabina y el compartimento de carga cuentan como parte del vehículo al apuntar. En la camioneta los disparos pueden pasar por encima del borde de la caja abierta y golpear su fondo. Los accesorios finos siguen siendo decorativos. La separación de ruedas y la versión dañada comparten el presupuesto de fragmentos.
+
+Los chasis dañados permanecen en el mundo hasta reiniciar. Pueden volver a desplazarse por otro impacto. Las ruedas sueltas y los fragmentos pequeños caducan. Durante los primeros nueve segundos simulados puede salir humo con destellos si hay suficiente presupuesto de partículas. Los chasis dormidos dejan de exigir nuevas sombras mientras la cámara y la escena estén quietas.
+
+## Reto de cinco pulsos
+
+El intento se cuenta desde el inicio del mapa. Activa el reto para ver el progreso. Alcanzar 1.500 puntos cierra el intento con victoria y fija la puntuación de ese instante. Si disparas el quinto pulso sin alcanzar el objetivo, el juego espera a que terminen los proyectiles, avisos de inestabilidad y grupos físicos que aún podrían sumar puntos. El sexto disparo cierra cualquier intento pendiente antes de sumar nuevos daños. Puedes seguir jugando libremente. En pausa se muestra la mejor puntuación final registrada en ese mapa durante la sesión. Reiniciar conserva el récord. Recargar la página lo borra.
+
+## Juego con dos pulgares
+
+En Ajustes y controles, activa **Correr al extender la palanca** para acelerar al cruzar el 88 % de su radio. El botón Correr se ilumina. Reduce el recorrido por debajo del 68 % para caminar o usa Bajar para agacharte. Por defecto se mantiene la carrera manual.
+
+Al tocar Disparar se lanza un pulso si está disponible. Mantén el dedo sobre ese botón y arrastra para seguir apuntando durante la recarga. Suéltalo antes del siguiente disparo. Si ya estabas apuntando con otro dedo, ese dedo conserva la cámara. Desactiva **Disparar al tocar la escena** para evitar lanzamientos accidentales al corregir la vista. El ratón conserva su funcionamiento.
+
+## Trío
+
+En Ajustes y controles activa el reto de cinco pulsos y elige Trío. Rompe un cristal, una caja de madera y un vehículo en cualquier orden. Un pulso puede marcar varios objetivos. El HUD muestra solo los pendientes y la cantidad de pulsos disponibles. Cuenta desde el inicio del mapa, incluso al cambiar de reto en pausa. El récord de Trío guarda el menor número de pulsos de una victoria y es independiente de la mejor puntuación. El quinto pulso puede completar una reacción tardía. Tras el resultado la partida sigue en modo libre.

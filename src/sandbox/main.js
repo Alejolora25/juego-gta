@@ -1,3 +1,5 @@
+import {resolveAttempt,resolveCircuit} from './challenge.js';
+import {harborSky} from './sky.js';
 import {diagnostics,generator} from './diagnostics.js';
 import * as pc from 'playcanvas';
 import {PhysicsWorld} from '../infrastructure/physics/PhysicsWorld.js';
@@ -16,10 +18,13 @@ const {input,settings}=ui;
 
 async function boot(){
   const canvas=document.getElementById('game');
+  if(!window.WebGL2RenderingContext||!window.WebAssembly)
+    throw Error('Este navegador necesita WebGL 2 y WebAssembly. Activa la aceleración gráfica y vuelve a cargar.');
   const app=new pc.Application(canvas,{graphicsDeviceOptions:{antialias:true,alpha:false}});
   const camera=new pc.Entity('View');
   camera.addComponent('camera',{nearClip:.025,farClip:240,clearColor:new pc.Color(.52,.79,.92)});
   app.root.addChild(camera);
+  const sky=harborSky(app,camera);
   const {sun,fill,rim}=configureStage4Lighting(app,{mobile:settings.low});
   sun.setEulerAngles(48,-32,0);
   sun.light.intensity=1.65;
@@ -31,14 +36,16 @@ async function boot(){
   app.scene.ambientLight.set(.43,.48,.56);
   app.scene.fog.color=new pc.Color(.67,.82,.88);
   app.scene.fog.density=.012;
-  let low,quality;
+  let low,quality,scale;
   let shadowDirty=true;
   app.autoRender=false;
   function resize(){
     low=settings.low;
     quality=settings.profile;
+    scale=settings.scale;
+    sun.light.shadowResolution=settings.effective==='ultra'?2048:1024;
     shadowDirty=true;
-    app.graphicsDevice.maxPixelRatio=Math.min(window.devicePixelRatio,low?.72:quality==='medium'?1:1.4);
+    app.graphicsDevice.maxPixelRatio=Math.min(window.devicePixelRatio,scale);
     app.setCanvasFillMode(pc.FILLMODE_FILL_WINDOW);
     app.setCanvasResolution(pc.RESOLUTION_AUTO);
     app.resizeCanvas();
@@ -46,34 +53,55 @@ async function boot(){
   }
   resize();
   window.addEventListener('resize',resize);
-  const effects=createEffects(app,camera,settings,diagnose?generator(seed+1):Math.random);
+  let visualRandom=diagnose?generator(seed+1):Math.random;
+  const effects=createEffects(app,camera,settings,()=>visualRandom());
   document.getElementById('start').addEventListener('click',()=>effects.unlock());
   const physics=await new PhysicsWorld().init();
   let scene,gun,paused,accumulator=0,frames=0,fps=0,start=performance.now();
   function reset(){
     shadowDirty=true;
-    if(scene){
-      gun.destroy();
+    gun?.destroy();
+    if(scene&&scene.scenario!==settings.scenario){
       scene.destroy();
+      scene=null;
       physics.world=new physics.rapier.World({x:0,y:-settings.gravity,z:0});
     }
+    if(diagnose)visualRandom=generator(seed+1);
     effects.reset();
-    scene=createWorld(app,camera,physics,settings,effects,diagnose?generator(seed):Math.random);
+    const rng=diagnose?generator(seed):Math.random;
+    if(scene)scene.restore(rng);
+    else scene=createWorld(app,camera,physics,settings,effects,rng);
     gun=launcher(scene,camera,settings,effects);
     accumulator=0;
     input.reset=input.fire=input.jump=input.fly=input.slow=false;
     input.lookX=input.lookY=0;
   }
   reset();
-  const meter=diagnose?diagnostics(app,options,seed):null;
+  const meter=diagnose?diagnostics(app,options,seed,()=>{
+    window.removeEventListener('resize',resize);
+    effects.destroy();
+    gun.destroy();
+    scene.destroy();
+  }):null;
   let preview=true;
   const mount=camera.findByName('Impulse projector');
   mount.enabled=false;
   let hadMotion=false;
   const lastView=new Float32Array(16);
   app.on('update',dt=>{
-    if(input.reset){meter?.reset();reset();app.renderNextFrame=true;}
-    if(low!==settings.low||quality!==settings.profile) resize();
+    if(input.reset){
+      const t=performance.now();
+      reset();
+      meter?.reset(performance.now()-t);
+      app.renderNextFrame=true;
+    }
+    if(low!==settings.low||quality!==settings.profile||scale!==settings.scale) resize();
+    const intensity=1.65*settings.exposure;
+    if(camera.camera.farClip!==settings.far||sun.light.intensity!==intensity){
+      camera.camera.farClip=settings.far;
+      sun.light.intensity=intensity;
+      app.renderNextFrame=true;
+    }
     if(paused!==input.paused){
       paused=input.paused;
       frames=0;
@@ -114,22 +142,25 @@ async function boot(){
         steps++;
         gun.tick(tuning.step);
         scene.afterStep(tuning.step);
+        resolveAttempt(stats,gun.inFlight);
+        resolveCircuit(stats,gun.inFlight);
         accumulator-=tuning.step;
       }
       scene.sync(elapsed);
       effects.update(elapsed,{reload:stats.reload,moving:player.moving,run:input.run,crouch:input.crouch});
       meter?.frame(scene,effects,settings,steps*tuning.step*1000,physicsMs,playerMs);
     }
+    if(app.renderNextFrame)sky();
     // A stationary camera with no live debris reuses the directional shadow map.
     if(shadows){
       const view=camera.getWorldTransform().data;
       if(!lastView.every((v,i)=>Math.abs(v-view[i])<(i>=12?.08:.0001)))shadowDirty=true;
-      if(shadowDirty||stats.debris||stats.groups||stats.meshMs||hadMotion){
+      if(shadowDirty||stats.movingDebris||stats.groups||stats.visualGroups||stats.meshMs||hadMotion){
         sun.light.shadowUpdateMode=pc.SHADOWUPDATE_THISFRAME;
         lastView.set(view);
         shadowDirty=false;
       }
-      hadMotion=!!(stats.debris||stats.groups);
+      hadMotion=!!(stats.movingDebris||stats.groups||stats.visualGroups);
     }
     if(!paused)frames++;
     const now=performance.now();
@@ -138,9 +169,15 @@ async function boot(){
     }
     ui.update({...stats,fps});
   });
-  if(options.has('qa'))window.qaHit=(x,y,z)=>scene.blast(new pc.Vec3(x,y,z));
+  if(options.has('qa')){
+    window.qaHit=(x,y,z)=>scene.blast(new pc.Vec3(x,y,z));
+    window.qaProbe=(x,y,z,down=false)=>{
+      const ray=new scene.R.Ray({x,y,z},down?{x:0,y:-1,z:0}:{x:0,y:0,z:-1});
+      return scene.world.castRay(ray,4,true)?.timeOfImpact??null;
+    };
+  }
   if(diagnose){
-    window.inspectRange=()=>({...scene.stats,sections:scene.positions(),wrecks:scene.wrecks().length,wreckPosition:scene.wrecks()[0],position:camera.getPosition().toArray(),
+    window.inspectRange=()=>({...scene.stats,running:input.run,wheels:scene.wheels(),sections:scene.positions(),wrecks:scene.wrecks().length,wreckPosition:scene.wrecks()[0],position:camera.getPosition().toArray(),
       direction:camera.forward.toArray(),colliders:scene.world.colliders.len(),
       settings:{...settings},fps});
   }

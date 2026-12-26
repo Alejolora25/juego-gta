@@ -1,0 +1,278 @@
+// Original mono samples generated once at first user interaction. The mixer and
+// audio PRNG never step gameplay or visual simulation.
+const rate=24000;
+const tau=2*Math.PI;
+
+function bake(ctx){
+  const bank={};
+  let seed=85;
+  const noise=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/2147483648)-1;
+  function sample(name,duration,render){
+    const buffer=ctx.createBuffer(1,Math.ceil(rate*duration),rate);
+    const data=buffer.getChannelData(0);
+    // Mix overlapping attacks and resonances into one reusable voice.
+    function grain(at,length,amp,hz,fall,graininess,cutoff){
+      const start=Math.floor(at*rate);
+      const n=Math.min(data.length-start,Math.floor(length*rate));
+      let phase=0,low=0;
+      for(let i=0;i<n;i++){
+        const t=i/n,tail=(1-t)*(1-t);
+        phase+=tau*(hz+fall*tail*tail)/rate;
+        low+=(noise()-low)*(cutoff*(1-.8*t));
+        const ring=Math.sin(phase)+.24*Math.sin(2.13*phase)+.09*Math.sin(4.2*phase);
+        data[start+i]+=Math.min(1,i/55)*tail*amp*(ring*(1-graininess)+low*graininess);
+      }
+    }
+    render(grain);
+    let peak=.05;
+    for(const v of data)peak=Math.max(peak,Math.abs(v));
+    for(let i=0;i<data.length;i++)data[i]/=peak;
+    bank[name]=buffer;
+  }
+  sample('launch',.67,g=>{
+    g(0,.14,.75,606,910,.28,.98);
+    g(.018,.39,.85,57,207,.36,.52);
+    g(.04,.63,1.35,88,20,.93,.15);
+    g(.092,.2,.45,321,440,.78,.67);
+  });
+  sample('cell',.4,g=>{
+    g(0,.13,.76,395,471,.8,.92);
+    g(.041,.31,.19,1360,-760,.4,.39);
+    g(.17,.09,.88,172,180,.68,.94);
+    g(.204,.18,.42,846,63,.42,.61);
+  });
+  sample('blast',1.94,g=>{
+    g(0,.19,1,129,132,.88,.95);
+    g(.012,.76,.62,38,97,.27,.27);
+    g(.021,1.89,2.8,54,24,.985,.1);
+    for(let i=0;i<13;i++)g(.025+i*.052,.36,.81,132,0,1,.3+.16*noise());
+  });
+  sample('collapse',2.35,g=>{
+    for(let i=0;i<27;i++){
+      const at=.052*i+.036*noise()+.04;
+      g(at,.77,.95,58+21*noise(),35,.93,.08);
+      g(at,.27,.44,238+130*noise(),96,.85,.54);
+    }
+  });
+  sample('glass',.97,g=>{
+    for(let i=0;i<27;i++)g(i*.029,.08+.17*(1-i/27),.72*(1-i/30),2710+1350*noise(),36,.51,.89);
+  });
+  sample('steel',.87,g=>{
+    g(0,.35,.9,169,91,.72,.8);
+    for(const h of [182,297,571,1385])g(.01,.84,.23,h,12,.19,.6);
+  });
+  sample('gravel',.58,g=>{
+    for(let i=0;i<12;i++)g(i*.031,.18,1-i/14,425+312*noise(),40,.79,.75);
+  });
+  // Panel creak, scattered ticks and a fading hiss on a vehicle hit.
+  sample('wreck',2.86,g=>{
+    g(.06,1.35,.76,143,263,.32,.51);
+    g(.09,2.7,.84,209,153,.996,.69);
+    for(let i=0;i<23;i++)g(.17+i*.112+.04*noise(),.09,.68-i*.023,
+      879+noise()*420,175,.7,.96);
+  });
+  sample('step',.29,g=>{
+    g(0,.11,.86,86,44,.76,.16);
+    g(.06,.19,.68,142,27,.88,.42);
+    for(let i=0;i<7;i++)g(.07+.015*i,.064,.16,212,73,.96,.89);
+  });
+  // Slowly changing wind through the gantries, with passing low motor notes.
+  const air=ctx.createBuffer(2,rate*6,rate);
+  for(let c=0;c<2;c++){
+    const data=air.getChannelData(c);
+    let low=0,band=0;
+    for(let i=0;i<data.length;i++){
+      const t=tau*i/data.length;
+      low+=.043*(noise()-low);
+      band+=.016*(low-band);
+      const gust=.58+.22*Math.sin(3*t+c)+.19*Math.sin(5*t);
+      data[i]=(low-band)*gust+.35*band+.018*Math.sin(270*t+Math.sin(3*t)*8)*gust;
+    }
+  }
+  // Match loop boundaries to avoid a periodic click.
+  for(let c=0;c<2;c++){
+    const data=air.getChannelData(c);
+    for(let i=0;i<256;i++){
+      data[i]*=i/256;
+      data[data.length-i-1]*=i/256;
+    }
+  }
+  bank.air=air;
+  sample('traffic',4,g=>{
+    g(.02,3.9,.58,72,44,.42,.12);
+    g(.14,3.7,.47,147,87,.93,.065);
+  });
+  // A hollow knock followed by splinters, and a short rubber bounce.
+  sample('wood',.73,g=>{
+    g(0,.22,.83,126,74,.49,.38);
+    g(.012,.16,.31,349,23,.33,.65);
+    for(let i=0;i<14;i++)g(.03+i*.041+.018*noise(),.09,.67-i*.04,713+461*noise(),92,.82,.97);
+  });
+  sample('tyre',.32,g=>{
+    g(0,.23,.74,73,39,.36,.12);
+    g(.01,.31,.69,145,95,.94,.19);
+  });
+  // Three creaks grow closer together, followed by a separate tearing sound.
+  // Keep this after the other samples to preserve their seeded waveforms.
+  sample('strain',.64,g=>{
+    for(const [at,pitch] of [[0,186],[.26,155],[.42,118]]){
+      g(at,.21,.45,pitch,91,.42,.37);
+      g(at+.012,.17,.17,pitch*3,143,.66,.46);
+      g(at+.03,.13,.72,94,0,.96,.18);
+    }
+  });
+  sample('tear',1.14,g=>{
+    g(0,.58,.61,66,145,.76,.45);
+    g(.07,.78,.36,105,65,.48,.52);
+    for(let i=0;i<18;i++)g(.016+i*.045,.28,.69,347+noise()*200,68,.96,.46);
+  });
+  return bank;
+}
+
+export function soundscape(camera,settings){
+  let suspension,ctx,bank,master,fx,air,echo,paused=false,nextImpact=0;
+  const voices=new Set(),loops=[];
+  const rand=(a,b)=>a+Math.random()*(b-a);
+  function mix(){
+    if(!ctx)return;
+    const adjust=(node,gain)=>{
+      if(node.target===gain)return;
+      node.target=gain;
+      node.gain.setTargetAtTime(gain,ctx.currentTime,.032);
+    };
+    adjust(master,paused?0:settings.volume);
+    adjust(fx,settings.sfx??1);
+    adjust(air,settings.ambience??1);
+  }
+  function init(){
+    ctx=new AudioContext();
+    bank=bake(ctx);
+    master=ctx.createGain();
+    master.gain.value=0;
+    fx=ctx.createGain();
+    air=ctx.createGain();
+    master.connect(ctx.createDynamicsCompressor()).connect(ctx.destination);
+    fx.connect(master);
+    air.connect(master);
+    const delay=ctx.createDelay();
+    delay.delayTime.value=.167;
+    const filter=ctx.createBiquadFilter();
+    filter.frequency.value=1430;
+    echo=ctx.createGain();
+    echo.gain.value=.21;
+    fx.connect(delay).connect(filter).connect(echo).connect(master);
+    for(const [name,level] of [['air',.51],['traffic',.038]]){
+      const source=ctx.createBufferSource();
+      source.buffer=bank[name];
+      source.loop=true;
+      loops.push(source);
+      const gain=ctx.createGain();
+      gain.gain.value=level;
+      source.connect(gain).connect(air);
+      source.start();
+    }
+    mix();
+  }
+  function spatial(v){
+    const here=camera.getPosition(),right=camera.right;
+    const x=v.point.x-here.x,y=v.point.y-here.y,z=v.point.z-here.z;
+    const distance=Math.hypot(x,y,z);
+    const side=(x*right.x+y*right.y+z*right.z)/(.1+distance);
+    if(v.side===undefined||Math.abs(v.side-side)>.015){
+      v.side=side;
+      v.pan.pan.setTargetAtTime(side,ctx.currentTime,.02);
+    }
+    if(v.distance===undefined||Math.abs(v.distance-distance)>.2){
+      v.distance=distance;
+      v.gain.gain.setTargetAtTime(v.level/(1+.036*distance),ctx.currentTime,.008);
+    }
+  }
+  function sound(name,level,point=null,delay=0,important=false){
+    if(!ctx||paused||!settings.volume||settings.sfx===0)return;
+    const limit=settings.low?12:24;
+    if(voices.size>=limit-3&&!important)return;
+    if(voices.size>=limit){
+      const oldest=[...voices].find(v=>!v.important)??voices.values().next().value;
+      oldest.source.stop();
+      voices.delete(oldest);
+    }
+    const source=ctx.createBufferSource(),gain=ctx.createGain();
+    const v={source,gain,level,point,important};
+    gain.gain.value=level;
+    source.buffer=bank[name];
+    source.playbackRate.value=rand(.91,1.08);
+    source.connect(gain);
+    if(point&&ctx.createStereoPanner){
+      v.pan=ctx.createStereoPanner();
+      gain.gain.value=0;
+      gain.connect(v.pan).connect(fx);
+      spatial(v);
+    }else gain.connect(fx);
+    voices.add(v);
+    source.onended=()=>{
+      voices.delete(v);
+      source.disconnect();
+      gain.disconnect();
+      v.pan?.disconnect();
+    };
+    source.start(ctx.currentTime+delay);
+  }
+  const material=kind=>({
+    glass:'glass',car:'steel',prop:'steel',metal:'steel',door:'steel',
+    wood:'wood',tree:'wood',tyre:'tyre'
+  })[kind]??'gravel';
+  return {
+    unlock(){
+      if(!window.AudioContext)return;
+      if(!ctx)init();
+      if(ctx.state!=='running')ctx.resume().catch(()=>{});
+    },
+    destroy(){
+      if(!ctx)return;
+      clearTimeout(suspension);
+      paused=true;
+      for(const source of loops)source.stop();
+      loops.length=0;
+      for(const v of voices)v.source.stop();
+      voices.clear();
+      ctx.close().catch(()=>{});
+    },
+    pause(on){
+      clearTimeout(suspension);
+      paused=on;
+      mix();
+      if(!ctx)return;
+      if(on){
+        // Fade first. Freeze the audio clock, including delayed voices.
+        suspension=setTimeout(()=>{
+          if(paused&&ctx.state==='running')ctx.suspend().catch(()=>{});
+        },150);
+      }else if(ctx.state==='suspended')ctx.resume().catch(()=>{});
+    },
+    reset(){
+      nextImpact=0;
+      for(const v of voices)v.source.stop();
+      voices.clear();
+    },
+    update(){
+      mix();
+      for(const v of voices)if(v.pan)spatial(v);
+    },
+    strain(p){sound('strain',.59,p,0,true);},
+    separate(p,count){sound('tear',Math.min(.87,.36+.012*count),p,0,count>=8);},
+    step(){sound('step',rand(.18,.23));},
+    fire(){sound('launch',.79,null,0,true);},
+    load(){sound('cell',.34);},
+    collide(p,kind,speed=6){
+      if(!ctx||ctx.currentTime<nextImpact)return;
+      nextImpact=ctx.currentTime+.08;
+      sound(material(kind),Math.min(.46,.08+.033*speed),p);
+    },
+    explode(p,count,kind){
+      sound(kind==='collapse'?'collapse':'blast',1.54,p,0,true);
+      sound(material(kind),.48,p,rand(.03,.1));
+      if(count>4)sound('gravel',.47,p,rand(.21,.37));
+      if(kind==='car')sound('wreck',.58,p,.21);
+    }
+  };
+}

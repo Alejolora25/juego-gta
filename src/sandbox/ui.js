@@ -1,3 +1,4 @@
+import {objective,circuitText} from './challenge.js';
 const byId = id => document.getElementById(id);
 const touch = matchMedia('(any-pointer:coarse)').matches;
 
@@ -7,6 +8,7 @@ export function createUI() {
     reset:false,paused:true,fly:false,slow:false};
   const settings = {scenario:'port'};
   const keys = new Set();
+  const records=new Map();
   let started = false;
   let lockTime = 0;
   let drag = null;
@@ -18,18 +20,55 @@ export function createUI() {
     const sync = () => {
       settings[el.id] = el.type === 'checkbox' ? el.checked : +el.value;
       if(el.type==='range') byId(el.id+'Value').value=el.value;
+      if(el.id==='padSize')byId('hud').style.setProperty('--requested',settings.padSize/100);
+      if(el.id==='padInset')byId('hud').style.setProperty('--inset',settings.padInset+'px');
+      if(el.id==='leftHand')byId('hud').classList.toggle('left-hand',settings.leftHand);
       byId('fps').hidden = !settings.showFps;
     };
     el.oninput = sync;
     sync();
   }
+  const round=byId('round'),mode=byId('goalMode');
+  const playMode=byId('playMode');
+  playMode.onchange=()=>{
+    const enabled=playMode.value!=='free';
+    byId('challenge').checked=settings.challenge=enabled;
+    if(enabled)mode.value=playMode.value;
+    selectRound();
+  };
+  function selectRound(){
+    playMode.value=settings.challenge?mode.value:'free';
+    byId('summary').textContent={
+      free:'Derriba muros. Abre tu propio camino.',
+      points:'Suma 1.500 puntos en cinco pulsos.',
+      circuit:'Cinco pulsos para romper cristal, caja y vehículo.'
+    }[playMode.value];
+    settings.goalMode=mode.value;
+    round.hidden=!settings.challenge;
+    byId('goalHelp').textContent=mode.value==='circuit'
+      ?'Rompe un cristal, una caja de madera y un vehículo en cualquier orden. La lista indica qué falta y cuántos pulsos quedan.'
+      :'Suma 1.500 puntos en cinco pulsos. Los derrumbes dan puntos extra.';
+  }
+  byId('challenge').addEventListener('change',selectRound);
+  mode.onchange=selectRound;
+  selectRound();
   const profile=byId('profile');
   const options=new URLSearchParams(location.search);
   function selectQuality(){
     settings.profile=profile.value;
     const constrained=touch&&((navigator.deviceMemory??8)<=4||devicePixelRatio>2);
-    settings.low=byId('low').checked=settings.profile==='low'||(settings.profile==='auto'&&constrained);
-    settings.shadows=byId('shadows').checked=settings.profile==='high'||(settings.profile==='auto'&&!touch&&!settings.low);
+    const mode=settings.profile==='auto'?(touch?(constrained?'low':'medium'):'high'):settings.profile;
+    settings.effective=mode;
+    settings.low=byId('low').checked=mode==='low';
+    const values={
+      low:[.72,38,52,140],medium:[1,62,92,175],high:[1.4,100,140,240],
+      ultra:[2,120,140,280]
+    }[mode];
+    for(const [i,key] of ['scale','debrisLimit','particleLimit','far','exposure'].entries()){
+      settings[key]=values?(values[i]??1):Number(byId(key).value);
+    }
+    byId('custom').hidden=mode!=='custom';
+    settings.shadows=byId('shadows').checked=mode==='high'||mode==='ultra'||mode==='custom';
     byId('shadows').disabled=settings.low;
   }
   profile.onchange=selectQuality;
@@ -37,18 +76,19 @@ export function createUI() {
     profile.value=byId('low').checked?'low':'high';
     selectQuality();
   };
-  if(['low','medium','high'].includes(options.get('profile')))profile.value=options.get('profile');
+  if(['low','medium','high','ultra','custom'].includes(options.get('profile')))profile.value=options.get('profile');
   if(options.get('map')==='yard')settings.scenario=byId('scenario').value='yard';
   selectQuality();
   for (const hint of document.querySelectorAll('.hint')) {
     hint.textContent = touch
-      ? 'Mueve la palanca y arrastra por la escena para apuntar. En vuelo, usa Saltar y Bajar para cambiar de altura.'
+      ? 'Arrastra por la escena para apuntar. También puedes deslizar desde Disparar para seguir apuntando. En vuelo, usa Saltar y Bajar.'
       : 'WASD mover · Ratón o arrastre para apuntar · Clic disparar · Espacio saltar · C agacharse · Shift correr · F vuelo · T cámara lenta · R reiniciar · P pausa';
   }
   function show(state) {
     document.body.dataset.state = state;
     byId('overlay').hidden = state === 'playing';
     byId('hud').hidden = state !== 'playing';
+    byId('retry').hidden=state!=='error';
     byId('status').hidden = !['error','loading'].includes(state);
     byId('menu').hidden = !['menu','paused'].includes(state);
     byId('options').hidden = state !== 'settings';
@@ -63,8 +103,9 @@ export function createUI() {
       input.z = Number(keys.has('KeyW')) - Number(keys.has('KeyS'));
     }
     input.ascend = keys.has('Space') || held.has('jump');
-    input.run = held.has('run') || keys.has('ShiftLeft') || keys.has('ShiftRight');
     input.crouch = held.has('crouch') || keys.has('KeyC') || keys.has('ControlLeft');
+    input.run = !input.crouch && (held.has('run') || keys.has('ShiftLeft') || keys.has('ShiftRight') || !!stick?.sprinting);
+    byId('run').classList.toggle('sprinting',input.run);
   }
   function stop() {
     drag = stick = null;
@@ -86,7 +127,7 @@ export function createUI() {
     started = true;
     input.paused = false;
     show('playing');
-    if (!touch && canvas.requestPointerLock) {
+    if (!touch && !options.has('matrix') && canvas.requestPointerLock) {
       try { canvas.requestPointerLock()?.catch(() => {}); }
       catch { /* Mouse drag remains available in embedded browsers. */ }
     }
@@ -161,42 +202,79 @@ export function createUI() {
   };
   canvas.onpointerup = e => {
     if (drag?.id !== e.pointerId) return;
-    if (drag.distance < 6) input.fire = true;
+    if (drag.distance < 6 && (e.pointerType!=='touch'||settings.tapShot)) input.fire = true;
     drag = null;
   };
   canvas.onlostpointercapture = e => {if (drag?.id === e.pointerId) drag = null;};
   const pad = byId('stick');
   pad.onpointerdown = e => {
-    if (stick) return;
+    if (stick||input.paused) return;
     const rect = pad.getBoundingClientRect();
     pad.setPointerCapture(e.pointerId);
-    stick = {id:e.pointerId,x:rect.left+rect.width/2,y:rect.top+rect.height/2};
+    stick = {id:e.pointerId,radius:rect.width/2,x:rect.left+rect.width/2,y:rect.top+rect.height/2};
     pad.onpointermove(e);
   };
   pad.onpointermove = e => {
     if (stick?.id !== e.pointerId) return;
     const dx = e.clientX-stick.x, dy = e.clientY-stick.y;
-    const length = Math.max(34,Math.hypot(dx,dy));
-    input.x = dx/length;
-    input.z = -dy/length;
+    const distance=Math.hypot(dx,dy);
+    const gain=Math.min(1,Math.max(0,distance-4)/(stick.radius*30/57));
+    input.x = gain*dx/(distance||1);
+    input.z = -gain*dy/(distance||1);
+    // Hysteresis avoids a walk/run flicker near the edge of the pad.
+    stick.sprinting=settings.autoRun&&distance>stick.radius*(stick.sprinting ? .68 : .88);
+    move();
     pad.firstElementChild.style.transform = 'translate('+34*input.x+'px,'+-34*input.z+'px)';
   };
-  pad.onlostpointercapture = () => {stick = null;pad.firstElementChild.style.transform = '';move();};
+  pad.onlostpointercapture = e => {if(stick?.id!==e.pointerId)return;stick = null;pad.firstElementChild.style.transform = '';move();};
   for (const id of ['run','crouch','fire','jump']) {
     const button = byId(id);
+    let owner=null;
+    if(id==='fire')button.onpointermove=canvas.onpointermove;
     button.onpointerdown = e => {
-      button.setPointerCapture(e.pointerId);
+      if(input.paused||(owner!==null&&button.hasPointerCapture(owner)))return;
+      owner=e.pointerId;
+      button.setPointerCapture(owner);
+      // A second thumb can track a target during reload without firing twice.
+      if(id==='fire'&&!drag&&e.pointerType==='touch'){
+        drag={id:owner,x:e.clientX,y:e.clientY,distance:0};
+      }
       held.add(id);
       if (id === 'jump' || id === 'fire') input[id] = true;
       move();
     };
-    button.onlostpointercapture = () => {held.delete(id); move();};
+    button.onlostpointercapture = e => {
+      if(e.pointerId!==owner)return;
+      if(drag?.id===owner)drag=null;
+      owner=null;
+      held.delete(id);
+      move();
+    };
   }
   function update(stats) {
-    for (const id of ['destroyed','shots','collapses','debris','ammo','fps']) {
+    for (const id of ['destroyed','shots','collapses','debris','score','ammo','fps']) {
       const value = id === 'ammo' && settings.infinite ? '∞'
         : id === 'fps' ? Math.round(stats.fps)+' FPS' : String(stats[id]);
       if (byId(id).textContent !== value) byId(id).textContent = value;
+    }
+    const info=profile.selectedOptions[0].textContent+(profile.value==='auto'?' / '+profile.querySelector('[value="'+settings.effective+'"]').textContent:'')+' · '+canvas.width+' × '+canvas.height;
+    if(byId('renderInfo').textContent!==info)byId('renderInfo').textContent=info;
+    const goal=byId('objective');
+    const circuit=settings.challenge&&settings.goalMode==='circuit';
+    const hint=circuit?circuitText(stats):objective(stats,settings.challenge);
+    const won=!!settings.challenge&&(circuit?stats.circuitResult==='won':stats.won);
+    if(goal.dataset.win!==String(won))goal.dataset.win=String(won);
+    goal.hidden=!hint;
+    if(goal.textContent!==hint)goal.textContent=hint;
+    const record=byId('record');
+    record.hidden=!settings.challenge;
+    if(settings.challenge){
+      const map=settings.scenario+':'+settings.goalMode;
+      if(circuit&&stats.circuitShots>0&&stats.circuitShots<(records.get(map)??Infinity))
+        records.set(map,stats.circuitShots);
+      if(!circuit&&stats.result&&stats.attemptScore>(records.get(map)??-1))records.set(map,stats.attemptScore);
+      const text=(circuit?'Menos pulsos en este mapa · ':'Mejor intento en este mapa · ')+(records.get(map)??'—');
+      if(record.textContent!==text)record.textContent=text;
     }
     if(byId('reload').value!==1-stats.reload) byId('reload').value=1-stats.reload;
     if (input.fly && (keys.has('Space') || held.has('jump'))) input.jump = true;

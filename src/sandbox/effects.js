@@ -1,3 +1,4 @@
+import {soundscape} from './audio.js';
 import * as pc from 'playcanvas';
 
 const between = random => (a,b) => a + random() * (b-a);
@@ -140,6 +141,49 @@ function instrument(app, camera) {
   box(0,103,83,11,2,1,mint);
   box(0,103,83,2,11,1,mint);
   for(let i=0;i<3;i++) box(-40+i*10,51,28,6,4,51,white);
+  // Left support arm, layered glove and wrist display. Attached to the shell,
+  // so the wrist follows both kickback and the roll for cartridge replacement.
+  const cloth=0x234653, rubber=0x141e27;
+  function cuff(a,b,r,s,color){
+    const ring=(p,r,t)=>[p[0]+r*Math.cos(t),p[1]+r*Math.sin(t)*.72,p[2]+r*Math.sin(t)*.69];
+    for(let i=0;i<16;i++){
+      const t=i*Math.PI/8,u=t+Math.PI/8;
+      quad(ring(a,r,t),ring(b,s,t),ring(b,s,u),ring(a,r,u),color,.78+.26*Math.sin(t));
+    }
+  }
+  const line=t=>[-184+117*t,-228+160*t,-108-141*t];
+  for(const [a,b,r,s,c] of [
+    [0,.52,53,41,cloth],[.52,.55,42,44,petrol],[.55,.62,44,40,cloth],
+    [.62,.65,40,43,black],[.65,.69,43,43,orange],[.69,.72,43,42,black],
+    [.72,.78,42,36,steel],[.78,.86,37,33,rubber],[.86,1,33,35,cloth]
+  ])cuff(line(a),line(b),r,s,c);
+  box(-121,-101,-189,36,12,30,rubber);
+  box(-121,-94,-189,30,3,23,petrol);
+  box(-121,-92,-189,23,2,3,mint);
+  tube(-298,-188,42,39,rubber,-39,-63);
+  tube(-188,-188,39,0,black,-39,-63);
+  for(let i=0;i<4;i++){
+    const z=-282+i*25;
+    tube(z,z+21,19,19,cloth,-57,-46);
+    tube(z+21,z+21,19,0,black,-57,-46);
+    box(-73,-41,z+11,10,20,17,steel);
+    box(-78,-41,z+11,3,6,15,rubber);
+  }
+  tube(-252,-199,13,19,rubber,-64,-23);
+  tube(-199,-199,19,0,cloth,-64,-23);
+  box(-79,-20,-225,7,14,42,petrol);
+  for(let i=0;i<3;i++)box(-83,-19,-241+9*i,2,9,3,mint);
+
+  // Vent lips, ceramic seam lines and fasteners, batched with the shell.
+  for(let i=0;i<6;i++){
+    box(-37,57,-122+28*i,13,4,20,black);
+    box(-39,60,-122+28*i,7,2,15,edge);
+  }
+  for(const z of [-161,64,124]){
+    box(-63,27,z,9,19,9,steel);
+    box(-68,27,z,2,7,7,black);
+    box(-69,27,z,1,2,6,edge);
+  }
   finish('Shell and optics');
   box(-69,0,-32,35,48,157,black);
   box(-78,0,-29,31,44,145,white);
@@ -178,30 +222,69 @@ function instrument(app, camera) {
   };
 }
 
+// Four procedural tiles. Noise is anchored to each sprite so the silhouette
+// remains stable while it rolls. No image requests or per-frame canvas work.
+function makeAtlas(device){
+  const canvas=document.createElement('canvas');
+  const size=128;
+  canvas.width=canvas.height=2*size;
+  const ctx=canvas.getContext('2d'),image=ctx.createImageData(2*size,2*size);
+  const noise=new Float32Array(64*64);
+  let seed=168;
+  for(let i=0;i<noise.length;i++)noise[i]=((seed=Math.imul(seed,16807)>>>0)/4294967296);
+  const at=(x,y)=>noise[(x&63)+64*(y&63)];
+  const lerp=(a,b,t)=>a+(b-a)*t*t*(3-2*t);
+  function field(x,y){
+    const i=Math.floor(x),j=Math.floor(y);
+    return lerp(lerp(at(i,j),at(i+1,j),x-i),lerp(at(i,j+1),at(i+1,j+1),x-i),y-j);
+  }
+  for(let j=0;j<size;j++)for(let i=0;i<size;i++){
+    const x=i/64-1,y=j/64-1,r=Math.hypot(x,y);
+    const u=x*3.1+13,v=y*3.1+23;
+    const n=.46*field(u,v)+.28*field(2*u,2*v)+.17*field(4*u,4*v)+.09*field(8*u,8*v);
+    const edge=clamp((.97-r)*6),cloud=clamp((1.02-r)*1.18+(n-.52)*2.5);
+    const masks=[
+      cloud*edge*(.38+.62*n),
+      edge*clamp(1.24-r*1.86+(n-.4)*3.4),
+      clamp(1-r)**2,
+      edge*Math.exp(-(((r-.806-.043*n)*24)**2))*(.36+n)
+    ];
+    for(let tile=0;tile<4;tile++){
+      const offset=4*(i+(tile%2)*size+(j+(tile>>1)*size)*size*2);
+      // Light and dark lobes reveal the rolling silhouette even against concrete.
+      const shade=tile===0?clamp(.13+1.2*n+.24*y-.1*x):tile===1 ? .48+.52*cloud:1;
+      image.data[offset]=image.data[offset+1]=image.data[offset+2]=255*shade;
+      image.data[offset+3]=255*masks[tile];
+    }
+  }
+  ctx.putImageData(image,0,0);
+  const tex=new pc.Texture(device,{width:2*size,height:2*size,mipmaps:false,
+    minFilter:pc.FILTER_LINEAR,magFilter:pc.FILTER_LINEAR,flipY:false});
+  tex.setSource(canvas);
+  return tex;
+}
+
 // One alpha-blended dynamic mesh for smoke, incandescent gases and sparks.
 // Billboard corners follow the camera; the particles stay in world space.
 function plume(app,camera,settings,random) {
   const rnd=between(random);
   const max=140;
   const pool=Array.from({length:max},()=>({life:0}));
+  // Alpha blending needs depth order even after expired slots are swapped.
+  // Sort references only. Keep the pool and eviction order independent.
+  const draw=[];
+  const farFirst=(a,b)=>b.depth-a.depth;
   const positions=new Float32Array(max*12), colors=new Uint8Array(max*16);
-  const uv=[], idx=[];
+  const uv=new Float32Array(max*8), idx=[];
   for(let i=0;i<max;i++){
-    uv.push(0,0,1,0,1,1,0,1);
     const j=i*4;idx.push(j,j+1,j+2,j,j+2,j+3);
   }
-  const canvas=document.createElement('canvas');
-  canvas.width=canvas.height=64;
-  const context=canvas.getContext('2d');
-  const fade=context.createRadialGradient(32,32,0,32,32,32);
-  fade.addColorStop(0,'#fff');fade.addColorStop(.52,'#ffffffc0');fade.addColorStop(1,'#ffffff00');
-  context.fillStyle=fade;context.fillRect(0,0,64,64);
-  const texture=new pc.Texture(app.graphicsDevice,{width:64,height:64});
-  texture.setSource(canvas);
+  const texture=makeAtlas(app.graphicsDevice);
   const material=new pc.StandardMaterial();
   material.diffuse.set(0,0,0);
   material.useLighting=false;material.emissiveVertexColor=true;
   material.emissive=new pc.Color(1,1,1);
+  material.emissiveMap=texture;
   material.opacityMap=texture;material.opacityMapChannel='a';
   material.opacityVertexColor=true;material.opacityVertexColorChannel='a';
   material.blendType=pc.BLEND_NORMAL;material.depthWrite=false;material.cull=pc.CULLFACE_NONE;
@@ -222,20 +305,20 @@ function plume(app,camera,settings,random) {
   flash.enabled=false;
   const muzzle=new pc.Vec3();
   let cursor=0,active=0,trailTime=0,trailAge=1,glow=0;
-  const cap=()=>settings.low?52:max;
+  const cap=()=>settings.particleLimit??(settings.low?52:settings.profile==='medium'?92:max);
 
-  function spawn(pos,color,size,expand,duration,vx,vy,vz,g=0,alpha=1,stretch=1) {
-    const limit=cap();
+  function spawn(pos,color,size,expand,duration,vx,vy,vz,g=0,alpha=1,stretch=1,tile=0) {
+    const limit=Math.min(max,cap());
     const particle=pool[active<limit?active++:cursor++%limit];
     Object.assign(particle,{x:pos.x,y:pos.y,z:pos.z,color,size,expand,stretch,
-      duration,life:duration,vx,vy,vz,g,alpha,fresh:true});
+      tile,angle:rnd(0,6.28),spin:rnd(-1.52,1.52),duration,life:duration,vx,vy,vz,g,alpha,fresh:true});
   }
   function spray(p,kind,n) {
     const glass=kind==='glass',metal=kind==='car'||kind==='prop';
     const tint=glass?0xa2fcff:metal?0xff993d:0xffd879;
     for(let i=0;i<n;i++){
-      spawn(p,i%3?tint:0xfff6cf,glass ? .066 : .038,-.024,rnd(.37,1.03),
-        rnd(-11,11),rnd(1,13),rnd(-11,11),-20,.98,glass?1.8:4.4);
+      spawn(p,i%3?tint:0xfff6cf,glass ? .135 : .082,-.024,rnd(.37,1.03),
+        rnd(-11,11),rnd(1,13),rnd(-11,11),-20,.98,glass?1.8:5.3,2);
     }
   }
   function reset(){
@@ -253,47 +336,99 @@ function plume(app,camera,settings,random) {
       // Blend the first few plume samples from the emitter into the centre ray.
       const pos=trailAge<.11?new pc.Vec3().lerp(muzzle,p,trailAge/.11):p;
       spawn(pos,0xc1d6d9,.062,.27,.49,0,.48,0,0,.6);
-      spawn(pos,0x7dfffa,.104,-.09,.09,0,0,0);
+      spawn(pos,0x7dfffa,.104,-.09,.09,0,0,0,0,1,1,2);
     },
     fire(p){
       if(!settings.effects)return;
       muzzle.copy(p);trailAge=trailTime=0;
-      spawn(p,0x2effee,.13,.055,.14,0,.12,0,0,.7);
-      spawn(p,0xf8ffdf,.064,.04,.1,0,0,0);
+      spawn(p,0x2effee,.13,.055,.14,0,.12,0,0,.7,1,3);
+      spawn(p,0xf8ffdf,.064,.04,.1,0,0,0,0,1,1,2);
+    },
+    smoulder(p){
+      if(!settings.effects||active>=cap()*.8)return;
+      spawn(p,0x35323a,.34,1.37,rnd(1.8,2.9),rnd(-.6,.6),rnd(1.5,3),rnd(-.6,.6),0,.69);
+      spawn(p,0xff7612,.24,.25,rnd(.3,.58),rnd(-.4,.4),1.4,0,0,.92,1,1);
+    },
+    separate(parts){
+      if(!settings.effects)return;
+      // Distribute dust over real panel edges, leaving room for the landing.
+      const count=Math.min(parts.length,Math.ceil(settings.effects*cap()*.11));
+      for(let i=0;i<count;i++){
+        const p=parts[Math.floor(i*parts.length/count)];
+        const glass=p.kind==='glass',dir=i%2?1:-1;
+        const edge={x:p.x+dir*p.w*.47,y:p.y-p.h*.48,z:p.z+p.d*.48};
+        spawn(edge,glass?0x93bac3:0xd1b89c,.28,1.35,rnd(.62,1.58),
+          dir*rnd(.3,2.4),rnd(-1.7,.45),rnd(-1.2,2.2),-1.8,.81);
+        if(glass)spray(edge,'glass',1);
+      }
     },
     contact(p,kind){
       if(!settings.effects||active>cap()*.8)return;
-      if(kind==='car'||kind==='glass'||kind==='prop')spray(p,kind,settings.low?1:3);
+      if(kind==='metal'||kind==='glass')spray(p,kind==='metal'?'prop':kind,settings.low?1:3);
       else spawn(p,0xd0b597,.25,.77,.72,0,.74,0,0,.49);
     },
     explode(p,count,kind){
       if(!settings.effects)return;
-      const collapse=kind==='collapse',metal=kind==='car',glass=kind==='glass';
-      const k=settings.effects*(settings.low ? .39 : 1);
-      // Keep a single short-lived point light. Falling masonry only kicks up dust.
+      if(kind==='settle'){
+        for(let i=0;i<4;i++)spawn(p,i%2?0xb7a997:0x73665b,.6,2.9,rnd(1.8,3.4),
+          rnd(-3,3),rnd(.8,3),rnd(-3,3),0,.88);
+        return;
+      }
+      const collapse=kind==='collapse',metal=kind==='car'||kind==='prop',glass=kind==='glass';
+      // Scale a whole burst to its budget. A volley must leave room for
+      // dust and soot even on Low or a custom 30-particle device.
+      const k=settings.effects*Math.min(1,cap()/(metal?158:132));
+      // One transient point light. The low preset gets the textured bloom only.
       if(!collapse&&!settings.low){
-        glow=.27;
+        glow=.31;
         flash.setPosition(p.x,p.y+1,p.z);
         flash.enabled=true;
       }
-      const dust=glass?0xb9dce2:collapse?0xd2b491:0xd6c0a3;
-      const steps=Math.ceil((collapse?24:16)*k);
+      const dust=glass?0xafd2dd:collapse?0xd2b491:kind==='wood'?0xdf9954:0xcfb28d;
+      const steps=Math.ceil((collapse?23:15)*k);
       for(let i=0;i<steps;i++){
-        const a=2*Math.PI*i/steps;
-        spawn(p,dust,.48,collapse?2:1.4,.7,Math.sin(a)*10,rnd(.4,1.6),Math.cos(a)*10,0,.61);
+        const a=2*Math.PI*i/steps,drift=rnd(6,13);
+        spawn(p,dust,.43,collapse?2.7:1.77,rnd(.74,1.48),Math.sin(a)*drift,
+          rnd(.1,1.92),Math.cos(a)*drift,0,.84);
       }
-      const smoke=(collapse?28:glass?7:13)+Math.min(14,count);
+      // A column of soot decelerates before rising. Wisps drift sideways.
+      const smoke=(collapse?38:metal?24:18)+Math.min(12,count);
       for(let i=0;i<smoke*k;i++){
-        const shade=collapse||glass?dust:metal?0x3c4145:i%2?0x5d615d:0x908c86;
-        spawn(p,shade,.44,settings.low?1.43:2,rnd(1.35,2.5),rnd(-3,3),rnd(1,4),rnd(-3,3),0,.73);
+        const shade=collapse?i%2?dust:0x978577:metal?0x282834:i%2?0x353643:0x76685b;
+        const duration=rnd(1.9,metal?5.1:3.65);
+        // Alternate a rising, slowly rolling core with lateral curls of soot.
+        const core=i%3===0;
+        spawn(p,shade,core?.98:.55,rnd(2.1,3.7),duration,
+          core?rnd(-1,2):rnd(-7,8),core?rnd(6,10):rnd(1,5),core?rnd(-2,2):rnd(-6,6),0,.98);
       }
       if(collapse)return;
+      // Fire rolls upward, changing from white to amber to charcoal. Thin
+      // cyan arcs and shard streaks signal a pulse striking glass or steel.
       for(let i=0;i<(metal?25:19)*k;i++){
-        spawn(p,i%3?0xff5616:0xffcd49,.56,1.26,rnd(.25,metal ? .94 : .63),
-          rnd(-6,6),rnd(.2,7),rnd(-6,6),-6);
+        spawn(p,i%3?0xff5616:0xffcd49,rnd(.61,1.13),1.62,rnd(.36,metal?1.22:.84),
+          rnd(-8,8),rnd(.2,9),rnd(-7,7),-6,.99,1,1);
       }
-      spawn(p,0xfff6b9,1.95,.95,.2,0,1,0);
-      spray(p,kind,Math.ceil((metal?45:34)*k));
+      spawn(p,0xffac3b,3.4,2.28,.26,0,1,0,0,.98,1,2);
+      spawn(p,0xfffdf0,.86,.52,.166,0,1,0,0,1,1,2);
+      spawn(p,glass?0x70f4ff:0xffe5ae,.51,5.6,.39,0,1,0,0,.56,1,3);
+      // Up to six short-lived incandescent trails fan out, then cool into ash.
+      const jets=Math.ceil(6*k);
+      for(let j=0;j<jets;j++){
+        const angle=(j+rnd(.12,.88))*Math.PI*2/jets;
+        const speed=rnd(8,14),rise=rnd(3,13);
+        for(let i=0;i<3;i++){
+          const v=(1-i*.25)*speed;
+          spawn(p,i?0x6d5042:0xff9136,.24-i*.046,.73,.47+i*.16,
+            Math.cos(angle)*v,rise*(1-i*.25),Math.sin(angle)*v,0,.95,1,i?0:1);
+        }
+      }
+      spray(p,kind,Math.ceil((metal?34:24)*k));
+      if(metal){
+        // Delayed embers in the smoke.
+        for(let i=0;i<9*k;i++){
+          spawn(p,0xff9338,.085,-.051,rnd(1.3,2.4),rnd(-2,2),rnd(1,4),rnd(-2,2),-.8,.99,1.4,2);
+        }
+      }
     },
     update(dt){
       if(!settings.effects){reset();return;}
@@ -305,7 +440,7 @@ function plume(app,camera,settings,random) {
       active=Math.min(active,cap());
       obj.enabled=active>0;
       if(!active)return;
-      const right=camera.right, up=camera.up;
+      const right=camera.right, up=camera.up, forward=camera.forward;
       let n=0;
       for(let index=0;index<active;){
         const p=pool[index];
@@ -317,137 +452,61 @@ function plume(app,camera,settings,random) {
           continue;
         }
         index++;
-        p.vy+=elapsed*p.g;
+        const t=p.life/p.duration;
+        const cloud=p.tile===0,fire=p.tile===1;
+        if(cloud||fire){
+          const drag=Math.exp(-elapsed*1.55);
+          p.vx=p.vx*drag+(1-drag)*.41;
+          p.vz*=drag;
+          p.vy=p.vy*drag+(1-drag)*(fire?2.3:1.12);
+        }else p.vy+=elapsed*p.g;
         p.x+=elapsed*p.vx;p.y+=elapsed*p.vy;p.z+=elapsed*p.vz;
-        const t=p.life/p.duration,r=p.size+p.expand*(1-t);
-        let cos=1,sin=0;
+        if(cloud&&p.y<.08)p.y=.08;
+        // Bias the brief core and sparks towards the viewer at birth.
+        p.depth=p.x*forward.x+p.y*forward.y+p.z*forward.z-
+          (p.tile>=2?.55:fire?.27:0)*t;
+        draw[index-1]=p;
+      }
+      draw.length=active;
+      draw.sort(farFirst);
+      for(const p of draw){
+        const t=p.life/p.duration,age=1-t;
+        const cloud=p.tile===0,fire=p.tile===1;
+        const r=p.size+p.expand*(cloud||fire?age*(2-age):age);
+        const turn=p.angle+p.spin*age;
+        let cos=Math.cos(turn),sin=Math.sin(turn);
         if(p.stretch!==1){
           const x=p.vx*right.x+p.vy*right.y+p.vz*right.z;
           const y=p.vx*up.x+p.vy*up.y+p.vz*up.z;
           const length=Math.hypot(x,y)||1;
           cos=y/length;sin=x/length;
         }
-        const alpha=255*p.alpha*Math.sqrt(t);
+        const alpha=255*p.alpha*(cloud?t*clamp(age*12):Math.sqrt(t));
+        const heat=clamp(1.16-age*1.52);
+        const red=fire?64+191*clamp(heat*2):p.color>>16;
+        const green=fire?35+(p.color>>8&255)*heat**3:p.color>>8&255;
+        const blue=fire?28+82*heat**7:p.color&255;
         for(let i=0;i<4;i++){
-          const u=(i===0||i===3)?-r:r,v=(i<2?-r:r)*p.stretch;
+          const left=i===0||i===3;
+          uv[n*2]=(p.tile%2+(left ? .004:.996))*.5;
+          uv[n*2+1]=((p.tile>>1)+(i<2 ? .004:.996))*.5;
+          const u=left?-r:r,v=(i<2?-r:r)*p.stretch;
           const a=cos*u+sin*v,b=-sin*u+cos*v;
           positions[n*3]=p.x+right.x*a+up.x*b;
           positions[n*3+1]=p.y+right.y*a+up.y*b;
           positions[n*3+2]=p.z+right.z*a+up.z*b;
-          colors[n*4]=p.color>>16;
-          colors[n*4+1]=p.color>>8;
-          colors[n*4+2]=p.color;
+          colors[n*4]=red;
+          colors[n*4+1]=Math.min(255,green);
+          colors[n*4+2]=blue;
           colors[n*4+3]=alpha;
           n++;
         }
       }
       obj.enabled=n>0;
       if(n){
-        mesh.setPositions(positions);mesh.setColors32(colors);
+        mesh.setPositions(positions);mesh.setColors32(colors);mesh.setUvs(0,uv);
         mesh.update(pc.PRIMITIVE_TRIANGLES,false);
         mesh.primitive[0].count=n*1.5;
-      }
-    }
-  };
-}
-
-function soundscape(camera,settings) {
-  const voices=new Set();
-  // Audio randomness must never consume the seeded gameplay or particle streams.
-  const rnd=between(Math.random);
-  let ctx,master,noise,paused=false,nextImpact=0,volume;
-  function voice(type,freq,end,duration,level,delay=0,point=null) {
-    if(!ctx||paused||settings.volume===0||voices.size>=(settings.low?12:24))return;
-    const time=ctx.currentTime+delay;
-    const envelope=ctx.createGain();
-    envelope.gain.setValueAtTime(.0001,time);
-    envelope.gain.exponentialRampToValueAtTime(level,time+.006);
-    envelope.gain.exponentialRampToValueAtTime(.0001,time+duration);
-    if(point) {
-      const delta=new pc.Vec3().sub2(point,camera.getPosition());
-      const pan=ctx.createStereoPanner();
-      pan.pan.value=Math.max(-1,Math.min(1,delta.dot(camera.right)/(delta.length()+.01)));
-      const attenuator=ctx.createGain();
-      attenuator.gain.value=1/(1+delta.length()*.038);
-      envelope.connect(attenuator).connect(pan).connect(master);
-    } else envelope.connect(master);
-    let source,pitch;
-    if(type==='noise') {
-      source=ctx.createBufferSource();source.buffer=noise;
-      const filter=ctx.createBiquadFilter();
-      pitch=filter.frequency;filter.type='lowpass';
-      source.connect(filter).connect(envelope);
-    } else {
-      source=ctx.createOscillator();source.type=type;
-      pitch=source.frequency;source.connect(envelope);
-    }
-    pitch.setValueAtTime(freq,time);pitch.exponentialRampToValueAtTime(end,time+duration);
-    voices.add(source);
-    source.onended=()=>{voices.delete(source);source.disconnect();envelope.disconnect();};
-    source.start(time);source.stop(time+duration);
-  }
-  return {
-    unlock(){
-      if(!window.AudioContext)return;
-      if(!ctx){
-        ctx=new AudioContext();
-        master=ctx.createGain();master.gain.value=volume=paused?0:settings.volume;
-        master.connect(ctx.createDynamicsCompressor()).connect(ctx.destination);
-        noise=ctx.createBuffer(1,ctx.sampleRate*3,ctx.sampleRate);
-        const data=noise.getChannelData(0);
-        for(let i=0;i<data.length;i++)data[i]=rnd(-1,1);
-        const wind=ctx.createBufferSource();wind.buffer=noise;wind.loop=true;
-        const breeze=ctx.createBiquadFilter();breeze.frequency.value=320;
-        const level=ctx.createGain();level.gain.value=.09;
-        wind.connect(breeze).connect(level).connect(master);wind.start();
-      }
-      if(ctx.state==='suspended'||ctx.state==='interrupted')ctx.resume().catch(()=>{});
-    },
-    reset(){
-      nextImpact=0;
-      for(const source of voices)source.stop();
-      voices.clear();
-    },
-    pause(on){
-      paused=on;
-      if(ctx)master.gain.setTargetAtTime(volume=on?0:settings.volume,ctx.currentTime,.025);
-    },
-    update(){
-      if(ctx&&volume!==settings.volume&&!paused)
-        master.gain.setTargetAtTime(volume=settings.volume,ctx.currentTime,.025);
-    },
-    step(){voice('noise',rnd(480,660),100,.17,.27);},
-    fire(){
-      voice('sine',1350,130,.16,.27);
-      voice('triangle',310,37,.38,.59);
-      voice('noise',3300,130,.55,.72);
-    },
-    load(){voice('noise',4300,860,.16,.29);voice('sine',400,820,.17,.08,.04);},
-    collide(p,kind){
-      if(!ctx||ctx.currentTime<nextImpact)return;
-      nextImpact=ctx.currentTime+.075;
-      if(kind==='glass')voice('sine',rnd(2100,3000),1900,.18,.1,0,p);
-      else if(kind==='car'||kind==='prop')voice('triangle',430,148,.32,.18,0,p);
-      voice('noise',rnd(400,1400),110,.21,.4,0,p);
-    },
-    explode(p,count,kind){
-      if(kind==='collapse'){
-        voice('noise',760,78,2.5,.98,0,p);
-        for(let i=0;i<4;i++)voice('noise',rnd(250,1200),70,.54,.58,i*.17,p);
-        return;
-      }
-      voice('sine',100,23,1.25,.96,0,p);
-      voice('noise',4600,145,1.82,1.1,0,p);
-      if(kind==='glass'){
-        for(const hz of [1700,2250,3050])
-          voice('sine',hz,hz*.9,.36,.13,rnd(.04,.29),p);
-      }else if(kind==='car'||kind==='prop'){
-        voice('triangle',370,95,.55,.4,.19,p);
-        voice('noise',3800,640,.46,.35,.33,p);
-      }
-      if(count>5)voice('noise',700,65,2.4,.82,.28,p);
-      for(let i=0;i<Math.min(settings.low?3:8,count);i++){
-        voice('noise',rnd(900,6700),300,rnd(.1,.35),.33,rnd(.09,.98),p);
       }
     }
   };
@@ -474,10 +533,14 @@ export function createEffects(app,camera,settings,random=Math.random){
     activeParticles:fx.count,
     fire(){weapon.fire();fx.fire(weapon.muzzle());audio.fire();},
     trail:fx.trail,
-    explode(p,count,kind='wall'){fx.explode(p,count,kind);audio.explode(p,count,kind);},
+    smoulder:fx.smoulder,
+    strain:audio.strain,
+    separate(p,parts){fx.separate(parts);audio.separate(p,parts.length);},
+    explode(p,count,kind='wall'){fx.explode(p,count,kind);if(kind!=='settle')audio.explode(p,count,kind);},
     reset(){previous=step=0;fx.reset();weapon.reset();audio.reset();},
+    destroy:audio.destroy,
     unlock:audio.unlock,
     pause:audio.pause,
-    collide(p,kind='wall'){fx.contact(p,kind);audio.collide(p,kind);}
+    collide(p,kind='wall',speed){fx.contact(p,kind);audio.collide(p,kind,speed);}
   };
 }

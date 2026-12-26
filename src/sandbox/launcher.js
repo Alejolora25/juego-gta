@@ -39,5 +39,5 @@ export function launcher(scene,camera,settings,effects){
       }
     }
   }
-  return {fire,tick,cancel(){queued=false;},destroy(){for(const shot of shots) shot.node.destroy();}};
+  return {fire,tick,get inFlight(){return shots.length;},cancel(){queued=false;},destroy(){for(const shot of shots) shot.node.destroy();}};
 }

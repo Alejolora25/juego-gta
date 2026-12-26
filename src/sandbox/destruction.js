@@ -29,6 +29,15 @@ export function structureIndex(parts){
     }
     others.push(p);
   }
+  for(const building of buildings.values()){
+    building.integrity='intact';
+    building.layers=new Map();
+    for(const p of building){
+      if(p.kind==='floor'||p.kind==='roof')continue;
+      if(!building.layers.has(p.level))building.layers.set(p.level,[]);
+      building.layers.get(p.level).push(p);
+    }
+  }
   return buildings;
 }
 
@@ -98,4 +107,65 @@ export function damage(parts,groups,point,radius){
     }
   }
   return {broken:[...broken],collapses};
+}
+
+// Arcade rule: grant a short grace window before a mostly erased band
+// breaks its final links. Only touched groups run a countdown.
+export function integrityClock(groups){
+  const pending=new Map();
+  function inspect(group){
+    const building=groups.get(group);
+    if(!building)return;
+    let weakest=1,band=null;
+    for(const [level,tiles] of building.layers){
+      const left=tiles.filter(p=>!p.dead).length;
+      if(!left||tiles.length<6)continue;
+      const fraction=left/tiles.length;
+      if(fraction<weakest&&building.some(p=>!p.dead&&p.level>=level&&
+        (p.kind==='floor'||p.kind==='roof'))){
+        weakest=fraction;
+        band=level;
+      }
+    }
+    if(band!==null&&weakest<=.28){
+      if(!pending.has(group))pending.set(group,.65);
+      building.band=band;
+      building.integrity='unstable';
+    }else{
+      pending.delete(group);
+      building.integrity=building.every(p=>p.dead)?'collapsed':'damaged';
+    }
+  }
+  function advance(dt,breakBand){
+    for(const [id,time] of pending){
+      if(time>dt){pending.set(id,time-dt);continue;}
+      pending.delete(id);
+      const building=groups.get(id);
+      const tiles=building.layers.get(building.band).filter(p=>!p.dead);
+      if(tiles.length)breakBand(tiles);
+    }
+  }
+  return {inspect,advance,get size(){return pending.size;}};
+}
+
+// Arcade staging. Keep one connected upper silhouette for a second drop.
+// Disconnected leftovers turn into rubble at the first contact instead of
+// travelling as if still glued. The caller permits at most one split.
+export function splitOnLanding(parts){
+  if(parts.length<24)return null;
+  const top=Math.max(...parts.map(p=>p.level));
+  const candidates=new Set(parts.filter(p=>p.level===top));
+  if(parts.length-candidates.size<6)return null;
+  let retained=[];
+  for(const first of candidates){
+    const island=[first];
+    candidates.delete(first);
+    for(const p of island)for(const next of p.links){
+      if(candidates.delete(next))island.push(next);
+    }
+    if(island.length>retained.length)retained=island;
+  }
+  if(retained.length<8)return null;
+  const keep=new Set(retained);
+  return {retained,landed:parts.filter(p=>!keep.has(p))};
 }

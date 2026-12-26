@@ -1,0 +1,39 @@
+name: Browser compatibility lab
+on:
+  workflow_dispatch:
+  push:
+    branches: ['feat/zona-cero-v3']
+    paths: ['lab/browser.mjs', '.github/workflows/browser-lab.yml']
+permissions:
+  contents: read
+jobs:
+  play:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [firefox, webkit]
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '22'
+      - run: npm ci && npm run build
+      - run: npx playwright install --with-deps ${{ matrix.engine }}
+      - name: Exercise the port with Mesa under X11
+        env:
+          LIBGL_ALWAYS_SOFTWARE: '1'
+          GDK_BACKEND: x11
+          MOZ_WEBRENDER: '1'
+        run: |
+          python3 tools/serve-site.py &
+          trap 'kill "$!"' EXIT
+          xvfb-run -a node lab/browser.mjs ${{ matrix.engine }}
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: compatibility-${{ matrix.engine }}
+          path: browser-results/

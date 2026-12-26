@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {generator,summary,script} from '../src/sandbox/diagnostics.js';
+import {resetTiming,generator,summary,script} from '../src/sandbox/diagnostics.js';
 
 test('sampling reports elapsed time, percentiles and deterministic random streams',()=>{
   const a=generator(25),b=generator(25);
@@ -27,5 +27,71 @@ test('benchmarks hold repeatable event counts over 600 simulation ticks',()=>{
       if(input.reset)count();
     }
     assert.equal(events,expected,name);
+  }
+});
+
+test('the separate repair probe damages each copy before nine resets',()=>{
+  let damaged=false,restored=0;
+  for(let t=0;t<600;t++){
+    const input={};
+    script('repair',t,{blast(){assert.equal(damaged,false);damaged=true;}},null,input);
+    if(input.reset){assert.ok(damaged);restored++;damaged=false;}
+  }
+  assert.equal(restored,9);
+  assert.equal(damaged,false);
+});
+
+test('the extra saturation pass stops as soon as the active budget is met',()=>{
+  let active=37;
+  const scene={activeDebris:()=>active,budget:()=>38,blast(){active++;}};
+  script('debris',222,scene);
+  assert.equal(active,38);
+  script('debris',222,scene);
+  assert.equal(active,38);
+});
+
+
+test('endurance alternates two breaches and a collapse with recovery intervals',()=>{
+  const hits=[0,0,0],resets=[];
+  for(let t=0;t<1080;t++){
+    const input={};
+    script('endurance',t,{blast:()=>hits[Math.floor(t/360)]++},null,input);
+    if(input.reset)resets.push(t);
+  }
+  assert.deepEqual(hits,[1,1,5]);
+  assert.deepEqual(resets,[300,660,1020]);
+});
+
+test('post-reset timing excludes the reset interval and missing successors',()=>{
+  const rows=[{ms:77,resetEvent:true},{ms:43},{ms:98},{ms:58,resetEvent:true}];
+  assert.deepEqual(resetTiming(rows),{postResetSamples:1,peakPostResetMs:43});
+  assert.deepEqual(resetTiming(rows.slice(-1)),{postResetSamples:0,peakPostResetMs:null});
+});
+
+test('delivery separates cached responses, hidden cross-origin data and local HTML',async()=>{
+  const {deliveryMetrics}=await import('../src/sandbox/diagnostics.js');
+  const nav={startTime:0,responseStart:11,responseEnd:14,transferSize:0,encodedBodySize:100,decodedBodySize:300};
+  const pc={name:'https://example.com/playcanvas@2/module',duration:28,transferSize:0,decodedBodySize:300};
+  const rapier={name:'https://example.com/rapier3d-compat@0/module',duration:17,transferSize:220,decodedBodySize:700};
+  const result=deliveryMetrics(nav,[pc,rapier],true);
+  assert.equal(result.ttfbMs,11);
+  assert.equal(result.htmlDownloadMs,3);
+  assert.equal(result.htmlTransferBytes,0);
+  assert.equal(result.engineTransferBytes,220);
+  assert.equal(result.engineDecodedBytes,1000);
+  assert.equal(deliveryMetrics(nav,[pc,{...rapier,decodedBodySize:0}],true).engineTransferBytes,null);
+  assert.equal(deliveryMetrics(nav,[],false).htmlTransferBytes,null);
+  assert.equal(deliveryMetrics(undefined,[],false).ttfbMs,null);
+});
+
+test('all eight Xiaomi V2 readings stay gated on scenario, quality, resolution and executed actions',async()=>{
+  const {xiaomiReference,cases}=await import('../src/sandbox/diagnostics.js');
+  const report={case:'resets',valid:true,done:true,limit:600,seed:25,initial:{scenario:'port',effective:'low',shadows:false},
+    summary:{stableResolution:true,width:557,height:213}};
+  assert.deepEqual(cases.map(name=>xiaomiReference({...report,case:name}).v2P99),[18.3,19.1,26.4,20.4,20.3,27,27.7,73.2]);
+  for(const change of [{valid:false},{done:false},{limit:270},{seed:3},{case:'repair'},
+    {initial:{...report.initial,scenario:'yard'}},{initial:{...report.initial,effective:'high'}},
+    {summary:{...report.summary,stableResolution:false}},{summary:{...report.summary,width:559}}]){
+    assert.equal(xiaomiReference({...report,...change}),null);
   }
 });

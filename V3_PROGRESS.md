@@ -1,0 +1,192 @@
+# V3 · Registro de desarrollo y recuperación
+
+Rama feat/zona-cero-v3 · [PR #2 en borrador](https://github.com/Alejolora25/juego-gta/pull/2). V2 sigue publicada desde main en 21d64ec. No fusionar, desplegar ni contratar servicios. El historial detallado está en [ROADMAP.md](ROADMAP.md). Antes de reanudar, verificar la cabecera remota y las acciones de esa revisión. Los porcentajes son estimaciones de alcance, no notas de calidad ni tiempos restantes.
+
+## Estado global · 79 % estimado
+
+Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cobertura. No mide calidad percibida, esfuerzo restante ni cumplimiento de los FPS. Las fases organizan el trabajo y se solapan con estas secciones.
+
+| Sección V3 | Avance | Evidencia y pendiente |
+|---|---:|---|
+| 1. Misión | 76 % | V3 jugable, falta valoración del propietario |
+| 2. Experiencia Xiaomi | 65 % | Prioridades aplicadas, repetir encuesta V3 |
+| 3. Referencia física | 92 % | Ocho registros de V2 disponibles en el banco. Sin JSON originales |
+| 4. Retirada | 100 % | Fuera del producto y recuperación documentada |
+| 5. Elección tecnológica | 90 % | Conservar PlayCanvas y Rapier según ADR 0003 |
+| 6. Reutilización | 76 % | Licencias e investigación registradas, arte propio |
+| 7. Laboratorio | 65 % | Tres escenas en SwiftShader, falta GPU física |
+| 8. Destrucción | 89 % | Integridad, grupos, dos contactos, pendientes casos límite |
+| 9. Edificios | 80 % | Acabados, interiores y brechas, falta mayor variedad |
+| 10. Vehículos | 73 % | Carrocerías biseladas y lunas propias, comprobar en móvil |
+| 11. Efectos | 79 % | Humo, chispas y polvo, falta valorar en móvil |
+| 12. Iluminación | 68 % | Sombras por perfil, cielo y luz temporal, pendiente contraste |
+| 13. Sonido | 79 % | Aviso, separación y aterrizaje diferenciados, falta escucha física |
+| 14. Pulso 25 | 80 % | Modelo, recarga y primera persona, falta valoración |
+| 15. Escenarios | 77 % | Suelos, zona de carga, arbolado y embalajes. Evaluar el Patio en el teléfono |
+| 16. Jugabilidad | 75 % | Dos retos disponibles y sandbox, pendiente valoración del jugador |
+| 17. Controles | 85 % | Dos y tres dedos probados en emulación, falta Android |
+| 18. Perfiles | 81 % | Seis opciones, revisar coste y calidad en GPU física |
+| 19. Optimización | 80 % | Instancias, reinicio y sesiones, medir transferencias |
+| 20. Benchmarks | 94 % | Matriz y recuperación, falta serie física V3 |
+| 21. Metas de rendimiento | 35 % | Objetivos por comprobar en teléfono y ordenador |
+| 22. Web | 83 % | Chromium, Firefox y WebKit Linux. Android, Safari y Edge pendientes |
+| 23. Dependencias | 88 % | Versiones fijas. Reintento ante fallos de CDN. Falta prueba sin conexión |
+| 24. QA | 82 % | Pruebas unitarias y Chromium, falta matriz física |
+| 25. Evidencias | 86 % | Capturas reales, falta comparación en teléfono |
+| 26. GitHub | 90 % | PR en borrador y artefactos, sin autorización de publicación |
+| 27. Documentación | 90 % | Guías, licencias, ADR y registro por sección |
+| 28. Fases | 77 % | Priorización según tabla de fases |
+| 29. Continuidad | 90 % | Commits incrementales y registro de recuperación |
+| 30. Aceptación | 62 % | Validación del propietario y rendimiento pendientes |
+| 31. Informe | 72 % | Resultados por revisión, falta cierre final |
+| 32. Alojamiento | 75 % | Pages y simulación aislada, faltan pruebas idénticas entre proveedores |
+
+## Fases del Prompt Maestro V3
+
+| Fase | Estimación | Avance comprobable y pendiente |
+|---|---:|---|
+| 0. Contexto | 100 % | Inventario, recuperación y referencia física V2 documentados |
+| 1. Retirada de campaña | 100 % | Urban Legacy fuera del producto, recuperable con urban-legacy-stable-38decca |
+| 2. Investigación | 86 % | Motores, licencias y referencias estudiados. Resta contrastar límites efectivos de la cuenta y medir proveedores |
+| 3. Laboratorio | 65 % | Tres renderizadores, 54 cuerpos, capturas y mediciones en software. Falta una GPU física representativa |
+| 4. Arquitectura | 100 % | ADR 0003 vigente. PlayCanvas 2.23.0, Rapier 0.19.3, WebGL 2 y distribución estática. Revisar solo ante evidencia nueva |
+| 5. Destrucción | 89 % | Integridad, secciones, colisiones y sobrecarga. Revisar transiciones visuales y materiales |
+| 6. Edificios y vehículos | 75 % | Cristales, caras interiores y paneles de servicio en el atlas. Revisar las capturas en el teléfono |
+| 7. Luz y efectos | 79 % | Cielo, sombras y humo con presupuesto. Faltan comparaciones de cerca y coste en móvil |
+| 8. Audio | 79 % | PCM original espacial, límites y buses. Faltan escucha crítica en altavoz y auriculares |
+| 9. Primera persona y controles | 85 % | Pulso 25, guante, tacto simultáneo, inversión y márgenes. Falta prueba física |
+| 10. Optimización | 80 % | Mallas locales, reactivación, descarte de caras y ensayo prolongado. Falta P99 en Xiaomi |
+| 11. Jugabilidad | 75 % | Dos mapas, Libre, 1.500 puntos y Trío desde el menú y la pausa. Pendiente evaluación del jugador |
+| 12. Benchmarks | 92 % | Ocho casos más reparación, perfiles, sesión continua, JSON y CSV. Pendiente matriz térmica real |
+| 13. Validación | 77 % | Chromium, Firefox y WebKit Linux. Faltan Edge, Android, Safari y GPU física |
+| 14. Distribución | 75 % | HTML portátil y sitio dist en Actions. Sección 32 parcialmente validada. Falta HTTPS de prueba independiente |
+| 15. Perfeccionamiento | 35 % | En curso. Contrastar cada iteración con capturas y pruebas de usuario |
+
+## Base recuperada
+
+- 4b41116, 62169fe y 2c6824b incorporaron ensayo de recuperación, oclusión y escombros elevados. 9819b38 añadió partida continua. 7e62da9 y 298cc30 renovaron vehículos y controles. 7faa862, 5c01101 y b69c05b cubrieron saturación, referencias débiles y liberación de recursos. 5ae5c70 conservó chasis dañados. 33a1af1 corrigió el cierre del reto. 9fcc9ae ajustó la caja abierta. 03b298e cerró el inventario.
+- [CI 382](https://github.com/Alejolora25/juego-gta/actions/runs/51203737010) de 03b298e pasó 20 Node, 18 Chromium y auditoría con 0 vulnerabilidades notificadas. [Evidencia 14](https://github.com/Alejolora25/juego-gta/actions/runs/51203725097) verde. Puerto con 794 colisionadores y 110 lotes. Patio con 89 y 106. [Sesión corta](https://github.com/Alejolora25/juego-gta/actions/runs/51203725101) de 121,3 s con 60 ciclos, 20 derrumbes y 73 objetos VertexArray vivos en seis controles. El recuento bruto sobreestimaba la retención. Se desconoce la VRAM.
+- [Ocho benchmarks del Xiaomi](PERFORMANCE.md) de V2 transcritos, sin archivos JSON originales. Puerto, Bajo, 557 × 213, semilla 25, Adreno 840, Chrome 159. Media comunicada de 59,85 FPS y P99 de reinicio de 73,2 ms. Ninguna certificación V3. Comparar mediante [BENCHMARKS.md](BENCHMARKS.md).
+- [Laboratorio](lab/README.md) y [ADR](docs/adr/0003-v3.md). Las mediciones de software no justifican sustituir motores ni atribuir una ganancia de FPS a cambiar de alojamiento.
+
+## Fase actual y siguiente tarea
+
+Fases 12 y 13. Verificar la referencia Xiaomi en la matriz portátil, el rótulo de la terminal y el último flujo de regresión.
+
+### Superficies de la terminal · registro inicial 55920a4
+
+detail.js y geometry.js reservan cuatro acabados dentro del atlas existente de 1024 px. Las ventanas conservan variantes frías y cálidas y los pisos distinguen borde y techo. Se mantiene la malla agrupada de cada celda. tools/capture.mjs añade dos cámaras a altura de jugador después de disiparse el humo. Comprobar las vistas breach e inside de Visual evidence y contrastar el recuento en PORT_COLLAPSE con CI 382.
+
+### Revisión visual · 268978b
+
+[Capturas 15](https://github.com/Alejolora25/juego-gta/actions/runs/51264871766). En la terminal se distinguían los techos, pero el número 25 se repetía en todas las paredes. Se retiró del acabado genérico, se centró una señal por planta, se añadieron armarios laterales y se alternó el detalle de servicio. Se mantienen elementos decorativos en el lote de su propio panel. Revisar que no queden objetos suspendidos tras los impactos.
+
+### Fragmentos de impacto · interiores f5a2321
+
+shards.js y world.js reemplazan los conos y bloques pequeños por prismas irregulares con instancias de vidrio, piedra, madera o metal. Los cuerpos Rapier siguen siendo independientes. Se omiten las sombras de los fragmentos pequeños. diagnostics.js exporta peakChipBatches y peakChips. Comprobar mallas, reinicio y coste del envío con CI antes de concluir sobre el rendimiento.
+
+### Audio y pausa · fragmentos ecd47fb
+
+CI 383 pasó 20 pruebas Node y 18 Chromium en 268978b. En [capturas 16](https://github.com/Alejolora25/juego-gta/actions/runs/51265552550) se distinguen armarios, techo, paredes interiores y astillas. Se retira la inferencia de madera por anchura y se marca el acabado de las cajas en city.js. audio.js varía el contacto según la caída virtual y distingue madera, metal, goma, piedra y cristal. La pausa desvanece el sonido y suspende el reloj de Web Audio. tests/audio.spec.js mide señal a la salida del compresor, pausa y reanudación. Confirmar CI y comprobar que el teléfono reanude el audio tras cambiar de pestaña.
+
+### Distribución y laboratorio · audio 7df6a35
+
+lab/README.md incorpora límites y condiciones de Vercel Hobby y Netlify Free. tests/isolation.spec.js comprueba COOP y COEP sobre la compilación estática local, memoria WASM compartida con Worker y un disparo que debe dañar el escenario. No se ha creado una cuenta ni desplegado una web alternativa. Falta contrastar las cabeceras efectivas y caché en previews independientes.
+
+[CI 384](https://github.com/Alejolora25/juego-gta/actions/runs/51265565172) superó 20 pruebas Node y 18 Chromium. PORT_COLLAPSE de 383 a 384 conservó 38 escombros, 111 piezas destruidas y una fragmentación secundaria. Máximos de 97 a 63 llamadas de dibujo y de 44.796 a 42.940 triángulos con cuatro lotes de fragmentos. Media de 2,08 a 2,09 FPS en SwiftShader, sin evidencia de ganancia de fluidez en el teléfono.
+
+### Impactos · laboratorio de6deea
+
+effects.js ordena los planos translúcidos por profundidad sin cambiar el orden de reciclaje. La columna de humo combina un centro ascendente y remolinos laterales. Los trazos luminosos se enfrían y el coste de la ráfaga se adapta al límite de partículas. Se inicializa la velocidad de caída de los neumáticos. tools/capture.mjs incorpora soot después de 900 ms simulados del impacto. Comparar con flash y smoke, comprobar el presupuesto de efectos y revisar los tiempos de cuadro.
+
+### Control de distribución · 130aece
+
+[Visual 18](https://github.com/Alejolora25/juego-gta/actions/runs/51266884159) verde. En el Puerto se distinguen el pulso, una nube ascendente, la abertura permanente y el vehículo humeante. [Laboratorio 3](https://github.com/Alejolora25/juego-gta/actions/runs/51266883532) validó las tres escenas pero el botón de inicio de la URL de V2 permaneció oculto 25 segundos. Se amplía la evidencia de carga en lab/compare.spec.js con errores de red, estado, consola y captura. Comprobar la repetición sin intervenir en producción.
+
+### Tacto · diagnóstico 3db548f
+
+[CI 385](https://github.com/Alejolora25/juego-gta/actions/runs/51266215032) verde con 20 pruebas Node y 19 Chromium. Señal RMS tras el impacto de 0,0262 con el ambiente silenciado. [Laboratorio 4](https://github.com/Alejolora25/juego-gta/actions/runs/51267277180) pasó los cuatro casos. V2 en Pages inició la partida en 3318 ms y 2560 ms con caché fría y caliente en SwiftShader. No se reprodujo el fallo previo y su causa queda abierta. Sin aislamiento ni memoria compartida en Pages.
+
+index.html, styles/sandbox.css y ui.js permiten apuntar arrastrando desde Disparar, omitir disparos al tocar la escena y correr al extender la palanca con indicación visual. Se conserva el modo manual por defecto. main.js, tests/distribution.spec.js y tools/capture.mjs incorporan validación de dos dedos y de cancelación de punteros. En el teléfono probar también el margen máximo, orientación horizontal, la palanca derecha y la alternancia entre caminar y correr.
+
+### Caída progresiva · tacto 9366b9b
+
+[CI 386](https://github.com/Alejolora25/juego-gta/actions/runs/51266894818) pasó 20 pruebas Node y 20 Chromium, incluido aislamiento local. [Visual 19](https://github.com/Alejolora25/juego-gta/actions/runs/51267557726) muestra carrera activa con la palanca derecha en emulación.
+
+destruction.js y sections.js permiten una segunda caída del sector superior conectado. Al primer impacto el cuerpo mantiene su transformación y pierde solo los colisionadores inferiores. world.js y diagnostics.js registran stagedDrops y retainedPanels. tests/destruction.test.js y tests/instability.spec.js comprueban la partición y la recuperación. tools/capture.mjs distingue crest de rubble. Falta verificar CI y capturas antes de cerrar este tramo.
+
+### Prueba de recuperación · 1b190ca
+
+tools/soak.mjs alterna reinicios durante el derrumbe y después de la segunda caída. Comprueba que no queden grupos, instancias visibles, chips, contadores o colisionadores extras tras reparar la terminal. Comparar los controles de referencias vivas con la base de la misma ejecución. Las mallas reutilizables se crean en el primer impacto de cada material.
+
+### Diagnóstico de reinicio · recuperación 1d3d0d8
+
+[CI 388](https://github.com/Alejolora25/juego-gta/actions/runs/51267568908) verde con el gesto táctil doble. [Visual 20](https://github.com/Alejolora25/juego-gta/actions/runs/51268063866) muestra la sección original en drop1, el último piso en drop3 y los restos en rubble. El nombre crest indica una toma posterior al primer contacto y puede coincidir con el aterrizaje según la cadencia del navegador.
+
+bench.html y matrix.js muestran perfil efectivo, resolución, API, adaptador e intervalo posterior al reinicio. diagnostics.js mide solo los sucesores disponibles. BENCHMARKS.md, tests/diagnostics.test.js y tests/matrix.spec.js cubren la interpretación y exportación. Pendiente validar en Xiaomi sin mezclar tiempos de CPU con presentación.
+
+[Recuperación 4](https://github.com/Alejolora25/juego-gta/actions/runs/51268252338) pasó 90 ciclos en 120 s. De 30 derrumbes, 15 se interrumpieron y 15 completaron la segunda caída. Ocho controles con 74 VAO JS vivos y heap de 15,8 a 17,4 MB. Revisar retención de filas de diagnóstico en sesiones más largas.
+
+### Evidencia y reparación de pruebas · medición a0e71dd
+
+[CI 389](https://github.com/Alejolora25/juego-gta/actions/runs/51268074516) registró un grupo de 36 paneles, dos contactos y dos montones de escombros. Pasó 21 pruebas Node. En Chromium pasaron 19 de 20. Se agotó la espera de movimiento tras la primera lectura del cupé ya desplazado. tests/sandbox.spec.js mide desde la posición estacionada conocida y exige desplazamiento horizontal, un disparo y dos ruedas. La causa temporal es una hipótesis. Comprobar en el siguiente CI.
+
+El ensayo de vida útil acumulaba sus propias métricas. tools/soak.mjs ahora solicita inventario sin historial en diagnostics.js. Verificar frameRows y evolución del heap. Se publican en la rama capturas reales de la ejecución visual 20 y se actualizan el diseño, la arquitectura, las pruebas y los créditos.
+
+### Reanudación desde fc2743f
+
+Se recuperó feat/zona-cero-v3 de GitHub sin diferencias con el PR 2. El entorno local previo no estaba disponible. [CI 391](https://github.com/Alejolora25/juego-gta/actions/runs/51269173618) pasó 22 Node y 20 Chromium. Desplazamiento del cupé 1,226 unidades, nueve intervalos posteriores al reinicio y máximo de 53,9 ms en SwiftShader. [Visual 21](https://github.com/Alejolora25/juego-gta/actions/runs/51269165240) verde. [Recuperación 5](https://github.com/Alejolora25/juego-gta/actions/runs/51269165224) registró 94 ciclos en 120,14 s con 16 caídas interrumpidas y 15 completas, cero filas de instrumentación, 74 VAO en ocho controles y heap de 15,71 a 16,80 MB. No es una prueba térmica ni certifica ausencia de fugas.
+
+### Instancias en reposo · seguimiento 6ace926
+
+shards.js omite matrices solo en dos cuadros dormidos consecutivos y si la pieza conserva su posición en el lote. world.js evita consultar la transformación en ese caso. diagnostics.js suma chipUploads y unchangedBatches para comparar con la política anterior de una transferencia por lote visible en cada cuadro. tests/instability.spec.js y tests/sandbox.spec.js cubren cambio de posición, despertar y una colisión real en Chromium. Comprobar CHIP_STREAM y regresión en la siguiente ejecución.
+
+### Acabados de los vehículos · instancias b2a2143
+
+geometry.js suaviza el contorno con ocho vértices por anillo y separa las luces, las molduras y el alerón del cupé. detail.js reserva media celda para lunas con horizonte, asientos y reflejos opacos. Se mantiene el atlas de 1024 y el mismo colisionador por modelo. tools/capture.mjs añade la vista frontal del cupé. Revisar encuadres del Puerto y comparar la geometría con fc2743f.
+
+### Trío · carrocerías 8fcc55d
+
+[Visual 23](https://github.com/Alejolora25/juego-gta/actions/runs/51975577565) muestra el cupé con franjas, lunas diferenciadas, pilotos y camioneta. Sin cambios en posición o colisión. El nuevo reto opcional de cinco pulsos premia alcanzar cristal, caja de madera y vehículo. Datos en world.js y challenge.js, presentación en ui.js, index.html y sandbox.css. Se conservan puntuación y modo libre. Verificar pruebas de último disparo, gestos y récords independientes.
+
+### Selección directa · Trío 12ee1d0
+
+El menú, la pausa y Ajustes comparten el modo. Libre sigue activo por defecto. tools/capture.mjs guarda el inicio de Trío y su HUD táctil. [CI 392](https://github.com/Alejolora25/juego-gta/actions/runs/51975365723) aprobó 22 pruebas Node y 21 Chromium. Con escombros visibles hubo 170 transferencias y 95 reutilizaciones en 265 cuadros. No se extrapola a FPS. Revisar el nuevo reto en Chromium y los acabados de suelo.
+
+![Cupé en Chromium](docs/compare/garage-coupe.jpg)
+![Vehículo del Puerto](docs/compare/garage-vehicle.jpg)
+![Camioneta](docs/compare/garage-pickup.jpg)
+
+### Zona de carga · menú a677c77
+
+En geometry.js se distinguen el acceso al muelle, sentidos de circulación, rejillas y cajas de carga. Los detalles se integran en los lotes existentes y se retiran con sus objetos. Sin nuevos colisionadores o texturas. tools/capture.mjs añade la cámara apron. [CI 393](https://github.com/Alejolora25/juego-gta/actions/runs/51975587758) aprobó 22 Node y 21 Chromium en 8fcc55d. Pendiente comprobar la visibilidad y la nueva secuencia táctil.
+
+### Sonido de derrumbes · muelle a314a10
+
+[CI 394](https://github.com/Alejolora25/juego-gta/actions/runs/51975987247) aprobó 23 Node y 22 Chromium, con los tres objetivos de Trío en dos pulsos y récord independiente. En audio.js, effects.js, sections.js y world.js el aviso de inestabilidad, la separación y el choque tienen eventos distintos. El polvo sale de los paneles. Las cascadas ya no crean destellos de disparo adicionales. tests/instability.spec.js comprueba las tres voces con señal. Revisar DROP_CUES y la visibilidad durante el desprendimiento.
+
+### Inicio y distribución · eventos 1dcdcc1
+
+diagnostics.js separa red, menú, espera hasta Entrar y primer envío de render jugable. El resumen de la matriz conserva bytes y tiempos, sin exportar URL. BENCHMARKS.md detalla caché y limitaciones. Pruebas de datos opacos, archivo local y carga en subruta en tests/diagnostics.test.js, distribution.spec.js y matrix.spec.js. Validar el informe PORT_COLLAPSE y los tres eventos de audio. No se han publicado pruebas externas.
+
+### Recuperación de arranque · métricas 49985bb
+
+Se sustituye la entrada estática de index.html por importación con gestión de error. La versión portátil adapta el mismo punto de entrada. El menú ofrece reintentar sin perder parámetros de ruta ante un bloqueo de módulos o una carga de más de 20 segundos. tests/release.spec.js interrumpe PlayCanvas y después Rapier, y comprueba la recuperación final en Patio. No hay caché sin conexión. [CI 396](https://github.com/Alejolora25/juego-gta/actions/runs/51976634919) aprobó los cambios del muelle, 23 Node y 22 Chromium. [Capturas 27](https://github.com/Alejolora25/juego-gta/actions/runs/51976874363) muestran la sección girando y los escombros después de caer.
+
+### Laboratorio de navegadores · arranque a16bb90
+
+Nuevo flujo browser-lab.yml aislado del despliegue. lab/browser.mjs solicita Firefox y WebKit de Playwright bajo X11 con Mesa por software. Comprueba WebGL 2, WASM, Trío, avance, disparo, daños, reinicio y pausa en el Puerto. Inspeccionar BOOT y PLAY antes de declarar compatibilidad. Sin equivalencia a Safari, Android o una GPU real.
+
+### Identidad de edificios · laboratorio 5a565d2
+
+[Firefox y WebKit](https://github.com/Alejolora25/juego-gta/actions/runs/51977665970) superaron el ensayo del Puerto. WebKit indica Apple GPU bajo Mesa en Ubuntu, un identificador que no certifica hardware Apple. [CI 397](https://github.com/Alejolora25/juego-gta/actions/runs/51976882697) aprobó 23 Node y 22 Chromium, con 2 avisos, 2 separaciones y 4 contactos con señal de audio en dos derrumbes.
+
+city.js, detail.js y geometry.js distinguen el Patio del Puerto y el hotel de los lofts con rótulos que se desprenden con el techo. Se reutiliza la mitad de la celda de metal acanalado. Revisar encuadre y lectura en el HUD móvil. tests/destruction.test.js verifica que el rótulo pertenece al panel del techo. tools/capture.mjs añade el hotel.
+
+### Referencia reproducible · fachadas 1ebfeb1
+
+bench.html y matrix.js ofrecen reproducir las condiciones de resolución de V2 desde el móvil. La vista previa se ajusta al espacio disponible sin cambiar la resolución interna elegida. diagnostics.js devuelve las columnas de referencia solo para pruebas compatibles. Las filas de V3 siempre salen del navegador actual. tests/diagnostics.test.js verifica los ocho P99 y rechaza combinaciones incompatibles. portable.spec.js mide las dimensiones reales. [CI 398](https://github.com/Alejolora25/juego-gta/actions/runs/51977223740) y [399](https://github.com/Alejolora25/juego-gta/actions/runs/51977513919) pasaron con 24 Node, 22 y 23 Chromium respectivamente. Pendiente validar el preset completo en hardware.
+
+### Vegetación · serie Xiaomi 663817a
+
+geometry.js reemplaza troncos rectangulares por horquillas y detail.js reserva media celda de escombros para hojas opacas. No se añaden transparencias ni colisiones. La cámara trees cubre la revisión junto al muelle y se aleja la del hotel para encuadrar el rótulo completo. matrix.js centra la vista de referencia en pantallas estrechas y conserva el indicador de validez en la columna Control. Revisar el resultado en capturas.

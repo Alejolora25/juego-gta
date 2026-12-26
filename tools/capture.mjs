@@ -1,0 +1,145 @@
+import {chromium} from '@playwright/test';
+import {mkdir,writeFile} from 'node:fs/promises';
+import assert from 'node:assert/strict';
+
+const browser=await chromium.launch({args:['--enable-unsafe-swiftshader']});
+const version=process.argv[2];
+const url=version==='v2'?'http://127.0.0.1:4175/':'http://127.0.0.1:4173/juego-gta/';
+const captures='captures/'+version;
+await mkdir(captures,{recursive:true});
+const errors=[];
+async function scene(map,touch=false){
+  const page=await browser.newPage({viewport:{width:800,height:420},isMobile:touch,hasTouch:touch});
+  page.on('pageerror',e=>{console.log(e.message);errors.push(e.message);});
+  await page.goto(url+'?qa&seed=25&profile=low&map='+map);
+  await page.waitForFunction(()=>['menu','error'].includes(document.body.dataset.state));
+  assert.equal(await page.getAttribute('body','data-state'),'menu');
+  return page;
+}
+async function save(name,bytes){
+  assert.ok(bytes.length>3000);
+  await writeFile(captures+'/'+name+'.jpg',bytes);
+  // Small contact prints for review in environments with read-only access to logs.
+  if(process.env.CI){
+    const data=bytes.toString('base64');
+    for(let i=0;i<data.length;i+=6000) console.log('CAP_'+name+' '+data.slice(i,i+6000));
+  }
+}
+async function snap(page,name){
+  await save(name,await page.screenshot({type:'jpeg',quality:78}));
+}
+try{
+  const page=await scene('port');
+  await snap(page,'menu');
+  await page.click('#start');
+  await page.waitForFunction(()=>window.inspectRange().position[1]<2);
+  await snap(page,'dock');
+  await page.evaluate(async()=>{
+    const pc=await import('playcanvas');
+    const app=pc.Application.getApplication();
+    const cam=app.root.findByName('View');
+    const mount=cam.findByName('Impulse projector');
+    window.takeView=async(pos,target)=>{
+      const frame=await new Promise(resolve=>{
+        app.once('prerender',()=>{
+          cam.setPosition(...pos);
+          cam.lookAt(...target);
+          mount.enabled=false;
+        });
+        app.once('postrender',()=>resolve(app.graphicsDevice.canvas.toDataURL('image/jpeg',.84)));
+      });
+      mount.enabled=true;
+      return frame.split(',')[1];
+    };
+  });
+  const view=async(name,pos,target)=>{
+    const encoded=await page.evaluate(([a,b])=>window.takeView(a,b),[pos,target]);
+    await save(name,Buffer.from(encoded,'base64'));
+  };
+  await view('vehicle',[11,2.3,17],[7,.8,13]);
+  if(version==='v3'){
+    await view('hotel',[15,10,12],[26,9,-5]);
+    await view('trees',[-6,3.7,9],[-12,2.75,3]);
+    await view('apron',[2.5,1.45,5.55],[4.8,.65,1]);
+    await view('coupe',[-11,2.05,10.6],[-7,.85,7]);
+    await view('freight',[31,3.1,11],[26,1.3,7]);
+    await view('pickup',[7.6,3,39],[3,.87,35]);
+  }
+  await view('facade',[10,5,11],[0,4,-2]);
+  await page.evaluate(()=>{
+    if(window.rangeReport)window.impactFrame=window.rangeReport().rows.length;
+    window.qaHit(0,1.4,0);
+  });
+  await view('flash',[3,2,9],[0,2,0]);
+  await view('smoke',[3,2,9],[0,2,0]);
+  if(version==='v3'){
+    // Sample the soot after the initial flash using simulated time.
+    await page.waitForFunction(()=>window.rangeReport().rows.slice(window.impactFrame).reduce((sum,r)=>sum+r.simMs,0)>=900 ||
+      window.rangeReport().rows.at(-1)?.particles===0);
+    await view('soot',[3,2,9],[0,2,0]);
+    await page.waitForFunction(()=>window.rangeReport().rows.at(-1)?.particles===0);
+    await view('breach',[1,1.64,5],[0,2,-5]);
+    await view('inside',[.2,1.64,-3],[1.3,1.8,-9]);
+  }
+  await page.evaluate(()=>{for(const [x,z] of [[0,-9],[-4,-8],[4,-8],[-4,-2],[4,-2],[-7,-7],[7,-7],[-7,-2],[7,-2]])window.qaHit(x,.45,z);});
+  for(let i=0;i<4;i++)await view('drop'+i,[12,6,17],[0,3,-3]);
+  await page.waitForFunction(()=>window.inspectRange().secondary>0);
+  if(version==='v3'){
+    await view('crest',[12,6,17],[0,3,-3]);
+    await page.waitForFunction(()=>window.inspectRange().groups===0);
+  }
+  await view('rubble',[12,6,17],[0,3,-3]);
+  if(version==='v3'){
+    await page.keyboard.press('r');
+    await page.waitForFunction(()=>window.inspectRange().destroyed===0);
+    await page.evaluate(()=>{
+      for(const [x,z] of [[0,.14],[0,-9],[-4,-8],[4,-8],[-4,-2]])window.qaHit(x,6.4,z);
+    });
+    await page.waitForFunction(()=>window.inspectRange().elevatedPiles>0);
+    await view('upper',[7,12,12],[0,3,-4]);
+    await page.evaluate(()=>window.qaHit(7,.86,13.95));
+    await page.waitForFunction(()=>window.inspectRange().wrecks>0);
+    for(let i=0;i<10;i++)await page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>r(true))));
+    const [x,y,z]=await page.evaluate(()=>window.inspectRange().wreckPosition);
+    await view('wreck',[x+5,y+3,z+5],[x,y+.6,z]);
+  }
+  await page.close();
+  const mobile=await scene('yard',true);
+  if(version==='v3'){
+    await mobile.selectOption('#playMode','circuit');
+    await snap(mobile,'trioMenu');
+  }
+  await mobile.tap('#start');
+  await mobile.waitForFunction(()=>window.inspectRange().position[1]<2);
+  if(version==='v3'){
+    await mobile.waitForSelector('#objective');
+    await snap(mobile,'trio');
+    await mobile.tap('#pause');
+    await mobile.selectOption('#playMode','free');
+    await mobile.tap('#start');
+    await mobile.waitForSelector('#objective',{state:'hidden'});
+  }
+  await snap(mobile,'mobile');
+  if(version==='v3'){
+    await mobile.tap('#pause');
+    await mobile.tap('#settingsButton');
+    await mobile.check('#leftHand');
+    await mobile.check('#autoRun');
+    await mobile.locator('#padInset').fill('40');
+    await mobile.locator('#padSize').fill('115');
+    await mobile.tap('#closeSettings');
+    await mobile.tap('#start');
+    await snap(mobile,'southpaw');
+    const cdp=await mobile.context().newCDPSession(mobile);
+    const b=await mobile.locator('#stick').boundingBox();
+    const point={id:1,x:b.x+b.width/2,y:b.y+b.height/2};
+    await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[point]});
+    point.y-=b.height*.48;
+    await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[point]});
+    await mobile.waitForFunction(()=>window.inspectRange().running);
+    await snap(mobile,'sprint');
+    await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+  }
+  await mobile.close();
+  assert.deepEqual(errors,[]);
+}finally{await browser.close();}

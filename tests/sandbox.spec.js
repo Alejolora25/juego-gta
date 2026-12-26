@@ -16,7 +16,7 @@ test('Zona Cero opens a passage, simulates debris, pauses and restores both maps
   };
   const read=()=>page.evaluate(()=>window.inspectRange());
   const startup=Date.now()-start;
-  await page.waitForFunction(()=>window.inspectRange().colliders===790);
+  await page.waitForFunction(()=>window.inspectRange().colliders===794);
   await snapshot('menu');
   await page.click('#settingsButton');
   await page.uncheck('#infinite');
@@ -105,10 +105,139 @@ test('touch controls can aim, launch and move a vehicle wreck',async({browser})=
     await page.waitForFunction(()=>window.inspectRange().direction[0]<-.5,null,{timeout:5000});
     await page.tap('#fire');
     await page.waitForFunction(()=>window.inspectRange().wrecks>0,null,{timeout:8000});
-    const a=await page.evaluate(()=>window.inspectRange().wreckPosition);
-    await page.waitForFunction(start=>window.inspectRange().wreckPosition?.some((v,i)=>Math.abs(v-start[i])>.05),a,{timeout:6000});
+    expect(await page.evaluate(()=>window.inspectRange().wheels)).toBe(2);
+    // A slow host can finish the motion before the first round trip to
+    // Playwright. Compare against the parked centre, not a late sample.
+    await page.waitForFunction(()=>{
+      const p=window.inspectRange().wreckPosition;
+      return p&&Math.hypot(p[0]+7,p[2]-7)>.05;
+    },null,{timeout:6000});
+    const {wreckPosition:[x,,z],shots}=await page.evaluate(()=>window.inspectRange());
+    expect(shots).toBe(1);
+    console.log('COUPE_TRAVEL',Math.hypot(x+7,z-7));
     await page.tap('#pause');
     await expect(page.locator('#reset')).toBeVisible();
     expect(errors).toEqual([]);
+  }finally{await page.close();}
+});
+
+
+test('cabins and cargo stop virtual shots at the rendered height before and after reset',async({page})=>{
+  test.setTimeout(95000);
+  await page.setViewportSize({width:480,height:280});
+  await page.goto(site+'?qa&matrix=1&profile=low');
+  await page.click('#start');
+  const probe=()=>page.evaluate(()=>[
+    window.qaProbe(26.8,2.6,10),window.qaProbe(26.8,3.1,10),
+    window.qaProbe(7,1.63,16),window.qaProbe(7,2,16),
+    window.qaProbe(2.8,1.64,38),window.qaProbe(4.6,1.85,38)
+  ]);
+  const bed=()=>page.evaluate(()=>[
+    window.qaProbe(3.85,1.52,38),window.qaProbe(3.85,1.35,38),
+    window.qaProbe(3.85,3,35,true),window.qaProbe(3.85,3,35.845,true)
+  ]);
+  const profile=await bed();
+  console.log('OPEN_BED',profile);
+  expect(profile[0]).toBeNull();
+  expect(profile[1]).toBeCloseTo(2.081,2);
+  expect(profile[2]).toBeCloseTo(1.858,2);
+  expect(profile[3]).toBeCloseTo(1.55,2);
+  const first=await probe();
+  console.log('VEHICLE_HEIGHTS',first);
+  for(let i=0;i<first.length;i+=2){
+    expect(first[i]).toBeGreaterThan(1.8);
+    expect(first[i]).toBeLessThan(2.4);
+    expect(first[i+1]).toBeNull();
+  }
+  await page.evaluate(()=>window.qaHit(26.8,2.6,7.95));
+  await page.waitForFunction(()=>window.inspectRange().wrecks>0);
+  // A second full debris budget used to delete the truck immediately.
+  await page.evaluate(()=>window.qaHit(0,1.6,.14));
+  expect(await page.evaluate(()=>window.inspectRange().wrecks)).toBe(1);
+  await page.waitForFunction(()=>window.inspectRange().coolWrecks===1,null,{timeout:70000});
+  const transfers=await page.evaluate(()=>{
+    const {summary,rows}=window.rangeReport();
+    return {uploads:summary.chipUploads,reused:summary.unchangedBatches,
+      visible:rows.reduce((sum,r)=>sum+r.chipBatches,0)};
+  });
+  console.log('CHIP_STREAM',JSON.stringify(transfers));
+  expect(transfers.uploads).toBeGreaterThan(0);
+  expect(transfers.reused).toBeGreaterThan(0);
+  expect(transfers.visible).toBe(transfers.uploads+transfers.reused);
+  expect(await page.evaluate(()=>window.inspectRange().wrecks)).toBe(1);
+  await page.keyboard.press('r');
+  await page.waitForFunction(()=>window.inspectRange().wrecks===0);
+  expect(await probe()).toEqual(first);
+  await page.evaluate(()=>window.qaHit(3.85,1.35,35.85));
+  await page.waitForFunction(()=>window.inspectRange().wrecks===1);
+  await page.keyboard.press('r');
+  await page.waitForFunction(()=>window.inspectRange().wrecks===0);
+  expect(await bed()).toEqual(profile);
+  expect(await page.evaluate(()=>window.inspectRange().colliders)).toBe(794);
+});
+
+
+test('five pulses resolve before the retry hint and the session best survives reset',async({page})=>{
+  test.setTimeout(100000);
+  await page.setViewportSize({width:460,height:270});
+  await page.goto(site+'?matrix=1&bench=burst&profile=low&seed=25&ticks=420');
+  await page.click('#settingsButton');
+  await page.check('#challenge');
+  await page.click('#closeSettings');
+  await page.click('#start');
+  await page.waitForFunction(()=>window.rangeReport()?.done&&window.inspectRange().result,null,{timeout:80000});
+  const result=await page.evaluate(()=>window.inspectRange());
+  expect(result.shots).toBe(5);
+  expect(result.attemptScore).toBeGreaterThan(0);
+  await expect(page.locator('#objective')).toContainText(result.won?'RETO LOGRADO':'FIN DEL RETO');
+  await page.keyboard.press('p');
+  await expect(page.locator('#record')).toContainText(String(result.attemptScore));
+  await page.click('#reset');
+  await page.waitForFunction(()=>window.inspectRange().shots===0);
+  await expect(page.locator('#objective')).toContainText('5 disparos');
+  await page.keyboard.press('p');
+  await expect(page.locator('#record')).toContainText(String(result.attemptScore));
+});
+
+test('Trío completes using touch aim and real projectiles, and keeps a separate record',async({browser},info)=>{
+  test.setTimeout(90000);
+  const page=await browser.newPage({viewport:{width:800,height:420},hasTouch:true,isMobile:true});
+  try{
+    await page.goto(site+'?qa&seed=25&profile=low');
+    await expect(page.locator('#playMode')).toHaveValue('free');
+    await page.selectOption('#playMode','circuit');
+    await expect(page.locator('#challenge')).toBeChecked();
+    await expect(page.locator('#summary')).toContainText('cristal');
+    await page.tap('#start');
+    await page.waitForFunction(()=>window.inspectRange().position[1]<2);
+    const cdp=await page.context().newCDPSession(page);
+    async function drag(x,y,dx,dy){
+      for(const [type,a,b] of [['touchStart',x,y],['touchMove',x+dx,y+dy],['touchEnd',0,0]])
+        await cdp.send('Input.dispatchTouchEvent',{type,touchPoints:a?[{id:4,x:a,y:b}]:[]});
+    }
+    // The crate in front of a window and the parked coupe to the left.
+    await drag(323,156,145,33);
+    await page.tap('#fire');
+    await page.waitForFunction(()=>window.inspectRange().targets===3&&window.inspectRange().reload===0);
+    await expect(page.locator('#objective')).toContainText('Vehículo');
+    await drag(636,150,-474,12);
+    await page.tap('#fire');
+    await page.waitForFunction(()=>window.inspectRange().circuitResult==='won');
+    const result=await page.evaluate(()=>window.inspectRange());
+    console.log('ROUTE_SCORE',result.targets,result.shots,result.circuitShots);
+    expect(result).toMatchObject({targets:7,shots:2,circuitShots:2,wrecks:1});
+    await expect(page.locator('#objective')).toContainText('TRÍO LOGRADO');
+    await page.screenshot({path:info.outputPath('trio.jpg')});
+    await page.tap('#pause');
+    await page.tap('#reset');
+    await page.waitForFunction(()=>window.inspectRange().shots===0);
+    expect(await page.evaluate(()=>window.inspectRange().targets)).toBe(0);
+    await page.tap('#pause');
+    await expect(page.locator('#record')).toContainText('mapa · 2');
+    await page.tap('#settingsButton');
+    await page.selectOption('#goalMode','points');
+    await page.tap('#closeSettings');
+    await expect(page.locator('#playMode')).toHaveValue('points');
+    await expect(page.locator('#record')).toContainText('mapa · —');
   }finally{await page.close();}
 });

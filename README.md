@@ -1,22 +1,12 @@
-# Lora25 · Zona Cero V2
+# Lora25 · Zona Cero V3
 
-[Entrar al juego](https://alejolora25.github.io/juego-gta/) · [Abrir diagnóstico](https://alejolora25.github.io/juego-gta/?diagnostic) · [Ejecutar un derrumbe](https://alejolora25.github.io/juego-gta/?bench=collapse&map=port&profile=low&seed=25)
+Versión de desarrollo del sandbox de destrucción en primera persona. La [versión pública](https://alejolora25.github.io/juego-gta/) continúa en V2. El PR de V3 requiere aprobación del propietario antes de publicar.
 
-Zona Cero es el juego principal de Lora25. Explora el Puerto industrial o el Patio de pruebas en primera persona, abre brechas con Pulso 25 y observa cómo se separan las secciones que pierden apoyo. Se juega desde el navegador con WebGL 2, WebAssembly y conexión a jsDelivr. PlayCanvas 2.23.0 y Rapier 0.19.3 se ejecutan en el dispositivo.
+## Probar la candidata
 
-![Puerto industrial en Chromium](docs/sandbox/v2-port.jpg)
+En la ejecución verde de Game regression tests de esta rama, descargar **abrir-en-navegador**, descomprimir y abrir Zona-Cero-V3.html en Chrome con Internet. El archivo incluye el código del juego y carga PlayCanvas y Rapier desde jsDelivr. Los visores de archivos que bloquean JavaScript no son compatibles. El artefacto **zona-cero-v3** contiene el sitio estático para HTTP.
 
-## Controles
-
-WASD mueve, Shift corre, Espacio salta, C agacha, ratón o arrastre apunta y clic dispara. F activa vuelo, T ralentiza, R reconstruye y P pausa. En móvil usa la palanca izquierda, arrastra con otro dedo para apuntar y toca el botón de disparo. Los ajustes incluyen perfiles automático, bajo, medio y alto.
-
-## Diagnóstico
-
-Pulsa Entrar al distrito. En las pruebas automáticas espera FIN sin mover los controles. Pulsa JSON o usa J en el ordenador. Las muestras se conservan en el dispositivo. Consulta [los ocho ensayos y el protocolo de hardware](BENCHMARKS.md).
-
-## Desarrollo
-
-Desde una copia del repositorio con Node 22 y Python 3 se puede levantar la distribución local con estos comandos.
+Con Node 22 y Python 3 en una copia de la rama ejecutar
 
 ```sh
 npm ci
@@ -24,20 +14,65 @@ npm run build
 python3 tools/serve-site.py
 ```
 
-Abrir [la subruta de prueba](http://127.0.0.1:4173/juego-gta/). Detener el servidor antes de ejecutar la suite de navegador.
+Abrir [el juego](http://127.0.0.1:4173/juego-gta/) o [las series automáticas](http://127.0.0.1:4173/juego-gta/bench.html). Consulta [las instrucciones del Xiaomi](BENCHMARKS.md). No hay servicio de cuentas ni subida automática de resultados.
 
-[Arquitectura](ARCHITECTURE.md) · [Diseño](GAME_DESIGN.md) · [Destrucción](DESTRUCTION.md) · [Verificación](TESTING.md) · [Rendimiento](PERFORMANCE.md) · [Prioridades](ROADMAP.md) · [Historial](CHANGELOG.md) · [Avisos](THIRD_PARTY_NOTICES.md) · [Créditos](credits.html)
+## Última revisión jugable
 
-## Urban Legacy
+[Registro por fase](V3_PROGRESS.md) · [Secuencia original del ensayo en Chromium](https://github.com/Alejolora25/juego-gta/actions/runs/51268063866)
 
-La campaña histórica queda archivada en la etiqueta **urban-legacy-stable-38decca** y la rama **archive/urban-legacy**. Su código y recursos se conservan. En V2 aún se puede [abrir la campaña](https://alejolora25.github.io/juego-gta/urban-legacy.html) y [el piloto optimizado](https://alejolora25.github.io/juego-gta/urban-legacy.html?pilot=1&characters=approved&quality=optimized). [Recuperación y rollback](docs/URBAN_LEGACY.md).
+Puerto, Bajo y semilla 25 en 1b190ca. Las capturas se obtuvieron durante impactos de diagnóstico. En la segunda línea se ven los paneles que aún permanecen unidos al caer. En la última fila, el Patio con la opción de carrera al extender la palanca y el botón de disparo invertido.
 
-## Comparativa de desarrollo
-
-| Vista | V1 | V2 en Chromium, ejecución 343 |
+| Terminal | Impacto | Dispersión |
 |---|---|---|
-| Menú | ![Menú anterior](docs/sandbox/menu.jpg) | ![Menú actualizado](docs/sandbox/v2-menu.jpg) |
-| Terminal | ![Puerto anterior](docs/sandbox/port.jpg) | ![Terminal 25](docs/sandbox/v2-port.jpg) |
-| Brecha | ![Primer impacto anterior](docs/sandbox/impact.jpg) | ![Brecha actualizada](docs/sandbox/v2-impact.jpg) |
+| ![Puerto](docs/compare/v3-latest-facade.jpg) | ![Destello](docs/compare/v3-latest-flash.jpg) | ![Nube](docs/compare/v3-latest-smoke.jpg) |
+| ![Sección](docs/compare/v3-latest-drop1.jpg) | ![Segundo tramo](docs/compare/v3-latest-drop3.jpg) | ![Restos](docs/compare/v3-latest-rubble.jpg) |
+| ![Humo](docs/compare/v3-latest-soot.jpg) | ![Brecha abierta](docs/compare/v3-latest-breach.jpg) | ![Interior](docs/compare/v3-latest-inside.jpg) |
+| ![Chasis](docs/compare/v3-latest-wreck.jpg) | ![Carrera táctil emulada](docs/compare/v3-latest-sprint.jpg) | [Cómo medir en el teléfono](BENCHMARKS.md) |
 
-Las capturas ilustran encuadre y estado. No están sincronizadas al mismo instante de las partículas.
+## Antes y después
+
+Capturas de Chromium sobre SwiftShader, perfil bajo, semilla 25. La sesión V2 usa 21d64ec. La V3 de esta comparación es 17df18a con el nuevo cielo y las ruedas separables. Las tomas de acción usan impactos de diagnóstico. Las secuencias ilustran la evolución de la escena en cuadros sucesivos, sin asegurar el mismo instante físico.
+
+| Vista | V2 | V3 |
+| --- | --- | --- |
+| Menú | ![V2 Menú](docs/compare/v2-menu.jpg) | ![V3 Menú](docs/compare/v3-menu.jpg) |
+| Puerto y Pulso 25 | ![V2 Puerto y Pulso 25](docs/compare/v2-dock.jpg) | ![V3 Puerto y Pulso 25](docs/compare/v3-dock.jpg) |
+| Fachada | ![V2 Fachada](docs/compare/v2-facade.jpg) | ![V3 Fachada](docs/compare/v3-facade.jpg) |
+| Vehículo | ![V2 Vehículo](docs/compare/v2-vehicle.jpg) | ![V3 Vehículo](docs/compare/v3-vehicle.jpg) |
+| Destello | ![V2 Destello](docs/compare/v2-flash.jpg) | ![V3 Destello](docs/compare/v3-flash.jpg) |
+| Humo y fragmentos | ![V2 Humo y fragmentos](docs/compare/v2-smoke.jpg) | ![V3 Humo y fragmentos](docs/compare/v3-smoke.jpg) |
+| Sección en caída | ![V2 Sección en caída](docs/compare/v2-drop0.jpg) | ![V3 Sección en caída](docs/compare/v3-drop0.jpg) |
+| Fragmentación | ![V2 Fragmentación](docs/compare/v2-drop2.jpg) | ![V3 Fragmentación](docs/compare/v3-drop2.jpg) |
+| Restos | ![V2 Restos](docs/compare/v2-rubble.jpg) | ![V3 Restos](docs/compare/v3-rubble.jpg) |
+| Patio con tacto emulado | ![V2 Patio con tacto emulado](docs/compare/v2-mobile.jpg) | ![V3 Patio con tacto emulado](docs/compare/v3-mobile.jpg) |
+
+[Diseño y controles](GAME_DESIGN.md) · [Arquitectura](ARCHITECTURE.md) · [Destrucción](DESTRUCTION.md) · [Laboratorio](lab/README.md) · [Rendimiento](PERFORMANCE.md) · [Pruebas](TESTING.md) · [Continuidad](ROADMAP.md) · [Licencias](THIRD_PARTY_NOTICES.md)
+
+## Revisión de vehículos, controles y derrumbes
+
+Capturas reales de la revisión 298cc30 en Chromium con SwiftShader. Las vistas de vehículos y piso alto usan la cámara de diagnóstico. La configuración invertida se probó con entrada táctil emulada.
+
+| Camioneta abierta | Camión de carga |
+| --- | --- |
+| ![Caja y cabina de la camioneta](docs/compare/pickup.jpg) | ![Camión con puertas y herrajes](docs/compare/freight.jpg) |
+| **Restos sobre un piso que resistió** | **Palanca a la derecha** |
+| ![Escombros de la planta superior](docs/compare/upper.jpg) | ![Controles invertidos](docs/compare/southpaw.jpg) |
+
+![Chasis después del impacto, con rueda separada y humo en el Puerto](docs/compare/wreck.jpg)
+
+El vehículo dañado corresponde a 2d04b5c. La captura se tomó durante un impacto de diagnóstico. En el reto, consulta tu mejor intento del mapa en la pausa. Si el último pulso sigue viajando, espera a que se resuelva antes de volver a disparar.
+
+Elige **Diagnóstico → Partida continua** para medir una misma partida con ciclos de brecha, derrumbe y reinicio. Consulta [cómo medir en el Xiaomi](BENCHMARKS.md).
+
+## Recuperación
+
+La campaña histórica se retiró de la distribución. La [restauración verificada](https://github.com/Alejolora25/juego-gta/actions/runs/51067294368) conserva la etiqueta del juego anterior. Recuperar en directorios separados sin modificar ramas compartidas.
+
+```sh
+git fetch origin --tags
+git worktree add --detach ../zona-cero-v2 21d64ec66609b139942d3c2f4409268a47f4ea21
+git worktree add --detach ../urban-legacy urban-legacy-stable-38decca
+git -C ../urban-legacy rev-parse HEAD
+```
+
+La última línea debe devolver 38deccab5dad48030ff937e5f26727416db02d1f. Servir el directorio deseado con HTTP. Para descartar una prueba V3 basta con cerrar su copia y volver a la URL pública. Si se autoriza publicar más adelante, registrar el SHA anterior y revertir el commit de integración en una rama nueva con PR y validación de Pages. No forzar main.

@@ -1,24 +1,15 @@
 {
-  "name": "lora25-urban-legacy",
+  "name": "lora25-zona-cero",
+  "version": "3.0.0-alpha.1",
   "private": true,
   "type": "module",
   "scripts": {
     "test": "node --test tests/*.test.js",
-    "test:smoke": "node --test tests/bootstrap-smoke.test.js",
     "test:browser": "playwright test",
-    "test:playcanvas": "node --test tests/playcanvas-engine.test.js",
-    "assets:pilot": "blender --background --factory-startup --python tools/build-urban-pilot.py && blender --background --factory-startup --python tools/bake-pilot-lightmap.py && node tools/compress-pilot.mjs && node tools/compress-pilot-textures.mjs",
     "lint": "node tools/static-site.mjs --lint",
-    "build": "node tools/static-site.mjs"
+    "build": "node tools/static-site.mjs && node tools/portable.mjs"
   },
   "devDependencies": {
-    "@gltf-transform/core": "^4.5.1",
-    "@gltf-transform/extensions": "^4.5.1",
-    "@gltf-transform/functions": "^4.5.1",
-    "@playwright/test": "^1.55.0",
-    "draco3dgltf": "^1.5.7"
-  },
-  "dependencies": {
-    "playcanvas": "2.23.0"
+    "@playwright/test": "1.64.0"
   }
 }

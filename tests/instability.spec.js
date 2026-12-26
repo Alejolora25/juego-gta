@@ -1,0 +1,114 @@
+import {test,expect} from '@playwright/test';
+import {site} from './site.js';
+
+test('a connected remnant releases, settles and can be rebuilt twice',async({page},info)=>{
+  test.setTimeout(115000);
+  const errors=[];
+  page.on('pageerror',e=>errors.push(e.message));
+  await page.addInitScript(()=>{
+    window.samples=[];
+    const start=AudioBufferSourceNode.prototype.start;
+    AudioBufferSourceNode.prototype.start=function(...args){
+      if(this.buffer){
+        const pcm=this.buffer.getChannelData(0);
+        window.samples.push({duration:this.buffer.duration,loop:this.loop,signal:pcm.some(x=>Math.abs(x)>.001)});
+      }
+      return start.apply(this,args);
+    };
+  });
+  await page.setViewportSize({width:640,height:360});
+  await page.goto(site+'?qa&profile=low&seed=25');
+  await page.click('#start');
+  await page.waitForFunction(()=>window.inspectRange().position[1]<2);
+  for(let i=0;i<2;i++){
+    const initial=await page.evaluate(()=>{
+      for(const [x,z] of [[0,.14],[0,-9],[-4,-8],[4,-8],[-4,-2]])window.qaHit(x,.45,z);
+      return window.inspectRange();
+    });
+    expect(initial.unstable).toBeGreaterThan(0);
+    expect(initial.groupsCreated).toBe(0);
+    await page.waitForFunction(()=>window.inspectRange().secondary>0,null,{timeout:25000});
+    const after=await page.evaluate(()=>window.inspectRange());
+    expect(after.cascades).toBe(1);
+    expect(after.stagedDrops).toBe(1);
+    expect(after.retainedPanels).toBeGreaterThanOrEqual(8);
+    if(i===1){
+      await page.waitForFunction(()=>{
+        const s=window.inspectRange();
+        return s.groups===0&&s.secondary>=2;
+      },null,{timeout:25000});
+      const s=await page.evaluate(()=>window.inspectRange());
+      console.log('STAGED_DROP',s.stagedDrops,s.retainedPanels,s.secondary,s.piles);
+      expect(s.piles).toBeGreaterThanOrEqual(2);
+    }
+    expect(after.piles).toBeGreaterThan(0);
+    expect(after.chipBatches).toBeGreaterThan(0);
+    expect(after.chipBatches).toBeLessThanOrEqual(4);
+    expect(after.chipCount).toBeGreaterThan(after.chipBatches);
+    console.log('CHIP_BATCHES',after.chipCount,after.chipBatches);
+    await page.screenshot({path:info.outputPath('landed-'+i+'.jpg')});
+    await page.keyboard.press('r');
+    await page.waitForFunction(()=>window.inspectRange().destroyed===0);
+    const fresh=await page.evaluate(()=>window.inspectRange());
+    expect(fresh).toMatchObject({stagedDrops:0,retainedPanels:0,chipCount:0,chipBatches:0,colliders:794,piles:0,groups:0,debris:0,unstable:0});
+    expect(fresh.repaired).toBeGreaterThan(74);
+    expect(fresh.dirtyCells).toBeGreaterThan(0);
+    expect(fresh.reactivationMs).toBeGreaterThanOrEqual(0);
+    console.log('REACTIVATED',fresh.repaired,fresh.dirtyCells,fresh.reactivationMs);
+    console.log('RESTORE',i,await page.evaluate(()=>window.rangeReport().rows.filter(r=>r.resetMs>0).map(r=>r.resetMs)));
+  }
+  const samples=await page.evaluate(()=>window.samples);
+  expect(samples.filter(s=>s.loop&&s.signal)).toHaveLength(2);
+  // Distinct PCM cues for the unstable state, detachment and actual contact.
+  const cues=[.64,1.14,2.35].map(t=>samples.filter(s=>s.signal&&Math.abs(s.duration-t)<.001).length);
+  console.log('DROP_CUES',...cues);
+  for(const count of cues)expect(count).toBeGreaterThanOrEqual(2);
+  expect(errors).toEqual([]);
+});
+
+
+test('an upper group leaves rubble on the surviving floor, then resets cleanly',async({page},info)=>{
+  test.setTimeout(85000);
+  await page.setViewportSize({width:560,height:320});
+  await page.goto(site+'?qa&profile=low&seed=25&matrix=1');
+  await page.click('#start');
+  await page.evaluate(()=>{
+    for(const [x,z] of [[0,.14],[0,-9],[-4,-8],[4,-8],[-4,-2]])window.qaHit(x,6.4,z);
+  });
+  await page.waitForFunction(()=>{
+    const s=window.inspectRange();
+    return s.cascades>0&&s.secondary>0&&s.elevatedPiles>0;
+  },null,{timeout:40000});
+  const s=await page.evaluate(()=>window.inspectRange());
+  expect(s.maxCompound).toBeGreaterThan(1);
+  console.log('UPPER_GROUP',s.maxCompound,s.secondary,s.chains,s.elevatedPiles);
+  await page.screenshot({path:info.outputPath('upper-floor.jpg')});
+  await page.keyboard.press('r');
+  await page.waitForFunction(()=>window.inspectRange().destroyed===0);
+  expect(await page.evaluate(()=>window.inspectRange())).toMatchObject({colliders:794,piles:0,elevatedPiles:0,groups:0});
+});
+
+test('sleeping chip matrices survive a reorder and refresh on wake',async({page})=>{
+  await page.setViewportSize({width:460,height:275});
+  await page.goto(site+'?qa&profile=low');
+  await page.waitForFunction(()=>window.inspectRange);
+  const result=await page.evaluate(async()=>{
+    const {Application}=await import('playcanvas');
+    const {createChips}=await import('./src/sandbox/shards.js');
+    const app=Application.getApplication(),batch=createChips(app,2);
+    const piece=x=>({finish:'wood',scale:{x:1,y:1,z:1},body:{
+      translation:()=>({x,y:0,z:0}),rotation:()=>({x:0,y:0,z:0,w:1})}});
+    const one=piece(1),two=piece(2);
+    function frame(asleep,...parts){
+      batch.begin();
+      for(const p of parts)batch.add(p,asleep);
+      const draws=batch.flush();
+      return [draws,batch.uploads];
+    }
+    try{
+      return [frame(true,one,two),frame(true,one,two),frame(true,two),
+        frame(true,two),frame(false,two),frame(true,two),frame(true,two),frame(true)];
+    }finally{batch.destroy();}
+  });
+  expect(result).toEqual([[1,1],[1,0],[1,1],[1,0],[1,1],[1,1],[1,0],[0,0]]);
+});
