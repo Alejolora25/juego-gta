@@ -43,7 +43,9 @@
       <div class="brand"><svg viewBox="0 0 44 28" aria-hidden="true"><path d="M0 28 13 0h9L9 28zm13 0L26 0h9L22 28zm13 0 7-15h10l-7 15z"/></svg>LORA25 <span>Zona Cero V3</span></div>
       <a href="./bench.html">Diagnóstico ↗</a>
     </header>
-    <div id="status" role="status"><i class="stripes"></i><p id="message">Cargando escenario…</p></div>
+    <div id="status" role="status"><i class="stripes"></i><p id="message">Cargando escenario…</p>
+      <button id="retry" hidden>Volver a intentar</button>
+    </div>
     <section id="menu" hidden>
       <div class="tag"><i class="stripes"></i> Sandbox de demolición</div>
       <h1 id="title">ZONA <em>CERO</em></h1>
@@ -124,6 +126,22 @@
       <button id="closeSettings" class="primary">Volver</button>
     </section>
   </main>
-  <script type="module" src="./src/sandbox/main.js"></script>
+  <script type="module">
+    const retry=document.getElementById('retry');
+    const message=document.getElementById('message');
+    retry.onclick=()=>location.reload();
+    const slow=setTimeout(()=>{
+      if(document.body.dataset.state!=='loading')return;
+      message.textContent='La carga está tardando. Puedes esperar o comprobar tu conexión y volver a intentar.';
+      retry.hidden=false;
+    },20000);
+    import('./src/sandbox/main.js').catch(error=>{
+      console.error(error);
+      clearTimeout(slow);
+      document.body.dataset.state='error';
+      message.textContent='No se pudo cargar el juego. Revisa tu conexión y el acceso a los módulos de jsDelivr.';
+      retry.hidden=false;
+    });
+  </script>
 </body>
 </html>

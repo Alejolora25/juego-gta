@@ -18,7 +18,7 @@ for(const path of readdirSync('dist/src',{recursive:true})){
 const map='<script type="importmap">'+JSON.stringify({imports:modules})+'</script>';
 const game=entry.replace(/<script type="importmap">.+?<\/script>/,map)
   .replace('<link rel="stylesheet" href="./styles/sandbox.css">','<style>'+read('styles/sandbox.css')+'</style>')
-  .replace('src="./src/sandbox/main.js">','>import "src/sandbox/main.js";')
+  .replace("import('./src/sandbox/main.js')","import('src/sandbox/main.js')")
   .replace('href="./bench.html"','href="#series"');
 const bench=read('bench.html').replace('href="./"','href="#play"').replace('href="./?diagnostic"','href="#diagnostic"')
   .replace('<script type="module" src="./src/sandbox/matrix.js"></script>',map+'<script type="module">import "src/sandbox/matrix.js";</script>');

@@ -88,6 +88,7 @@ export function createUI() {
     document.body.dataset.state = state;
     byId('overlay').hidden = state === 'playing';
     byId('hud').hidden = state !== 'playing';
+    byId('retry').hidden=state!=='error';
     byId('status').hidden = !['error','loading'].includes(state);
     byId('menu').hidden = !['menu','paused'].includes(state);
     byId('options').hidden = state !== 'settings';

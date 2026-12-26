@@ -29,8 +29,8 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 | 19. Optimización | 80 % | Instancias, reinicio y sesiones, medir transferencias |
 | 20. Benchmarks | 92 % | Matriz y recuperación, falta serie física V3 |
 | 21. Metas de rendimiento | 35 % | Objetivos por comprobar en teléfono y ordenador |
-| 22. Web | 70 % | Chromium y HTML portátil, faltan otros navegadores |
-| 23. Dependencias | 85 % | Versiones fijadas, npm audit limpio, riesgo CDN |
+| 22. Web | 75 % | Chromium y HTML portátil, faltan otros navegadores |
+| 23. Dependencias | 88 % | Versiones fijas. Reintento ante fallos de CDN. Falta prueba sin conexión |
 | 24. QA | 76 % | Pruebas unitarias y Chromium, falta matriz física |
 | 25. Evidencias | 86 % | Capturas reales, falta comparación en teléfono |
 | 26. GitHub | 90 % | PR en borrador y artefactos, sin autorización de publicación |
@@ -168,3 +168,7 @@ En geometry.js se distinguen el acceso al muelle, sentidos de circulación, reji
 ### Inicio y distribución · eventos 1dcdcc1
 
 diagnostics.js separa red, menú, espera hasta Entrar y primer envío de render jugable. El resumen de la matriz conserva bytes y tiempos, sin exportar URL. BENCHMARKS.md detalla caché y limitaciones. Pruebas de datos opacos, archivo local y carga en subruta en tests/diagnostics.test.js, distribution.spec.js y matrix.spec.js. Validar el informe PORT_COLLAPSE y los tres eventos de audio. No se han publicado pruebas externas.
+
+### Recuperación de arranque · métricas 49985bb
+
+Se sustituye la entrada estática de index.html por importación con gestión de error. La versión portátil adapta el mismo punto de entrada. El menú ofrece reintentar sin perder parámetros de ruta ante un bloqueo de módulos o una carga de más de 20 segundos. tests/release.spec.js interrumpe PlayCanvas y después Rapier, y comprueba la recuperación final en Patio. No hay caché sin conexión. [CI 396](https://github.com/Alejolora25/juego-gta/actions/runs/51976634919) aprobó los cambios del muelle, 23 Node y 22 Chromium. [Capturas 27](https://github.com/Alejolora25/juego-gta/actions/runs/51976874363) muestran la sección girando y los escombros después de caer.

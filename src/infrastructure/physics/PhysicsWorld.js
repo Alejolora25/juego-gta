@@ -4,7 +4,9 @@ export class PhysicsWorld{
  constructor(){this.ready=false;this.rapier=null;this.world=null}
  async init(){
   if(this.ready)return this;
-  const RAPIER=await import(RAPIER_URL);
+  const RAPIER=await import(RAPIER_URL).catch(cause=>{
+   throw new Error('No se pudo descargar Rapier. Revisa la conexión a jsDelivr.',{cause});
+  });
   if(typeof RAPIER.init==='function')await RAPIER.init();
   this.rapier=RAPIER;
   this.world=new RAPIER.World({x:0,y:-9.81,z:0});
