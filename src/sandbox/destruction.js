@@ -116,10 +116,28 @@ export function integrityClock(groups){
   function inspect(group){
     const building=groups.get(group);
     if(!building)return;
-    let weakest=1,band=null;
+    let weakest=1,band=null,hinge=null;
     for(const [level,tiles] of building.layers){
       const left=tiles.filter(p=>!p.dead).length;
       if(!left||tiles.length<6)continue;
+      // A cluster can hang from a single deck tile even when isolated
+      // wall stubs make the layer look healthy. Count unique game tiles.
+      if(!hinge&&left<tiles.length){
+        const contacts=[];
+        let joint=null,multiple=false;
+        for(const tile of tiles){
+          if(tile.dead)continue;
+          for(const link of tile.links){
+            if(link.dead||link.level!==level||!['floor','roof'].includes(link.kind))continue;
+            if(joint&&joint!==link){multiple=true;break;}
+            joint=link;
+            contacts.push(tile);
+          }
+          if(multiple)break;
+        }
+        if(joint&&!multiple&&building.filter(p=>!p.dead&&p.level===level&&p.kind===joint.kind).length>=5)
+          hinge={level,contacts};
+      }
       const fraction=left/tiles.length;
       if(fraction<weakest&&building.some(p=>!p.dead&&p.level>=level&&
         (p.kind==='floor'||p.kind==='roof'))){
@@ -127,9 +145,11 @@ export function integrityClock(groups){
         band=level;
       }
     }
-    if(band!==null&&weakest<=.28){
-      if(!pending.has(group))pending.set(group,.65);
-      building.band=band;
+    const sparse=band!==null&&weakest<=.28;
+    if(sparse||hinge){
+      const time=pending.get(group)?.time??.65;
+      building.band=sparse?band:hinge.level;
+      pending.set(group,{time,contacts:sparse?null:hinge.contacts});
       building.integrity='unstable';
     }else{
       pending.delete(group);
@@ -137,11 +157,12 @@ export function integrityClock(groups){
     }
   }
   function advance(dt,breakBand){
-    for(const [id,time] of pending){
-      if(time>dt){pending.set(id,time-dt);continue;}
+    for(const [id,event] of pending){
+      event.time-=dt;
+      if(event.time>1e-8)continue;
       pending.delete(id);
       const building=groups.get(id);
-      const tiles=building.layers.get(building.band).filter(p=>!p.dead);
+      const tiles=(event.contacts??building.layers.get(building.band)).filter(p=>!p.dead);
       if(tiles.length)breakBand(tiles);
     }
   }

@@ -112,3 +112,24 @@ test('sleeping chip matrices survive a reorder and refresh on wake',async({page}
   });
   expect(result).toEqual([[1,1],[1,0],[1,1],[1,0],[1,1],[1,1],[1,0],[0,0]]);
 });
+
+test('a single roof joint releases the hanging terminal and resets intact',async({page})=>{
+  test.setTimeout(85000);
+  await page.setViewportSize({width:600,height:330});
+  await page.goto(site+'?qa&matrix=1&profile=low&seed=25');
+  await page.click('#start');
+  await page.waitForFunction(()=>window.inspectRange().position[1]<2);
+  const before=await page.evaluate(()=>{
+    for(const hit of [[-7,2,-4],[4,2,-5],[5,4,-7],[6,1,-9],[-5,2,-9]])window.qaHit(...hit);
+    return window.inspectRange();
+  });
+  expect(before).toMatchObject({unstable:1,groups:0});
+  await page.waitForFunction(()=>window.inspectRange().secondary>0,null,{timeout:40000});
+  const after=await page.evaluate(()=>window.inspectRange());
+  console.log('SINGLE_TILE',before.destroyed,after.cascades,after.maxCompound,after.secondary);
+  expect(after.cascades).toBeGreaterThan(0);
+  expect(after.maxCompound).toBe(67);
+  await page.keyboard.press('r');
+  await page.waitForFunction(()=>window.inspectRange().destroyed===0);
+  expect(await page.evaluate(()=>window.inspectRange())).toMatchObject({colliders:794,groups:0,unstable:0});
+});

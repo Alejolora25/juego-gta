@@ -71,7 +71,7 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 
 ## Fase actual y siguiente tarea
 
-Fases 13–15. Confirmar CI 413 y 414, las validaciones de alpha 3 y el paquete descargable. Repetir desde el Xiaomi con Usar referencia Xiaomi V2 y conservar los JSON en privado para comparar con los ocho casos.
+Fase 5. Comprobar SINGLE_TILE, el reposo de la cubierta en Visual evidence y el reinicio en la revisión de la regla de contacto.
 
 ### Superficies de la terminal · registro inicial 55920a4
 
@@ -240,3 +240,7 @@ Tras el camión d5218ef, build:offline genera además dist-local con módulos lo
 ### Alpha 3 · evidencias y distribución · base dccf46c
 
 Fechas y orden exactos en Git de feat/zona-cero-v3, PR 2 borrador. 353eca9 y 0a70662 incorporaron impactos y efectos. Tras CI 404 a 407 fallidos por el disparo vertical, f6a672b y siguientes pasaron CI 408 a 412. CI 412 en ced71a3 confirmó 29 Node, 24 Chromium, auditoría limpia, una muestra de aterrizaje de 430 ms, mezcla audible y los tres ciclos con 794 colisionadores. [Visual #40](https://github.com/Alejolora25/juego-gta/actions/runs/52023984238) confirma la carga del camión d5218ef. [Standalone #3](https://github.com/Alejolora25/juego-gta/actions/runs/52024177439) en dccf46c probó el archivo offline, dos visitas independientes del sitio bajo /juego-gta/ y cero bytes de transferencia de motores en la segunda. Evidencia en README y PERFORMANCE. Se versiona como alpha.3 sin cambio de dependencias. El entorno local no estuvo disponible durante esta reanudación. El trabajo y pruebas están en la rama y en Actions.
+
+### Terminal colgada de una única baldosa · base 639d00b
+
+La rama coincide con el PR 2, sin cambios adicionales remotos al recuperar 639d00b. CI 413–415 y Standalone 4 pasaron. Se reprodujo un caso adicional con 75 piezas conectadas que la regla anterior dejaba fijas. La comparación lógica con la nueva regla separó un panel y un grupo de 67, conservando siete piezas de pared. Se añadieron regresiones Node y Chromium y las tomas joint, jointFall y jointRest. El entorno local sigue indisponible, las pruebas de navegador se ejecutan en Actions.

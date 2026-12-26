@@ -107,6 +107,14 @@ try{
     await page.evaluate(()=>window.qaHit(26.8,2.6,7.95));
     await page.waitForFunction(()=>window.inspectRange().cargo[0]?.[0]>27.65);
     await view('cargo',[34,6,13],[26,1.5,6]);
+    await page.keyboard.press('r');
+    await page.waitForFunction(()=>window.inspectRange().destroyed===0);
+    await page.evaluate(()=>{for(const hit of [[-7,2,-4],[4,2,-5],[5,4,-7],[6,1,-9],[-5,2,-9]])window.qaHit(...hit);});
+    await view('joint',[12,4,10],[0,4,-4]);
+    await page.waitForFunction(()=>window.inspectRange().maxCompound===67);
+    await view('jointFall',[12,4,10],[0,4,-4]);
+    await page.waitForFunction(()=>window.inspectRange().groups===0);
+    await view('jointRest',[12,4,10],[0,4,-4]);
     // Trigger a real projectile from above the released Patio roof and
     // sample from the same elevated camera before and after the cut.
     await page.keyboard.press('p');

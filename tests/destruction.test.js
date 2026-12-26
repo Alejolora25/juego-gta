@@ -137,3 +137,32 @@ test('a midair cut splits exactly the active island without following stale grap
   assert.deepEqual(islands,[parts.slice(0,2),[parts[3]]]);
   assert.deepEqual(cutIsland([parts[4]],parts[4],parts[4],1).islands,[]);
 });
+
+test('one deck contact starts a local release even with eight surviving wall panels',()=>{
+  const parts=[];
+  buildCity(p=>parts.push(p),'port');
+  const groups=structureIndex(parts),building=groups.get('terminal'),clock=integrityClock(groups);
+  const path=[[-7,2,-4],[4,2,-5],[5,4,-7],[6,1,-9],[-5,2,-9]];
+  for(const [x,y,z] of path){
+    const {broken,collapses}=damage(parts,groups,{x,y,z},3.65);
+    assert.equal(collapses.length,0);
+    for(const tile of broken)tile.dead=true;
+    clock.inspect('terminal');
+  }
+  assert.equal(building.layers.get(0).filter(p=>!p.dead).length,8);
+  assert.equal(clock.size,1);
+  clock.advance(.4,()=>assert.fail('early'));
+  clock.inspect('terminal');
+  let released=0;
+  clock.advance(.25,tiles=>{
+    assert.equal(tiles.length,1);
+    const {collapses}=damage(tiles,groups,tiles[0],Infinity);
+    assert.equal(collapses.length,1);
+    released=collapses[0].pieces.length;
+    for(const tile of [...tiles,...collapses[0].pieces])tile.dead=true;
+    clock.inspect('terminal');
+  });
+  assert.equal(released,67);
+  assert.equal(building.filter(t=>!t.dead).length,7);
+  assert.equal(clock.size,0);
+});
