@@ -267,9 +267,12 @@ export function eveningAtlas(device){
   }
   for(const y of [86,89])rect(19,y,26,2,'#ffdda3');
   rect(64,99,64,2,'#f78c32');
-  for(let i=0;i<4;i++){
+  for(const [i,label] of ['PUERTO','PATIO','HOTEL','LOFTS'].entries()){
     rect(452,388+i*32,56,2,i%2?'#77efff':'#ffaf36');
-    rect(452,394+i*32,56,12,'#8b5a2a');
+    c.font='900 14px sans-serif';
+    c.textAlign='center';
+    c.fillStyle='#ffdfaa';
+    c.fillText(label,480,405.5+i*32,52);
   }
   for(let y=268;y<380;y+=12.5)for(let x=263;x<382;x+=24){
     if((Math.floor(y)+x)%5<2)rect(x,y,17,5,'#ffb05c');

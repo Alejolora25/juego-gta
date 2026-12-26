@@ -1,3 +1,4 @@
+import {resolutionGovernor} from './resolution.js';
 import {resolveAttempt,resolveCircuit} from './challenge.js';
 import {harborSky} from './sky.js';
 import {diagnostics,generator} from './diagnostics.js';
@@ -36,7 +37,8 @@ async function boot(){
   app.scene.ambientLight.set(.43,.48,.56);
   app.scene.fog.color=new pc.Color(.67,.82,.88);
   app.scene.fog.density=.012;
-  let low,quality,scale;
+  let low,quality,scale,adaptive,ratio;
+  const governor=resolutionGovernor();
   let shadowDirty=true,evening=false;
   function atmosphere(dusk){
     evening=dusk;
@@ -56,7 +58,11 @@ async function boot(){
     scale=settings.scale;
     sun.light.shadowResolution=settings.effective==='ultra'?2048:1024;
     shadowDirty=true;
-    app.graphicsDevice.maxPixelRatio=Math.min(window.devicePixelRatio,scale);
+    adaptive=settings.adaptive;
+    const max=Math.min(window.devicePixelRatio,scale);
+    const target=['high','ultra'].includes(settings.effective)?30:60;
+    ratio=governor.configure(max,target);
+    app.graphicsDevice.maxPixelRatio=ratio;
     app.setCanvasFillMode(pc.FILLMODE_FILL_WINDOW);
     app.setCanvasResolution(pc.RESOLUTION_AUTO);
     app.resizeCanvas();
@@ -104,13 +110,14 @@ async function boot(){
   const lastView=new Float32Array(16);
   app.on('update',dt=>{
     if(input.reset){
+      governor.suspend();
       focus=0;
       const t=performance.now();
       reset();
       meter?.reset(performance.now()-t);
       app.renderNextFrame=true;
     }
-    if(low!==settings.low||quality!==settings.profile||scale!==settings.scale) resize();
+    if(low!==settings.low||quality!==settings.profile||scale!==settings.scale||adaptive!==settings.adaptive) resize();
     if(evening!==settings.dusk)atmosphere(settings.dusk);
     const intensity=(evening?1.48:1.65)*settings.exposure;
     if(camera.camera.farClip!==settings.far||sun.light.intensity!==intensity){
@@ -119,11 +126,21 @@ async function boot(){
       app.renderNextFrame=true;
     }
     if(paused!==input.paused){
+      governor.suspend();
       paused=input.paused;
       frames=0;
       start=performance.now();
       effects.pause(paused);
       if(paused){input.fire=false;gun.cancel();meter?.pause();}
+    }
+    if(adaptive&&!paused){
+      const next=governor.observe(dt);
+      if(Math.abs(next-ratio)>.001){
+        ratio=next;
+        app.graphicsDevice.maxPixelRatio=ratio;
+        app.resizeCanvas();
+        shadowDirty=true;
+      }
     }
     const target=input.focusAim ? 1 : 0;
     if(!paused)focus+=(target-focus)*(1-Math.exp(-16*dt));

@@ -54,6 +54,13 @@ export function createUI() {
   selectRound();
   const profile=byId('profile');
   const options=new URLSearchParams(location.search);
+  // Fixed dimensions for apples-to-apples measurements.
+  const fixed=['bench','matrix','diagnostic','qa'].some(k=>options.has(k));
+  function syncAdaptive(){
+    const available=!fixed&&settings.scale>.72;
+    byId('adaptiveRow').hidden=!available;
+    settings.adaptive=available&&byId('adaptive').checked;
+  }
   function selectQuality(){
     settings.profile=profile.value;
     const constrained=touch&&((navigator.deviceMemory??8)<=4||devicePixelRatio>2);
@@ -67,10 +74,14 @@ export function createUI() {
     for(const [i,key] of ['scale','debrisLimit','particleLimit','far','exposure'].entries()){
       settings[key]=values?(values[i]??1):Number(byId(key).value);
     }
+    syncAdaptive();
     byId('custom').hidden=mode!=='custom';
     settings.shadows=byId('shadows').checked=mode==='high'||mode==='ultra'||mode==='custom';
     byId('shadows').disabled=settings.low;
   }
+  byId('scale').addEventListener('input',()=>{
+    if(settings.profile==='custom')syncAdaptive();
+  });
   profile.onchange=selectQuality;
   byId('low').onchange=()=>{
     profile.value=byId('low').checked?'low':'high';
@@ -268,10 +279,10 @@ export function createUI() {
     }
     for (const id of ['destroyed','shots','collapses','debris','score','ammo','fps']) {
       const value = id === 'ammo' && settings.infinite ? '∞'
-        : id === 'fps' ? Math.round(stats.fps)+' FPS' : String(stats[id]);
+        : id === 'fps' ? Math.round(stats.fps)+' FPS'+(settings.adaptive?' · '+canvas.width+'×'+canvas.height:'') : String(stats[id]);
       if (byId(id).textContent !== value) byId(id).textContent = value;
     }
-    const info=profile.selectedOptions[0].textContent+(profile.value==='auto'?' / '+profile.querySelector('[value="'+settings.effective+'"]').textContent:'')+' · '+canvas.width+' × '+canvas.height;
+    const info=profile.selectedOptions[0].textContent+(profile.value==='auto'?' / '+profile.querySelector('[value="'+settings.effective+'"]').textContent:'')+ (settings.adaptive?' · Dinámica':'')+' · '+canvas.width+' × '+canvas.height;
     if(byId('renderInfo').textContent!==info)byId('renderInfo').textContent=info;
     const goal=byId('objective');
     const circuit=settings.challenge&&settings.goalMode==='circuit';

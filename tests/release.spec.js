@@ -36,6 +36,14 @@ test('root goes from loading to menu, WebGL, WASM, all profiles and the diagnost
     await expect(page.locator('#profile')).toHaveValue(profile);
     if(profile!=='auto')await expect(page.locator('#low')).toBeChecked({checked:profile==='low'});
   }
+  await page.selectOption('#profile','medium');
+  await page.check('#adaptive');
+  await expect(page.locator('#renderInfo')).toContainText('Dinámica');
+  await page.selectOption('#profile','low');
+  await expect(page.locator('#adaptiveRow')).toBeHidden();
+  await page.selectOption('#profile','auto');
+  await page.uncheck('#adaptive');
+  await expect(page.locator('#renderInfo')).not.toContainText('Dinámica');
   await page.click('#closeSettings');
   await page.click('#start');
   await expect(page.locator('#hud')).toBeVisible();

@@ -2,7 +2,7 @@
 
 Rama feat/zona-cero-v3 · [PR #2 en borrador](https://github.com/Alejolora25/juego-gta/pull/2). V2 sigue publicada desde main en 21d64ec. No fusionar, desplegar ni contratar servicios. El historial detallado está en [ROADMAP.md](ROADMAP.md). Antes de reanudar, verificar la cabecera remota y las acciones de esa revisión. Los porcentajes son estimaciones de alcance, no notas de calidad ni tiempos restantes.
 
-## Estado global · 81 % estimado
+## Estado global · 82 % estimado
 
 Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cobertura. No mide calidad percibida, esfuerzo restante ni cumplimiento de los FPS. Las fases organizan el trabajo y se solapan con estas secciones.
 
@@ -19,19 +19,19 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 | 9. Edificios | 80 % | Acabados, interiores y brechas, falta mayor variedad |
 | 10. Vehículos | 79 % | Camión con carga y chasis separados, dos ruedas y límite. Revisar en el Xiaomi |
 | 11. Efectos | 84 % | Impactos persistentes en una malla. Confirmado límite y reinicio. Medir GPU física |
-| 12. Iluminación | 76 % | Atardecer y ventanas emisivas sin luces por objeto. Pendiente comparar capturas |
+| 12. Iluminación | 82 % | Visual 42 confirma contraste día y tarde. Pendiente coste físico |
 | 13. Sonido | 83 % | Pasos por superficie y aterrizaje confirmados en CI 412. Falta valoración del timbre |
 | 14. Pulso 25 | 85 % | Lupa y confirmación de daño observadas en Visual 37. Falta teléfono físico |
 | 15. Escenarios | 77 % | Suelos, zona de carga, arbolado y embalajes. Evaluar el Patio en el teléfono |
 | 16. Jugabilidad | 75 % | Dos retos disponibles y sandbox, pendiente valoración del jugador |
 | 17. Controles | 87 % | Control de precisión y simultaneidad en emulación. Pendiente ergonomía física |
-| 18. Perfiles | 81 % | Seis opciones, revisar coste y calidad en GPU física |
+| 18. Perfiles | 85 % | Gobernador optativo y resolución visible, banco fijo. Ensayo en teléfono pendiente |
 | 19. Optimización | 81 % | CI 403 reutilizó 100 de 280 lotes visibles. Medir coste en hardware |
 | 20. Benchmarks | 95 % | Medianas por patrón, resolución y perfil. Validar deriva en sesiones prolongadas reales |
 | 21. Metas de rendimiento | 35 % | Objetivos por comprobar en teléfono y ordenador |
 | 22. Web | 86 % | Chromium sin CDN, dos cargas aisladas y motores cacheados. Falta móvil real |
 | 23. Dependencias | 92 % | Standalone #2 verificó los dos motores y su ejecución sin CDN en Chromium |
-| 24. QA | 87 % | CI 412, 29 Node y 24 Chromium. Confirmar pruebas del camión en CI 413 |
+| 24. QA | 88 % | CI 416 aprobó 30 Node y 25 Chromium. Verificar controles de escala |
 | 25. Evidencias | 90 % | Comparativas en README y nuevas vistas de corte y carga. Resta revisión física |
 | 26. GitHub | 90 % | PR en borrador y artefactos, sin autorización de publicación |
 | 27. Documentación | 94 % | Guías, licencias y pruebas actualizadas para alpha 3 |
@@ -71,7 +71,7 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 
 ## Fase actual y siguiente tarea
 
-Fases 7, 10 y 12. Validar atardecer y coste visual, después revisar escalado automático bajo presión sostenida.
+Fases 9 a 13. Verificar CI del gobernador y comparativa. Mejorar objetivos de sesión sin modificar las partidas libres ni la medición.
 
 ### Superficies de la terminal · registro inicial 55920a4
 
@@ -248,3 +248,7 @@ La rama coincide con el PR 2, sin cambios adicionales remotos al recuperar 639d0
 ### Atardecer opcional y comparación controlada · base b12976d
 
 Visual 41 de b12976d muestra el bloque desprendido y la calle tras caer. Luz seleccionable con ?light=dusk, ajustes y banco. Atlas emisivo compartido ligado a cada panel. CSV y JSON conservan el estado. La referencia Xiaomi fuerza día y las tendencias separan ambientes. Pendiente revisar la captura comparada y la matriz móvil.
+
+### Control de resolución y letreros · base 32b419c
+
+CI 416 aprobó 30 Node y 25 Chromium. Visual 42 de 32b419c confirmó el cambio de ambiente, con el texto de azotea lavado. Se sustituyó la banda encendida por letras. Escala dinámica opcional, hasta 20 % por eje sin bajar de 0,72 salvo escala manual inferior. Dos ventanas lentas para bajar, seis fluidas para recuperar. Se excluyen pausa, carga, reinicio y banco. Simulación JS previa correcta, falta validar ajuste y móvil.
