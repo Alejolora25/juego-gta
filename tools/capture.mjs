@@ -102,6 +102,26 @@ try{
     for(let i=0;i<10;i++)await page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>r(true))));
     const [x,y,z]=await page.evaluate(()=>window.inspectRange().wreckPosition);
     await view('wreck',[x+5,y+3,z+5],[x,y+.6,z]);
+
+    // Trigger a real projectile from above the released Patio roof and
+    // sample from the same elevated camera before and after the cut.
+    await page.keyboard.press('p');
+    await page.selectOption('#scenario','yard');
+    await page.click('#settingsButton');
+    await page.locator('#gravity').fill('2');
+    await page.click('#closeSettings');
+    await page.click('#start');
+    await page.waitForFunction(()=>window.inspectRange().colliders===89);
+    const overhead=[3,16,1],roof=[0,3,-4.5];
+    await view('roofBefore',overhead,roof);
+    await page.evaluate(()=>{
+      for(const [x,z] of [[0,.14],[0,-9],[-4,-8],[4,-8],[-4,-2],[4,-2]])window.qaHit(x,.45,z);
+      window.qaFireFrom([0,7,-4.5],[0,0,-4.5]);
+    });
+    await page.waitForFunction(()=>window.inspectRange().airHits===1);
+    await view('roofCut',overhead,roof);
+    await page.waitForFunction(()=>window.inspectRange().groups===0||window.inspectRange().sections.some(p=>p[1]<2.45));
+    await view('roofFall',overhead,roof);
   }
   await page.close();
   const mobile=await scene('yard',true);

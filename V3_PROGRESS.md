@@ -71,7 +71,7 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 
 ## Fase actual y siguiente tarea
 
-Fases 5 y 13. Verificar IMPACT_TEST, caída de los restos y limpieza en el Patio. Siguiente paso, capturar la abertura y mejorar el destello en Bajo.
+Fases 5, 7 y 13. Comparar flash, smoke, roofBefore, roofCut y roofFall en Visual evidence. Confirmar corte de un panel en el Patio y que la envolvente aterriza.
 
 ### Superficies de la terminal · registro inicial 55920a4
 
@@ -196,3 +196,7 @@ geometry.js reemplaza troncos rectangulares por horquillas y detail.js reserva m
 [CI 403](https://github.com/Alejolora25/juego-gta/actions/runs/51978516589) aprobó 26 Node, 23 Chromium y auditoría npm. [Visual 32](https://github.com/Alejolora25/juego-gta/actions/runs/51978508755) confirma troncos y lectura del hotel. Revisión remota, sin acceso al disco de la sesión interrumpida. PR #2 en borrador, V2 en 21d64ec. El ensayo portátil verificó el lienzo 557 × 213 y las ocho opciones. Siguen pendientes los datos físicos V3.
 
 El disparo alcanzaba el cuerpo móvil pero la consulta de daños solo veía piezas estáticas. launcher.js entrega el colisionador a world.js. sections.js usa el marco local del grupo y cutIsland de destruction.js. Los grupos mantienen pose y velocidad, los fragmentos reciben velocidad inicial y no hay doble puntuación. main.js permite orientar un disparo de prueba con qa. diagnostics.js añade airHits y airPanels. Nuevas pruebas en destruction.test.js y sections.spec.js.
+
+### Lectura del impacto · base 353eca9
+
+En effects.js se reserva el final del búfer para el destello y el anillo. Se distinguen mejor la fase brillante y la de enfriamiento con el mismo techo de partículas. tools/capture.mjs añade tres vistas cenitales del Patio con gravedad de juego 2 y un disparo de QA desde arriba. Sin modificación del juego por la cámara de pruebas.

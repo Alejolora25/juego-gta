@@ -245,14 +245,14 @@ function makeAtlas(device){
     const edge=clamp((.97-r)*6),cloud=clamp((1.02-r)*1.18+(n-.52)*2.5);
     const masks=[
       cloud*edge*(.38+.62*n),
-      edge*clamp(1.24-r*1.86+(n-.4)*3.4),
+      edge*clamp(1.62-r*2.19+(n-.49)*4.9),
       clamp(1-r)**2,
       edge*Math.exp(-(((r-.806-.043*n)*24)**2))*(.36+n)
     ];
     for(let tile=0;tile<4;tile++){
       const offset=4*(i+(tile%2)*size+(j+(tile>>1)*size)*size*2);
       // Light and dark lobes reveal the rolling silhouette even against concrete.
-      const shade=tile===0?clamp(.13+1.2*n+.24*y-.1*x):tile===1 ? .48+.52*cloud:1;
+      const shade=tile===0?clamp(.04+1.34*n-.27*y-.13*x):tile===1 ? .64+.36*cloud:1;
       image.data[offset]=image.data[offset+1]=image.data[offset+2]=255*shade;
       image.data[offset+3]=255*masks[tile];
     }
@@ -317,8 +317,8 @@ function plume(app,camera,settings,random) {
     const glass=kind==='glass',metal=kind==='car'||kind==='prop';
     const tint=glass?0xa2fcff:metal?0xff993d:0xffd879;
     for(let i=0;i<n;i++){
-      spawn(p,i%3?tint:0xfff6cf,glass ? .135 : .082,-.024,rnd(.37,1.03),
-        rnd(-11,11),rnd(1,13),rnd(-11,11),-20,.98,glass?1.8:5.3,2);
+      spawn(p,i%3?tint:0xfff6cf,glass ? .153 : .106,-.045,rnd(.37,1.03),
+        rnd(-11,11),rnd(1,13),rnd(-11,11),-20,.98,glass?2.5:6.5,2);
     }
   }
   function reset(){
@@ -408,14 +408,11 @@ function plume(app,camera,settings,random) {
         spawn(p,i%3?0xff5616:0xffcd49,rnd(.61,1.13),1.62,rnd(.36,metal?1.22:.84),
           rnd(-8,8),rnd(.2,9),rnd(-7,7),-6,.99,1,1);
       }
-      spawn(p,0xffac3b,3.4,2.28,.26,0,1,0,0,.98,1,2);
-      spawn(p,0xfffdf0,.86,.52,.166,0,1,0,0,1,1,2);
-      spawn(p,glass?0x70f4ff:0xffe5ae,.51,5.6,.39,0,1,0,0,.56,1,3);
       // Up to six short-lived incandescent trails fan out, then cool into ash.
-      const jets=Math.ceil(6*k);
+      const jets=Math.ceil(9*k);
       for(let j=0;j<jets;j++){
         const angle=(j+rnd(.12,.88))*Math.PI*2/jets;
-        const speed=rnd(8,14),rise=rnd(3,13);
+        const speed=rnd(10,18),rise=rnd(3,14);
         for(let i=0;i<3;i++){
           const v=(1-i*.25)*speed;
           spawn(p,i?0x6d5042:0xff9136,.24-i*.046,.73,.47+i*.16,
@@ -429,6 +426,11 @@ function plume(app,camera,settings,random) {
           spawn(p,0xff9338,.085,-.051,rnd(1.3,2.4),rnd(-2,2),rnd(1,4),rnd(-2,2),-.8,.99,1.4,2);
         }
       }
+      // Reserve the final slots of the ring buffer for the flash and wave.
+      // They must survive even when the budget is saturated by a second blast.
+      spawn(p,0xffac3b,3.1,2.28,.32,0,1,0,0,.97,1,2);
+      spawn(p,0xfffdf0,1.77,.52,.21,0,1,0,0,1,1,2);
+      spawn(p,glass?0x70f4ff:0xffe5ae,.85,5.6,.39,0,1,0,0,.69,1,3);
     },
     update(dt){
       if(!settings.effects){reset();return;}
@@ -455,7 +457,7 @@ function plume(app,camera,settings,random) {
         const t=p.life/p.duration;
         const cloud=p.tile===0,fire=p.tile===1;
         if(cloud||fire){
-          const drag=Math.exp(-elapsed*1.55);
+          const drag=Math.exp(-elapsed*(fire?2.1:1.55));
           p.vx=p.vx*drag+(1-drag)*.41;
           p.vz*=drag;
           p.vy=p.vy*drag+(1-drag)*(fire?2.3:1.12);
@@ -464,7 +466,7 @@ function plume(app,camera,settings,random) {
         if(cloud&&p.y<.08)p.y=.08;
         // Bias the brief core and sparks towards the viewer at birth.
         p.depth=p.x*forward.x+p.y*forward.y+p.z*forward.z-
-          (p.tile>=2?.55:fire?.27:0)*t;
+          (p.tile===2&&p.size>1?2.5:p.tile>=2?.55:fire?.27:0)*t;
         draw[index-1]=p;
       }
       draw.length=active;
@@ -482,10 +484,10 @@ function plume(app,camera,settings,random) {
           cos=y/length;sin=x/length;
         }
         const alpha=255*p.alpha*(cloud?t*clamp(age*12):Math.sqrt(t));
-        const heat=clamp(1.16-age*1.52);
+        const heat=clamp(1.28-age*1.58);
         const red=fire?64+191*clamp(heat*2):p.color>>16;
-        const green=fire?35+(p.color>>8&255)*heat**3:p.color>>8&255;
-        const blue=fire?28+82*heat**7:p.color&255;
+        const green=fire?32+(p.color>>8&255)*heat**2+85*clamp((heat-.8)*5):p.color>>8&255;
+        const blue=fire?14+92*heat**7:p.color&255;
         for(let i=0;i<4;i++){
           const left=i===0||i===3;
           uv[n*2]=(p.tile%2+(left ? .004:.996))*.5;
