@@ -92,7 +92,29 @@ export function dockAtlas(device){
   });
   tile(8,'white',()=>{
     gradient('#fff','#9aabba');
-    rect(0,20,256,12,'#ffffffb0');rect(0,210,256,4,'#20263438');
+    rect(0,20,128,12,'#ffffffb0');rect(0,210,128,4,'#20263438');
+    // Separate automotive glass from the building atlas. Horizon, seats,
+    // dashboard and glazing reflections are opaque, cheap at mobile scales.
+    const sky=c.createLinearGradient(0,0,0,256);
+    for(const [h,v] of [[0,'#b7dff5'],[.29,'#608eac'],[.55,'#304d60'],[1,'#081a28']])
+      sky.addColorStop(h,v);
+    rect(128,0,128,256,sky);
+    for(let i=0;i<13;i++){
+      const top=98+Math.sin(i*13)*26;
+      rect(128+i*10,top,11,128,'#21354650');
+    }
+    for(const left of [144,199]){
+      rect(left+6,104,20,66,'#0c1f2eab');
+      rect(left,165,36,74,'#071522bd');
+      rect(left+8,105,16,5,'#aacad14a');
+    }
+    c.save();
+    c.beginPath();c.rect(128,0,128,256);c.clip();
+    c.transform(1,0,-.28,1,0,0);
+    for(const x of [173,188,268])rect(x,0,x===188?13:3,256,'#a9e2f344');
+    c.restore();
+    rect(128,226,128,30,'#0c1929');
+    rect(128,0,128,14,'#0c1929');
   });
   tile(9,'#714629',()=>{
     for(let y=0;y<256;y+=42)rect(0,y,256,39,'#faf0d9');

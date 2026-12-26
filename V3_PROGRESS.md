@@ -71,7 +71,7 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 
 ## Fase actual y siguiente tarea
 
-Fase 10. Medir envíos de instancias antes y después de dormir, reactivar y reordenar fragmentos. Después revisar los vehículos y el reto con evidencia en Chromium.
+Fases 6 y 10. Inspeccionar vehículo, cupé, cabina y cristales. Validar el coste de transferencias. Luego ampliar las opciones del reto.
 
 ### Superficies de la terminal · registro inicial 55920a4
 
@@ -140,3 +140,7 @@ Se recuperó feat/zona-cero-v3 de GitHub sin diferencias con el PR 2. El entorno
 ### Instancias en reposo · seguimiento 6ace926
 
 shards.js omite matrices solo en dos cuadros dormidos consecutivos y si la pieza conserva su posición en el lote. world.js evita consultar la transformación en ese caso. diagnostics.js suma chipUploads y unchangedBatches para comparar con la política anterior de una transferencia por lote visible en cada cuadro. tests/instability.spec.js y tests/sandbox.spec.js cubren cambio de posición, despertar y una colisión real en Chromium. Comprobar CHIP_STREAM y regresión en la siguiente ejecución.
+
+### Acabados de los vehículos · instancias b2a2143
+
+geometry.js suaviza el contorno con ocho vértices por anillo y separa las luces, las molduras y el alerón del cupé. detail.js reserva media celda para lunas con horizonte, asientos y reflejos opacos. Se mantiene el atlas de 1024 y el mismo colisionador por modelo. tools/capture.mjs añade la vista frontal del cupé. Revisar encuadres del Puerto y comparar la geometría con fc2743f.

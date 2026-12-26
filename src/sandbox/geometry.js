@@ -7,13 +7,14 @@ const cubeFaces=[
 ];
 const corners=[[-1,-1],[1,-1],[1,1],[-1,1]];
 const ink='#030b12',rubber='#010305',nickel='#8d9ca0',white='#fff7d4';
-const gloss=[48,22,206,15,14,10,82,62,208,24,46,60,143,55,18,30,216,186,24,38];
+const gloss=[48,22,206,15,14,10,82,62,208,24,46,60,143,55,18,30,216,186,24,38,232];
 
 function vertex(b,p,normal,hex,light,tile,u,v){
   b.positions.push(...p);
   b.normals.push(...normal);
   b.colors.push((hex>>16)*light,((hex>>8)&255)*light,(hex&255)*light,gloss[tile]);
   if(tile===0)b.uv.push(.006,.006);
+  else if(tile===8||tile===20)b.uv.push(((tile===8?0:.5)+.025+.45*u)/4,(2.025+.95*v)/4);
   else if(tile>=16)b.uv.push((tile%2+.105+.79*u)/8,(Math.floor((tile-16)/2)+.105+.79*v)/8);
   else b.uv.push((tile%4+.025+.95*u)/4,((tile>>2)+.025+.95*v)/4);
 }
@@ -72,35 +73,70 @@ function wheel(b,x,y,z,r,d,color){
 
 function vehicle(b,p,x,y,z,wreck){
   const truck=p.model==='freight',sport=p.model==='coupe',pickup=p.model==='pickup';
-  const paint=wreck?'#55362c':p.color,glass=wreck?14:2,coat=wreck?14:8;
+  const paint=wreck?'#55362c':p.color,glass=wreck?14:20,coat=wreck?14:8;
   const box=(u,v,w,...rest)=>appendBox(b,x+u,y+v,z+w,...rest);
   // Horizontal sections of a pressed body. Each row defines height, nose,
   // tail and half width. The cabin narrows in both directions.
-  function loft([y0,a,c,r],[y1,d,e,s],color,tile){
-    const f=(u,v,w)=>[x+u,y+v,z+w];
-    const l=f(a,y0,-r),m=f(a,y0,r),n=f(c,y0,r),o=f(c,y0,-r);
-    const L=f(d,y1,-s),M=f(d,y1,s),N=f(e,y1,s),O=f(e,y1,-s);
-    patch(b,[m,n,N,M],color,tile);
-    patch(b,[o,l,L,O],color,tile);
-    patch(b,[l,m,M,L],color,tile);
-    patch(b,[n,o,O,N],color,tile);
-    patch(b,[M,N,O,L],color,tile);
+  // Chamfered plan sections give the belt line, hood and boot distinct
+  // highlights without another material or changing Rapier's shell.
+  function ring([v,a,c,r],corner){
+    const f=(u,w)=>[x+u,y+v,z+w];
+    const inset=Math.min(corner,(c-a)*.24);
+    return [f(a+inset,r),f(c-inset,r),f(c,r-inset),f(c,inset-r),
+      f(c-inset,-r),f(a+inset,-r),f(a,inset-r),f(a,r-inset)];
+  }
+  function loft(from,to,color,tile,corner=.135,lid=false){
+    const lower=ring(from,corner),upper=ring(to,corner);
+    for(let i=0;i<8;i++){
+      const j=(i+1)%8;
+      patch(b,[lower[i],lower[j],upper[j],upper[i]],color,tile,i%2?.91:1);
+    }
+    if(lid){
+      patch(b,[upper[0],upper[1],upper[4],upper[5]],color,tile);
+      for(const i of [1,5])
+        patch(b,[upper[i],upper[i+1],upper[i+2],upper[(i+3)%8]],color,tile);
+    }
   }
   box(0,-.43,0,3.96,.12,1.77,rubber);
   const [,base,belt,shoulder,hood,sill,cap]=p.shell;
   loft(base,belt,ink,coat);
   loft(belt,shoulder,paint,coat);
-  loft(shoulder,hood,paint,coat);
+  loft(shoulder,hood,paint,coat,.135,true);
   const [,start,end]=sill,[height,left,right]=cap;
   const roof=height*(wreck?.63:1);
-  loft(sill,[roof,left,right,.74],wreck?'#3c3434':'#859eb3',glass);
-  loft([roof,left,right,.74],[roof+.065,left+.092,right-.09,.68],paint,coat);
+  loft(sill,[roof,left,right,.74],wreck?'#3c3434':'#d8e8ee',glass,.072);
+  loft([roof,left,right,.74],[roof+.065,left+.092,right-.09,.68],paint,coat,.072,true);
+  const trim=wreck?rubber:nickel;
+  if(!truck&&!pickup){
+    // A recessed tail panel and a thin connected lamp strip.
+    box(2.034,.066,0,.064,.192,1.68,ink);
+    box(2.076,.106,0,.023,.037,1.58,wreck?rubber:'#e63217');
+    box(2.079,-.038,0,.028,.125,.46,trim);
+    box(2.028,-.19,0,.085,.142,1.66,rubber);
+    if(!wreck&&sport){
+      for(const side of [-1,1]){
+        const stripe=(u,v,w)=>[x+u,y+v,z+side*w];
+        const inlay=[stripe(-2.075,.16,.105),stripe(-1.543,.321,.105),
+          stripe(-1.543,.321,.205),stripe(-2.075,.16,.205)];
+        patch(b,side>0?inlay.reverse():inlay,ink,8);
+      }
+    }
+  }
   for(const sign of [-1,1]){
     // Pillars follow the window taper.
     for(const [a,c,w] of [[start,left,.09],[(start+end)/2,(left+right)/2,.11],[end-.17,right-.17,.17]]){
       const pt=(u,v,s)=>[x+u,y+v,z+sign*s];
       const pts=[pt(a,.31,.926),pt(a+w,.31,.926),pt(c+w,roof,.75),pt(c,roof,.75)];
       patch(b,sign>0?pts:pts.reverse(),paint,coat);
+    }
+    // The sill and shoulder follow the taper instead of floating over the doors.
+    const side=(u,v,w)=>[x+u,y+v,z+sign*w];
+    const line=[side(start+.035,.27,.927),side(end-.09,.27,.927),
+      side(end-.09,.312,.911),side(start+.035,.312,.911)];
+    patch(b,sign>0?line:line.reverse(),truck?ink:trim,8);
+    if(!truck){
+      box(-.21,-.122,sign*.986,1.63,.035,.018,sport?rubber:trim);
+      box(.29,-.204,sign*.968,1.38,.073,.043,ink);
     }
     box(start+.19,.42,sign, .19,.11,.31,ink);
     box(start+.25,.42,1.1*sign,.1,.09,.12,nickel);
@@ -114,7 +150,12 @@ function vehicle(b,p,x,y,z,wreck){
     box(-2.117,.092,sign*.68,.04,.08,.46,wreck?ink:white);
     box(-2.124,.092,sign*.92,.01,.084,.08,'#ff7f09');
     box(2.035,.08,sign*.64,.07,.16,.59,wreck?ink:'#cc1408');
-    box(2.075,.09,sign*.67,.021,.045,.42,wreck?rubber:'#ff7354');
+    box(2.088,.09,sign*.65,.021,.052,.42,wreck?rubber:'#ff7354');
+    box(2.088,.036,sign*.765,.024,.029,.12,wreck?ink:white);
+    if(!truck&&!pickup){
+      box(2.067,-.206,sign*.592,.055,.07,.205,trim);
+      box(2.1,-.206,sign*.592,.027,.048,.163,rubber);
+    }
     if(truck){
       box(.69,1.13,sign*1.013,2.58,1.61,.056,'#d5c9b0',7);
       box(.69,.56,sign*1.045,2.59,.24,.03,paint);
@@ -147,7 +188,7 @@ function vehicle(b,p,x,y,z,wreck){
   box(-2.11,-.021,0,.063,.258,.87,rubber,6);
   box(-2.152,.047,0,.036,.042,.87,nickel);
   box(-2.161,-.12,0,.04,.15,.43,white);
-  box(2.042,-.029,0,.028,.17,.51,white);
+  if(truck||pickup)box(2.042,-.029,0,.028,.17,.51,white);
   if(truck){
     box(.69,1.14,0,2.58,1.66,1.99,'#b9b5a5',11);
     box(.69,1.99,0,2.68,.09,2.09,nickel);
@@ -166,7 +207,7 @@ function vehicle(b,p,x,y,z,wreck){
     for(const s of [-1,1])box(.53,.7,.71*s,.12,.78,.1,nickel,8);
     box(.53,1.1,0,.12,.09,1.54,nickel,8);
   }else if(sport&&!wreck){
-    box(1.79,.46,0,.12,.32,1.21,ink);
+    for(const s of [-1,1])box(1.79,.46,.555*s,.12,.32,.086,ink);
     box(1.79,.65,0,.34,.09,2.03,ink);
   }
 }
