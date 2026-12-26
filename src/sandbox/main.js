@@ -174,12 +174,8 @@ async function boot(){
     // QA changes only the launch pose. The projectile still travels and
     // queries the same Rapier world as an ordinary camera shot.
     window.qaFireFrom=(from,to)=>{
-      const at=camera.getPosition().clone(),rotation=camera.getRotation().clone();
-      camera.setPosition(...from);
-      camera.lookAt(...to);
-      gun.fire();
-      camera.setPosition(at);
-      camera.setRotation(rotation);
+      const start=new pc.Vec3(...from);
+      gun.fire(start,new pc.Vec3(...to).sub(start));
     };
     window.qaProbe=(x,y,z,down=false)=>{
       const ray=new scene.R.Ray({x,y,z},down?{x:0,y:-1,z:0}:{x:0,y:0,z:-1});

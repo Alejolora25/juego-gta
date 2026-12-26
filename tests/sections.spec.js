@@ -80,7 +80,10 @@ test('Pulso 25 cuts a suspended moving roof once, retains the rim and clears it 
     return window.inspectRange();
   });
   expect(initial).toMatchObject({shots:1,airHits:0,maxCompound:9});
-  await page.waitForFunction(()=>window.inspectRange().airHits===1);
+  await page.waitForFunction(()=>window.inspectRange().airHits===1,null,{timeout:15000}).catch(async error=>{
+      console.log('ROOF_TRACE',JSON.stringify(await page.evaluate(()=>window.inspectRange())));
+      throw error;
+    });
   const cut=await page.evaluate(()=>window.inspectRange());
   console.log('IMPACT_TEST',cut.airPanels,cut.groupsCreated,cut.score,initial.score);
   expect(cut.airPanels).toBe(1);

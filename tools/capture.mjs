@@ -118,7 +118,10 @@ try{
       for(const [x,z] of [[0,.14],[0,-9],[-4,-8],[4,-8],[-4,-2],[4,-2]])window.qaHit(x,.45,z);
       window.qaFireFrom([0,7,-4.5],[0,0,-4.5]);
     });
-    await page.waitForFunction(()=>window.inspectRange().airHits===1);
+    await page.waitForFunction(()=>window.inspectRange().airHits===1,null,{timeout:15000}).catch(async error=>{
+      console.log('ROOF_TRACE',JSON.stringify(await page.evaluate(()=>window.inspectRange())));
+      throw error;
+    });
     await view('roofCut',overhead,roof);
     await page.waitForFunction(()=>window.inspectRange().groups===0||window.inspectRange().sections.some(p=>p[1]<2.45));
     await view('roofFall',overhead,roof);

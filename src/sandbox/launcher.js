@@ -5,15 +5,15 @@ export function launcher(scene,camera,settings,effects){
   const {R,world,player,stats}=scene;
   const shots=[];
   let queued=false;
-  function fire(){
+  function fire(start,direction){
     if(!settings.infinite&&!stats.ammo)return;
     if(stats.reload>0){
       if(stats.reload*tuning.reload<=.18)queued=true;
       return;
     }
     queued=false;
-    const pos=camera.getPosition().clone();
-    const dir=camera.forward.clone().normalize();
+    const pos=(start??camera.getPosition()).clone();
+    const dir=(direction??camera.forward).clone().normalize();
     const node=scene.objects.spawn('sphere','#ff7621',pos.x,pos.y,pos.z,.2,.2,.2);
     shots.push({pos,dir,node,left:tuning.range});
     stats.shots++;

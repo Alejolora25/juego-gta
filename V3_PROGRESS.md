@@ -30,7 +30,7 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 | 20. Benchmarks | 94 % | Matriz y recuperación, falta serie física V3 |
 | 21. Metas de rendimiento | 35 % | Objetivos por comprobar en teléfono y ordenador |
 | 22. Web | 83 % | Chromium, Firefox y WebKit Linux. Android, Safari y Edge pendientes |
-| 23. Dependencias | 88 % | Versiones fijas. Reintento ante fallos de CDN. Falta prueba sin conexión |
+| 23. Dependencias | 92 % | Standalone #2 verificó los dos motores y su ejecución sin CDN en Chromium |
 | 24. QA | 83 % | CI 403 verde, validar corte móvil y Android |
 | 25. Evidencias | 86 % | Capturas reales, falta comparación en teléfono |
 | 26. GitHub | 90 % | PR en borrador y artefactos, sin autorización de publicación |
@@ -71,7 +71,7 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 
 ## Fase actual y siguiente tarea
 
-Fase 14. Revisar Standalone candidate, el caso de corte del Patio y el antes y después visual. Si hay fallos, corregir antes de distribuir la candidata.
+Fases 5 y 13. Confirmar la trayectoria y comprobar corte y aterrizaje con la captura.
 
 ### Superficies de la terminal · registro inicial 55920a4
 
@@ -208,3 +208,7 @@ El HTML ligero depende de dos descargas externas. El flujo aislado standalone.ym
 ### Copia sin CDN · base 754fd32
 
 [Inspección de paquetes](https://github.com/Alejolora25/juego-gta/actions/runs/52022222896) completada. El modo opcional npm run build:offline verifica huellas fijas y ensambla los módulos oficiales sin instalar scripts, con ambas licencias. tools/offline-check.mjs desactiva la red y comprueba la entrada, un disparo, daños, reinicio y el arranque de la serie Xiaomi. El flujo standalone.yml solo conserva el artefacto si supera esas pruebas. Sin cambios en dist ni en main.
+
+### Prueba sin conexión y revisión del tiro vertical · base d8ebe1d
+
+Standalone #2 en d8ebe1d pasó en Chromium desconectado. HTML de 7.023.560 bytes, un tiro y 16 piezas. Visual #34 agotó el tiempo esperando el impacto en vuelo. El ensayo ahora define el vector vertical directamente y registra estado en caso de fallo. El jugador sigue usando la cámara.
