@@ -153,3 +153,33 @@ test('Corte aéreo grants one slow-motion opening, scores a moving cut and resto
   await page.keyboard.press('p');
   await expect(page.locator('#record')).toContainText('mapa · 2');
 });
+
+test('dusk uses one road batch and the fixture footprints follow damage, reset and daylight',async({page})=>{
+  test.setTimeout(80000);
+  await page.setViewportSize({width:600,height:330});
+  await page.goto(site+'?qa&matrix=1&profile=low&light=dusk');
+  await page.click('#start');
+  await page.waitForFunction(()=>window.inspectRange().position[1]<2);
+  await page.evaluate(async()=>{
+    const pc=await import('playcanvas');
+    const root=pc.Application.getApplication().root;
+    window.poolCount=()=>{
+      const lights=root.find(n=>n.name==='Road lights');
+      if(lights.length!==1)return -1;
+      return lights[0].enabled?lights[0].render.meshInstances[0].mesh.primitive[0].count/6:0;
+    };
+  });
+  expect(await page.evaluate(()=>window.poolCount())).toBe(22);
+  expect(await page.evaluate(()=>{
+    window.qaHit(7,.8,13);
+    return window.poolCount();
+  })).toBe(20);
+  await page.keyboard.press('r');
+  await page.waitForFunction(()=>window.poolCount()===22);
+  await page.keyboard.press('p');
+  await page.click('#settingsButton');
+  await page.uncheck('#dusk');
+  await page.waitForFunction(()=>window.poolCount()===0);
+  await page.check('#dusk');
+  await page.waitForFunction(()=>window.poolCount()===22);
+});

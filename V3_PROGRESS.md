@@ -71,7 +71,7 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 
 ## Fase actual y siguiente tarea
 
-Fases 11 a 14. Revisar aimWindow, cutWin, CI del reto y de escala, preparar artefactos de evaluación.
+Fases 7, 13 y 14. Confirmar los tres lotes de regresión y las imágenes del reto y de las luces de calzada. Documentar la candidata y empaquetar sin publicar.
 
 ### Superficies de la terminal · registro inicial 55920a4
 
@@ -256,3 +256,7 @@ CI 416 aprobó 30 Node y 25 Chromium. Visual 42 de 32b419c confirmó el cambio d
 ### Corte aéreo en los dos mapas · base 8f47e30
 
 CI 417 aprobó 30 Node y 25 Chromium. Visual 43 generó las comparativas tras ajustar las letras. El modo Corte aéreo libera una carga de Pulso 25 por caída, ralentiza el tiempo durante un máximo de 0,75 s simulados, requiere una colisión real con el grupo en movimiento, emite dos señales PCM propias y guarda la menor cantidad de pulsos por mapa durante la sesión. Se mantienen separadas las acciones del modo Libre. Prueba automatizada del Patio con desprendimiento inducido, proyectil real, audio y reinicio pendiente en CI.
+
+### Luces de contacto del Puerto y Patio · base 19d609a
+
+19d609a incorporó Corte aéreo. El manifiesto de ciudad confirma 12 farolas y 5 vehículos. Una malla aditiva opcional dibuja 22 huellas, se actualiza al cambiar la máscara de objetos activos y se libera al cambiar de mapa. No se añaden focos dinámicos. Prueba de daños, restauración y cambio de luz en tests/sections.spec.js. Pendientes capturas y CI.

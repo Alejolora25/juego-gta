@@ -1,3 +1,4 @@
+import {lightPools} from './lightPools.js';
 import * as pc from 'playcanvas';
 import {coveredFaces,embeddedFaces} from './occlusion.js';
 import {dockAtlas,eveningAtlas} from './detail.js';
@@ -490,6 +491,7 @@ export function createGeometry(app,parts) {
     p.cell.parts.push(p);
     dirty.add(p.cell);
   }
+  let pools=null;
   let liveBatches=0;
   function batch(pieces,origin){
       const b={positions:[],normals:[],colors:[],indices:[],uv:[]};
@@ -524,10 +526,13 @@ export function createGeometry(app,parts) {
         cell.entity=cell.original;
       }else cell.entity=batch(cell.parts);
     }
+    if(dirty.size)pools?.refresh();
     dirty.clear();
   }
   flush();
   function lighting(dusk){
+    if(dusk)pools??=lightPools(app,parts);
+    pools?.show(dusk);
     material.emissiveMap=dusk?eveningAtlas(app.graphicsDevice):null;
     const level=dusk?1.32:0;
     material.emissive=new pc.Color(level,level,level);
@@ -538,6 +543,7 @@ export function createGeometry(app,parts) {
       if(cell.entity!==cell.original)cell.entity?.destroy();
       cell.original?.destroy();
     }
+    pools?.destroy();
     material.destroy();
   }};
 }

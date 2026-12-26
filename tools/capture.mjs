@@ -74,6 +74,7 @@ try{
     await evening(true);
     await view('duskQuay',[11,2.3,17],[3,3,3]);
     await view('duskHotel',[15,10,12],[26,9,-5]);
+    await view('lamps',[1,4,20],[5,1,11]);
     await evening(false);
   }
   await view('facade',[10,5,11],[0,4,-2]);
