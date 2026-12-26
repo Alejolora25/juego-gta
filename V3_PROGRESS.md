@@ -2,7 +2,7 @@
 
 Rama feat/zona-cero-v3 · [PR #2 en borrador](https://github.com/Alejolora25/juego-gta/pull/2). V2 sigue publicada desde main en 21d64ec. No fusionar, desplegar ni contratar servicios. El historial detallado está en [ROADMAP.md](ROADMAP.md). Antes de reanudar, verificar la cabecera remota y las acciones de esa revisión. Los porcentajes son estimaciones de alcance, no notas de calidad ni tiempos restantes.
 
-## Estado global · 77 % estimado
+## Estado global · 78 % estimado
 
 Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cobertura. No mide calidad percibida, esfuerzo restante ni cumplimiento de los FPS. Las fases organizan el trabajo y se solapan con estas secciones.
 
@@ -27,7 +27,7 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 | 17. Controles | 85 % | Dos y tres dedos probados en emulación, falta Android |
 | 18. Perfiles | 81 % | Seis opciones, revisar coste y calidad en GPU física |
 | 19. Optimización | 80 % | Instancias, reinicio y sesiones, medir transferencias |
-| 20. Benchmarks | 90 % | Matriz y recuperación, falta serie física V3 |
+| 20. Benchmarks | 92 % | Matriz y recuperación, falta serie física V3 |
 | 21. Metas de rendimiento | 35 % | Objetivos por comprobar en teléfono y ordenador |
 | 22. Web | 70 % | Chromium y HTML portátil, faltan otros navegadores |
 | 23. Dependencias | 85 % | Versiones fijadas, npm audit limpio, riesgo CDN |
@@ -39,7 +39,7 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 | 29. Continuidad | 90 % | Commits incrementales y registro de recuperación |
 | 30. Aceptación | 62 % | Validación del propietario y rendimiento pendientes |
 | 31. Informe | 72 % | Resultados por revisión, falta cierre final |
-| 32. Alojamiento | 68 % | Pages y simulación aislada, faltan pruebas idénticas entre proveedores |
+| 32. Alojamiento | 75 % | Pages y simulación aislada, faltan pruebas idénticas entre proveedores |
 
 ## Fases del Prompt Maestro V3
 
@@ -57,7 +57,7 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 | 9. Primera persona y controles | 85 % | Pulso 25, guante, tacto simultáneo, inversión y márgenes. Falta prueba física |
 | 10. Optimización | 80 % | Mallas locales, reactivación, descarte de caras y ensayo prolongado. Falta P99 en Xiaomi |
 | 11. Jugabilidad | 75 % | Dos mapas, Libre, 1.500 puntos y Trío desde el menú y la pausa. Pendiente evaluación del jugador |
-| 12. Benchmarks | 90 % | Ocho casos más reparación, perfiles, sesión continua, JSON y CSV. Pendiente matriz térmica real |
+| 12. Benchmarks | 92 % | Ocho casos más reparación, perfiles, sesión continua, JSON y CSV. Pendiente matriz térmica real |
 | 13. Validación | 65 % | Chromium y tacto emulado. Pendientes otros navegadores, Android y GPU física |
 | 14. Distribución | 75 % | HTML portátil y sitio dist en Actions. Sección 32 parcialmente validada. Falta HTTPS de prueba independiente |
 | 15. Perfeccionamiento | 35 % | En curso. Contrastar cada iteración con capturas y pruebas de usuario |
@@ -164,3 +164,7 @@ En geometry.js se distinguen el acceso al muelle, sentidos de circulación, reji
 ### Sonido de derrumbes · muelle a314a10
 
 [CI 394](https://github.com/Alejolora25/juego-gta/actions/runs/51975987247) aprobó 23 Node y 22 Chromium, con los tres objetivos de Trío en dos pulsos y récord independiente. En audio.js, effects.js, sections.js y world.js el aviso de inestabilidad, la separación y el choque tienen eventos distintos. El polvo sale de los paneles. Las cascadas ya no crean destellos de disparo adicionales. tests/instability.spec.js comprueba las tres voces con señal. Revisar DROP_CUES y la visibilidad durante el desprendimiento.
+
+### Inicio y distribución · eventos 1dcdcc1
+
+diagnostics.js separa red, menú, espera hasta Entrar y primer envío de render jugable. El resumen de la matriz conserva bytes y tiempos, sin exportar URL. BENCHMARKS.md detalla caché y limitaciones. Pruebas de datos opacos, archivo local y carga en subruta en tests/diagnostics.test.js, distribution.spec.js y matrix.spec.js. Validar el informe PORT_COLLAPSE y los tres eventos de audio. No se han publicado pruebas externas.

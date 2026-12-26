@@ -67,3 +67,19 @@ test('post-reset timing excludes the reset interval and missing successors',()=>
   assert.deepEqual(resetTiming(rows),{postResetSamples:1,peakPostResetMs:43});
   assert.deepEqual(resetTiming(rows.slice(-1)),{postResetSamples:0,peakPostResetMs:null});
 });
+
+test('delivery separates cached responses, hidden cross-origin data and local HTML',async()=>{
+  const {deliveryMetrics}=await import('../src/sandbox/diagnostics.js');
+  const nav={startTime:0,responseStart:11,responseEnd:14,transferSize:0,encodedBodySize:100,decodedBodySize:300};
+  const pc={name:'https://example.com/playcanvas@2/module',duration:28,transferSize:0,decodedBodySize:300};
+  const rapier={name:'https://example.com/rapier3d-compat@0/module',duration:17,transferSize:220,decodedBodySize:700};
+  const result=deliveryMetrics(nav,[pc,rapier],true);
+  assert.equal(result.ttfbMs,11);
+  assert.equal(result.htmlDownloadMs,3);
+  assert.equal(result.htmlTransferBytes,0);
+  assert.equal(result.engineTransferBytes,220);
+  assert.equal(result.engineDecodedBytes,1000);
+  assert.equal(deliveryMetrics(nav,[pc,{...rapier,decodedBodySize:0}],true).engineTransferBytes,null);
+  assert.equal(deliveryMetrics(nav,[],false).htmlTransferBytes,null);
+  assert.equal(deliveryMetrics(undefined,[],false).ttfbMs,null);
+});

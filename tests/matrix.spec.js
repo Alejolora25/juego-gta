@@ -26,6 +26,7 @@ test('mobile matrix completes two runs and exports verified data',async({browser
         const reports=JSON.parse(data);
         expect(reports.map(r=>r.case)).toEqual(['shot','resets']);
         expect(reports.every(r=>r.valid&&r.done&&r.summary.width>0&&r.warmup===60)).toBeTruthy();
+        expect(reports.every(r=>r.summary.firstPlayMs>=r.menuMs&&r.summary.clickToPlayMs>=0)).toBeTruthy();
         expect(reports[1].summary.resets).toBe(9);
         expect(reports[0].summary.peakPostResetMs).toBeNull();
         expect(reports[1].summary.postResetSamples).toBe(9);

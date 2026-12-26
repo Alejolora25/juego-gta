@@ -68,6 +68,25 @@ const events={
     debris:[[0,1.6,0],[-7,1,7],[7,1,13],[-13,1,-2],[3,1,35],[24,1,0],[0,1.6,-9]]
 };
 
+// Browser timing entries are relative to this document's navigation. Restrict
+// byte counts to resources the browser exposes and never export visited URLs.
+export function deliveryMetrics(nav,resources,network){
+  const engines=resources.filter(r=>/playcanvas@|rapier3d-compat@/.test(r.name));
+  const visible=engines.filter(r=>r.decodedBodySize>0);
+  const bytes=key=>engines.length===2&&visible.length===2
+    ?visible.reduce((sum,r)=>sum+r[key],0):null;
+  const duration=pattern=>engines.find(r=>r.name.includes(pattern))?.duration??null;
+  return {
+    ttfbMs:network&&nav?.responseStart>0?nav.responseStart-nav.startTime:null,
+    htmlDownloadMs:network&&nav?.responseStart>0?nav.responseEnd-nav.responseStart:null,
+    htmlTransferBytes:network&&nav?.decodedBodySize>0?nav.transferSize:null,
+    htmlEncodedBytes:network&&nav?.decodedBodySize>0?nav.encodedBodySize:null,
+    htmlDecodedBytes:network&&nav?.decodedBodySize>0?nav.decodedBodySize:null,
+    engineTransferBytes:bytes('transferSize'),engineDecodedBytes:bytes('decodedBodySize'),
+    playcanvasFetchMs:duration('playcanvas@'),rapierFetchMs:duration('rapier3d-compat@')
+  };
+}
+
 export function diagnostics(app,options,seed,dispose){
   // The recovery probe needs the adapter and the initial profile only.
   // Do not retain a growing array of measurements in a heap lifetime test.
@@ -135,6 +154,12 @@ export function diagnostics(app,options,seed,dispose){
   const limit=continuous?360:Math.min(3600,Math.max(60,Number(options.get('ticks'))||600));
   const rows=[];
   const menuMs=performance.now();
+  const delivery=deliveryMetrics(performance.getEntriesByType('navigation')[0],
+    performance.getEntriesByType('resource'),/^https?:$/.test(location.protocol));
+  let clicked=null,firstPlayMs=null;
+  document.getElementById('start').addEventListener('click',()=>{
+    clicked=performance.now();
+  },{once:true,capture:true});
   let previous=null, ticks=0, done=false, first=true, initial;
   let resets=0,resetMs=0,resetEvent=false;
   const panel=document.createElement('aside');
@@ -155,7 +180,8 @@ export function diagnostics(app,options,seed,dispose){
       debris:peak('debris')>=initial?.debrisLimit,
       repair:resets===9&&rows.filter(r=>r.resetEvent&&r.repaired>0&&r.dirtyCells>0).length===9,
       resets:resets>0&&resets===Math.floor((limit-1)/60)}[label]??null;
-    const stats={...summary(rows),...resetTiming(rows),peakDebris:peak('debris'),peakBroken:peak('broken'),
+    const stats={...summary(rows),...delivery,firstPlayMs,
+      clickToPlayMs:firstPlayMs==null||clicked==null?null:firstPlayMs-clicked,...resetTiming(rows),peakDebris:peak('debris'),peakBroken:peak('broken'),
       peakParticles:peak('particles'),chipUploads:rows.reduce((n,r)=>n+r.chipUploads,0),
       unchangedBatches:rows.reduce((n,r)=>n+r.chipBatches-r.chipUploads,0),
       peakChipBatches:peak('chipBatches'),peakChips:peak('chipCount'),peakDraws:peak('draws'),peakTriangles:peak('triangles'),
@@ -222,6 +248,7 @@ export function diagnostics(app,options,seed,dispose){
       submitted=0;
       previous=now;
       if(first){
+        app.once('postrender',()=>{firstPlayMs=performance.now();});
         initial={...settings};
         if(continuous){
           baseline=scene.world.colliders.len();

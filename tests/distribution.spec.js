@@ -17,6 +17,10 @@ test('Pages subpath loads the distribution, diagnostic run and diagnostics link'
   const {summary,rows,adapter}=await page.evaluate(()=>window.rangeReport());
   const state=await page.evaluate(()=>window.inspectRange());
   console.log('PORT_COLLAPSE',JSON.stringify({summary,adapter,state}));
+  for(const key of ['ttfbMs','htmlDownloadMs','playcanvasFetchMs','rapierFetchMs','clickToPlayMs']){
+    expect(summary[key],key).toBeGreaterThanOrEqual(0);
+  }
+  expect(summary.firstPlayMs).toBeGreaterThan(summary.clickToPlayMs);
   expect(state.maxCompound).toBe(74);
   expect(state.destroyed).toBeGreaterThan(74);
   expect(rows.some(r=>r.particles>0)).toBeTruthy();

@@ -35,3 +35,11 @@ Para repetir un caso en el sitio servido añadir `?map=port&profile=low&seed=25&
 La tabla indica resolución interna, perfil efectivo y el intervalo máximo **Tras reiniciar**. El adaptador y la API aparecen al recibir el primer resultado. Una raya indica que faltan muestras. En el JSON y el CSV de la serie, postResetSamples cuenta los eventos con un cuadro posterior disponible y peakPostResetMs toma el máximo de esos intervalos. Contrastar con peakResetMs, peakResetFrameMs y P99 antes de atribuir la pausa a una causa concreta. Reinicios y Reparación deben producir nueve muestras cada uno en la serie rápida. En sesión continua se mide un reinicio por ciclo.
 
 En el Puerto revisar stagedDrops, retainedPanels y secondary para distinguir el primer contacto del final de la segunda caída. peakChips y peakChipBatches miden respectivamente los fragmentos pequeños y los lotes visibles por material. Son máximos que pueden corresponder a cuadros distintos.
+
+## Entrega y arranque
+
+En una URL HTTP(S), ttfbMs llega hasta el primer byte de la navegación y htmlDownloadMs mide el resto de la respuesta HTML. htmlTransferBytes incluye cabeceras, htmlEncodedBytes y htmlDecodedBytes son tamaños de cuerpo. engineTransferBytes y engineDecodedBytes cubren los dos motores si ambos exponen sus tamaños. Un valor nulo significa sin datos suficientes. Un cero de transferencia con cuerpo visible puede indicar caché. playcanvasFetchMs y rapierFetchMs se pueden solapar. No sumarlos.
+
+menuMs marca el montaje del diagnóstico, antes de mostrar el menú. firstPlayMs llega desde el inicio del documento al primer postrender en juego e incluye la espera del usuario. clickToPlayMs parte del clic en Entrar. Ambos marcan envío de render, no presentación en pantalla ni duración GPU. La matriz guarda estos datos en el resumen JSON y el CSV. La partida continua reutiliza la misma carga. El archivo portátil carece de tiempos HTTP para su HTML.
+
+Para comparar proveedores con la misma revisión, ejecutar Reposo en ventana nueva sin caché previa y repetir en la misma ventana con caché habilitada. Repetir tres veces alternando el proveedor inicial, con idéntico perfil, mapa y dispositivo. Separar por resolución, navegador y adaptador. Un contexto nuevo no enfría la CDN. Comparar la mediana de carga separada del P95 de cuadro.
