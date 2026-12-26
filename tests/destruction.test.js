@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {splitOnLanding,damage,structureIndex,spatialIndex} from '../src/sandbox/destruction.js';
+import {cutIsland,splitOnLanding,damage,structureIndex,spatialIndex} from '../src/sandbox/destruction.js';
 
 test('cutting the last bridge releases only its connected island, not a whole storey',()=>{
   const parts=[0,1,2].flatMap(level=>[-1,1].map(x=>({
@@ -124,4 +124,16 @@ test('each map identifies the terminal with trim owned by its destructible roof'
     const groups=structureIndex(parts);
     assert.ok(damage([piece],groups,piece,.1).broken.includes(piece));
   }
+});
+
+test('a midair cut splits exactly the active island without following stale graph links',()=>{
+  const parts=Array.from({length:5},(_,x)=>({x:x*3,y:0,z:0,w:3,h:1,d:3,links:[],dead:true}));
+  for(let i=1;i<5;i++){
+    parts[i-1].links.push(parts[i]);
+    parts[i].links.push(parts[i-1]);
+  }
+  const {cut,islands}=cutIsland(parts.slice(0,4),parts[2],parts[2],1.24);
+  assert.deepEqual(cut,[parts[2]]);
+  assert.deepEqual(islands,[parts.slice(0,2),[parts[3]]]);
+  assert.deepEqual(cutIsland([parts[4]],parts[4],parts[4],1).islands,[]);
 });

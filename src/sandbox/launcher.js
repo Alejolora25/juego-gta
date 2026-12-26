@@ -35,7 +35,7 @@ export function launcher(scene,camera,settings,effects){
       if(hit||s.left<=0){
         s.node.destroy();
         shots.splice(i,1);
-        if(hit) scene.blast(s.pos);
+        if(hit) scene.impact(s.pos,hit.collider);
       }
     }
   }

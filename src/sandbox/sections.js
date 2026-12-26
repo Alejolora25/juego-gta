@@ -1,4 +1,4 @@
-import {splitOnLanding} from './destruction.js';
+import {cutIsland,splitOnLanding} from './destruction.js';
 import * as pc from 'playcanvas';
 
 // A detached island uses one rigid body and one visual batch. Local boxes retain
@@ -46,14 +46,21 @@ export function sections({world,R,geometry,effects,stats,settings,random,scatter
     active.splice(active.indexOf(section),1);
     for(const p of section.parts)p.state='rubble';
   }
-  function release(parts){
-    const center=new pc.Vec3();
-    for(const p of parts)center.add(p);
-    center.mulScalar(1/parts.length);
+  function release(parts,motion=null){
+    const center=motion?.center??new pc.Vec3();
+    if(!motion){
+      for(const p of parts)center.add(p);
+      center.mulScalar(1/parts.length);
+    }
+    const pos=motion?.pos??center;
     const node=geometry.batch(parts,center);
-    node.setPosition(center);
+    node.setPosition(pos);
     const body=world.createRigidBody(R.RigidBodyDesc.dynamic()
-      .setTranslation(center.x,center.y,center.z).setAngularDamping(.5));
+      .setTranslation(pos.x,pos.y,pos.z).setAngularDamping(.5));
+    if(motion){
+      node.setRotation(motion.rotation);
+      body.setRotation(motion.rotation,true);
+    }
     const hulls=new Map();
     for(const p of parts){
       p.state='falling';
@@ -61,12 +68,43 @@ export function sections({world,R,geometry,effects,stats,settings,random,scatter
         .setTranslation(p.x-center.x,p.y-center.y,p.z-center.z)
         .setDensity(.65).setFriction(.8),body));
     }
-    body.setAngvel({x:random()-.5,y:.12,z:random()-.5},true);
-    active.push({node,body,center,parts,hulls,peakFall:0,age:0,split:false});
+    if(motion)body.setLinvel(motion.velocity,true);
+    body.setAngvel(motion?.spin??{x:random()-.5,y:.12,z:random()-.5},true);
+    active.push({node,body,center,parts,hulls,peakFall:motion?.peakFall??0,age:0,split:motion?.split??false});
     stats.groupsCreated++;
     stats.maxCompound=Math.max(stats.maxCompound,parts.length);
-    effects.separate(center,parts);
+    if(!motion)effects.separate(center,parts);
     budget();
+  }
+
+  // A pulse can carve a moving mesh. Rebuild only its connected remnants
+  // with the same local pivot, and pass the parent's motion to the shards.
+  function hit(collider,point,reach){
+    if(!active.length)return [];
+    const parent=collider.parent();
+    if(!parent)return [];
+    const s=active.find(item=>item.body.handle===parent.handle);
+    if(!s)return [];
+    const target=s.parts.find(p=>s.hulls.get(p).handle===collider.handle);
+    if(!target)return [];
+    const {body,center,peakFall,split}=s;
+    const pos=new pc.Vec3().copy(body.translation());
+    const q=body.rotation(),rotation=new pc.Quat(q.x,q.y,q.z,q.w);
+    const local=rotation.clone().invert().transformVector(point.clone().sub(pos)).add(center);
+    const {cut,islands}=cutIsland(s.parts,target,local,reach);
+    const velocity=body.linvel(),spin=body.angvel();
+    retire(s,false);
+    for(const pieces of islands)release(pieces,{center,pos,rotation,velocity,spin,peakFall,split});
+    const n=Math.min(cut.length,settings.low?6:12);
+    for(let i=0;i<n;i++){
+      const tile=cut[Math.floor(i*cut.length/n)];
+      const at=rotation.transformVector(new pc.Vec3(tile.x,tile.y,tile.z).sub(center)).add(pos);
+      scatter({...tile,x:at.x,y:at.y,z:at.z},point,velocity);
+    }
+    stats.airHits++;
+    stats.airPanels+=cut.length;
+    count();
+    return cut;
   }
 
   function update(dt,chain){
@@ -148,7 +186,7 @@ export function sections({world,R,geometry,effects,stats,settings,random,scatter
     }
     count();
   }
-  return {release,update,
+  return {release,update,hit,
     clear(){
       while(active.length)retire(active.at(-1),false);
       while(visual.length)finishVisual(visual.at(-1),false);

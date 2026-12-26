@@ -171,6 +171,16 @@ async function boot(){
   });
   if(options.has('qa')){
     window.qaHit=(x,y,z)=>scene.blast(new pc.Vec3(x,y,z));
+    // QA changes only the launch pose. The projectile still travels and
+    // queries the same Rapier world as an ordinary camera shot.
+    window.qaFireFrom=(from,to)=>{
+      const at=camera.getPosition().clone(),rotation=camera.getRotation().clone();
+      camera.setPosition(...from);
+      camera.lookAt(...to);
+      gun.fire();
+      camera.setPosition(at);
+      camera.setRotation(rotation);
+    };
     window.qaProbe=(x,y,z,down=false)=>{
       const ray=new scene.R.Ray({x,y,z},down?{x:0,y:-1,z:0}:{x:0,y:0,z:-1});
       return scene.world.castRay(ray,4,true)?.timeOfImpact??null;

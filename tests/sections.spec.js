@@ -67,3 +67,30 @@ test('overflow groups finish a visible descent without exceeding the low physics
     groups:0,visualGroups:0,visualSettled:0,piles:0,colliders:794
   });
 });
+
+test('Pulso 25 cuts a suspended moving roof once, retains the rim and clears it on reset',async({page},info)=>{
+  test.setTimeout(80000);
+  await page.setViewportSize({width:620,height:330});
+  await page.goto(site+'?qa&matrix=1&map=yard&profile=low&seed=25');
+  await page.click('#start');
+  await page.waitForFunction(()=>window.inspectRange().position[1]<2);
+  const initial=await page.evaluate(()=>{
+    for(const [x,z] of [[0,.14],[0,-9],[-4,-8],[4,-8],[-4,-2],[4,-2]])window.qaHit(x,.45,z);
+    window.qaFireFrom([0,7,-4.5],[0,0,-4.5]);
+    return window.inspectRange();
+  });
+  expect(initial).toMatchObject({shots:1,airHits:0,maxCompound:9});
+  await page.waitForFunction(()=>window.inspectRange().airHits===1);
+  const cut=await page.evaluate(()=>window.inspectRange());
+  console.log('IMPACT_TEST',cut.airPanels,cut.groupsCreated,cut.score,initial.score);
+  expect(cut.airPanels).toBe(1);
+  expect(cut.groupsCreated).toBe(2);
+  expect(cut.score).toBe(initial.score);
+  expect(cut.destroyed).toBe(initial.destroyed);
+  await page.screenshot({path:info.outputPath('air-hit.jpg')});
+  await page.waitForFunction(()=>window.inspectRange().groups===0);
+  expect(await page.evaluate(()=>window.inspectRange().secondary)).toBeGreaterThan(0);
+  await page.keyboard.press('r');
+  await page.waitForFunction(()=>window.inspectRange().airHits===0);
+  expect(await page.evaluate(()=>window.inspectRange())).toMatchObject({airPanels:0,colliders:89,groups:0,piles:0});
+});

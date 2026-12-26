@@ -13,7 +13,7 @@ export function createWorld(app,camera,physics,settings,effects,random=Math.rand
   const {world,rapier:R}=physics;
   const parts=[], debris=[], marks=[], objects=primitives(app);
   const chips=createChips(app,120);
-  const stats={targets:0,circuitResult:null,circuitShots:0,stagedDrops:0,retainedPanels:0,chipBatches:0,chipUploads:0,chipCount:0,movingDebris:0,coolWrecks:0,groups:0,visualGroups:0,visualSettled:0,groupsCreated:0,secondary:0,chains:0,maxCompound:0,destroyed:0,shots:0,collapses:0,debris:0,ammo:tuning.capacity,reload:0};
+  const stats={airHits:0,airPanels:0,targets:0,circuitResult:null,circuitShots:0,stagedDrops:0,retainedPanels:0,chipBatches:0,chipUploads:0,chipCount:0,movingDebris:0,coolWrecks:0,groups:0,visualGroups:0,visualSettled:0,groupsCreated:0,secondary:0,chains:0,maxCompound:0,destroyed:0,shots:0,collapses:0,debris:0,ammo:tuning.capacity,reload:0};
   const player=createPlayer(world,R,camera);
   physics.addFloor(420);
   parts.push({kind:'decor',x:0,y:-.12,z:0,w:400,h:.22,d:400,color:'#657477'});
@@ -83,7 +83,7 @@ export function createWorld(app,camera,physics,settings,effects,random=Math.rand
     remove(debris.splice(index,1)[0]);
     return true;
   }
-  function fragment(part,origin,large){
+  function fragment(part,origin,large,velocity){
     const size=large?1:.15+random()*.28;
     const [w,h,d]=[part.w,part.h,part.d].map(v=>Math.min(v,Math.max(.09,size*v)));
     const point=[part.x,part.y,part.z].map((c,i)=>c+([part.w-w,part.h-h,part.d-d][i])*(random()-.5));
@@ -104,6 +104,7 @@ export function createWorld(app,camera,physics,settings,effects,random=Math.rand
     away.y=Math.abs(away.y)+1;
     away.x+=random()*2-1;
     away.z+=random()*2-1;
+    if(velocity)body.setLinvel(velocity,true);
     body.applyImpulse(away.normalize().mulScalar(speed),true);
     body.setAngvel({x:random()*7,y:random()*4,z:random()*8-4},true);
     debris.push({node,body,finish,scale,kind:part.kind,large,time:tuning.lifetime,smoke:0,fallSpeed:0});
@@ -150,9 +151,9 @@ export function createWorld(app,camera,physics,settings,effects,random=Math.rand
       effects.explode(new pc.Vec3(x,y+.12,z),4,'settle');
     }
   }
-  function scatter(p,point){
+  function scatter(p,point,velocity){
     if(debris.length>=limit()&&!makeRoom())return;
-    fragment(p,point,false);
+    fragment(p,point,false,velocity);
   }
   function clearance(parts,center,node){
     const point=new pc.Vec3(),rotation=node.getRotation(),at=node.getPosition();
@@ -166,10 +167,16 @@ export function createWorld(app,camera,physics,settings,effects,random=Math.rand
     return Math.max(0,drop);
   }
   const falling=sections({world,R,geometry,effects,stats,settings,random:()=>random(),scatter,settle,clearance});
-  function blast(origin,radius=tuning.radius,tiles=null,chain=false){
+  function impact(origin,collider){
+    const start=performance.now();
+    const moving=falling.hit(collider,origin,1.24);
+    if(moving.length)stats.meshMs=(stats.meshMs??0)+performance.now()-start;
+    blast(origin,tuning.radius,null,false,moving);
+  }
+  function blast(origin,radius=tuning.radius,tiles=null,chain=false,moving=[]){
     const {broken,collapses}=damage(tiles??near(origin,radius),groups,origin,radius);
     const removed=broken.concat(collapses.flatMap(c=>c.pieces));
-    if(stats.shots>0&&!stats.circuitResult)stats.targets|=targetFlags(broken);
+    if(stats.shots>0&&!stats.circuitResult)stats.targets|=targetFlags(broken)|targetFlags(moving);
     stats.collapses+=collapses.length;
     stats.destroyed+=removed.length;
     for(const p of removed){
@@ -226,7 +233,7 @@ export function createWorld(app,camera,physics,settings,effects,random=Math.rand
       if(!collapses.length&&broken.length)effects.separate(origin,broken);
       shake=Math.max(shake,.07);
     }else{
-      effects.explode(origin,broken.length,kind);
+      effects.explode(origin,broken.length+moving.length,moving[0]?.kind??kind);
       shake=.15;
     }
   }
@@ -327,7 +334,7 @@ export function createWorld(app,camera,physics,settings,effects,random=Math.rand
     player.reset();
     physics.step(tuning.step);
   }
-  return {batchCount:geometry.batchCount,budget:limit,activeDebris:()=>debris.length,wheels:()=>debris.filter(p=>p.kind==='tyre').length,scenario,restore,wrecks,player,stats,sync,blast,objects,world,R,afterStep,positions:falling.positions,destroy(){
+  return {batchCount:geometry.batchCount,budget:limit,activeDebris:()=>debris.length,wheels:()=>debris.filter(p=>p.kind==='tyre').length,scenario,restore,wrecks,player,stats,sync,blast,impact,objects,world,R,afterStep,positions:falling.positions,destroy(){
     falling.destroy();
     chips.destroy();
     for(const p of debris) p.node?.destroy();

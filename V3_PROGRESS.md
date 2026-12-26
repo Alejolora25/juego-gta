@@ -26,12 +26,12 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 | 16. Jugabilidad | 75 % | Dos retos disponibles y sandbox, pendiente valoración del jugador |
 | 17. Controles | 85 % | Dos y tres dedos probados en emulación, falta Android |
 | 18. Perfiles | 81 % | Seis opciones, revisar coste y calidad en GPU física |
-| 19. Optimización | 80 % | Instancias, reinicio y sesiones, medir transferencias |
+| 19. Optimización | 81 % | CI 403 reutilizó 100 de 280 lotes visibles. Medir coste en hardware |
 | 20. Benchmarks | 94 % | Matriz y recuperación, falta serie física V3 |
 | 21. Metas de rendimiento | 35 % | Objetivos por comprobar en teléfono y ordenador |
 | 22. Web | 83 % | Chromium, Firefox y WebKit Linux. Android, Safari y Edge pendientes |
 | 23. Dependencias | 88 % | Versiones fijas. Reintento ante fallos de CDN. Falta prueba sin conexión |
-| 24. QA | 82 % | Pruebas unitarias y Chromium, falta matriz física |
+| 24. QA | 83 % | CI 403 verde, validar corte móvil y Android |
 | 25. Evidencias | 86 % | Capturas reales, falta comparación en teléfono |
 | 26. GitHub | 90 % | PR en borrador y artefactos, sin autorización de publicación |
 | 27. Documentación | 90 % | Guías, licencias, ADR y registro por sección |
@@ -71,7 +71,7 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 
 ## Fase actual y siguiente tarea
 
-Fases 12 y 13. Verificar la referencia Xiaomi en la matriz portátil, el rótulo de la terminal y el último flujo de regresión.
+Fases 5 y 13. Verificar IMPACT_TEST, caída de los restos y limpieza en el Patio. Siguiente paso, capturar la abertura y mejorar el destello en Bajo.
 
 ### Superficies de la terminal · registro inicial 55920a4
 
@@ -190,3 +190,9 @@ bench.html y matrix.js ofrecen reproducir las condiciones de resolución de V2 d
 ### Vegetación · serie Xiaomi 663817a
 
 geometry.js reemplaza troncos rectangulares por horquillas y detail.js reserva media celda de escombros para hojas opacas. No se añaden transparencias ni colisiones. La cámara trees cubre la revisión junto al muelle y se aleja la del hotel para encuadrar el rótulo completo. matrix.js centra la vista de referencia en pantallas estrechas y conserva el indicador de validez en la columna Control. Revisar el resultado en capturas.
+
+### Impactos durante la caída · base 8de8190
+
+[CI 403](https://github.com/Alejolora25/juego-gta/actions/runs/51978516589) aprobó 26 Node, 23 Chromium y auditoría npm. [Visual 32](https://github.com/Alejolora25/juego-gta/actions/runs/51978508755) confirma troncos y lectura del hotel. Revisión remota, sin acceso al disco de la sesión interrumpida. PR #2 en borrador, V2 en 21d64ec. El ensayo portátil verificó el lienzo 557 × 213 y las ocho opciones. Siguen pendientes los datos físicos V3.
+
+El disparo alcanzaba el cuerpo móvil pero la consulta de daños solo veía piezas estáticas. launcher.js entrega el colisionador a world.js. sections.js usa el marco local del grupo y cutIsland de destruction.js. Los grupos mantienen pose y velocidad, los fragmentos reciben velocidad inicial y no hay doble puntuación. main.js permite orientar un disparo de prueba con qa. diagnostics.js añade airHits y airPanels. Nuevas pruebas en destruction.test.js y sections.spec.js.

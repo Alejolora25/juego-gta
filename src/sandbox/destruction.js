@@ -169,3 +169,22 @@ export function splitOnLanding(parts){
   const keep=new Set(retained);
   return {retained,landed:parts.filter(p=>!keep.has(p))};
 }
+
+// Work in the original local panel frame. Falling panels already count as
+// destroyed for scoring, so the static-world dead flag must be ignored here.
+export function cutIsland(parts,hit,localPoint,reach){
+  const cut=[],left=new Set(),islands=[];
+  for(const p of parts){
+    if(p===hit||distance(p,localPoint)<=reach)cut.push(p);
+    else left.add(p);
+  }
+  for(const root of left){
+    left.delete(root);
+    const island=[root];
+    for(const tile of island){
+      for(const other of tile.links)if(left.delete(other))island.push(other);
+    }
+    islands.push(island);
+  }
+  return {cut,islands};
+}
