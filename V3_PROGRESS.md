@@ -15,7 +15,7 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 | 5. Elección tecnológica | 90 % | Conservar PlayCanvas y Rapier según ADR 0003 |
 | 6. Reutilización | 76 % | Licencias e investigación registradas, arte propio |
 | 7. Laboratorio | 65 % | Tres escenas en SwiftShader, falta GPU física |
-| 8. Destrucción | 91 % | Corte localizado en vuelo confirmado en Visual #35. Validar puntuación y reinicio |
+| 8. Destrucción | 92 % | Corte y puntuación verificados en CI 408. Pendiente validación física |
 | 9. Edificios | 80 % | Acabados, interiores y brechas, falta mayor variedad |
 | 10. Vehículos | 73 % | Carrocerías biseladas y lunas propias, comprobar en móvil |
 | 11. Efectos | 81 % | Destello y humo observados en #35. Comprobar rastros y lectura en móvil |
@@ -31,7 +31,7 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 | 21. Metas de rendimiento | 35 % | Objetivos por comprobar en teléfono y ordenador |
 | 22. Web | 83 % | Chromium, Firefox y WebKit Linux. Android, Safari y Edge pendientes |
 | 23. Dependencias | 92 % | Standalone #2 verificó los dos motores y su ejecución sin CDN en Chromium |
-| 24. QA | 83 % | CI 403 verde, validar corte móvil y Android |
+| 24. QA | 85 % | 27 pruebas Node y 24 Chromium en CI 408. Volver a comprobar últimas revisiones |
 | 25. Evidencias | 86 % | Capturas reales, falta comparación en teléfono |
 | 26. GitHub | 90 % | PR en borrador y artefactos, sin autorización de publicación |
 | 27. Documentación | 90 % | Guías, licencias, ADR y registro por sección |
@@ -71,7 +71,7 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 
 ## Fase actual y siguiente tarea
 
-Fases 9 y 13. Revisar focus y feedback en Chromium y comprobar CI del Patio.
+Fases 8, 9 y 13. Confirmar STEP_LAND en CI, inspeccionar la lupa y verificar marcas y reinicio con CI 409.
 
 ### Superficies de la terminal · registro inicial 55920a4
 
@@ -220,3 +220,7 @@ CI 404–405 fallaron por el disparo vertical de prueba. La corrección f6a672b 
 ### Enfoque y confirmación de daño · base 5fa4abe
 
 [Visual #36](https://github.com/Alejolora25/juego-gta/actions/runs/52022917135) en 5fa4abe mostró el rastro bajo la brecha sin cubrir la carretera. La lupa y Q ajustan progresivamente el campo visual, la ganancia y el balanceo del instrumento. El indicador breve se alimenta de impactos reales, distingue el corte y se borra al reiniciar. Pendientes toma móvil y regresión.
+
+### Sonido de movimiento y aterrizaje · base abfecef
+
+[CI 408](https://github.com/Alejolora25/juego-gta/actions/runs/52022691760) en f6a672b pasó 27 Node y 24 Chromium. IMPACT_TEST confirmó 1 panel y 2 grupos acumulados, marcador 510 antes y después. 5fa4abe añadió huellas y abfecef el modo de precisión. Ahora la mezcla elige muestras para piso, asfalto, puente y canal. Detectar aterrizajes en el paso fijo evita perderlos entre fotogramas. Verificar Web Audio y escucha en móvil.

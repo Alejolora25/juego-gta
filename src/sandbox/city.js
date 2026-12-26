@@ -4,6 +4,17 @@ const ink='#243e4c', ocean='#187e87', sand='#f5e1b4', orange='#f47335';
 const gold='#ffc43f', white='#fff4d9', rubber='#172736', steel='#73929c';
 const paint=[ocean,orange,'#4874a6','#a64837','#29716e'];
 
+const roads=[-23,14,39],avenues=[-32,10,38];
+
+// Ground decals have no individual colliders. Classify only when a step sounds.
+export function surfaceAt({x,y,z}){
+  if(y>3)return 'deck';
+  if(Math.abs(x+45)<7&&Math.abs(z-10)<5)return 'deck';
+  if(Math.abs(x+45)<6)return 'water';
+  if(roads.some(r=>Math.abs(x-r)<5.5)||x>=-38&&avenues.some(r=>Math.abs(z-r)<5.5))return 'road';
+  return 'step';
+}
+
 export function buildCity(add,scenario='port'){
   const port=scenario==='port';
   const box=(kind,x,y,z,w,h,d,color,details=[],group,level,finish)=>
@@ -16,8 +27,6 @@ export function buildCity(add,scenario='port'){
 
   // Long boulevard, dock access and service streets.
   ground(0,0,120,120,'#c6bba2',.002);
-  const roads=[-23,14,39];
-  const avenues=[-32,10,38];
   for(const x of roads){
     ground(x,0,11,120,'#455463',.012);
     for(let z=-58;z<=58;z+=5)if(avenues.every(a=>Math.abs(a-z)>7))

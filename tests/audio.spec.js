@@ -4,6 +4,12 @@ import {site} from './site.js';
 test('Web Audio produces an impact, pauses its clock and resumes both buses',async({page})=>{
   test.setTimeout(60000);
   await page.addInitScript(()=>{
+    window.clips=[];
+    const start=AudioBufferSourceNode.prototype.start;
+    AudioBufferSourceNode.prototype.start=function(...args){
+      window.clips.push(Math.round(this.buffer.duration*1000));
+      return start.apply(this,args);
+    };
     // A parallel analyser measures the actual mix without replacing its destination.
     const compressor=AudioContext.prototype.createDynamicsCompressor;
     AudioContext.prototype.createDynamicsCompressor=function(){
@@ -29,6 +35,14 @@ test('Web Audio produces an impact, pauses its clock and resumes both buses',asy
   await ambience(0);
   await page.click('#start');
   await page.waitForFunction(()=>window.mixer?.ctx.state==='running'&&window.inspectRange().position[1]<2);
+  await page.waitForFunction(()=>window.mixer.level()<.00001);
+  await page.keyboard.down('w');
+  await page.waitForFunction(()=>window.clips.includes(240));
+  await page.keyboard.up('w');
+  await page.keyboard.press('Space');
+  await page.waitForFunction(()=>window.clips.includes(430));
+  console.log('STEP_LAND',await page.evaluate(()=>window.clips));
+  expect(await page.evaluate(()=>window.clips.filter(t=>t===430).length)).toBe(1);
   await page.waitForFunction(()=>window.mixer.level()<.00001);
   const peak=await page.evaluate(async()=>{
     window.qaHit(4.5,.59,1);

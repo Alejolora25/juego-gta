@@ -126,6 +126,26 @@ function bake(ctx){
     g(.07,.78,.36,105,65,.48,.52);
     for(let i=0;i<18;i++)g(.016+i*.045,.28,.69,347+noise()*200,68,.96,.46);
   });
+  // Separate sole contact, scuff and landing. Distinct buffers allow one
+  // voice per step even on the low profile.
+  sample('road',.24,g=>{
+    g(0,.095,.7,102,37,.57,.32);
+    for(let i=0;i<16;i++)g(.025+i*.008,.07,.22,876+173*noise(),48,.99,.8);
+  });
+  sample('deck',.46,g=>{
+    g(0,.09,.83,119,130,.72,.65);
+    for(const f of [104,187,259,471])g(.007,.44,.14,f,3,.29,.43);
+    g(.077,.12,.34,647,34,.94,.74);
+  });
+  sample('water',.37,g=>{
+    g(0,.19,.85,138,65,.93,.33);
+    for(let i=0;i<17;i++)g(.024+.014*i,.10,.23,510+301*noise(),-110,.92,.71);
+  });
+  sample('land',.43,g=>{
+    g(0,.29,.85,61,68,.44,.24);
+    g(.012,.24,1.23,96,36,.94,.21);
+    g(.074,.23,.38,152,42,.85,.34);
+  });
   return bank;
 }
 
@@ -260,7 +280,13 @@ export function soundscape(camera,settings){
     },
     strain(p){sound('strain',.59,p,0,true);},
     separate(p,count){sound('tear',Math.min(.87,.36+.012*count),p,0,count>=8);},
-    step(){sound('step',rand(.18,.23));},
+    step(surface,run,crouch){
+      sound(surface,rand(.18,.23)*(run ? 1.24 : crouch ? .54 : 1));
+    },
+    land(surface,speed){
+      sound('land',Math.min(.52,.04*speed));
+      sound(surface,.29,null,.038);
+    },
     fire(){sound('launch',.79,null,0,true);},
     load(){sound('cell',.34);},
     collide(p,kind,speed=6){

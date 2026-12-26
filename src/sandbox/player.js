@@ -10,6 +10,7 @@ export function createPlayer(world,R,camera){
   controller.enableAutostep(.28,.18,false);
   controller.setApplyImpulsesToDynamicBodies(true);
   const drone=new pc.Vec3();
+  let landing=0;
   let moving=false,yaw=0,pitch=0,vy=0,flight=false,short=false,eye=.72;
   const bound=v=>pc.math.clamp(v,-tuning.bounds,tuning.bounds);
   function look(input,settings){
@@ -52,6 +53,7 @@ export function createPlayer(world,R,camera){
     vy-=gravity*dt;
     controller.computeColliderMovement(collider,{x:bound(p.x+dx)-p.x,y:vy*dt,z:bound(p.z+dz)-p.z});
     const m=controller.computedMovement();
+    if(controller.computedGrounded()&&vy<-4)landing=Math.max(landing,-vy);
     if(controller.computedGrounded()&&vy<0||vy>0&&m.y<vy*dt-.001) vy=0;
     moving=controller.computedGrounded()&&Math.hypot(m.x,m.z)>.006;
     body.setNextKinematicTranslation({x:p.x+m.x,y:p.y+m.y,z:p.z+m.z});
@@ -63,7 +65,7 @@ export function createPlayer(world,R,camera){
   position();
   camera.setEulerAngles(0,0,0);
   function reset(){
-    yaw=pitch=vy=0;
+    landing=yaw=pitch=vy=0;
     flight=short=moving=false;
     eye=.72;
     collider.setHalfHeight(.54);
@@ -73,5 +75,7 @@ export function createPlayer(world,R,camera){
     camera.setEulerAngles(0,0,0);
     position();
   }
-  return {body,collider,look,tick,position,reset,get moving(){return moving;}};
+  // Consume once after all fixed steps in the render frame.
+  function landed(){const speed=landing;landing=0;return speed;}
+  return {body,collider,look,tick,position,reset,landed,get moving(){return moving;}};
 }

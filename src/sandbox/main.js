@@ -152,7 +152,7 @@ async function boot(){
         accumulator-=tuning.step;
       }
       scene.sync(elapsed);
-      effects.update(elapsed,{focus,reload:stats.reload,moving:player.moving,run:input.run,crouch:input.crouch});
+      effects.update(elapsed,{landing:player.landed(),focus,reload:stats.reload,moving:player.moving,run:input.run,crouch:input.crouch});
       meter?.frame(scene,effects,settings,steps*tuning.step*1000,physicsMs,playerMs);
     }
     if(app.renderNextFrame)sky();

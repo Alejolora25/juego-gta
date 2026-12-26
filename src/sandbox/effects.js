@@ -1,3 +1,4 @@
+import {surfaceAt} from './city.js';
 import {soundscape} from './audio.js';
 import * as pc from 'playcanvas';
 
@@ -520,12 +521,15 @@ export function createEffects(app,camera,settings,random=Math.random){
   const audio=soundscape(camera,settings);
   let previous=0,step=0;
   return {
-    update(dt,{focus=0,reload,moving,run=false,crouch=false}){
+    update(dt,{landing=0,focus=0,reload,moving,run=false,crouch=false}){
       if(previous>.2&&reload<=.2)audio.load();
       previous=reload;
       step-=dt;
-      if(moving&&step<=0){
-        audio.step();
+      if(landing){
+        audio.land(surfaceAt(camera.getPosition()),landing);
+        step=.18;
+      }else if(moving&&step<=0){
+        audio.step(surfaceAt(camera.getPosition()),run,crouch);
         step=run ? .25 : crouch ? .49 : .34;
       }
       weapon.update(dt,reload,moving,run,crouch,focus);
