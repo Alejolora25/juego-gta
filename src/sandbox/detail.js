@@ -198,6 +198,23 @@ export function dockAtlas(device){
     for(let y=181;y<225;y+=7)rect(137,y,79,4,'#152b34');
     rect(0,235,256,21,'#23343c');
   });
+  // Half of the broken concrete tile holds opaque clusters of leaves.
+  // Use an independent seed to keep every other material reproducible.
+  c.save();
+  c.translate(640,768);
+  c.beginPath();c.rect(0,0,128,256);c.clip();
+  rect(0,0,128,256,'#7c936b');
+  let leaves=41;
+  const jitter=()=>((leaves=Math.imul(leaves,1664525)+1013904223>>>0)/4294967296);
+  for(let i=0;i<950;i++){
+    const x=jitter()*128,y=jitter()*256;
+    const tint=['#7b9459','#a6b780','#d9dfab','#fdffdb','#edf6d6'][i%5];
+    c.fillStyle=tint;
+    c.beginPath();
+    c.ellipse(x,y,4+jitter()*6,2+jitter()*4,jitter()*Math.PI,0,2*Math.PI);
+    c.fill();
+  }
+  c.restore();
   // The right half of the ribbed metal tile holds four district marquees.
   for(const [i,label] of ['PUERTO','PATIO','HOTEL','LOFTS'].entries()){
     c.save();

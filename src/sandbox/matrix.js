@@ -77,7 +77,7 @@ $('form').addEventListener('change',()=>{
 function fitReference(){
   if(!frame||!referenceMode)return;
   const scale=Math.min(innerWidth/774,innerHeight/296,1);
-  Object.assign(frame.style,{width:'774px',height:'296px',margin:'auto',transform:'scale('+scale+')'});
+  Object.assign(frame.style,{width:'774px',height:'296px',left:'50%',top:'50%',transform:'translate(-50%,-50%) scale('+scale+')'});
 }
 window.addEventListener('resize',fitReference);
 function append(report,elapsedMs){
@@ -95,7 +95,7 @@ function append(report,elapsedMs){
   results.push(structuredClone({...report,elapsedMs}));
   for(const key of ['v2Fps','v2P95','v2P99'])cells.push(ref?.[key]?.toFixed(key==='v2Fps'?2:1)??'—');
   for(const value of cells)tr.insertCell().textContent=value;
-  tr.lastElementChild.className=valid?'valid':'invalid';
+  tr.cells[7].className=valid?'valid':'invalid';
   const device=$('device');
   device.textContent=(software?'Renderizado por software · ':'')+
     (report.adapter.renderer??'Adaptador sin identificar')+' · '+report.adapter.api;

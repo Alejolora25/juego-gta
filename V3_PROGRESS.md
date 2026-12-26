@@ -22,7 +22,7 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 | 12. Iluminación | 68 % | Sombras por perfil, cielo y luz temporal, pendiente contraste |
 | 13. Sonido | 79 % | Aviso, separación y aterrizaje diferenciados, falta escucha física |
 | 14. Pulso 25 | 80 % | Modelo, recarga y primera persona, falta valoración |
-| 15. Escenarios | 73 % | Suelos, zona de carga, arbolado y embalajes. Evaluar el Patio en el teléfono |
+| 15. Escenarios | 77 % | Suelos, zona de carga, arbolado y embalajes. Evaluar el Patio en el teléfono |
 | 16. Jugabilidad | 75 % | Dos retos disponibles y sandbox, pendiente valoración del jugador |
 | 17. Controles | 85 % | Dos y tres dedos probados en emulación, falta Android |
 | 18. Perfiles | 81 % | Seis opciones, revisar coste y calidad en GPU física |
@@ -186,3 +186,7 @@ city.js, detail.js y geometry.js distinguen el Patio del Puerto y el hotel de lo
 ### Referencia reproducible · fachadas 1ebfeb1
 
 bench.html y matrix.js ofrecen reproducir las condiciones de resolución de V2 desde el móvil. La vista previa se ajusta al espacio disponible sin cambiar la resolución interna elegida. diagnostics.js devuelve las columnas de referencia solo para pruebas compatibles. Las filas de V3 siempre salen del navegador actual. tests/diagnostics.test.js verifica los ocho P99 y rechaza combinaciones incompatibles. portable.spec.js mide las dimensiones reales. [CI 398](https://github.com/Alejolora25/juego-gta/actions/runs/51977223740) y [399](https://github.com/Alejolora25/juego-gta/actions/runs/51977513919) pasaron con 24 Node, 22 y 23 Chromium respectivamente. Pendiente validar el preset completo en hardware.
+
+### Vegetación · serie Xiaomi 663817a
+
+geometry.js reemplaza troncos rectangulares por horquillas y detail.js reserva media celda de escombros para hojas opacas. No se añaden transparencias ni colisiones. La cámara trees cubre la revisión junto al muelle y se aleja la del hotel para encuadrar el rótulo completo. matrix.js centra la vista de referencia en pantallas estrechas y conserva el indicador de validez en la columna Control. Revisar el resultado en capturas.

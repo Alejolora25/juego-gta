@@ -7,7 +7,7 @@ const cubeFaces=[
 ];
 const corners=[[-1,-1],[1,-1],[1,1],[-1,1]];
 const ink='#030b12',rubber='#010305',nickel='#8d9ca0',white='#fff7d4';
-const gloss=[48,22,206,15,14,10,82,62,208,24,46,60,143,55,18,30,216,186,24,38,232,85,85,85,85];
+const gloss=[48,22,206,15,14,10,82,62,208,24,46,60,143,55,18,30,216,186,24,38,232,85,85,85,85,9];
 const marquees={port:21,yard:22,hotel:23,loft:24};
 
 function vertex(b,p,normal,hex,light,tile,u,v){
@@ -16,6 +16,8 @@ function vertex(b,p,normal,hex,light,tile,u,v){
   b.colors.push((hex>>16)*light,((hex>>8)&255)*light,(hex&255)*light,gloss[tile]);
   if(tile===0)b.uv.push(.006,.006);
   else if(tile===8||tile===20)b.uv.push(((tile===8?0:.5)+.025+.45*u)/4,(2.025+.95*v)/4);
+  else if(tile===25)b.uv.push((2.525+.45*u)/4,(3.025+.95*v)/4);
+  else if(tile===14)b.uv.push((2.025+.45*u)/4,(3.025+.95*v)/4);
   else if(tile===15)b.uv.push((3.025+.44*u)/4,(3.025+.95*v)/4);
   else if(tile>=21)b.uv.push((3.525+.45*u)/4,(3+(tile-21+.05+.9*v)/4)/4);
   else if(tile>=16)b.uv.push((tile%2+.105+.79*u)/8,(Math.floor((tile-16)/2)+.105+.79*v)/8);
@@ -223,7 +225,17 @@ function canopy(b,p,x,y,z){
   appendBox(b,x,base+.023,z,1.78,.01,1.78,'#463e32',0,true);
   appendBox(b,x,base+.037,z,1.64,.01,1.64,'#252c2c',6,true);
   appendBox(b,x,base+.048,z,.95,.01,.95,'#170e09',9,true);
-  appendBox(b,x,y,z,p.w,p.h,p.d,'#442b1d',9);
+  // Taper the trunk and carry two forks into the crown. The collision proxy
+  // stays unchanged. Use the foliage swatch on the original canopy triangles.
+  const trunk=(start,end,r,s)=>{
+    const ring=([a,h,c],rad,i)=>[a+Math.cos(i*Math.PI/3)*rad,h,c+Math.sin(i*Math.PI/3)*rad];
+    for(let i=0;i<6;i++){
+      patch(b,[ring(start,r,i+1),ring(start,r,i),ring(end,s,i),ring(end,s,i+1)],'#513c2c',9);
+    }
+  };
+  const fork=[x+.08,base+p.h*.67,z-.08];
+  trunk([x,base,z],fork,.32,.19);
+  for(const dir of [-1,1])trunk(fork,[x+dir*.73,base+p.h+.42,z+dir*.33],.17,.083);
   for(const [u,v,w,width,h,depth] of p.details){
     const px=x+u*1.48,py=y+v,pz=z+w*1.32;
     const sides=7;
@@ -235,10 +247,10 @@ function canopy(b,p,x,y,z){
     };
     for(let j=0;j<sides;j++){
       const a=pt(j,0),c=pt(j+1,0),d=pt(j,1),e=pt(j+1,1);
-      patch(b,[a,c,[px,py-h*.56,pz]],'#0b2316');
+      patch(b,[a,c,[px,py-h*.56,pz]],'#182d1d',25);
       const color='#'+tint[(j+Math.abs(Math.round(v*9)))%4].toString(16);
-      patch(b,[c,a,d,e],color);
-      patch(b,[e,d,[px,py+h*.63,pz]],j%2?'#6d8326':'#526d23');
+      patch(b,[c,a,d,e],color,25);
+      patch(b,[e,d,[px,py+h*.63,pz]],j%2?'#819437':'#62832a',25);
     }
   }
 }
