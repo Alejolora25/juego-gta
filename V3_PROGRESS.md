@@ -20,10 +20,10 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 | 10. Vehículos | 79 % | Camión con carga y chasis separados, dos ruedas y límite. Revisar en el Xiaomi |
 | 11. Efectos | 84 % | Impactos persistentes en una malla. Confirmado límite y reinicio. Medir GPU física |
 | 12. Iluminación | 82 % | Visual 42 confirma contraste día y tarde. Pendiente coste físico |
-| 13. Sonido | 83 % | Pasos por superficie y aterrizaje confirmados en CI 412. Falta valoración del timbre |
+| 13. Sonido | 85 % | Dos señales adicionales para carga y corte. Pendiente comprobar la mezcla |
 | 14. Pulso 25 | 85 % | Lupa y confirmación de daño observadas en Visual 37. Falta teléfono físico |
 | 15. Escenarios | 77 % | Suelos, zona de carga, arbolado y embalajes. Evaluar el Patio en el teléfono |
-| 16. Jugabilidad | 75 % | Dos retos disponibles y sandbox, pendiente valoración del jugador |
+| 16. Jugabilidad | 83 % | Libre, puntos, Trío y Corte aéreo. Falta validar el reto y probar en móvil |
 | 17. Controles | 87 % | Control de precisión y simultaneidad en emulación. Pendiente ergonomía física |
 | 18. Perfiles | 85 % | Gobernador optativo y resolución visible, banco fijo. Ensayo en teléfono pendiente |
 | 19. Optimización | 81 % | CI 403 reutilizó 100 de 280 lotes visibles. Medir coste en hardware |
@@ -56,7 +56,7 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 | 8. Audio | 83 % | PCM original espacial, límites y buses. Faltan escucha crítica en altavoz y auriculares |
 | 9. Primera persona y controles | 87 % | Pulso 25, guante, tacto simultáneo, inversión y márgenes. Falta prueba física |
 | 10. Optimización | 80 % | Mallas locales, reactivación, descarte de caras y ensayo prolongado. Falta P99 en Xiaomi |
-| 11. Jugabilidad | 75 % | Dos mapas, Libre, 1.500 puntos y Trío desde el menú y la pausa. Pendiente evaluación del jugador |
+| 11. Jugabilidad | 83 % | Dos mapas, Libre, 1.500 puntos, Trío y Corte aéreo desde el menú y la pausa. Pendiente evaluación del jugador |
 | 12. Benchmarks | 95 % | Ocho casos más reparación, perfiles, sesión continua, JSON y CSV. Pendiente matriz térmica real |
 | 13. Validación | 77 % | Chromium, Firefox y WebKit Linux. Faltan Edge, Android, Safari y GPU física |
 | 14. Distribución | 84 % | HTML portátil y sitio dist en Actions. Sección 32 parcialmente validada. Falta HTTPS de prueba independiente |
@@ -71,7 +71,7 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 
 ## Fase actual y siguiente tarea
 
-Fases 9 a 13. Verificar CI del gobernador y comparativa. Mejorar objetivos de sesión sin modificar las partidas libres ni la medición.
+Fases 11 a 14. Revisar aimWindow, cutWin, CI del reto y de escala, preparar artefactos de evaluación.
 
 ### Superficies de la terminal · registro inicial 55920a4
 
@@ -252,3 +252,7 @@ Visual 41 de b12976d muestra el bloque desprendido y la calle tras caer. Luz sel
 ### Control de resolución y letreros · base 32b419c
 
 CI 416 aprobó 30 Node y 25 Chromium. Visual 42 de 32b419c confirmó el cambio de ambiente, con el texto de azotea lavado. Se sustituyó la banda encendida por letras. Escala dinámica opcional, hasta 20 % por eje sin bajar de 0,72 salvo escala manual inferior. Dos ventanas lentas para bajar, seis fluidas para recuperar. Se excluyen pausa, carga, reinicio y banco. Simulación JS previa correcta, falta validar ajuste y móvil.
+
+### Corte aéreo en los dos mapas · base 8f47e30
+
+CI 417 aprobó 30 Node y 25 Chromium. Visual 43 generó las comparativas tras ajustar las letras. El modo Corte aéreo libera una carga de Pulso 25 por caída, ralentiza el tiempo durante un máximo de 0,75 s simulados, requiere una colisión real con el grupo en movimiento, emite dos señales PCM propias y guarda la menor cantidad de pulsos por mapa durante la sesión. Se mantienen separadas las acciones del modo Libre. Prueba automatizada del Patio con desprendimiento inducido, proyectil real, audio y reinicio pendiente en CI.

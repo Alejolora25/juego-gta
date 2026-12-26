@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {targetFlags,resolveCircuit,circuitText,goal,objective,resolveAttempt} from '../src/sandbox/challenge.js';
+import {advanceAir,airText,targetFlags,resolveCircuit,circuitText,goal,objective,resolveAttempt} from '../src/sandbox/challenge.js';
 
 test('the last shot can win through a delayed cascade before a sixth shot',()=>{
   const s={shots:4,score:860};
@@ -65,4 +65,24 @@ test('Trío credits distinct targets and a delayed hit on the fifth pulse only',
   resolveCircuit(late,0);
   assert.equal(late.circuitResult,'finished');
   assert.equal(late.circuitShots,undefined);
+});
+
+test('Corte aéreo grants one charge per drop and ignores earlier free play hits',()=>{
+  const s={airHits:2,airBaseline:2,shots:6,airWindow:0,groups:1,airReady:true,reload:.8};
+  assert.equal(advanceAir(s,.1),'ready');
+  assert.equal(s.reload,0);
+  s.reload=.93;
+  for(let i=0;i<10;i++)assert.equal(advanceAir(s,.1),null);
+  assert.equal(s.airWindow,0);
+  assert.equal(s.reload,.93);
+  s.groups=0;
+  advanceAir(s,.1);
+  s.groups=2;
+  assert.equal(advanceAir(s,.1),'ready');
+  s.airHits++;
+  assert.equal(advanceAir(s,.1),'cut');
+  assert.equal(s.airWindow,0);
+  s.shots++;
+  assert.equal(advanceAir(s,.1),null);
+  assert.match(airText(s),/6 pulsos/);
 });

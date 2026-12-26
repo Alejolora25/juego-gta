@@ -111,3 +111,45 @@ test('Pulso 25 cuts a suspended moving roof once, retains the rim and clears it 
   await page.waitForFunction(()=>window.inspectRange().airHits===0);
   expect(await page.evaluate(()=>window.inspectRange())).toMatchObject({airPanels:0,fov:70,feedback:null,colliders:89,groups:0,piles:0});
 });
+
+test('Corte aéreo grants one slow-motion opening, scores a moving cut and restores the challenge',async({page})=>{
+  test.setTimeout(80000);
+  await page.setViewportSize({width:640,height:340});
+  await page.addInitScript(()=>{
+    window.eventsPlayed=[];
+    const start=AudioBufferSourceNode.prototype.start;
+    AudioBufferSourceNode.prototype.start=function(...args){
+      window.eventsPlayed.push(Math.round(this.buffer.duration*1000));
+      return start.apply(this,args);
+    };
+  });
+  await page.goto(site+'?qa&matrix=1&map=yard&profile=low&seed=25');
+  await page.selectOption('#playMode','air');
+  await page.click('#start');
+  await page.waitForFunction(()=>window.inspectRange().position[1]<2);
+  await expect(page.locator('#objective')).toContainText('Desprende');
+  await page.evaluate(()=>{
+    // Spend a charge facing away. The roof is released by the same Patio fixture.
+    window.qaFireFrom([0,5,15],[0,20,30]);
+    for(const [x,z] of [[0,.14],[0,-9],[-4,-8],[4,-8],[-4,-2],[4,-2]])window.qaHit(x,.45,z);
+  });
+  await page.waitForFunction(()=>window.inspectRange().airWindow>0);
+  await expect(page.locator('#objective')).toContainText('AHORA');
+  const ready=await page.evaluate(()=>{
+    const before=window.inspectRange();
+    window.qaFireFrom([0,7,-4.5],[0,0,-4.5]);
+    return before;
+  });
+  expect(ready).toMatchObject({shots:1,reload:0,airRecord:0});
+  await expect(page.locator('#objective')).toContainText('CORTE LOGRADO',{timeout:20000});
+  const result=await page.evaluate(()=>window.inspectRange());
+  expect(result).toMatchObject({shots:2,airHits:1,airRecord:2,airWindow:0});
+  const audio=await page.evaluate(()=>window.eventsPlayed.filter(ms=>ms===190||ms===530));
+  console.log('AIR_CHALLENGE',result.shots,result.airHits,audio);
+  expect(audio).toEqual([190,530]);
+  await page.keyboard.press('r');
+  await page.waitForFunction(()=>window.inspectRange().shots===0);
+  await expect(page.locator('#objective')).toContainText('Desprende');
+  await page.keyboard.press('p');
+  await expect(page.locator('#record')).toContainText('mapa · 2');
+});

@@ -130,6 +130,7 @@ try{
     // sample from the same elevated camera before and after the cut.
     await page.keyboard.press('p');
     await page.selectOption('#scenario','yard');
+    await page.selectOption('#playMode','air');
     await page.click('#settingsButton');
     await page.locator('#gravity').fill('2');
     await page.click('#closeSettings');
@@ -139,12 +140,17 @@ try{
     await view('roofBefore',overhead,roof);
     await page.evaluate(()=>{
       for(const [x,z] of [[0,.14],[0,-9],[-4,-8],[4,-8],[-4,-2],[4,-2]])window.qaHit(x,.45,z);
+    });
+    await page.waitForFunction(()=>window.inspectRange().airWindow>0);
+    await snap(page,'aimWindow');
+    await page.evaluate(()=>{
       window.qaFireFrom([0,7,-4.5],[0,0,-4.5]);
     });
     await page.waitForFunction(()=>window.inspectRange().airHits===1,null,{timeout:15000}).catch(async error=>{
       console.log('ROOF_TRACE',JSON.stringify(await page.evaluate(()=>window.inspectRange())));
       throw error;
     });
+    await snap(page,'cutWin');
     await view('roofCut',overhead,roof);
     await page.waitForFunction(()=>window.inspectRange().groups===0||window.inspectRange().sections.some(p=>p[1]<2.45));
     await view('roofFall',overhead,roof);

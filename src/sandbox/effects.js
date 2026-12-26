@@ -540,6 +540,7 @@ export function createEffects(app,camera,settings,random=Math.random){
     fire(){weapon.fire();fx.fire(weapon.muzzle());audio.fire();},
     trail:fx.trail,
     smoulder:fx.smoulder,
+    airCue:audio.airCue,
     strain:audio.strain,
     separate(p,parts){fx.separate(parts);audio.separate(p,parts.length);},
     explode(p,count,kind='wall'){fx.explode(p,count,kind);if(kind!=='settle')audio.explode(p,count,kind);},

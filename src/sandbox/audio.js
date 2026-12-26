@@ -41,6 +41,16 @@ function bake(ctx){
     g(.17,.09,.88,172,180,.68,.94);
     g(.204,.18,.42,846,63,.42,.61);
   });
+  // Short mechanical detent and a longer metallic confirmation.
+  sample('detent',.19,g=>{
+    g(0,.05,.8,310,480,.58,.87);
+    g(.018,.16,.45,1145,-612,.14,.49);
+  });
+  sample('cleave',.53,g=>{
+    g(0,.11,.86,290,-80,.49,.8);
+    g(.028,.48,.64,1572,329,.06,.4);
+    g(.038,.26,.35,2314,925,.18,.63);
+  });
   sample('blast',1.94,g=>{
     g(0,.19,1,129,132,.88,.95);
     g(.012,.76,.62,38,97,.27,.27);
@@ -289,6 +299,9 @@ export function soundscape(camera,settings){
     },
     fire(){sound('launch',.79,null,0,true);},
     load(){sound('cell',.34);},
+    airCue(cue){
+      sound(cue==='cut'?'cleave':'detent',.51,null,.045,true);
+    },
     collide(p,kind,speed=6){
       if(!ctx||ctx.currentTime<nextImpact)return;
       nextImpact=ctx.currentTime+.08;

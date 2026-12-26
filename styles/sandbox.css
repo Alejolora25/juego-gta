@@ -251,3 +251,8 @@ progress::-moz-progress-bar{background:var(--orange)}
 #feedback[data-kind=cut]{color:#a4ffec}
 #feedback[data-kind=drop]{color:#ffd09a}
 #feedback:not([hidden])~.reticle{stroke:#ffbe62}
+
+#objective::after{
+  content:"";position:absolute;left:0;right:0;bottom:0;height:3px;
+  background:#72ffdc;transform-origin:left;transform:scaleX(var(--timer,0));
+}

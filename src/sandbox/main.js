@@ -1,5 +1,5 @@
 import {resolutionGovernor} from './resolution.js';
-import {resolveAttempt,resolveCircuit} from './challenge.js';
+import {advanceAir,resolveAttempt,resolveCircuit} from './challenge.js';
 import {harborSky} from './sky.js';
 import {diagnostics,generator} from './diagnostics.js';
 import * as pc from 'playcanvas';
@@ -164,7 +164,9 @@ async function boot(){
       player.look(input,settings);
       if(input.fire) gun.fire();
       input.fire=false;
-      const elapsed=Math.min(dt,.15)*(input.slow?.25:1);
+      const air=settings.challenge&&settings.goalMode==='air';
+      const assisted=air&&stats.airWindow>0;
+      const elapsed=Math.min(dt,.15)*(assisted ? .18 : input.slow ? .25 : 1);
       accumulator+=elapsed;
       world.gravity.y=-settings.gravity;
       let playerMs=0,physicsMs=0,steps=0;
@@ -181,6 +183,15 @@ async function boot(){
         scene.afterStep(tuning.step);
         resolveAttempt(stats,gun.inFlight);
         resolveCircuit(stats,gun.inFlight);
+        if(air){
+          const cue=advanceAir(stats,tuning.step);
+          if(cue==='ready')gun.cancel();
+          if(cue)effects.airCue(cue);
+        }else{
+          stats.airBaseline=stats.airHits;
+          stats.airWindow=0;
+          stats.airReady=!stats.groups;
+        }
         accumulator-=tuning.step;
       }
       scene.sync(elapsed);

@@ -63,3 +63,32 @@ export function circuitText(s){
   const todo=targets.filter((_,i)=>!(s.targets&(1<<i)));
   return todo.join(' · ')+'  |  '+(allowance-s.shots);
 }
+
+// The first physical release opens a short aiming window. Splitting it does
+// not grant another charge. The user still has to hit a live Rapier collider.
+export function advanceAir(s,dt){
+  if(s.airRecord)return null;
+  if(s.airHits>s.airBaseline){
+    s.airRecord=s.shots;
+    s.airWindow=0;
+    return 'cut';
+  }
+  s.airWindow=Math.max(0,s.airWindow-dt);
+  if(!s.groups){
+    s.airWindow=0;
+    s.airReady=true;
+  }else if(s.airReady){
+    s.airReady=false;
+    s.airWindow=.75;
+    s.reload=0;
+    return 'ready';
+  }
+  return null;
+}
+
+export function airText(s){
+  if(s.airRecord)return 'CORTE LOGRADO · '+s.airRecord+(s.airRecord===1?' pulso':' pulsos');
+  if(s.groups)return '¡AHORA! · ACIERTA EN CAÍDA';
+  if(s.unstable)return 'APUNTA A LA SECCIÓN INESTABLE';
+  return s.collapses?'Intenta otro derrumbe o reinicia':'Desprende una sección y acierta al caer';
+}

@@ -25,6 +25,8 @@ export function createWorld(app,camera,physics,settings,effects,random=Math.rand
   stats.won=stats.pending=false;
   stats.attemptScore=0;
   stats.result=null;
+  stats.airReady=true;
+  stats.airBaseline=stats.airWindow=stats.airRecord=0;
   const pristine={...stats};
   const fixed=new Map();
   const scenario=settings.scenario;

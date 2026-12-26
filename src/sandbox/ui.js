@@ -1,4 +1,4 @@
-import {objective,circuitText} from './challenge.js';
+import {objective,circuitText,airText} from './challenge.js';
 const byId = id => document.getElementById(id);
 const touch = matchMedia('(any-pointer:coarse)').matches;
 
@@ -41,11 +41,14 @@ export function createUI() {
     byId('summary').textContent={
       free:'Derriba muros. Abre tu propio camino.',
       points:'Suma 1.500 puntos en cinco pulsos.',
+      air:'Provoca una caída y vuelve a disparar durante la cámara lenta.',
       circuit:'Cinco pulsos para romper cristal, caja y vehículo.'
     }[playMode.value];
     settings.goalMode=mode.value;
     round.hidden=!settings.challenge;
-    byId('goalHelp').textContent=mode.value==='circuit'
+    byId('goalHelp').textContent=mode.value==='air'
+      ?'Al desprender una sección, recuperas la carga y el tiempo se ralentiza. Acierta antes de que toque el suelo. Gana con el mínimo de pulsos.'
+      :mode.value==='circuit'
       ?'Rompe un cristal, una caja de madera y un vehículo en cualquier orden. La lista indica qué falta y cuántos pulsos quedan.'
       :'Suma 1.500 puntos en cinco pulsos. Los derrumbes dan puntos extra.';
   }
@@ -286,8 +289,11 @@ export function createUI() {
     if(byId('renderInfo').textContent!==info)byId('renderInfo').textContent=info;
     const goal=byId('objective');
     const circuit=settings.challenge&&settings.goalMode==='circuit';
-    const hint=circuit?circuitText(stats):objective(stats,settings.challenge);
-    const won=!!settings.challenge&&(circuit?stats.circuitResult==='won':stats.won);
+    const air=settings.challenge&&settings.goalMode==='air';
+    if(air&&stats.airWindow>0)goal.style.setProperty('--timer',(stats.airWindow/.75).toFixed(3));
+    else if(goal.style.getPropertyValue('--timer'))goal.style.removeProperty('--timer');
+    const hint=air?airText(stats):circuit?circuitText(stats):objective(stats,settings.challenge);
+    const won=!!settings.challenge&&(air?stats.airRecord:circuit?stats.circuitResult==='won':stats.won);
     if(goal.dataset.win!==String(won))goal.dataset.win=String(won);
     goal.hidden=!hint;
     if(goal.textContent!==hint)goal.textContent=hint;
@@ -295,10 +301,10 @@ export function createUI() {
     record.hidden=!settings.challenge;
     if(settings.challenge){
       const map=settings.scenario+':'+settings.goalMode;
-      if(circuit&&stats.circuitShots>0&&stats.circuitShots<(records.get(map)??Infinity))
-        records.set(map,stats.circuitShots);
-      if(!circuit&&stats.result&&stats.attemptScore>(records.get(map)??-1))records.set(map,stats.attemptScore);
-      const text=(circuit?'Menos pulsos en este mapa · ':'Mejor intento en este mapa · ')+(records.get(map)??'—');
+      const best=air?stats.airRecord:stats.circuitShots;
+      if((air||circuit)&&best>0&&best<(records.get(map)??Infinity))records.set(map,best);
+      if(!air&&!circuit&&stats.result&&stats.attemptScore>(records.get(map)??-1))records.set(map,stats.attemptScore);
+      const text=(air||circuit?'Menos pulsos en este mapa · ':'Mejor intento en este mapa · ')+(records.get(map)??'—');
       if(record.textContent!==text)record.textContent=text;
     }
     if(byId('reload').value!==1-stats.reload) byId('reload').value=1-stats.reload;
