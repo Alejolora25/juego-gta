@@ -1,4 +1,4 @@
-import {objective} from './challenge.js';
+import {objective,circuitText} from './challenge.js';
 const byId = id => document.getElementById(id);
 const touch = matchMedia('(any-pointer:coarse)').matches;
 
@@ -28,6 +28,17 @@ export function createUI() {
     el.oninput = sync;
     sync();
   }
+  const round=byId('round'),mode=byId('goalMode');
+  function selectRound(){
+    settings.goalMode=mode.value;
+    round.hidden=!settings.challenge;
+    byId('goalHelp').textContent=mode.value==='circuit'
+      ?'Rompe un cristal, una caja de madera y un vehículo en cualquier orden. La lista indica qué falta y cuántos pulsos quedan.'
+      :'Suma 1.500 puntos en cinco pulsos. Los derrumbes dan puntos extra.';
+  }
+  byId('challenge').addEventListener('change',selectRound);
+  mode.onchange=selectRound;
+  selectRound();
   const profile=byId('profile');
   const options=new URLSearchParams(location.search);
   function selectQuality(){
@@ -235,15 +246,20 @@ export function createUI() {
     const info=profile.selectedOptions[0].textContent+(profile.value==='auto'?' / '+profile.querySelector('[value="'+settings.effective+'"]').textContent:'')+' · '+canvas.width+' × '+canvas.height;
     if(byId('renderInfo').textContent!==info)byId('renderInfo').textContent=info;
     const goal=byId('objective');
-    const hint=objective(stats,settings.challenge);
+    const circuit=settings.challenge&&settings.goalMode==='circuit';
+    const hint=circuit?circuitText(stats):objective(stats,settings.challenge);
+    const won=!!settings.challenge&&(circuit?stats.circuitResult==='won':stats.won);
+    if(goal.dataset.win!==String(won))goal.dataset.win=String(won);
     goal.hidden=!hint;
     if(goal.textContent!==hint)goal.textContent=hint;
     const record=byId('record');
     record.hidden=!settings.challenge;
     if(settings.challenge){
-      const map=settings.scenario;
-      if(stats.result&&stats.attemptScore>(records.get(map)??-1))records.set(map,stats.attemptScore);
-      const text='Mejor intento en este mapa · '+(records.get(map)??'—');
+      const map=settings.scenario+':'+settings.goalMode;
+      if(circuit&&stats.circuitShots>0&&stats.circuitShots<(records.get(map)??Infinity))
+        records.set(map,stats.circuitShots);
+      if(!circuit&&stats.result&&stats.attemptScore>(records.get(map)??-1))records.set(map,stats.attemptScore);
+      const text=(circuit?'Menos pulsos en este mapa · ':'Mejor intento en este mapa · ')+(records.get(map)??'—');
       if(record.textContent!==text)record.textContent=text;
     }
     if(byId('reload').value!==1-stats.reload) byId('reload').value=1-stats.reload;

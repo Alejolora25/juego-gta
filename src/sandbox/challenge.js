@@ -29,3 +29,37 @@ export function objective(stats,enabled){
   const left=allowance-stats.shots;
   return stats.score+' / '+goal+' · '+left+(left===1?' disparo':' disparos');
 }
+
+// Three distinct targets in any order. Repeated hits never fill another slot.
+const targets=['Cristal','Caja','Vehículo'];
+export function targetFlags(broken){
+  let flags=0;
+  for(const p of broken){
+    if(p.kind==='glass')flags|=1;
+    if(p.kind==='prop'&&p.finish==='wood')flags|=2;
+    if(p.kind==='car')flags|=4;
+  }
+  return flags;
+}
+
+export function resolveCircuit(s,inFlight){
+  if(s.circuitResult||!s.shots)return;
+  if(s.shots>allowance){
+    s.circuitResult='finished';
+    return;
+  }
+  if(s.targets===7){
+    s.circuitResult='won';
+    s.circuitShots=s.shots;
+  }else if(s.shots===allowance&&!inFlight&&!s.groups&&!s.unstable){
+    s.circuitResult='finished';
+  }
+}
+
+export function circuitText(s){
+  if(s.circuitResult==='won')return 'TRÍO LOGRADO · '+s.circuitShots+' / 5';
+  if(s.circuitResult==='finished')return 'FIN DEL TRÍO · REINICIA';
+  if(s.shots===allowance)return 'ÚLTIMO PULSO EN CURSO';
+  const todo=targets.filter((_,i)=>!(s.targets&(1<<i)));
+  return todo.join(' · ')+'  |  '+(allowance-s.shots);
+}

@@ -214,3 +214,9 @@ progress::-moz-progress-bar{background:var(--orange)}
 
 #run.sprinting{border-color:var(--orange);background:var(--orange);color:var(--ink)}
 #stick:active i{box-shadow:0 0 0 3px var(--orange),0 2px 6px #041e2280}
+
+#round{padding:12px;background:#12333a;border-left:3px solid var(--orange)}
+#round label{font:var(--mono);text-transform:uppercase;letter-spacing:.12em}
+#goalMode{width:100%;margin:8px 0;font-size:14px}
+#goalHelp{margin:0;color:#cfebe6;font-size:13px;line-height:1.45}
+#objective[data-win=true]{color:#9ffae5;border-color:#65ecc5}

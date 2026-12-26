@@ -101,7 +101,15 @@
       <label>Sombras dinámicas <input id="shadows" type="checkbox" checked></label>
       <label>Calidad reducida <input id="low" type="checkbox"></label>
       <label>Munición infinita <input id="infinite" type="checkbox" checked></label>
-      <label>Reto · 1.500 puntos con 5 disparos <input id="challenge" type="checkbox"></label>
+      <label>Mostrar reto de cinco pulsos <input id="challenge" type="checkbox"></label>
+      <div id="round" hidden>
+        <label for="goalMode">Objetivo</label>
+        <select id="goalMode">
+          <option value="points">Puntuación · 1.500 puntos</option>
+          <option value="circuit">Trío · Cristal, caja y vehículo</option>
+        </select>
+        <p id="goalHelp">Suma 1.500 puntos en cinco pulsos. Los derrumbes dan puntos extra.</p>
+      </div>
       <label>Mostrar FPS <input id="showFps" type="checkbox"></label>
       <p class="hint"></p>
       <button id="closeSettings" class="primary">Volver</button>

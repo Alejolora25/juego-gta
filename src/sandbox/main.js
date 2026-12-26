@@ -1,4 +1,4 @@
-import {resolveAttempt} from './challenge.js';
+import {resolveAttempt,resolveCircuit} from './challenge.js';
 import {harborSky} from './sky.js';
 import {diagnostics,generator} from './diagnostics.js';
 import * as pc from 'playcanvas';
@@ -143,6 +143,7 @@ async function boot(){
         gun.tick(tuning.step);
         scene.afterStep(tuning.step);
         resolveAttempt(stats,gun.inFlight);
+        resolveCircuit(stats,gun.inFlight);
         accumulator-=tuning.step;
       }
       scene.sync(elapsed);

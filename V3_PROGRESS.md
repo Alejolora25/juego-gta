@@ -2,7 +2,7 @@
 
 Rama feat/zona-cero-v3 · [PR #2 en borrador](https://github.com/Alejolora25/juego-gta/pull/2). V2 sigue publicada desde main en 21d64ec. No fusionar, desplegar ni contratar servicios. El historial detallado está en [ROADMAP.md](ROADMAP.md). Antes de reanudar, verificar la cabecera remota y las acciones de esa revisión. Los porcentajes son estimaciones de alcance, no notas de calidad ni tiempos restantes.
 
-## Estado global · 76 % estimado
+## Estado global · 77 % estimado
 
 Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cobertura. No mide calidad percibida, esfuerzo restante ni cumplimiento de los FPS. Las fases organizan el trabajo y se solapan con estas secciones.
 
@@ -17,13 +17,13 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 | 7. Laboratorio | 65 % | Tres escenas en SwiftShader, falta GPU física |
 | 8. Destrucción | 89 % | Integridad, grupos, dos contactos, pendientes casos límite |
 | 9. Edificios | 76 % | Acabados, interiores y brechas, falta mayor variedad |
-| 10. Vehículos | 66 % | Cinco vehículos, piezas y colisiones, revisar siluetas |
+| 10. Vehículos | 73 % | Carrocerías biseladas y lunas propias, comprobar en móvil |
 | 11. Efectos | 75 % | Humo, chispas y polvo, falta valorar en móvil |
 | 12. Iluminación | 68 % | Sombras por perfil, cielo y luz temporal, pendiente contraste |
 | 13. Sonido | 72 % | Mezcla espacial y pausa, pendiente escucha crítica |
 | 14. Pulso 25 | 80 % | Modelo, recarga y primera persona, falta valoración |
 | 15. Escenarios | 68 % | Patio y Puerto, faltan detalles e identidad ambiental |
-| 16. Jugabilidad | 60 % | Reto de cinco disparos y sandbox, falta variedad |
+| 16. Jugabilidad | 70 % | Dos retos disponibles y sandbox, pendiente valoración del jugador |
 | 17. Controles | 85 % | Dos y tres dedos probados en emulación, falta Android |
 | 18. Perfiles | 81 % | Seis opciones, revisar coste y calidad en GPU física |
 | 19. Optimización | 76 % | Instancias, reinicio y sesiones, medir transferencias |
@@ -71,7 +71,7 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 
 ## Fase actual y siguiente tarea
 
-Fases 6 y 10. Inspeccionar vehículo, cupé, cabina y cristales. Validar el coste de transferencias. Luego ampliar las opciones del reto.
+Fases 11 y 13. Validar Trío con dos pulsos reales, cambio de objetivo y reinicio, y revisar transferencias de instancias.
 
 ### Superficies de la terminal · registro inicial 55920a4
 
@@ -144,3 +144,7 @@ shards.js omite matrices solo en dos cuadros dormidos consecutivos y si la pieza
 ### Acabados de los vehículos · instancias b2a2143
 
 geometry.js suaviza el contorno con ocho vértices por anillo y separa las luces, las molduras y el alerón del cupé. detail.js reserva media celda para lunas con horizonte, asientos y reflejos opacos. Se mantiene el atlas de 1024 y el mismo colisionador por modelo. tools/capture.mjs añade la vista frontal del cupé. Revisar encuadres del Puerto y comparar la geometría con fc2743f.
+
+### Trío · carrocerías 8fcc55d
+
+[Visual 23](https://github.com/Alejolora25/juego-gta/actions/runs/51975577565) muestra el cupé con franjas, lunas diferenciadas, pilotos y camioneta. Sin cambios en posición o colisión. El nuevo reto opcional de cinco pulsos premia alcanzar cristal, caja de madera y vehículo. Datos en world.js y challenge.js, presentación en ui.js, index.html y sandbox.css. Se conservan puntuación y modo libre. Verificar pruebas de último disparo, gestos y récords independientes.

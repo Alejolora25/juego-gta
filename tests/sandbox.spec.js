@@ -198,3 +198,45 @@ test('five pulses resolve before the retry hint and the session best survives re
   await page.keyboard.press('p');
   await expect(page.locator('#record')).toContainText(String(result.attemptScore));
 });
+
+test('Trío completes using touch aim and real projectiles, and keeps a separate record',async({browser},info)=>{
+  test.setTimeout(90000);
+  const page=await browser.newPage({viewport:{width:800,height:420},hasTouch:true,isMobile:true});
+  try{
+    await page.goto(site+'?qa&seed=25&profile=low');
+    await page.tap('#settingsButton');
+    await page.check('#challenge');
+    await page.selectOption('#goalMode','circuit');
+    await page.tap('#closeSettings');
+    await page.tap('#start');
+    await page.waitForFunction(()=>window.inspectRange().position[1]<2);
+    const cdp=await page.context().newCDPSession(page);
+    async function drag(x,y,dx,dy){
+      for(const [type,a,b] of [['touchStart',x,y],['touchMove',x+dx,y+dy],['touchEnd',0,0]])
+        await cdp.send('Input.dispatchTouchEvent',{type,touchPoints:a?[{id:4,x:a,y:b}]:[]});
+    }
+    // The crate in front of a window and the parked coupe to the left.
+    await drag(323,156,145,33);
+    await page.tap('#fire');
+    await page.waitForFunction(()=>window.inspectRange().targets===3&&window.inspectRange().reload===0);
+    await expect(page.locator('#objective')).toContainText('Vehículo');
+    await drag(636,150,-474,12);
+    await page.tap('#fire');
+    await page.waitForFunction(()=>window.inspectRange().circuitResult==='won');
+    const result=await page.evaluate(()=>window.inspectRange());
+    console.log('ROUTE_SCORE',result.targets,result.shots,result.circuitShots);
+    expect(result).toMatchObject({targets:7,shots:2,circuitShots:2,wrecks:1});
+    await expect(page.locator('#objective')).toContainText('TRÍO LOGRADO');
+    await page.screenshot({path:info.outputPath('trio.jpg')});
+    await page.tap('#pause');
+    await page.tap('#reset');
+    await page.waitForFunction(()=>window.inspectRange().shots===0);
+    expect(await page.evaluate(()=>window.inspectRange().targets)).toBe(0);
+    await page.tap('#pause');
+    await expect(page.locator('#record')).toContainText('mapa · 2');
+    await page.tap('#settingsButton');
+    await page.selectOption('#goalMode','points');
+    await page.tap('#closeSettings');
+    await expect(page.locator('#record')).toContainText('mapa · —');
+  }finally{await page.close();}
+});

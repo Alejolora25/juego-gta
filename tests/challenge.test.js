@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {goal,objective,resolveAttempt} from '../src/sandbox/challenge.js';
+import {targetFlags,resolveCircuit,circuitText,goal,objective,resolveAttempt} from '../src/sandbox/challenge.js';
 
 test('the last shot can win through a delayed cascade before a sixth shot',()=>{
   const s={shots:4,score:860};
@@ -47,4 +47,22 @@ test('no bonus for synthetic damage before the first shot and no stale HUD in fr
   assert.equal(objective(s,false),'SECCIÓN INESTABLE');
   s.unstable=0;
   assert.equal(objective(s,false),'');
+});
+
+test('Trío credits distinct targets and a delayed hit on the fifth pulse only',()=>{
+  const s={shots:4,targets:targetFlags([{kind:'glass'},{kind:'glass'},{kind:'prop'}])};
+  assert.equal(s.targets,1);
+  s.targets|=targetFlags([{kind:'prop',finish:'wood'}]);
+  assert.match(circuitText(s),/^Vehículo/);
+  s.shots++;
+  resolveCircuit(s,1);
+  assert.equal(s.circuitResult,undefined);
+  s.targets|=targetFlags([{kind:'car'}]);
+  const late={...s,shots:6};
+  resolveCircuit(s,0);
+  assert.equal(s.circuitShots,5);
+  assert.match(circuitText(s),/LOGRADO/);
+  resolveCircuit(late,0);
+  assert.equal(late.circuitResult,'finished');
+  assert.equal(late.circuitShots,undefined);
 });
