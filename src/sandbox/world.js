@@ -166,7 +166,7 @@ export function createWorld(app,camera,physics,settings,effects,random=Math.rand
     return Math.max(0,drop);
   }
   const falling=sections({world,R,geometry,effects,stats,settings,random:()=>random(),scatter,settle,clearance});
-  function blast(origin,radius=tuning.radius,tiles=null){
+  function blast(origin,radius=tuning.radius,tiles=null,chain=false){
     const {broken,collapses}=damage(tiles??near(origin,radius),groups,origin,radius);
     const removed=broken.concat(collapses.flatMap(c=>c.pieces));
     if(stats.shots>0&&!stats.circuitResult)stats.targets|=targetFlags(broken);
@@ -181,7 +181,15 @@ export function createWorld(app,camera,physics,settings,effects,random=Math.rand
       }else detach(p.collider);
       geometry.dirty.add(p.cell);
     }
-    for(const id of new Set(removed.map(p=>p.group).filter(Boolean)))integrity.inspect(id);
+    for(const id of new Set(removed.map(p=>p.group).filter(Boolean))){
+      const building=groups.get(id);
+      const warning=building.integrity==='unstable';
+      integrity.inspect(id);
+      if(!warning&&building.integrity==='unstable'){
+        const panel=building.layers.get(building.band).find(p=>!p.dead);
+        effects.strain(new pc.Vec3(panel.x,panel.y,panel.z));
+      }
+    }
     stats.unstable=integrity.size;
     stats.score+=removed.length*10+collapses.length*250+broken.filter(p=>p.kind==='car').length*50;
     const start=performance.now();
@@ -213,8 +221,14 @@ export function createWorld(app,camera,physics,settings,effects,random=Math.rand
       if(marks.length>20) marks.shift().destroy();
     }
     const kind=vehicles.length?'car':broken.some(p=>p.kind==='glass')?'glass':broken[0]?.finish??broken[0]?.kind;
-    effects.explode(origin,broken.length,kind);
-    shake=.15;
+    // Automatic releases and chain contacts are not new launcher impacts.
+    if(tiles||chain){
+      if(!collapses.length&&broken.length)effects.separate(origin,broken);
+      shake=Math.max(shake,.07);
+    }else{
+      effects.explode(origin,broken.length,kind);
+      shake=.15;
+    }
   }
   function afterStep(dt){
     integrity.advance(dt,tiles=>{
@@ -227,7 +241,7 @@ export function createWorld(app,camera,physics,settings,effects,random=Math.rand
       const p=fixed.get(handle);
       if(p&&p.kind!=='solid'){
         stats.chains++;
-        blast(point,1.9);
+        blast(point,1.9,null,true);
       }
     });
   }

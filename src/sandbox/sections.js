@@ -65,7 +65,7 @@ export function sections({world,R,geometry,effects,stats,settings,random,scatter
     active.push({node,body,center,parts,hulls,peakFall:0,age:0,split:false});
     stats.groupsCreated++;
     stats.maxCompound=Math.max(stats.maxCompound,parts.length);
-    effects.explode(center,parts.length,'collapse');
+    effects.separate(center,parts);
     budget();
   }
 

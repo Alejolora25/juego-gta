@@ -11,7 +11,7 @@ test('a connected remnant releases, settles and can be rebuilt twice',async({pag
     AudioBufferSourceNode.prototype.start=function(...args){
       if(this.buffer){
         const pcm=this.buffer.getChannelData(0);
-        window.samples.push({loop:this.loop,signal:pcm.some(x=>Math.abs(x)>.001)});
+        window.samples.push({duration:this.buffer.duration,loop:this.loop,signal:pcm.some(x=>Math.abs(x)>.001)});
       }
       return start.apply(this,args);
     };
@@ -59,7 +59,10 @@ test('a connected remnant releases, settles and can be rebuilt twice',async({pag
   }
   const samples=await page.evaluate(()=>window.samples);
   expect(samples.filter(s=>s.loop&&s.signal)).toHaveLength(2);
-  expect(samples.some(s=>!s.loop&&s.signal)).toBeTruthy();
+  // Distinct PCM cues for the unstable state, detachment and actual contact.
+  const cues=[.64,1.14,2.35].map(t=>samples.filter(s=>s.signal&&Math.abs(s.duration-t)<.001).length);
+  console.log('DROP_CUES',...cues);
+  for(const count of cues)expect(count).toBeGreaterThanOrEqual(2);
   expect(errors).toEqual([]);
 });
 

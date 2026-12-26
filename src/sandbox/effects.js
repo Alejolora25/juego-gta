@@ -349,6 +349,19 @@ function plume(app,camera,settings,random) {
       spawn(p,0x35323a,.34,1.37,rnd(1.8,2.9),rnd(-.6,.6),rnd(1.5,3),rnd(-.6,.6),0,.69);
       spawn(p,0xff7612,.24,.25,rnd(.3,.58),rnd(-.4,.4),1.4,0,0,.92,1,1);
     },
+    separate(parts){
+      if(!settings.effects)return;
+      // Distribute dust over real panel edges, leaving room for the landing.
+      const count=Math.min(parts.length,Math.ceil(settings.effects*cap()*.11));
+      for(let i=0;i<count;i++){
+        const p=parts[Math.floor(i*parts.length/count)];
+        const glass=p.kind==='glass',dir=i%2?1:-1;
+        const edge={x:p.x+dir*p.w*.47,y:p.y-p.h*.48,z:p.z+p.d*.48};
+        spawn(edge,glass?0x93bac3:0xd1b89c,.28,1.35,rnd(.62,1.58),
+          dir*rnd(.3,2.4),rnd(-1.7,.45),rnd(-1.2,2.2),-1.8,.81);
+        if(glass)spray(edge,'glass',1);
+      }
+    },
     contact(p,kind){
       if(!settings.effects||active>cap()*.8)return;
       if(kind==='metal'||kind==='glass')spray(p,kind==='metal'?'prop':kind,settings.low?1:3);
@@ -521,6 +534,8 @@ export function createEffects(app,camera,settings,random=Math.random){
     fire(){weapon.fire();fx.fire(weapon.muzzle());audio.fire();},
     trail:fx.trail,
     smoulder:fx.smoulder,
+    strain:audio.strain,
+    separate(p,parts){fx.separate(parts);audio.separate(p,parts.length);},
     explode(p,count,kind='wall'){fx.explode(p,count,kind);if(kind!=='settle')audio.explode(p,count,kind);},
     reset(){previous=step=0;fx.reset();weapon.reset();audio.reset();},
     destroy:audio.destroy,

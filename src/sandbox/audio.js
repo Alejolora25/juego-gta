@@ -112,6 +112,20 @@ function bake(ctx){
     g(0,.23,.74,73,39,.36,.12);
     g(.01,.31,.69,145,95,.94,.19);
   });
+  // Three creaks grow closer together, followed by a separate tearing sound.
+  // Keep this after the other samples to preserve their seeded waveforms.
+  sample('strain',.64,g=>{
+    for(const [at,pitch] of [[0,186],[.26,155],[.42,118]]){
+      g(at,.21,.45,pitch,91,.42,.37);
+      g(at+.012,.17,.17,pitch*3,143,.66,.46);
+      g(at+.03,.13,.72,94,0,.96,.18);
+    }
+  });
+  sample('tear',1.14,g=>{
+    g(0,.58,.61,66,145,.76,.45);
+    g(.07,.78,.36,105,65,.48,.52);
+    for(let i=0;i<18;i++)g(.016+i*.045,.28,.69,347+noise()*200,68,.96,.46);
+  });
   return bank;
 }
 
@@ -244,6 +258,8 @@ export function soundscape(camera,settings){
       mix();
       for(const v of voices)if(v.pan)spatial(v);
     },
+    strain(p){sound('strain',.59,p,0,true);},
+    separate(p,count){sound('tear',Math.min(.87,.36+.012*count),p,0,count>=8);},
     step(){sound('step',rand(.18,.23));},
     fire(){sound('launch',.79,null,0,true);},
     load(){sound('cell',.34);},
