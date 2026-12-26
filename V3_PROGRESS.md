@@ -172,3 +172,7 @@ diagnostics.js separa red, menú, espera hasta Entrar y primer envío de render 
 ### Recuperación de arranque · métricas 49985bb
 
 Se sustituye la entrada estática de index.html por importación con gestión de error. La versión portátil adapta el mismo punto de entrada. El menú ofrece reintentar sin perder parámetros de ruta ante un bloqueo de módulos o una carga de más de 20 segundos. tests/release.spec.js interrumpe PlayCanvas y después Rapier, y comprueba la recuperación final en Patio. No hay caché sin conexión. [CI 396](https://github.com/Alejolora25/juego-gta/actions/runs/51976634919) aprobó los cambios del muelle, 23 Node y 22 Chromium. [Capturas 27](https://github.com/Alejolora25/juego-gta/actions/runs/51976874363) muestran la sección girando y los escombros después de caer.
+
+### Laboratorio de navegadores · arranque a16bb90
+
+Nuevo flujo browser-lab.yml aislado del despliegue. lab/browser.mjs solicita Firefox y WebKit de Playwright bajo X11 con Mesa por software. Comprueba WebGL 2, WASM, Trío, avance, disparo, daños, reinicio y pausa en el Puerto. Inspeccionar BOOT y PLAY antes de declarar compatibilidad. Sin equivalencia a Safari, Android o una GPU real.
