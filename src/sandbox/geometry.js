@@ -215,6 +215,11 @@ function vehicle(b,p,x,y,z,wreck){
 // Irregular ash trees with sloped crowns and a darker underside. The crowns
 // share the trunk's collider lifecycle. No alpha-tested planes or texture files.
 function canopy(b,p,x,y,z){
+  // Grates leave with the tree.
+  const base=y-p.h*.5;
+  appendBox(b,x,base+.023,z,1.78,.01,1.78,'#463e32',0,true);
+  appendBox(b,x,base+.037,z,1.64,.01,1.64,'#252c2c',6,true);
+  appendBox(b,x,base+.048,z,.95,.01,.95,'#170e09',9,true);
   appendBox(b,x,y,z,p.w,p.h,p.d,'#442b1d',9);
   for(const [u,v,w,width,h,depth] of p.details){
     const px=x+u*1.48,py=y+v,pz=z+w*1.32;
@@ -235,7 +240,20 @@ function canopy(b,p,x,y,z){
   }
 }
 
+// Paint shares the surface batch and has no physics handles.
+function loadingBay(b,x,y,z){
+  const strip=(u,v,w,d)=>appendBox(b,x+u,y,z+v,w,.01,d,'#e99121',0,true);
+  for(const side of [-1,1]){
+    strip(side*1.58,0,.095,3.32);
+    for(const end of [-1,1])strip(side*1.14,end*1.62,.79,.095);
+    for(const offset of [-.28,.28]){
+      const u=x+side*1.14,v=z+offset;
+      patch(b,[[u-.22,y+.005,v+.17],[u+.22,y+.005,v+.17],[u,y+.005,v-.12]],'#e6d5ac');
+    }
+  }
+}
 function ground(b,p,x,y,z){
+  if(p.color==='#c6bba2'&&p.w===120)loadingBay(b,x,y+.032,z+2.02);
   const tile=p.color==='#455463'?4:p.color==='#c6bba2'?5:p.color==='#2a8e9e'?12:0;
   const color=tile===4?'#38414d':tile===5?'#a5967b':tile===12?'#2d8388':p.color;
   // Repeat the surface at a consistent scale along both road axes. Only the
@@ -246,6 +264,13 @@ function ground(b,p,x,y,z){
     appendBox(b,x+(i+.5-nx/2)*w,y,z+(j+.5-nz/2)*d,w,p.h,d,color,tile,true);
   }
   if(tile===4&&p.w>11){
+    for(const dir of [-1,1]){
+      for(const u of [-11,16]){
+        const cx=x+u,cz=z+dir*2.68,py=y+.014;
+        appendBox(b,cx-dir*.32,py-.005,cz,2.4,.01,.26,'#cbc5b3',0,true);
+        patch(b,[[cx+dir*.83,py,cz+dir*.67],[cx+dir*1.91,py,cz],[cx+dir*.83,py,cz-dir*.67]],'#cbc5b3');
+      }
+    }
     for(const s of [-1,1]){
       appendBox(b,x,y+.005,z+s*5.4,p.w,.01,.17,'#111c21',0,true);
       for(let k=-45;k<48;k+=12){
@@ -308,6 +333,16 @@ function facade(b,p,x,y,z,moving){
       industrial&&door&&v< -1.2?13:crate?9:0;
     if(container&&width===1.24)continue;
     box(u,v,w,width,height,depth,siding?'#98a4a6':c,swatch);
+  }
+  if(crate){
+    for(const s of [-1,1]){
+      box(0,s*.49,0,1.21,.091,1.205,'#72412b',9);
+      box(0,.08,s*.597,.55,.43,.012,white,7);
+      box(0,-.36,s*.597,.65,.105,.012,white,13);
+      box(s*.596,.08,0,.012,.43,.55,white,7);
+      box(s*.4,-.49,0,.13,.18,1.24,'#303c44',15);
+    }
+    if(!moving)appendBox(b,x,y-.556,z,1.29,.01,1.31,'#312621',0,true);
   }
   if(kind==='prop'&&p.w===.22){
     box(0,.8,.136,.48,.63,.053,'#e4e2d3');

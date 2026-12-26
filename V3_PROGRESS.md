@@ -22,7 +22,7 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 | 12. Iluminación | 68 % | Sombras por perfil, cielo y luz temporal, pendiente contraste |
 | 13. Sonido | 72 % | Mezcla espacial y pausa, pendiente escucha crítica |
 | 14. Pulso 25 | 80 % | Modelo, recarga y primera persona, falta valoración |
-| 15. Escenarios | 68 % | Patio y Puerto, faltan detalles e identidad ambiental |
+| 15. Escenarios | 73 % | Suelos, zona de carga, arbolado y embalajes. Evaluar el Patio en el teléfono |
 | 16. Jugabilidad | 75 % | Dos retos disponibles y sandbox, pendiente valoración del jugador |
 | 17. Controles | 85 % | Dos y tres dedos probados en emulación, falta Android |
 | 18. Perfiles | 81 % | Seis opciones, revisar coste y calidad en GPU física |
@@ -51,7 +51,7 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 | 3. Laboratorio | 65 % | Tres renderizadores, 54 cuerpos, capturas y mediciones en software. Falta una GPU física representativa |
 | 4. Arquitectura | 100 % | ADR 0003 vigente. PlayCanvas 2.23.0, Rapier 0.19.3, WebGL 2 y distribución estática. Revisar solo ante evidencia nueva |
 | 5. Destrucción | 89 % | Integridad, secciones, colisiones y sobrecarga. Revisar transiciones visuales y materiales |
-| 6. Edificios y vehículos | 72 % | Cristales, caras interiores y paneles de servicio en el atlas. Revisar las capturas en el teléfono |
+| 6. Edificios y vehículos | 75 % | Cristales, caras interiores y paneles de servicio en el atlas. Revisar las capturas en el teléfono |
 | 7. Luz y efectos | 72 % | Cielo, sombras y humo con presupuesto. Faltan comparaciones de cerca y coste en móvil |
 | 8. Audio | 72 % | PCM original espacial, límites y buses. Faltan escucha crítica en altavoz y auriculares |
 | 9. Primera persona y controles | 85 % | Pulso 25, guante, tacto simultáneo, inversión y márgenes. Falta prueba física |
@@ -156,3 +156,7 @@ El menú, la pausa y Ajustes comparten el modo. Libre sigue activo por defecto. 
 ![Cupé en Chromium](docs/compare/garage-coupe.jpg)
 ![Vehículo del Puerto](docs/compare/garage-vehicle.jpg)
 ![Camioneta](docs/compare/garage-pickup.jpg)
+
+### Zona de carga · menú a677c77
+
+En geometry.js se distinguen el acceso al muelle, sentidos de circulación, rejillas y cajas de carga. Los detalles se integran en los lotes existentes y se retiran con sus objetos. Sin nuevos colisionadores o texturas. tools/capture.mjs añade la cámara apron. [CI 393](https://github.com/Alejolora25/juego-gta/actions/runs/51975587758) aprobó 22 Node y 21 Chromium en 8fcc55d. Pendiente comprobar la visibilidad y la nueva secuencia táctil.
