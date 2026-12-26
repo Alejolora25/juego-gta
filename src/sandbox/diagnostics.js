@@ -1,5 +1,21 @@
 export const cases=['idle','walk','shot','burst','partial','collapse','debris','resets'];
 
+// Reported by the owner on Xiaomi 17 Ultra. Never use these as current measurements.
+const baseline={
+  idle:[60.09,17.6,18.3],walk:[60.27,17.6,19.1],shot:[60.01,18.2,26.4],
+  burst:[59.98,18.3,20.4],partial:[59.86,17.9,20.3],collapse:[60.19,19.2,27],
+  debris:[60.02,18.2,27.7],resets:[58.40,17.9,73.2]
+};
+export function xiaomiReference(report){
+  const {initial:i,summary:s}=report;
+  const values=baseline[report.case];
+  if(!Array.isArray(values)||!report.valid||!report.done||report.seed!==25||report.limit!==600||
+      i?.scenario!=='port'||i.effective!=='low'||i.shadows||!s.stableResolution||
+      s.width!==557||s.height!==213)return null;
+  const [v2Fps,v2P95,v2P99]=values;
+  return {v2Fps,v2P95,v2P99};
+}
+
 export function generator(seed){
   let state=seed>>>0;
   return ()=>{
@@ -187,6 +203,7 @@ export function diagnostics(app,options,seed,dispose){
       peakChipBatches:peak('chipBatches'),peakChips:peak('chipCount'),peakDraws:peak('draws'),peakTriangles:peak('triangles'),
       peakBodies:peak('awake'),peakHeap:peak('heapBytes')||null,peakResetMs:peak('resetMs'),peakRestoreMeshMs:peak('reactivationMs'),maxRepaired:peak('repaired'),peakResetFrameMs:rows.reduce((v,r)=>r.resetEvent?Math.max(v,r.ms):v,0),resets,
       stagedDrops:peak('stagedDrops'),retainedPanels:peak('retainedPanels'),
+      stableResolution:rows.length>0&&rows.every(r=>r.width===rows[0].width&&r.height===rows[0].height),
       secondary:peak('secondary'),shots:peak('shots'),width:rows[0]?.width,height:rows[0]?.height,
       gpuSamples:gpu.length,gpuMeanMs:gpu.length?gpu.reduce((n,r)=>n+r.gpuMs,0)/gpu.length:null};
     if(continuous)Object.assign(stats,{cycle:cycle+1,pattern:cycle%3===2?'collapse':'breach',

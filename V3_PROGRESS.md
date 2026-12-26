@@ -10,7 +10,7 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 |---|---:|---|
 | 1. Misión | 76 % | V3 jugable, falta valoración del propietario |
 | 2. Experiencia Xiaomi | 65 % | Prioridades aplicadas, repetir encuesta V3 |
-| 3. Referencia física | 78 % | Ocho registros V2 en PERFORMANCE, sin originales JSON ni sesión V3 |
+| 3. Referencia física | 92 % | Ocho registros de V2 disponibles en el banco. Sin JSON originales |
 | 4. Retirada | 100 % | Fuera del producto y recuperación documentada |
 | 5. Elección tecnológica | 90 % | Conservar PlayCanvas y Rapier según ADR 0003 |
 | 6. Reutilización | 76 % | Licencias e investigación registradas, arte propio |
@@ -27,7 +27,7 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 | 17. Controles | 85 % | Dos y tres dedos probados en emulación, falta Android |
 | 18. Perfiles | 81 % | Seis opciones, revisar coste y calidad en GPU física |
 | 19. Optimización | 80 % | Instancias, reinicio y sesiones, medir transferencias |
-| 20. Benchmarks | 92 % | Matriz y recuperación, falta serie física V3 |
+| 20. Benchmarks | 94 % | Matriz y recuperación, falta serie física V3 |
 | 21. Metas de rendimiento | 35 % | Objetivos por comprobar en teléfono y ordenador |
 | 22. Web | 83 % | Chromium, Firefox y WebKit Linux. Android, Safari y Edge pendientes |
 | 23. Dependencias | 88 % | Versiones fijas. Reintento ante fallos de CDN. Falta prueba sin conexión |
@@ -71,7 +71,7 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 
 ## Fase actual y siguiente tarea
 
-Fases 7, 8 y 13. Verificar señales de caída, mezcla y partículas por sección. Revisar el último CI antes de reanudar.
+Fases 12 y 13. Verificar la referencia Xiaomi en la matriz portátil, el rótulo de la terminal y el último flujo de regresión.
 
 ### Superficies de la terminal · registro inicial 55920a4
 
@@ -182,3 +182,7 @@ Nuevo flujo browser-lab.yml aislado del despliegue. lab/browser.mjs solicita Fir
 [Firefox y WebKit](https://github.com/Alejolora25/juego-gta/actions/runs/51977665970) superaron el ensayo del Puerto. WebKit indica Apple GPU bajo Mesa en Ubuntu, un identificador que no certifica hardware Apple. [CI 397](https://github.com/Alejolora25/juego-gta/actions/runs/51976882697) aprobó 23 Node y 22 Chromium, con 2 avisos, 2 separaciones y 4 contactos con señal de audio en dos derrumbes.
 
 city.js, detail.js y geometry.js distinguen el Patio del Puerto y el hotel de los lofts con rótulos que se desprenden con el techo. Se reutiliza la mitad de la celda de metal acanalado. Revisar encuadre y lectura en el HUD móvil. tests/destruction.test.js verifica que el rótulo pertenece al panel del techo. tools/capture.mjs añade el hotel.
+
+### Referencia reproducible · fachadas 1ebfeb1
+
+bench.html y matrix.js ofrecen reproducir las condiciones de resolución de V2 desde el móvil. La vista previa se ajusta al espacio disponible sin cambiar la resolución interna elegida. diagnostics.js devuelve las columnas de referencia solo para pruebas compatibles. Las filas de V3 siempre salen del navegador actual. tests/diagnostics.test.js verifica los ocho P99 y rechaza combinaciones incompatibles. portable.spec.js mide las dimensiones reales. [CI 398](https://github.com/Alejolora25/juego-gta/actions/runs/51977223740) y [399](https://github.com/Alejolora25/juego-gta/actions/runs/51977513919) pasaron con 24 Node, 22 y 23 Chromium respectivamente. Pendiente validar el preset completo en hardware.

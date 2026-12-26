@@ -20,6 +20,8 @@ td,th{white-space:nowrap;font-variant-numeric:tabular-nums}td:nth-child(n+3){tex
 <body><header>LORA25 / ZONA CERO V3 <a href="./">Volver al juego</a></header>
 <h1>Banco de <em>pruebas</em></h1>
 <p>Gira el teléfono en horizontal. Deja esta pestaña visible y evita tocar el juego. Descarga los resultados antes de salir.</p>
+<p><button id="xiaomi" type="button">Usar referencia Xiaomi V2</button></p>
+<p id="reference" class="legend" hidden>Puerto · Bajo · 557 × 213 internos · 8 ensayos · semilla 25. Pulsa Iniciar serie. Cambiar la selección vuelve al tamaño normal. La referencia es una transcripción de V2 en Adreno 840. Usar el mismo tamaño no reproduce el teléfono.</p>
 <form id="form">
 <fieldset id="profiles"><legend>01 · Perfiles</legend></fieldset>
 <fieldset id="cases"><legend>02 · Ensayos</legend></fieldset>
@@ -35,7 +37,7 @@ td,th{white-space:nowrap;font-variant-numeric:tabular-nums}td:nth-child(n+3){tex
 <button type="button" disabled id="json">↓ JSON</button><button type="button" disabled id="csv">↓ CSV</button></footer>
 <label id="extra"><input type="checkbox" id="repair"> Añadir prueba de reinicio con daño previo</label></form><p role="status" id="message"></p>
 <p id="device" hidden></p>
-<div id="results"><table><thead><tr><th>Perfil</th><th>Caso</th><th>Resolución</th><th>FPS</th><th>P95 ms</th><th>P99 ms</th><th>Tras reiniciar · ms</th><th>Control</th></tr></thead><tbody></tbody></table></div>
+<div id="results"><table><thead><tr><th>Perfil</th><th>Caso</th><th>Resolución</th><th>FPS</th><th>P95 ms</th><th>P99 ms</th><th>Tras reiniciar · ms</th><th>Control</th><th>V2 · FPS</th><th>V2 · P95 ms</th><th>V2 · P99 ms</th></tr></thead><tbody></tbody></table></div>
 <p class="legend">Tras reiniciar muestra el mayor intervalo del cuadro siguiente a un reinicio. OK confirma que el ensayo ejecutó sus acciones. Evalúa la fluidez con FPS y percentiles.</p>
 <div id="host"></div><div id="running" hidden><span id="progress"></span> <button id="stop">Detener</button></div>
 <script type="module" src="./src/sandbox/matrix.js"></script></body></html>

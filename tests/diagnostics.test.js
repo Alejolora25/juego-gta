@@ -83,3 +83,15 @@ test('delivery separates cached responses, hidden cross-origin data and local HT
   assert.equal(deliveryMetrics(nav,[],false).htmlTransferBytes,null);
   assert.equal(deliveryMetrics(undefined,[],false).ttfbMs,null);
 });
+
+test('all eight Xiaomi V2 readings stay gated on scenario, quality, resolution and executed actions',async()=>{
+  const {xiaomiReference,cases}=await import('../src/sandbox/diagnostics.js');
+  const report={case:'resets',valid:true,done:true,limit:600,seed:25,initial:{scenario:'port',effective:'low',shadows:false},
+    summary:{stableResolution:true,width:557,height:213}};
+  assert.deepEqual(cases.map(name=>xiaomiReference({...report,case:name}).v2P99),[18.3,19.1,26.4,20.4,20.3,27,27.7,73.2]);
+  for(const change of [{valid:false},{done:false},{limit:270},{seed:3},{case:'repair'},
+    {initial:{...report.initial,scenario:'yard'}},{initial:{...report.initial,effective:'high'}},
+    {summary:{...report.summary,stableResolution:false}},{summary:{...report.summary,width:559}}]){
+    assert.equal(xiaomiReference({...report,...change}),null);
+  }
+});

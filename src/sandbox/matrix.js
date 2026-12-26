@@ -1,4 +1,4 @@
-import {cases} from './diagnostics.js';
+import {cases,xiaomiReference} from './diagnostics.js';
 const $=id=>document.getElementById(id);
 const names=['Reposo','Exploración','Disparo','Serie de disparos','Brecha','Derrumbe','Escombros','Reinicios'];
 const labels=['Automático','Bajo','Medio','Alto','Ultra','Personalizado'];
@@ -20,6 +20,7 @@ const selected=id=>Array.from($(id).querySelectorAll(':checked'),input=>input.va
 let results=[],active=false,frame,interval;
 function finish(message){
   active=false;
+  $('xiaomi').disabled=false;
   clearInterval(interval);
   frame?.contentWindow?.releaseBenchmark?.();
   frame?.remove();
@@ -54,9 +55,33 @@ function modeChanged(){
 }
 $('duration').onchange=$('mode').onchange=modeChanged;
 modeChanged();
+let referenceMode=false;
+$('xiaomi').onclick=()=>{
+  if(active)return;
+  for(const el of $('profiles').querySelectorAll('input'))el.checked=el.value==='low';
+  for(const el of $('cases').querySelectorAll('input'))el.checked=true;
+  $('repair').checked=false;
+  $('mode').value='series';
+  $('map').value='port';
+  $('duration').value='0';
+  $('repeat').value='1';
+  modeChanged();
+  referenceMode=true;
+  $('reference').hidden=false;
+};
+$('form').addEventListener('change',()=>{
+  if(active)return;
+  referenceMode=false;
+  $('reference').hidden=true;
+});
+function fitReference(){
+  if(!frame||!referenceMode)return;
+  const scale=Math.min(innerWidth/774,innerHeight/296,1);
+  Object.assign(frame.style,{width:'774px',height:'296px',margin:'auto',transform:'scale('+scale+')'});
+}
+window.addEventListener('resize',fitReference);
 function append(report,elapsedMs){
   const {initial,summary,valid}=report;
-  results.push(structuredClone({...report,elapsedMs}));
   const tr=document.querySelector('tbody').insertRow();
   const {fps,p95,p99,cycle,pattern,width,height,peakPostResetMs}=summary;
   const profile=labels[modes.indexOf(initial.effective)]??initial.effective;
@@ -65,6 +90,10 @@ function append(report,elapsedMs){
   const label=cycle?cycle+' · '+(pattern==='breach'?'Brecha':'Derrumbe'):names[cases.indexOf(report.case)]??'Reparación';
   const cells=[initial.profile==='auto'?'Auto · '+profile:profile,label,width+' × '+height,
     fps.toFixed(1),p95.toFixed(1),p99.toFixed(1),peakPostResetMs?.toFixed(1)??'—',result];
+  const ref=referenceMode?xiaomiReference(report):null;
+  Object.assign(report.summary,{v2Fps:ref?.v2Fps??null,v2P95:ref?.v2P95??null,v2P99:ref?.v2P99??null});
+  results.push(structuredClone({...report,elapsedMs}));
+  for(const key of ['v2Fps','v2P95','v2P99'])cells.push(ref?.[key]?.toFixed(key==='v2Fps'?2:1)??'—');
   for(const value of cells)tr.insertCell().textContent=value;
   tr.lastElementChild.className=valid?'valid':'invalid';
   const device=$('device');
@@ -86,6 +115,7 @@ $('form').onsubmit=e=>{
   const total=continuous?3:plan.length*Number($('repeat').value);
   results=[];
   active=true;
+  $('xiaomi').disabled=true;
   $('go').disabled=true;
   $('running').hidden=false;
   $('device').hidden=true;
@@ -94,6 +124,7 @@ $('form').onsubmit=e=>{
     const i=results.length,{profile,bench}=plan[i%plan.length];
     const params=new URLSearchParams({matrix:'1',map:scenario,profile,bench,seed:25,ticks:600,warmup:60});
     frame=document.createElement('iframe');
+    fitReference();
     frame.title='Zona Cero · '+bench;
     if(window.portableGame){
       frame.srcdoc=window.portableGame.replace('<head>','<head><script>window.testQuery='+JSON.stringify(params.toString())+';</script>');
