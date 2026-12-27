@@ -18,6 +18,16 @@ python3 tools/serve-site.py
 
 Abrir [el juego](http://127.0.0.1:4173/juego-gta/) o [las series automáticas](http://127.0.0.1:4173/juego-gta/bench.html). Consulta [las instrucciones del Xiaomi](BENCHMARKS.md). No hay servicio de cuentas ni subida automática de resultados.
 
+## 3.0.0-alpha.7 · Canal y sonido por mapa
+
+[HTML autónomo](https://github.com/Alejolora25/juego-gta/actions/runs/52115362453/artifacts/17978766814) · [Paquete web](https://github.com/Alejolora25/juego-gta/actions/runs/52115362453/artifacts/17978716317) · [Regresión 437](https://github.com/Alejolora25/juego-gta/actions/runs/52115369102)
+
+En el Puerto, gira a la izquierda desde el inicio. Avanza hacia el canal. Compara el impacto sobre agua con el del puente, cambia al Patio y escucha el ambiente. Los artefactos de ec13622 requieren iniciar sesión en GitHub y caducan el 10 de enero de 2027.
+
+| Canal y puente | Impacto |
+|---|---|
+| ![Canal](docs/compare/alpha7-waterfront.jpg) | ![Agua](docs/compare/alpha7-spray.jpg) |
+
 ## 3.0.0-alpha.6 · Prueba en Xiaomi
 
 [Descargar HTML autónomo](https://github.com/Alejolora25/juego-gta/actions/runs/52113419359/artifacts/17977512304) · [Paquete para servidor web](https://github.com/Alejolora25/juego-gta/actions/runs/52113419359/artifacts/17977706714) · [Evidencia visual 56](https://github.com/Alejolora25/juego-gta/actions/runs/52113419361)

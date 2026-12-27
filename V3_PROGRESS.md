@@ -2,13 +2,13 @@
 
 Rama feat/zona-cero-v3 · [PR #2 en borrador](https://github.com/Alejolora25/juego-gta/pull/2). V2 sigue publicada desde main en 21d64ec. No fusionar, desplegar ni contratar servicios. El historial detallado está en [ROADMAP.md](ROADMAP.md). Antes de reanudar, verificar la cabecera remota y las acciones de esa revisión. Los porcentajes son estimaciones de alcance, no notas de calidad ni tiempos restantes.
 
-## Estado global · 85 % estimado
+## Estado global · 86 % estimado
 
 Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cobertura. No mide calidad percibida, esfuerzo restante ni cumplimiento de los FPS. Las fases organizan el trabajo y se solapan con estas secciones.
 
 | Sección V3 | Avance | Evidencia y pendiente |
 |---|---:|---|
-| 1. Misión | 88 % | Alpha 6 validada en software, alpha 7 en comprobación |
+| 1. Misión | 89 % | Alpha 7 en evaluación, V2 pública intacta |
 | 2. Experiencia Xiaomi | 65 % | Prioridades aplicadas, repetir encuesta V3 |
 | 3. Referencia física | 92 % | Ocho registros de V2 disponibles en el banco. Sin JSON originales |
 | 4. Retirada | 100 % | Fuera del producto y recuperación documentada |
@@ -20,26 +20,26 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 | 10. Vehículos | 86 % | Chapa y cabina, un contacto por vehículo, queda revisar la percepción real |
 | 11. Efectos | 88 % | Humo iluminado y recorte de profundidad verificados en Chromium |
 | 12. Iluminación | 85 % | Visual 45 muestra lámparas, faros y letreros. Medir el coste real |
-| 13. Sonido | 89 % | Ambiente por mapa y respuesta del canal pendientes de validación |
+| 13. Sonido | 90 % | Ambiente y agua comprobados con Web Audio. Falta escucha |
 | 14. Pulso 25 | 85 % | Lupa y confirmación de daño observadas en Visual 37. Falta teléfono físico |
-| 15. Escenarios | 80 % | Canal y puente, comprobar normales y reacción de agua en ambos mapas |
+| 15. Escenarios | 83 % | Canal y puente en Visual 57, cambio de mapa validado |
 | 16. Jugabilidad | 86 % | Corte aéreo validado desde el inicio en cuatro pulsos táctiles emulados, gravedad 2 |
 | 17. Controles | 93 % | Disparo sostenido, agachado y vuelo en CI 435. Falta teléfono |
 | 18. Perfiles | 85 % | Gobernador optativo y resolución visible, banco fijo. Ensayo en teléfono pendiente |
 | 19. Optimización | 85 % | Consulta espacial de pisos en ambos mapas, sin medición física |
 | 20. Benchmarks | 98 % | Se descartan comparaciones mixtas. Liberación de pantalla validada con simulación |
 | 21. Metas de rendimiento | 35 % | Objetivos por comprobar en teléfono y ordenador |
-| 22. Web | 91 % | Cambio de mapas y iluminación comprobado en Chromium, Firefox y WebKit de Linux. Faltan dispositivos reales |
+| 22. Web | 92 % | CI 437 y laboratorio 3 en Linux. Pendientes dispositivos reales |
 | 23. Dependencias | 92 % | Standalone #2 verificó los dos motores y su ejecución sin CDN en Chromium |
-| 24. QA | 95 % | CI 435 pasó 38 Node y 32 Chromium tras corregir la prueba de contacto |
-| 25. Evidencias | 96 % | Visual 56, cinco vistas incluidas con los comparativos en README |
-| 26. GitHub | 95 % | Standalone 8, PR 2 en borrador |
-| 27. Documentación | 97 % | Punto de evaluación y documentación alpha 6 |
+| 24. QA | 95 % | CI 437, 38 Node y 33 Chromium |
+| 25. Evidencias | 96 % | Visual 57, referencia de canal, Patio y Puerto |
+| 26. GitHub | 95 % | Standalone 9, PR 2 en borrador |
+| 27. Documentación | 97 % | Registro alpha 7, evidencias y referencia de perfil bajo |
 | 28. Fases | 82 % | En validación y distribución, quedan pruebas físicas y de alojamiento |
 | 29. Continuidad | 90 % | Commits incrementales y registro de recuperación |
 | 30. Aceptación | 62 % | Validación del propietario y rendimiento pendientes |
-| 31. Informe | 88 % | Comparativa, capturas y registros de alpha 6, falta hardware |
-| 32. Alojamiento | 89 % | Aislamiento y recarga locales en Standalone 8, proveedores pendientes |
+| 31. Informe | 89 % | Alpha 7 comprobada en software, sin datos físicos de V3 |
+| 32. Alojamiento | 89 % | Aislamiento y recarga locales en Standalone 9, proveedores pendientes |
 
 ## Fases del Prompt Maestro V3
 
@@ -71,7 +71,7 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 
 ## Fase actual y siguiente tarea
 
-Revisar Visual, Standalone, Browser compatibility y CI de alpha 7. Confirmar canal y puente con disparo real y cambio de mapa. Seguir con pruebas térmicas y físicas del Xiaomi.
+Mejorar el contacto visual de fachadas, árboles, vehículos y escombros en Bajo. Comparar con docs/compare/alpha7-* y confirmar retirada y restauración al destruir y reiniciar.
 
 ### Superficies de la terminal · registro inicial 55920a4
 
@@ -352,3 +352,7 @@ CI 434 de 8d43887 pasó 37 Node y 28 Chromium, falló el ensayo de choque contra
 ### Alpha 7 · canal y puente · base 3649eb8
 
 CI 436 de 809011f confirmó las 38 pruebas Node y 32 Chromium. 3649eb8 añade el sonido y las salpicaduras. Un material con normales desplazadas sustituye las líneas estáticas del agua. Muelles con defensas, franjas reflectantes ligadas a las barreras y dos cámaras de inspección. Se comprueba la liberación del canal al cambiar de mapa en Firefox y WebKit. Sin ampliación del mapa. Ensayos en curso.
+
+### Reanudación · validación alpha 7 · base ec13622
+
+ec13622 pasó [CI 437](https://github.com/Alejolora25/juego-gta/actions/runs/52115369102) con 38 Node y 33 Chromium, sin alertas de npm. Se verificaron impactos en agua y puente, cambio de ambiente y liberación del sonido de orilla tras reiniciar. [Visual 57](https://github.com/Alejolora25/juego-gta/actions/runs/52115362465) muestra agua y salpicaduras. Firefox y WebKit de Linux mantuvieron un solo canal tras cambiar de mapa en [Browser lab 3](https://github.com/Alejolora25/juego-gta/actions/runs/52115362514). [Standalone 9](https://github.com/Alejolora25/juego-gta/actions/runs/52115362453) superó inicio, disparo, reinicio y diagnóstico sin solicitudes externas. La copia GitHub es la recuperada. Cloud figura desconectado, sin acceso al árbol local ni URL de prueba.
