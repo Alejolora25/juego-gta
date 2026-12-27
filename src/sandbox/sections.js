@@ -188,6 +188,10 @@ export function sections({world,R,geometry,effects,stats,settings,random,scatter
       while(visual.length)finishVisual(visual.at(-1),false);
       count();
     },
+    eachNode(visit){
+      for(const s of active)visit(s.node);
+      for(const s of visual)visit(s.node);
+    },
     positions:()=>[...active,...visual].map(s=>s.node.getPosition().toArray()),
     destroy(){for(const s of [...active,...visual])s.node.destroy();}
   };

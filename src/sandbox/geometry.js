@@ -482,7 +482,6 @@ function facade(b,p,x,y,z,moving){
       box(s*.596,.08,0,.012,.43,.55,white,7);
       box(s*.4,-.49,0,.13,.18,1.24,'#303c44',15);
     }
-    if(!moving)appendBox(b,x,y-.556,z,1.29,.01,1.31,'#312621',0,true);
   }
   if(kind==='prop'&&p.w===.22){
     box(0,.5*p.h-.16,.46,1.04,.08,.23,white,26);
@@ -597,12 +596,6 @@ function appendPart(b,p,origin){
   }
   if(p.kind==='decor'&&p.h<=.22)return ground(b,p,x,y,z);
   if(p.kind==='car'){
-    if(!origin){
-      // An inset contact patch is part of the chassis batch and disappears
-      // as soon as the car is dislodged, even with real-time shadows off.
-      appendBox(b,x,.05,z,4.04,.007,1.88,'#14202b',0,true);
-      appendBox(b,x,.055,z,3.72,.007,1.82,'#060d11',0,true);
-    }
     vehicle(b,p,x,y,z,!!origin);
   }else if(p.kind==='tree')canopy(b,p,x,y,z);
   else facade(b,p,x,y,z,!!origin);

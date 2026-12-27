@@ -72,5 +72,13 @@ export function rubbleField(parts,geometry,stats){
     while(piles.length)piles.pop().node.destroy();
     count();
   }
-  return {add,refresh,clear,deckBelow,sheltered};
+  // At most 24 contacts per pile. A support change or eviction invalidates
+  // the entire footprint list, and shading never owns the source meshes.
+  function eachFoot(visit){
+    for(const {chips} of piles){
+      const stride=Math.ceil(chips.length/24);
+      for(let i=0;i<chips.length;i+=stride)visit(chips[i]);
+    }
+  }
+  return {add,refresh,clear,deckBelow,sheltered,eachFoot};
 }

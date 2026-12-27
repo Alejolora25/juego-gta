@@ -13,6 +13,8 @@ test('the yard loses supports, drops one compound roof, fractures and resets',as
   await page.click('#closeSettings');
   await page.click('#start');
   await page.waitForFunction(()=>window.inspectRange().colliders===89);
+  const originalShade=await page.evaluate(()=>window.inspectRange().streetShade);
+  expect(originalShade).toBeGreaterThan(0);
   const release=await page.evaluate(()=>{
     for(const [x,z] of [[0,.14],[0,-9],[-4,-8],[4,-8],[-4,-2],[4,-2]])window.qaHit(x,.45,z);
     return window.inspectRange();
@@ -29,6 +31,8 @@ test('the yard loses supports, drops one compound roof, fractures and resets',as
   const end=await page.evaluate(()=>window.inspectRange());
   console.log('SECTION',JSON.stringify(end));
   expect(end.groups).toBe(0);
+  expect(end.movingShade).toBe(0);
+  expect(end.piles).toBeGreaterThan(0);
   expect(end.contactLandings).toBe(end.secondary);
   expect(end.lastLanding.every(Number.isFinite)).toBe(true);
   expect(end.lastLanding[1]).toBeLessThan(release.sections[0][1]);
@@ -46,7 +50,7 @@ test('the yard loses supports, drops one compound roof, fractures and resets',as
   expect(end.debris).toBeLessThanOrEqual(38);
   await page.keyboard.press('r');
   await page.waitForFunction(()=>window.inspectRange().destroyed===0);
-  expect(await page.evaluate(()=>window.inspectRange())).toMatchObject({colliders:89,traces:0,contactLandings:0,lastLanding:null});
+  expect(await page.evaluate(()=>window.inspectRange())).toMatchObject({colliders:89,traces:0,contactLandings:0,lastLanding:null,streetShade:originalShade,movingShade:0});
   expect(errors).toEqual([]);
 });
 
@@ -173,12 +177,23 @@ test('dusk uses one road batch and the fixture footprints follow damage, reset a
     };
   });
   expect(await page.evaluate(()=>window.poolCount())).toBe(22);
+  const before=await page.evaluate(()=>window.inspectRange().streetShade);
   expect(await page.evaluate(()=>{
     window.qaHit(7,.8,13);
     return window.poolCount();
   })).toBe(20);
+  await page.waitForFunction(()=>window.inspectRange().movingShade>0);
+  const footprint=await page.evaluate(async()=>{
+    const root=(await import('playcanvas')).Application.getApplication().root;
+    const count=name=>root.findByName(name).render.meshInstances[0].mesh.primitive[0].count/6;
+    return [count('Street shade'),count('Moving shade')];
+  });
+  console.log('WRECK_SHADE',before,footprint);
+  expect(footprint[0]).toBe(before-2);
+  expect(footprint[1]).toBeGreaterThan(0);
   await page.keyboard.press('r');
   await page.waitForFunction(()=>window.poolCount()===22);
+  expect(await page.evaluate(()=>window.inspectRange())).toMatchObject({streetShade:before,movingShade:0});
   await page.keyboard.press('p');
   await page.click('#settingsButton');
   await page.uncheck('#dusk');

@@ -8,7 +8,7 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 
 | Sección V3 | Avance | Evidencia y pendiente |
 |---|---:|---|
-| 1. Misión | 89 % | Alpha 7 en evaluación, V2 pública intacta |
+| 1. Misión | 89 % | Alpha 8 en evaluación |
 | 2. Experiencia Xiaomi | 65 % | Prioridades aplicadas, repetir encuesta V3 |
 | 3. Referencia física | 92 % | Ocho registros de V2 disponibles en el banco. Sin JSON originales |
 | 4. Retirada | 100 % | Fuera del producto y recuperación documentada |
@@ -19,7 +19,7 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 | 9. Edificios | 86 % | Visual 54 confirma caras claras y soporte |
 | 10. Vehículos | 86 % | Chapa y cabina, un contacto por vehículo, queda revisar la percepción real |
 | 11. Efectos | 88 % | Humo iluminado y recorte de profundidad verificados en Chromium |
-| 12. Iluminación | 85 % | Visual 45 muestra lámparas, faros y letreros. Medir el coste real |
+| 12. Iluminación | 86 % | Sombras de contacto en validación en Bajo y Atardecer |
 | 13. Sonido | 90 % | Ambiente y agua comprobados con Web Audio. Falta escucha |
 | 14. Pulso 25 | 85 % | Lupa y confirmación de daño observadas en Visual 37. Falta teléfono físico |
 | 15. Escenarios | 83 % | Canal y puente en Visual 57, cambio de mapa validado |
@@ -71,7 +71,7 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 
 ## Fase actual y siguiente tarea
 
-Mejorar el contacto visual de fachadas, árboles, vehículos y escombros en Bajo. Comparar con docs/compare/alpha7-* y confirmar retirada y restauración al destruir y reiniciar.
+Comparar Visual 58 con Visual 57 en coches, cajas, árboles y derrumbe. Verificar CI y carga en Standalone 10. Ajustar antes de presentar.
 
 ### Superficies de la terminal · registro inicial 55920a4
 
@@ -356,3 +356,7 @@ CI 436 de 809011f confirmó las 38 pruebas Node y 32 Chromium. 3649eb8 añade el
 ### Reanudación · validación alpha 7 · base ec13622
 
 ec13622 pasó [CI 437](https://github.com/Alejolora25/juego-gta/actions/runs/52115369102) con 38 Node y 33 Chromium, sin alertas de npm. Se verificaron impactos en agua y puente, cambio de ambiente y liberación del sonido de orilla tras reiniciar. [Visual 57](https://github.com/Alejolora25/juego-gta/actions/runs/52115362465) muestra agua y salpicaduras. Firefox y WebKit de Linux mantuvieron un solo canal tras cambiar de mapa en [Browser lab 3](https://github.com/Alejolora25/juego-gta/actions/runs/52115362514). [Standalone 9](https://github.com/Alejolora25/juego-gta/actions/runs/52115362453) superó inicio, disparo, reinicio y diagnóstico sin solicitudes externas. La copia GitHub es la recuperada. Cloud figura desconectado, sin acceso al árbol local ni URL de prueba.
+
+### Sombras de contacto y transición al caer · base 469b0d6
+
+469b0d6 conserva las seis capturas de referencia. Sustitución de placas oscuras bajo los coches y cajas por dos lotes de contacto de bordes suaves. Los estáticos se reconstruyen al cambiar las piezas o pilas. El móvil sigue grupos y chasis. Sin colisionadores ni luces extra. Añadidas comprobaciones de retirada y restauración en Chromium.

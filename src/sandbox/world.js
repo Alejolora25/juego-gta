@@ -1,3 +1,4 @@
+import {contactShade} from './contactShade.js';
 import {channel} from './channel.js';
 import {firstContact} from './contact.js';
 import {scorchField} from './scorch.js';
@@ -16,7 +17,7 @@ export function createWorld(app,camera,physics,settings,effects,random=Math.rand
   const {world,rapier:R}=physics;
   const parts=[], debris=[], marks=scorchField(app), objects=primitives(app);
   const chips=createChips(app,120);
-  const stats={splashes:0,vehicleHits:0,lastVehicleHit:null,sheltered:false,contactLandings:0,lastLanding:null,feedback:null,traces:0,airHits:0,airPanels:0,targets:0,circuitResult:null,circuitShots:0,stagedDrops:0,retainedPanels:0,chipBatches:0,chipUploads:0,chipCount:0,movingDebris:0,coolWrecks:0,groups:0,visualGroups:0,visualSettled:0,groupsCreated:0,secondary:0,chains:0,maxCompound:0,destroyed:0,shots:0,collapses:0,debris:0,ammo:tuning.capacity,reload:0};
+  const stats={streetShade:0,movingShade:0,splashes:0,vehicleHits:0,lastVehicleHit:null,sheltered:false,contactLandings:0,lastLanding:null,feedback:null,traces:0,airHits:0,airPanels:0,targets:0,circuitResult:null,circuitShots:0,stagedDrops:0,retainedPanels:0,chipBatches:0,chipUploads:0,chipCount:0,movingDebris:0,coolWrecks:0,groups:0,visualGroups:0,visualSettled:0,groupsCreated:0,secondary:0,chains:0,maxCompound:0,destroyed:0,shots:0,collapses:0,debris:0,ammo:tuning.capacity,reload:0};
   const player=createPlayer(world,R,camera);
   physics.addFloor(420);
   parts.push({kind:'decor',x:0,y:-.12,z:0,w:400,h:.22,d:400,color:'#657477'});
@@ -152,6 +153,7 @@ export function createWorld(app,camera,physics,settings,effects,random=Math.rand
   const limit=()=>settings.debrisLimit??(settings.low?tuning.mobileDebris:tuning.debris);
   // Leave a cheap, non-blocking pile after a collapse even when Rapier debris expires.
   const rubble=rubbleField(parts,geometry,stats);
+  const shade=contactShade(app,parts,rubble,stats);
   rubble.clear();
   function settle(parts,center,node){
     // Decouple the long-lived silhouette from the active Rapier budget.
@@ -174,6 +176,7 @@ export function createWorld(app,camera,physics,settings,effects,random=Math.rand
         color:glass?'#759da5':['#655f55','#c5ad8b',p.color,'#8d867a'][i%4]});
     }
     rubble.add(chips);
+    shade.dirty();
     for(let i=0;i<chips.length;i+=10){
       const {x,y,z}=chips[i];
       effects.explode(new pc.Vec3(x,y+.12,z),4,'settle');
@@ -195,6 +198,7 @@ export function createWorld(app,camera,physics,settings,effects,random=Math.rand
     return Math.max(0,drop);
   }
   const falling=sections({world,R,geometry,effects,stats,settings,random:()=>random(),scatter,settle,clearance});
+  shade.update(debris,falling);
   function impact(origin,collider){
     const start=performance.now();
     const moving=falling.hit(collider,origin,1.24);
@@ -237,6 +241,7 @@ export function createWorld(app,camera,physics,settings,effects,random=Math.rand
     stats.score+=removed.length*10+collapses.length*250+broken.filter(p=>p.kind==='car').length*50;
     const start=performance.now();
     geometry.flush();
+    if(removed.length)shade.dirty();
     if(removed.some(p=>p.kind==='floor'||p.kind==='roof'))rubble.refresh();
     for(const c of collapses)falling.release(c.pieces);
     stats.meshMs=(stats.meshMs??0)+performance.now()-start;
@@ -361,6 +366,7 @@ export function createWorld(app,camera,physics,settings,effects,random=Math.rand
       }
       p.fallSpeed=vy<-.4?Math.max(p.fallSpeed,-vy):0;
     }
+    shade.update(debris,falling);
     stats.chipBatches=chips.flush();
     stats.chipUploads=chips.uploads;
     stats.debris=debris.length;
@@ -404,6 +410,8 @@ export function createWorld(app,camera,physics,settings,effects,random=Math.rand
     listenIn=shake=lastSound=0;
     random=nextRandom;
     Object.assign(stats,pristine,{piles:0,meshMs:0,repaired,dirtyCells,reactivationMs});
+    shade.dirty();
+    shade.update(debris,falling);
     player.reset();
     physics.step(tuning.step);
   }
@@ -412,6 +420,7 @@ export function createWorld(app,camera,physics,settings,effects,random=Math.rand
     chips.destroy();
     for(const p of debris) p.node?.destroy();
     rubble.clear();
+    shade.destroy();
     tide.destroy();
     marks.destroy();
     geometry.destroy();
