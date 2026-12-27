@@ -29,9 +29,9 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 | 19. Optimización | 81 % | CI 403 reutilizó 100 de 280 lotes visibles. Medir coste en hardware |
 | 20. Benchmarks | 96 % | Revisión y tirones por ejecución. Falta comprobar en el Xiaomi físico |
 | 21. Metas de rendimiento | 35 % | Objetivos por comprobar en teléfono y ordenador |
-| 22. Web | 89 % | Alpha 4 ejecutada sin conexión y por HTTP local. Falta validar en teléfonos |
+| 22. Web | 91 % | Cambio de mapas y iluminación comprobado en Chromium, Firefox y WebKit de Linux. Faltan dispositivos reales |
 | 23. Dependencias | 92 % | Standalone #2 verificó los dos motores y su ejecución sin CDN en Chromium |
-| 24. QA | 90 % | CI 420 aprobó 33 Node y 27 Chromium, incluido el reto. Pendiente verificar la ruta móvil |
+| 24. QA | 91 % | CI 422, 34 Node y 27 Chromium. Laboratorio 2 verde |
 | 25. Evidencias | 93 % | Nueve capturas nuevas de Chromium en README, falta hardware |
 | 26. GitHub | 93 % | Candidata 678e4e3 distribuida en Actions con motores. PR 2 en borrador |
 | 27. Documentación | 96 % | Guías de la candidata alpha 4 actualizadas |
@@ -71,7 +71,7 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 
 ## Fase actual y siguiente tarea
 
-Fases 13 y 14. Confirmar CI de 678e4e3 y Browser compatibility lab. Guardar resultados y revisar limitaciones de hardware y entrega web externa.
+Fases 13 y 14. Revisar tamaños codificados, calentamiento de caché y los ensayos de aceptación. Usar alpha 4 en el Xiaomi. La publicación de V3 continúa sin autorizar.
 
 ### Superficies de la terminal · registro inicial 55920a4
 
@@ -276,3 +276,7 @@ La ruta de Visual 46 en f2cab31 completó Corte aéreo en cuatro disparos desde 
 ### Distribución y ampliación de compatibilidad · base 678e4e3
 
 [Standalone 5](https://github.com/Alejolora25/juego-gta/actions/runs/52029374615) verificó 678e4e3 en frío y en caliente. ZIP [HTML](https://github.com/Alejolora25/juego-gta/actions/runs/52029374615/artifacts/17943696715) y [sitio](https://github.com/Alejolora25/juego-gta/actions/runs/52029374615/artifacts/17943677785) con caducidad de 14 días. Visual 47 repitió touchCut. lab/browser.mjs amplía Firefox y WebKit a alternancia de iluminación, cambio de mapa, tiro y reinicio con el reto seleccionado. Sin cambios al juego empaquetado.
+
+### Comparación de compresión de los motores · base 96287d9
+
+CI 422 pasó con 34 Node y 27 Chromium. [Laboratorio de navegadores 2](https://github.com/Alejolora25/juego-gta/actions/runs/52029559313) sobre 96287d9 en Mesa pasó en WebKit y Firefox. Ambos detectaron un lote de 22 huellas en el Patio y restauraron la luz diurna. El laboratorio de motores 6 automático también pasó. tools/local-site-check.mjs prueba los mismos dos motores con identidad, gzip 6 y Brotli 5, en seis navegaciones aisladas por códec. Ningún proveedor externo ni cambio al producto.

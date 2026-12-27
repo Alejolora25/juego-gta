@@ -1,5 +1,6 @@
 import {createServer} from 'node:http';
-import {readFile} from 'node:fs/promises';
+import {gzipSync,brotliCompressSync,constants} from 'node:zlib';
+import {readFile,readdir} from 'node:fs/promises';
 import {extname,resolve,sep} from 'node:path';
 import assert from 'node:assert/strict';
 import {chromium} from '@playwright/test';
@@ -11,7 +12,16 @@ const rules=(await readFile(root+'/_headers','utf8')).trim().split(/\n(?=\/)/).m
   return [path.slice(0,-1),Object.fromEntries(lines.map(line=>line.trim().split(': ')))];
 });
 const base='/juego-gta/';
-let downloads=0;
+// Pre-encode both engines before timing navigation. Use isolated contexts
+// for each encoding so only the second load can reuse immutable responses.
+const engines=new Map();
+for(const name of (await readdir(root+'/vendor')).filter(s=>s.endsWith('.mjs'))){
+  const raw=await readFile(root+'/vendor/'+name);
+  engines.set('/vendor/'+name,{identity:raw,gzip:gzipSync(raw,{level:6}),
+    br:brotliCompressSync(raw,{params:{[constants.BROTLI_PARAM_QUALITY]:5}})});
+}
+assert.equal(engines.size,2);
+let downloads=0,encoding='identity';
 const server=createServer(async(req,res)=>{
   const path=new URL(req.url,'http://localhost').pathname;
   if(!path.startsWith(base))return res.writeHead(404).end();
@@ -19,10 +29,19 @@ const server=createServer(async(req,res)=>{
   const file=resolve(root,local.slice(1)||'index.html');
   if(!file.startsWith(root+sep)||!mime[extname(file)])return res.writeHead(404).end();
   try{
-    const bytes=await readFile(file);
+    const variants=engines.get(local);
+    const bytes=variants?.[encoding]??await readFile(file);
     const headers={'Content-Type':mime[extname(file)],'Cache-Control':'no-cache'};
     for(const [path,fields] of rules)if(local.startsWith(path))Object.assign(headers,fields);
-    if(local.startsWith('/vendor/'))downloads++;
+    if(variants){
+      downloads++;
+      headers.Vary='Accept-Encoding';
+      if(encoding!=='identity'){
+        const accepted=req.headers['accept-encoding']?.split(/,\s*/);
+        if(!accepted?.includes(encoding))return res.writeHead(406).end();
+        headers['Content-Encoding']=encoding;
+      }
+    }
     res.writeHead(200,headers).end(bytes);
   }catch{res.writeHead(404).end();}
 });
@@ -30,25 +49,35 @@ const browser=await chromium.launch({args:['--enable-unsafe-swiftshader']});
 try{
   await new Promise(r=>server.listen(0,'127.0.0.1',r));
   const origin='http://127.0.0.1:'+server.address().port;
-  const page=await browser.newPage({viewport:{width:540,height:320},isMobile:true,hasTouch:true});
-  const issues=[];
-  page.on('request',r=>{if(/^https?:/.test(r.url())&&new URL(r.url()).origin!==origin)issues.push(r.url());});
-  page.on('response',r=>{if(r.status()>=400)issues.push(r.status()+' '+r.url());});
-  page.on('pageerror',e=>issues.push(e.message));
-  for(const pass of ['cold','warm']){
-    await page.goto(origin+base+'?bench=shot&profile=low&seed=25&ticks=90&matrix=1&visit='+pass);
-    await page.tap('#start');
-    await page.waitForFunction(()=>window.benchmarkDone?.());
-    const {summary:s,isolated,valid,adapter}=await page.evaluate(()=>window.rangeReport());
-    console.log('SITE_TEST',pass,JSON.stringify({downloads,isolated,valid,adapter,ttfb:s.ttfbMs,
-      bytes:s.engineTransferBytes,decoded:s.engineDecodedBytes,menu:await page.evaluate(()=>window.rangeReport().menuMs),
-      ready:s.clickToPlayMs,p95:s.p95,p99:s.p99,fps:s.fps}));
-    assert.equal(isolated,true);
-    assert.equal(valid,true);
-    assert.ok(s.engineDecodedBytes>1000000);
-    assert.equal(downloads,2);
-    if(pass==='warm')assert.equal(s.engineTransferBytes,0);
-    await page.evaluate(()=>window.releaseBenchmark());
+  for(const codec of ['identity','gzip','br']){
+    encoding=codec;
+    downloads=0;
+    const bytes=Array.from(engines.values()).reduce((sum,set)=>sum+set[codec].length,0);
+    const page=await browser.newPage({viewport:{width:540,height:320},isMobile:true,hasTouch:true});
+    const issues=[];
+    page.on('request',r=>{if(/^https?:/.test(r.url())&&new URL(r.url()).origin!==origin)issues.push(r.url());});
+    page.on('response',r=>{if(r.status()>=400)issues.push(r.status()+' '+r.url());});
+    page.on('pageerror',e=>issues.push(e.message));
+    for(const pass of ['cold','warm']){
+      await page.goto(origin+base+'?bench=shot&profile=low&seed=25&ticks=90&matrix=1&visit='+pass);
+      await page.tap('#start');
+      await page.waitForFunction(()=>window.benchmarkDone?.());
+      const {build,summary:s,isolated,valid,adapter}=await page.evaluate(()=>window.rangeReport());
+      const sizes=await page.evaluate(()=>performance.getEntriesByType('resource')
+        .filter(e=>e.name.includes('/vendor/')).map(e=>e.encodedBodySize));
+      assert.equal(sizes.length,2);
+      assert.equal(sizes[0]+sizes[1],bytes);
+      console.log('SITE_TEST',pass,JSON.stringify({build,codec,bytesOnDisk:bytes,downloads,isolated,valid,adapter,ttfb:s.ttfbMs,
+        bytes:s.engineTransferBytes,decoded:s.engineDecodedBytes,menu:await page.evaluate(()=>window.rangeReport().menuMs),
+        ready:s.clickToPlayMs,p95:s.p95,p99:s.p99,fps:s.fps}));
+      assert.equal(isolated,true);
+      assert.equal(valid,true);
+      assert.ok(s.engineDecodedBytes>1000000);
+      assert.equal(downloads,2);
+      if(pass==='warm')assert.equal(s.engineTransferBytes,0);
+      await page.evaluate(()=>window.releaseBenchmark());
+    }
+    assert.deepEqual(issues,[]);
+    await page.close();
   }
-  assert.deepEqual(issues,[]);
 }finally{server.close();await browser.close();}
