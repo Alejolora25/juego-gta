@@ -8,7 +8,7 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 
 | Sección V3 | Avance | Evidencia y pendiente |
 |---|---:|---|
-| 1. Misión | 89 % | Alpha 8 en evaluación |
+| 1. Misión | 89 % | Alpha 11 en preparación |
 | 2. Experiencia Xiaomi | 65 % | Prioridades aplicadas, repetir encuesta V3 |
 | 3. Referencia física | 92 % | Ocho registros de V2 disponibles en el banco. Sin JSON originales |
 | 4. Retirada | 100 % | Fuera del producto y recuperación documentada |
@@ -17,12 +17,12 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 | 7. Laboratorio | 65 % | Tres escenas en SwiftShader, falta GPU física |
 | 8. Destrucción | 96 % | Segundo descenso y retirada durante la caída comprobados |
 | 9. Edificios | 86 % | Visual 54 confirma caras claras y soporte |
-| 10. Vehículos | 86 % | Frontal y faldón en revisión visual |
-| 11. Efectos | 88 % | Humo iluminado y recorte de profundidad verificados en Chromium |
+| 10. Vehículos | 87 % | Frentes y carrocerías revisados en Visual 60 |
+| 11. Efectos | 88 % | Nueva llama y recorte lateral en pruebas |
 | 12. Iluminación | 88 % | Sombras de contacto en Chromium, falta evaluación física |
 | 13. Sonido | 90 % | Ambiente y agua comprobados con Web Audio. Falta escucha |
 | 14. Pulso 25 | 85 % | Lupa y confirmación de daño observadas en Visual 37. Falta teléfono físico |
-| 15. Escenarios | 84 % | Acera modular en revisión sobre los dos ejes |
+| 15. Escenarios | 85 % | Cruces y aparcamiento revisados en Visual 60 |
 | 16. Jugabilidad | 86 % | Corte aéreo validado desde el inicio en cuatro pulsos táctiles emulados, gravedad 2 |
 | 17. Controles | 93 % | Disparo sostenido, agachado y vuelo en CI 435. Falta teléfono |
 | 18. Perfiles | 85 % | Gobernador optativo y resolución visible, banco fijo. Ensayo en teléfono pendiente |
@@ -32,8 +32,8 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 | 22. Web | 92 % | CI 437 y laboratorio 3 en Linux. Pendientes dispositivos reales |
 | 23. Dependencias | 92 % | Standalone #2 verificó los dos motores y su ejecución sin CDN en Chromium |
 | 24. QA | 95 % | CI 437, 38 Node y 33 Chromium |
-| 25. Evidencias | 96 % | Visual 57, referencia de canal, Patio y Puerto |
-| 26. GitHub | 95 % | Standalone 9, PR 2 en borrador |
+| 25. Evidencias | 96 % | Comparativa de vehículos α8 y α10, humo en evaluación |
+| 26. GitHub | 95 % | Standalone 12, PR 2 en borrador |
 | 27. Documentación | 97 % | Registro alpha 7, evidencias y referencia de perfil bajo |
 | 28. Fases | 82 % | En validación y distribución, quedan pruebas físicas y de alojamiento |
 | 29. Continuidad | 90 % | Commits incrementales y registro de recuperación |
@@ -71,7 +71,7 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 
 ## Fase actual y siguiente tarea
 
-Inspeccionar Visual 60 y CI 440. Contrastar el frontal del cupé, cruces y aparcamiento. Revisar la serie de referencia recuperada.
+Revisar la recuperación Xiaomi, el humo a corta distancia y la prueba lateral en CI. Validar el HTML sin conexión. Queda pendiente la evaluación física.
 
 ### Superficies de la terminal · registro inicial 55920a4
 
@@ -372,3 +372,7 @@ ec13622 pasó [CI 437](https://github.com/Alejolora25/juego-gta/actions/runs/521
 ### Frentes de vehículos y aceras · base c49517f
 
 CI 439 en 0faa3fd aprobó 39 pruebas de Node, 33 de Chromium, 0 vulnerabilidades notificadas. UPPER_GROUP 20 2 1 1, SECOND_DROP 1 2, WRECK_SHADE 186 [184,3]. El comparador se guardó en c49517f. Se aprovecha el espacio antiguo del agua en el atlas. Prueba de generación de coches y suelo del Puerto en V8, 8 274 triángulos originales, 9 970 con bordillos individuales y 9 046 con juntas en textura y nuevos frentes. Sin nuevos lotes ni cuerpos. Verificar fotos y coste de renderizado en CI.
+
+### Partículas laterales y penacho del Pulso · base 4752930
+
+4752930 superó Visual 60 y Standalone 12. Inspeccionadas acera, cupé y vehículo. La nueva prueba de recorte conserva la simulación y descarta sólo el envío de quads lejos del borde lateral. En V8, usando la misma animación nueva con y sin recorte lateral durante 300 cuadros a paso fijo, una ráfaga lateral acumuló 3 534 partículas-cuadro vivas en ambos casos. Pasaron de 3 500 a cero envíos de quad en esa vista. Es una prueba lógica con dobles de WebGL, sin estimación de FPS. El humo se desvanece al cruzar la cámara y el atlas conserva el mismo tamaño.

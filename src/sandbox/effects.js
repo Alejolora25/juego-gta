@@ -246,16 +246,24 @@ function makeAtlas(device){
     const n=.46*field(u,v)+.28*field(2*u,2*v)+.17*field(4*u,4*v)+.09*field(8*u,8*v);
     const edge=clamp((.97-r)*6),cloud=clamp((1.02-r)*1.18+(n-.52)*2.5);
     const masks=[
-      cloud*edge*(.38+.62*n),
-      edge*clamp(1.62-r*2.19+(n-.49)*4.9),
+      cloud*edge*(.55+.62*n),
+      edge*clamp(1.56-r*2.24+(n-.49)*5.6),
       clamp(1-r)**2,
       edge*Math.exp(-(((r-.806-.043*n)*24)**2))*(.36+n)
     ];
     for(let tile=0;tile<4;tile++){
       const offset=4*(i+(tile%2)*size+(j+(tile>>1)*size)*size*2);
       // Light and dark lobes reveal the rolling silhouette even against concrete.
-      const shade=tile===0?clamp(.04+1.34*n-.27*y-.13*x):tile===1 ? .64+.36*cloud:1;
+      const shade=tile===0?clamp(.04+1.34*n-.27*y-.13*x):tile===1 ? .54+.46*cloud:1;
       image.data[offset]=image.data[offset+1]=image.data[offset+2]=255*shade;
+      if(tile===1){
+        // Filaments of hot gas between darker curling lobes. Use the same
+        // noise field as the opacity mask so edges don't glow through gaps.
+        const ridge=clamp(1-Math.abs(n-.56)*8);
+        image.data[offset]=255*clamp(shade+.17*ridge);
+        image.data[offset+1]=255*clamp(.31+ridge*.55+.14*cloud);
+        image.data[offset+2]=255*ridge*cloud;
+      }
       image.data[offset+3]=255*masks[tile];
     }
   }
@@ -443,7 +451,7 @@ function plume(app,camera,settings,random) {
       // Fire rolls upward, changing from white to amber to charcoal. Thin
       // cyan arcs and shard streaks signal a pulse striking glass or steel.
       for(let i=0;i<(metal?25:19)*k;i++){
-        spawn(p,i%3?0xff5616:0xffcd49,rnd(.61,1.13),1.62,rnd(.36,metal?1.22:.84),
+        spawn(p,i%3?0xff5616:0xffcd49,rnd(.76,1.32),1.94,rnd(.36,metal?1.22:.84),
           rnd(-8,8),rnd(.2,9),rnd(-7,7),-6,.99,1,1);
       }
       // Up to six short-lived incandescent trails fan out, then cool into ash.
@@ -466,8 +474,8 @@ function plume(app,camera,settings,random) {
       }
       // Reserve the final slots of the ring buffer for the flash and wave.
       // They must survive even when the budget is saturated by a second blast.
-      spawn(p,0xffac3b,3.1,2.28,.32,0,1,0,0,.97,1,2);
-      spawn(p,0xfffdf0,1.77,.52,.21,0,1,0,0,1,1,2);
+      spawn(p,0xff8832,3.1,2.28,.24,0,1,0,0,.97,1,2);
+      spawn(p,0xfffdf0,1.35,.45,.15,0,1,0,0,1,1,2);
       spawn(p,glass?0x70f4ff:0xffe5ae,.85,5.6,.39,0,1,0,0,.69,1,3);
     },
     update(dt){
@@ -485,7 +493,11 @@ function plume(app,camera,settings,random) {
       const right=camera.right, up=camera.up, forward=camera.forward;
       const eye=camera.getPosition();
       const eyeDepth=eye.x*forward.x+eye.y*forward.y+eye.z*forward.z;
-      const near=eyeDepth+camera.camera.nearClip,far=eyeDepth+camera.camera.farClip;
+      const lens=camera.camera;
+      const near=eyeDepth+lens.nearClip,far=eyeDepth+lens.farClip;
+      const tangent=Math.tan(lens.fov*Math.PI/360);
+      const limitY=lens.horizontalFov?tangent/lens.aspectRatio:tangent;
+      const limitX=lens.horizontalFov?tangent:tangent*lens.aspectRatio;
       let n=0;
       for(let index=0;index<active;){
         const p=pool[index];
@@ -511,6 +523,14 @@ function plume(app,camera,settings,random) {
         // The four corners of a billboard have identical view-space depth.
         const depth=p.x*forward.x+p.y*forward.y+p.z*forward.z;
         if(depth<near||depth>far)continue;
+        // Conservative screen-plane radius includes the full rotated streak.
+        // Cull only draws. Keep the pool alive for camera turns and keep RNG order.
+        const age=1-t;
+        p.radius=p.size+p.expand*(cloud||fire?age*(2-age):age);
+        const bound=p.radius*(1+p.stretch);
+        const ex=p.x-eye.x,ey=p.y-eye.y,ez=p.z-eye.z;
+        if(Math.abs(ex*right.x+ey*right.y+ez*right.z)>(depth-eyeDepth)*limitX+bound||
+          Math.abs(ex*up.x+ey*up.y+ez*up.z)>(depth-eyeDepth)*limitY+bound)continue;
         p.depth=depth-(p.tile===2&&p.size>1?2.5:p.tile>=2?.55:fire?.27:0)*t;
         draw[submitted++]=p;
       }
@@ -519,7 +539,7 @@ function plume(app,camera,settings,random) {
       for(const p of draw){
         const t=p.life/p.duration,age=1-t;
         const cloud=p.tile===0,fire=p.tile===1;
-        const r=p.size+p.expand*(cloud||fire?age*(2-age):age);
+        const r=p.radius;
         const turn=p.angle+p.spin*age;
         let cos=Math.cos(turn),sin=Math.sin(turn);
         if(p.stretch!==1){
@@ -528,8 +548,10 @@ function plume(app,camera,settings,random) {
           const length=Math.hypot(x,y)||1;
           cos=y/length;sin=x/length;
         }
-        const alpha=255*p.alpha*(cloud?t*clamp(age*12):Math.sqrt(t));
-        const heat=clamp(1.28-age*1.58);
+        // Soften very near puffs before their billboard crosses the eye.
+        const eyeFade=cloud?clamp((p.depth-eyeDepth-lens.nearClip)/Math.max(.1,r*.37)):1;
+        const alpha=255*p.alpha*(cloud?t*clamp(age*12)*eyeFade:Math.sqrt(t));
+        const heat=clamp(1.16-age*1.41);
         // Smoke catches a local amber pulse, including on Low where a
         // second real-time light is too expensive. The lit edge stays
         // oriented toward the hit as each sprite rolls.

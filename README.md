@@ -18,6 +18,16 @@ python3 tools/serve-site.py
 
 Abrir [el juego](http://127.0.0.1:4173/juego-gta/) o [las series automáticas](http://127.0.0.1:4173/juego-gta/bench.html). Consulta [las instrucciones del Xiaomi](BENCHMARKS.md). No hay servicio de cuentas ni subida automática de resultados.
 
+## 3.0.0-alpha.10 · Puerto y diagnóstico
+
+[HTML autónomo](https://github.com/Alejolora25/juego-gta/actions/runs/52151951549/artifacts/17992234658) · [Paquete web](https://github.com/Alejolora25/juego-gta/actions/runs/52151951549/artifacts/17992887721) · [Visual 60](https://github.com/Alejolora25/juego-gta/actions/runs/52151951583)
+
+El resumen de referencia requiere ocho ensayos distintos y nueve reinicios medidos. Confirma modelo, navegador y condiciones antes de interpretar diferencias. En otros adaptadores, el banco muestra resultados propios sin atribuirlos al Xiaomi.
+
+| Cupé | Acceso a la terminal |
+|---|---|
+| ![Cupé del Puerto](docs/compare/alpha10-coupe.jpg) | ![Acceso](docs/compare/alpha10-apron.jpg) |
+
 ## 3.0.0-alpha.9 · Escombros entre plantas
 
 [HTML autónomo](https://github.com/Alejolora25/juego-gta/actions/runs/52151174398/artifacts/17991594211) · [Paquete web](https://github.com/Alejolora25/juego-gta/actions/runs/52151174398/artifacts/17991384441) · [Regresión 439](https://github.com/Alejolora25/juego-gta/actions/runs/52151181480)

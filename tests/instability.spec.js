@@ -144,3 +144,25 @@ test('a single roof joint releases the hanging terminal and resets intact',async
   await page.waitForFunction(()=>window.inspectRange().destroyed===0);
   expect(await page.evaluate(()=>window.inspectRange())).toMatchObject({colliders:794,groups:0,unstable:0});
 });
+
+test('side plumes keep simulating outside the lens without drawing billboards',async({page})=>{
+  test.setTimeout(60000);
+  await page.setViewportSize({width:560,height:320});
+  await page.goto(site+'?qa&seed=25&profile=low');
+  await page.click('#start');
+  await page.waitForFunction(()=>window.inspectRange().position[1]<2);
+  const sample=await page.evaluate(async()=>{
+    const pc=await import('playcanvas');
+    const app=pc.Application.getApplication(),cam=app.root.findByName('View');
+    // A side burst at positive camera depth would pass a near/far-only test.
+    const p=cam.getPosition().clone().add(cam.forward.clone().mulScalar(5)).add(cam.right.clone().mulScalar(51));
+    window.qaHit(p.x,p.y,p.z);
+    return new Promise(resolve=>app.once('postrender',()=>{
+      const {particles,submittedParticles}=window.inspectRange();
+      resolve([particles,submittedParticles,app.root.findByName('Plume').enabled]);
+    }));
+  });
+  expect(sample[0]).toBeGreaterThan(0);
+  expect(sample.slice(1)).toEqual([0,false]);
+  console.log('SIDE_PLUME',sample);
+});
