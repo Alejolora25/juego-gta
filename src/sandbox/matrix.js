@@ -111,7 +111,7 @@ function append(report,elapsedMs){
   for(const value of cells)tr.insertCell().textContent=value;
   tr.cells[7].className=valid?'valid':'invalid';
   const device=$('device');
-  device.textContent=(software?'Renderizado por software · ':'')+
+  device.textContent=report.build+' · '+(report.initial.dusk?'Atardecer':'Día')+' · '+(software?'Renderizado por software · ':'')+
     (report.adapter.renderer??'Adaptador sin identificar')+' · '+report.adapter.api;
   device.hidden=false;
 }

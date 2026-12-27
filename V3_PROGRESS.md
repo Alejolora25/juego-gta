@@ -27,11 +27,11 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 | 17. Controles | 87 % | Control de precisión y simultaneidad en emulación. Pendiente ergonomía física |
 | 18. Perfiles | 85 % | Gobernador optativo y resolución visible, banco fijo. Ensayo en teléfono pendiente |
 | 19. Optimización | 81 % | CI 403 reutilizó 100 de 280 lotes visibles. Medir coste en hardware |
-| 20. Benchmarks | 95 % | Medianas por patrón, resolución y perfil. Validar deriva en sesiones prolongadas reales |
+| 20. Benchmarks | 96 % | Revisión y tirones por ejecución. Falta comprobar en el Xiaomi físico |
 | 21. Metas de rendimiento | 35 % | Objetivos por comprobar en teléfono y ordenador |
 | 22. Web | 86 % | Chromium sin CDN, dos cargas aisladas y motores cacheados. Falta móvil real |
 | 23. Dependencias | 92 % | Standalone #2 verificó los dos motores y su ejecución sin CDN en Chromium |
-| 24. QA | 89 % | CI 418 aprobó 32 Node y 25 Chromium. Validar el reto táctil |
+| 24. QA | 90 % | CI 420 aprobó 33 Node y 27 Chromium, incluido el reto. Pendiente verificar la ruta móvil |
 | 25. Evidencias | 90 % | Comparativas en README y nuevas vistas de corte y carga. Resta revisión física |
 | 26. GitHub | 90 % | PR en borrador y artefactos, sin autorización de publicación |
 | 27. Documentación | 94 % | Guías, licencias y pruebas actualizadas para alpha 3 |
@@ -71,7 +71,7 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 
 ## Fase actual y siguiente tarea
 
-Fases 11 a 14. Verificar ruta de cuatro pulsos en el Patio y CI 419 y 420. Revisar la toma táctil, ajustar si es necesario y exportar alpha 4.
+Fases 12 a 14. Validar la prueba táctil y el banco. Incluir capturas y comprobar el ZIP sin conexión y el sitio web local antes de la entrega.
 
 ### Superficies de la terminal · registro inicial 55920a4
 
@@ -264,3 +264,7 @@ CI 417 aprobó 30 Node y 25 Chromium. Visual 43 generó las comparativas tras aj
 ### Ruta táctil desde el punto inicial · base e52e3ad
 
 CI 418 aprobó 32 Node y 25 Chromium. Visual 44 confirmó el HUD y el corte en una escena inducida. Visual 45 confirmó faros y lámparas. Prueba adicional en tools/capture.mjs con entradas táctiles de Chromium, sin qaHit ni cambio de pose. Se usa gravedad 2 y se registra PLAYER_ROUTE para contrastar los impactos simulados en JS con el juego integrado.
+
+### Identidad de compilación y tirones · base f2cab31
+
+CI 419 y 420 verdes. La 420 comprobó 33 Node, 27 Chromium y el audio AIR_CHALLENGE 2 1 [190, 530]. Visual 45 confirma los haces sin luces por objeto. f2cab31 añadió la prueba con entradas de pantalla. static-site.mjs añade versión y revisión al compilar. diagnostics.js y matrix.js registran los intervalos largos y la racha máxima, con pruebas y guía en BENCHMARKS.md.

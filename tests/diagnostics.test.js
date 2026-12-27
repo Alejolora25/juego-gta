@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {drift,resetTiming,generator,summary,script} from '../src/sandbox/diagnostics.js';
+import {framePacing,drift,resetTiming,generator,summary,script} from '../src/sandbox/diagnostics.js';
 
 test('sampling reports elapsed time, percentiles and deterministic random streams',()=>{
   const a=generator(25),b=generator(25);
@@ -110,4 +110,9 @@ test('session trends require six comparable cycles and preserve unavailable read
   assert.equal(drift([...data.slice(1),other,wide,bad],end),null);
   assert.deepEqual(drift([...data,other,wide,bad],end),{samples:6,fps:-10,p95:10,heap:null,reset:10});
   assert.equal(drift(data,bad),null);
+});
+
+test('frame pacing separates sustained slow frames from isolated stalls',()=>{
+  const frames=[17,18,34,35,51,33,50,17,83].map(ms=>({ms,simMs:1}));
+  assert.deepEqual(framePacing(frames),{longFrames:5,stalls:3,longestRun:3,worstMs:83});
 });

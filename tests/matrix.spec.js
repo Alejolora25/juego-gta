@@ -29,6 +29,13 @@ test('mobile matrix completes two runs and exports verified data',async({browser
         expect(reports.map(r=>r.case)).toEqual(['shot','resets']);
         expect(reports.every(r=>r.initial.dusk&&r.valid&&r.done&&r.summary.width>0&&r.warmup===60)).toBeTruthy();
         expect(reports.every(r=>r.summary.firstPlayMs>=r.menuMs&&r.summary.clickToPlayMs>=0)).toBeTruthy();
+        expect(reports[0].build).toMatch(/^3\.\d+\.\d+[^+]*\+(?:[a-f0-9]{12}|local)$/);
+        for(const report of reports){
+          const {rows,summary}=report;
+          expect(rows.every(r=>r.dusk)).toBe(true);
+          expect(summary.stalls).toBe(rows.filter(r=>r.ms>=50).length);
+          expect(summary.worstMs).toBeGreaterThanOrEqual(summary.p99);
+        }
         expect(reports[0].summary.v2Fps).toBeNull();
         expect(reports[1].summary.resets).toBe(9);
         expect(reports[0].summary.peakPostResetMs).toBeNull();
@@ -37,7 +44,8 @@ test('mobile matrix completes two runs and exports verified data',async({browser
         console.log('RESTART_COST',JSON.stringify(reports[1].summary));
       }else{
         expect(data.trim().split('\n')).toHaveLength(3);
-        expect(data.split('\n')[0]).toContain('peakPostResetMs');
+        for(const key of ['peakPostResetMs','build','longFrames','stalls','longestRun','worstMs'])
+          expect(data.split('\n')[0]).toContain(key);
       }
     }
     expect(errors).toEqual([]);

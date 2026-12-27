@@ -1,4 +1,4 @@
-import {rmSync,cpSync,mkdirSync,readdirSync,readFileSync,existsSync} from 'node:fs';
+import {writeFileSync,rmSync,cpSync,mkdirSync,readdirSync,readFileSync,existsSync} from 'node:fs';
 import {join,dirname,resolve} from 'node:path';
 import {execFileSync} from 'node:child_process';
 
@@ -26,4 +26,14 @@ if(lint){
   for(const file of ['index.html','sandbox.html','bench.html','styles','src']){
     cpSync(file,join('dist',file),{recursive:true});
   }
+  // Capture the source SHA, not the synthetic merge SHA of pull_request jobs.
+  const pkg=JSON.parse(readFileSync('package.json','utf8'));
+  const event=process.env.GITHUB_EVENT_PATH?JSON.parse(readFileSync(process.env.GITHUB_EVENT_PATH,'utf8')):{};
+  let revision=event.pull_request?.head?.sha||process.env.GITHUB_SHA;
+  if(!revision&&existsSync('.git')){
+    try{revision=execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim();}catch{}
+  }
+  const build=pkg.version+'+'+(/^[0-9a-f]{40}$/.test(revision)?revision.slice(0,12):'local');
+  const page=readFileSync('dist/index.html','utf8').replace('<head>','<head>\n  <meta name="zc-build" content="'+build+'">');
+  writeFileSync('dist/index.html',page);
 }

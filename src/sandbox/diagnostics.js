@@ -58,6 +58,19 @@ export function summary(rows){
     physicsMs:total('physicsMs'),playerMs:total('playerMs'),meshMs:total('meshMs')};
 }
 
+// Cadence measures wall time between frames. Slow simulation by itself
+// must never count as a missed presentation.
+export function framePacing(rows){
+  let longFrames=0,stalls=0,longestRun=0,run=0,worstMs=0;
+  for(const {ms} of rows){
+    if(ms>1000/30){longFrames++;run++;}else run=0;
+    if(ms>=50)stalls++;
+    longestRun=Math.max(run,longestRun);
+    worstMs=Math.max(worstMs,ms);
+  }
+  return {longFrames,stalls,longestRun,worstMs};
+}
+
 // The presentation interval spanning the NEXT update may contain the
 // first render of the repaired scene. Keep it distinct from reset CPU.
 export function resetTiming(rows){
@@ -129,6 +142,7 @@ export function deliveryMetrics(nav,resources,network){
 export function diagnostics(app,options,seed,dispose){
   // The recovery probe needs the adapter and the initial profile only.
   // Do not retain a growing array of measurements in a heap lifetime test.
+  const build=document.querySelector('meta[name="zc-build"]')?.content??'source';
   const inventoryOnly=options.has('qa')&&options.has('inventory')&&!options.has('bench');
   const device=app.graphicsDevice,gl=device.gl;
   // The release build omits profiler counters. Observe triangle submissions on
@@ -229,17 +243,17 @@ export function diagnostics(app,options,seed,dispose){
       stagedDrops:peak('stagedDrops'),retainedPanels:peak('retainedPanels'),
       stableResolution:rows.length>0&&rows.every(r=>r.width===rows[0].width&&r.height===rows[0].height),
       secondary:peak('secondary'),shots:peak('shots'),width:rows[0]?.width,height:rows[0]?.height,
-      gpuSamples:gpu.length,gpuMeanMs:gpu.length?gpu.reduce((n,r)=>n+r.gpuMs,0)/gpu.length:null};
+      ...framePacing(rows),gpuSamples:gpu.length,gpuMeanMs:gpu.length?gpu.reduce((n,r)=>n+r.gpuMs,0)/gpu.length:null};
     if(continuous)Object.assign(stats,{cycle:cycle+1,pattern:cycle%3===2?'collapse':'breach',
       endHeap:last?.heapBytes??null,endColliders:last?.colliders,endBatches:last?.batches,
       peakBatches:peak('batches'),totalElapsedMs:elapsedMs});
-    return {version:3,case:label,seed,ticks,limit,warmup,done,menuMs,adapter,valid,
+    return {version:3,build,case:label,seed,ticks,limit,warmup,done,menuMs,adapter,valid,
       synthetic:continuous||['partial','collapse','debris','repair'].includes(label),isolated:window.crossOriginIsolated,
       browser:navigator.userAgent,dpr:devicePixelRatio,initial,summary:stats,rows};
   }
   function download(csv=false){
     const a=document.createElement('a');
-    a.href=URL.createObjectURL(new Blob([csv&&rows.length?[Object.keys(rows[0]),...rows.map(Object.values)].map(line=>line.join(',')).join('\r\n'):JSON.stringify(report())],{type:csv?'text/csv':'application/json'}));
+    a.href=URL.createObjectURL(new Blob([csv&&rows.length?[[...Object.keys(rows[0]),'build'],...rows.map(r=>[...Object.values(r),build])].map(line=>line.join(',')).join('\r\n'):JSON.stringify(report())],{type:csv?'text/csv':'application/json'}));
     a.download='zona-cero-'+label+'-'+seed+(csv?'.csv':'.json');
     a.click();
     setTimeout(()=>URL.revokeObjectURL(a.href),3000);
@@ -306,7 +320,7 @@ export function diagnostics(app,options,seed,dispose){
       });
       const frame=app.stats.frame;
       const pos=scene.player.body.translation();
-      const row={ms:now-last,x:pos.x,z:pos.z,collapses:scene.stats.collapses,cascades:scene.stats.cascades,
+      const row={ms:now-last,dusk:!!settings.dusk,x:pos.x,z:pos.z,collapses:scene.stats.collapses,cascades:scene.stats.cascades,
         gpuMs:gpu,effective:settings.effective,simMs,physicsMs,playerMs,meshMs:scene.stats.meshMs??0,
         width:device.width,height:device.height,shadows:settings.shadows&&!settings.low,
         profile:settings.profile,low:settings.low,scenario:settings.scenario,

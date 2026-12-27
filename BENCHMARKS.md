@@ -49,3 +49,12 @@ Para comparar proveedores con la misma revisión, ejecutar Reposo en ventana nue
 En Diagnóstico, pulsa **Usar referencia Xiaomi V2** y después **Iniciar serie**. Conserva el perfil Bajo, Puerto, semilla 25, sin sombras y 557 × 213 internos. Las ocho columnas de resultados por caso se acompañan de lecturas V2 únicamente si coinciden las condiciones comprobables. Los datos antiguos son una transcripción del usuario. El banco no identifica que el teléfono sea el mismo. Guarda JSON y CSV. Repite con Medio y Alto a tamaño natural por separado.
 
 Para buscar degradación elige Partida continua, un solo perfil y 15 o 30 minutos. Deja la pestaña visible. Se comparan, por patrón de brecha o derrumbe, dos medianas de tres ciclos válidos con dimensiones constantes. La última menos la primera se exporta en deltaFps, deltaP95Ms, deltaPostResetMs y deltaHeapBytes. matchedCycles indica cuántos ciclos coinciden. Quedan en blanco sin suficientes ciclos o sin acceso a la métrica. La sesión rápida de tres ciclos no permite deducir tendencias. Un aumento de memoria JS puede incluir recolección pendiente. La prueba no mide temperatura ni memoria GPU.
+
+## Revisión y regularidad
+
+En la compilación, el campo build identifica la versión y los doce primeros dígitos de la revisión de origen. Si falta el historial se usa local. La página de fuentes sin compilar muestra source. En una solicitud de cambios el identificador apunta a la rama propuesta. Guarda el JSON de cada sesión y comprueba el identificador en la pantalla de resultados.
+
+- longFrames cuenta los intervalos de más de 1000/30 ms. longestRun es la racha más larga.
+- stalls cuenta los intervalos de 50 ms o más. worstMs conserva el más largo, aunque afecte a menos del 1 % de la serie.
+- Son intervalos entre fotogramas. Las consultas GPU, cuando están disponibles, son una medida separada.
+- Las matrices fijan la escala de imagen. Para comparar iluminación repite la misma serie con Luz en Día y Atardecer. El botón de referencia del Xiaomi selecciona Día. La escala dinámica es opcional durante el juego normal.
