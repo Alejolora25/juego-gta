@@ -44,10 +44,21 @@ test('mobile matrix completes two runs and exports verified data',async({browser
         console.log('RESTART_COST',JSON.stringify(reports[1].summary));
       }else{
         expect(data.trim().split('\n')).toHaveLength(3);
-        for(const key of ['peakPostResetMs','build','longFrames','stalls','longestRun','worstMs'])
+        for(const key of ['peakPostResetMs','build','longFrames','stalls','longestRun','worstMs','gpuP95Ms','contactLandings'])
           expect(data.split('\n')[0]).toContain(key);
       }
     }
+    await page.reload();
+    await page.tap('#recover');
+    await expect(page.locator('tbody tr')).toHaveCount(2);
+    const recovered=page.waitForEvent('download');
+    await page.tap('#json');
+    const backup=JSON.parse(await readFile(await (await recovered).path(),'utf8'));
+    expect(backup.map(r=>r.case)).toEqual(['shot','resets']);
+    expect(backup.every(r=>r.summaryOnly&&!r.rows)).toBe(true);
+    expect(backup[1].summary.resets).toBe(9);
+    await page.tap('#discard');
+    await expect(page.locator('#backup')).toBeHidden();
     expect(errors).toEqual([]);
   }finally{await page.close();}
 });
@@ -86,6 +97,7 @@ test('one mobile session repairs two breaches and a collapse without reloading',
       expect(r.summary.deltaFps).toBeNull();
       expect(r.summary.peakTraces).toBeGreaterThan(0);
       expect(r.summary.resets).toBe(1);
+      if(i===2)expect(r.summary.contactLandings).toBeGreaterThan(0);
       expect(r.summary.endColliders).toBe(794);
       expect(r.summary.endBatches).toBe(r.initial.batches);
       expect(r.summary.totalElapsedMs).toBeGreaterThan(reports[i-1]?.summary.totalElapsedMs??0);

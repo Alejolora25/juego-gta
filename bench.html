@@ -22,6 +22,11 @@ td,th{white-space:nowrap;font-variant-numeric:tabular-nums}td:nth-child(n+3){tex
 <p>Gira el teléfono en horizontal. Deja esta pestaña visible y evita tocar el juego. Descarga los resultados antes de salir.</p>
 <p><button id="xiaomi" type="button">Usar referencia Xiaomi V2</button></p>
 <p id="reference" class="legend" hidden>Puerto · Bajo · 557 × 213 internos · 8 ensayos · semilla 25. Pulsa Iniciar serie. Cambiar la selección vuelve al tamaño normal. La referencia es una transcripción de V2 en Adreno 840. Usar el mismo tamaño no reproduce el teléfono.</p>
+<aside id="backup" hidden>
+  <button id="recover" type="button">Recuperar resúmenes</button>
+  <button id="discard" type="button">Borrar copia local</button>
+  <p class="legend" id="backupNote"></p>
+</aside>
 <form id="form">
 <fieldset id="profiles"><legend>01 · Perfiles</legend></fieldset>
 <fieldset id="cases"><legend>02 · Ensayos</legend></fieldset>
@@ -43,7 +48,7 @@ td,th{white-space:nowrap;font-variant-numeric:tabular-nums}td:nth-child(n+3){tex
 <div id="breach"></div><div id="collapse"></div>
 <p class="legend">Cambio de la mediana de los tres primeros ciclos válidos a los tres últimos con la misma carga y resolución. Un P95 positivo indica cuadros más lentos. La causa requiere medición adicional.</p>
 </aside>
-<div id="results"><table><thead><tr><th>Perfil</th><th>Caso</th><th>Resolución</th><th>FPS</th><th>P95 ms</th><th>P99 ms</th><th>Tras reiniciar · ms</th><th>Control</th><th>V2 · FPS</th><th>V2 · P95 ms</th><th>V2 · P99 ms</th></tr></thead><tbody></tbody></table></div>
-<p class="legend">Tras reiniciar muestra el mayor intervalo del cuadro siguiente a un reinicio. OK confirma que el ensayo ejecutó sus acciones. Evalúa la fluidez con FPS y percentiles.</p>
+<div id="results"><table><thead><tr><th>Perfil</th><th>Caso</th><th>Resolución</th><th>FPS</th><th>P95 ms</th><th>P99 ms</th><th>Tras reiniciar · ms</th><th>Control</th><th>V2 · FPS</th><th>V2 · P95 ms</th><th>V2 · P99 ms</th><th>GPU media · ms</th><th>GPU P95 · ms</th><th>Contactos</th></tr></thead><tbody></tbody></table></div>
+<p class="legend">Tras reiniciar muestra el mayor intervalo del cuadro siguiente a un reinicio. OK confirma que el ensayo ejecutó sus acciones. Los tiempos GPU se miden por separado con consultas WebGL cuando están disponibles. El guion indica que faltan muestras. Contactos cuenta fracturas de secciones al aterrizar. Esta pestaña guarda automáticamente los resúmenes de la última serie. Descarga JSON para conservar el detalle.</p>
 <div id="host"></div><div id="running" hidden><span id="progress"></span> <button id="stop">Detener</button></div>
 <script type="module" src="./src/sandbox/matrix.js"></script></body></html>

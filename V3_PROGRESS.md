@@ -2,7 +2,7 @@
 
 Rama feat/zona-cero-v3 · [PR #2 en borrador](https://github.com/Alejolora25/juego-gta/pull/2). V2 sigue publicada desde main en 21d64ec. No fusionar, desplegar ni contratar servicios. El historial detallado está en [ROADMAP.md](ROADMAP.md). Antes de reanudar, verificar la cabecera remota y las acciones de esa revisión. Los porcentajes son estimaciones de alcance, no notas de calidad ni tiempos restantes.
 
-## Estado global · 83 % estimado
+## Estado global · 84 % estimado
 
 Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cobertura. No mide calidad percibida, esfuerzo restante ni cumplimiento de los FPS. Las fases organizan el trabajo y se solapan con estas secciones.
 
@@ -15,10 +15,10 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 | 5. Elección tecnológica | 90 % | Conservar PlayCanvas y Rapier según ADR 0003 |
 | 6. Reutilización | 76 % | Licencias e investigación registradas, arte propio |
 | 7. Laboratorio | 65 % | Tres escenas en SwiftShader, falta GPU física |
-| 8. Destrucción | 93 % | Derrumbe de 67 paneles por enlace único en Visual 41. Falta teléfono |
+| 8. Destrucción | 94 % | Contacto Rapier, desintegración progresiva, sin ensayo físico tras cambio |
 | 9. Edificios | 80 % | Acabados, interiores y brechas, falta mayor variedad |
 | 10. Vehículos | 82 % | Cabinas dañadas y bujes en Visual 49. Pendiente experiencia física |
-| 11. Efectos | 84 % | Impactos persistentes en una malla. Confirmado límite y reinicio. Medir GPU física |
+| 11. Efectos | 86 % | Visual 50 muestra polvo en el contacto. Falta GPU real |
 | 12. Iluminación | 85 % | Visual 45 muestra lámparas, faros y letreros. Medir el coste real |
 | 13. Sonido | 85 % | Dos señales adicionales para carga y corte. Pendiente comprobar la mezcla |
 | 14. Pulso 25 | 85 % | Lupa y confirmación de daño observadas en Visual 37. Falta teléfono físico |
@@ -31,7 +31,7 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 | 21. Metas de rendimiento | 35 % | Objetivos por comprobar en teléfono y ordenador |
 | 22. Web | 91 % | Cambio de mapas y iluminación comprobado en Chromium, Firefox y WebKit de Linux. Faltan dispositivos reales |
 | 23. Dependencias | 92 % | Standalone #2 verificó los dos motores y su ejecución sin CDN en Chromium |
-| 24. QA | 91 % | CI 422, 34 Node y 27 Chromium. Laboratorio 2 verde |
+| 24. QA | 92 % | CI 426 y 427 en verde. Visual 50 disponible, regresión pendiente de la nueva revisión |
 | 25. Evidencias | 93 % | Nueve capturas nuevas de Chromium en README, falta hardware |
 | 26. GitHub | 93 % | Candidata 678e4e3 distribuida en Actions con motores. PR 2 en borrador |
 | 27. Documentación | 96 % | Guías de la candidata alpha 4 actualizadas |
@@ -71,7 +71,7 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 
 ## Fase actual y siguiente tarea
 
-Fases 5, 7 y 8. Comprobar Visual 50 y regresión del Patio. Revisar costes durante la caída.
+Fases 12 y 13. Validar reinicio de pestaña, exportación y sesiones en Chromium. Revisar recursos de la candidata.
 
 ### Superficies de la terminal · registro inicial 55920a4
 
@@ -292,3 +292,7 @@ ebbabdc en Visual 48 muestra HUD compacto y vertical con FPS y Corte aéreo en c
 ### Derrumbes con punto de contacto · base efb79be
 
 Visual 49 verificó efb79be. La vista cabin mostró un asiento oculto por el marco y trees puntas excesivas. Ajuste de posición, color y silueta. Las secciones ahora exigen contacto del solver antes de fragmentarse, aplican polvo rasante y modulan el audio por tamaño, caída y presencia de vidrio. Pendiente comprobar el impacto, presupuesto y reinicio.
+
+### Banco recuperable y medición de contactos · base 7d4780b
+
+CI 426 y 427 en verde. Visual 50 (7d4780b) capturó polvo en el contacto de Rapier, cabina y silueta corregidas, más el recorrido táctil. Banco con resúmenes por pestaña, columnas GPU y conteo de fracturas por contacto. Validación pendiente de CI.

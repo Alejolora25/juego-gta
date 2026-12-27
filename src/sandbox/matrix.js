@@ -18,7 +18,59 @@ choices('profiles',modes,labels);
 choices('cases',cases,names);
 const selected=id=>Array.from($(id).querySelectorAll(':checked'),input=>input.value);
 let results=[],active=false,frame,interval;
+// One small record per completed trial, never the large frame arrays.
+const prefix='zona-cero:series:1:';
+let slot=0,canStore=true;
+function storedCount(){
+  try{
+    const n=Number(sessionStorage.getItem(prefix+'count'));
+    return Number.isSafeInteger(n)&&n>0&&n<=4096?n:0;
+  }
+  catch{canStore=false;return 0;}
+}
+function showBackup(){
+  const n=storedCount();
+  $('backup').hidden=canStore&&!n;
+  $('discard').hidden=!n;
+  $('recover').hidden=!n||!!results.length;
+  $('backupNote').textContent=!canStore?'Copia local no disponible. Descarga los resultados antes de salir.':
+    n+' resúmenes en esta pestaña. El primer resultado de una nueva serie sustituye la copia.';
+}
+function clearBackup(){
+  const count=storedCount();
+  sessionStorage.removeItem(prefix+'count');
+  for(let i=0;i<count;i++)sessionStorage.removeItem(prefix+i);
+}
+function checkpoint({rows,...report}){
+  if(!canStore||slot>=4096)return;
+  try{
+    if(!slot)clearBackup();
+    sessionStorage.setItem(prefix+slot,JSON.stringify({...report,summaryOnly:true}));
+    sessionStorage.setItem(prefix+'count',String(++slot));
+  }catch{canStore=false;}
+}
+$('discard').onclick=()=>{
+  if(active)return;
+  try{clearBackup();}catch{canStore=false;}
+  showBackup();
+};
+$('recover').onclick=()=>{
+  if(active)return;
+  try{
+    const n=storedCount();
+    const saved=Array.from({length:n},(_,i)=>JSON.parse(sessionStorage.getItem(prefix+i)));
+    if(!n||saved.some(r=>!r?.summaryOnly||!r.summary||!r.initial||!r.adapter))throw Error();
+    results=[];
+    document.querySelector('tbody').replaceChildren();
+    $('trends').hidden=true;
+    $('breach').textContent=$('collapse').textContent='';
+    for(const report of saved)append(report,report.elapsedMs,true);
+    finish('Resúmenes recuperados · '+n+'. Sin muestras individuales. Puedes exportar JSON o CSV.');
+  }catch{ $('message').textContent='No se pudo leer la copia de esta pestaña.'; }
+};
+showBackup();
 function finish(message){
+  showBackup();
   active=false;
   $('xiaomi').disabled=false;
   clearInterval(interval);
@@ -81,7 +133,7 @@ function fitReference(){
   Object.assign(frame.style,{width:'774px',height:'296px',left:'50%',top:'50%',transform:'translate(-50%,-50%) scale('+scale+')'});
 }
 window.addEventListener('resize',fitReference);
-function append(report,elapsedMs){
+function append(report,elapsedMs,recovered=false){
   const {initial,summary,valid}=report;
   const tr=document.querySelector('tbody').insertRow();
   const {fps,p95,p99,cycle,pattern,width,height,peakPostResetMs}=summary;
@@ -91,7 +143,7 @@ function append(report,elapsedMs){
   const label=cycle?cycle+' · '+(pattern==='breach'?'Brecha':'Derrumbe'):names[cases.indexOf(report.case)]??'Reparación';
   const cells=[initial.profile==='auto'?'Auto · '+profile:profile,label,width+' × '+height,
     fps.toFixed(1),p95.toFixed(1),p99.toFixed(1),peakPostResetMs?.toFixed(1)??'—',result];
-  const ref=referenceMode?xiaomiReference(report):null;
+  const ref=recovered?summary:referenceMode?xiaomiReference(report):null;
   Object.assign(report.summary,{v2Fps:ref?.v2Fps??null,v2P95:ref?.v2P95??null,v2P99:ref?.v2P99??null});
   const delta=drift(results,report);
   Object.assign(summary,{
@@ -107,7 +159,9 @@ function append(report,elapsedMs){
     $('trends').hidden=false;
   }
   results.push(structuredClone({...report,elapsedMs}));
+  if(!recovered)checkpoint(results.at(-1));
   for(const key of ['v2Fps','v2P95','v2P99'])cells.push(ref?.[key]?.toFixed(key==='v2Fps'?2:1)??'—');
+  cells.push(summary.gpuMeanMs?.toFixed(2)??'—',summary.gpuP95Ms?.toFixed(2)??'—',summary.contactLandings);
   for(const value of cells)tr.insertCell().textContent=value;
   tr.cells[7].className=valid?'valid':'invalid';
   const device=$('device');
@@ -130,6 +184,8 @@ $('form').onsubmit=e=>{
   results=[];
   $('trends').hidden=true;
   $('breach').textContent=$('collapse').textContent='';
+  slot=0;
+  $('backup').hidden=true;
   active=true;
   $('xiaomi').disabled=true;
   $('go').disabled=true;

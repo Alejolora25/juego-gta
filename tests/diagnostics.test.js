@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {framePacing,drift,resetTiming,generator,summary,script} from '../src/sandbox/diagnostics.js';
+import {gpuTiming,framePacing,drift,resetTiming,generator,summary,script} from '../src/sandbox/diagnostics.js';
 
 test('sampling reports elapsed time, percentiles and deterministic random streams',()=>{
   const a=generator(25),b=generator(25);
@@ -115,4 +115,10 @@ test('session trends require six comparable cycles and preserve unavailable read
 test('frame pacing separates sustained slow frames from isolated stalls',()=>{
   const frames=[17,18,34,35,51,33,50,17,83].map(ms=>({ms,simMs:1}));
   assert.deepEqual(framePacing(frames),{longFrames:5,stalls:3,longestRun:3,worstMs:83});
+});
+
+test('GPU timings exclude missing or invalid queries, keeping a legitimate zero',()=>{
+  assert.deepEqual(gpuTiming([{ms:24,gpuMs:null},{}]),{gpuSamples:0,gpuMeanMs:null,gpuP95Ms:null});
+  const rows=Array.from({length:20},(_,i)=>({ms:90,gpuMs:19-i}));
+  assert.deepEqual(gpuTiming([...rows,{gpuMs:NaN},{gpuMs:-1}]),{gpuSamples:20,gpuMeanMs:9.5,gpuP95Ms:18});
 });

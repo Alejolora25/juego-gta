@@ -39,6 +39,14 @@ export function drift(reports,current){
     heap:change('endHeap'),reset:change('peakPostResetMs')};
 }
 
+export function gpuTiming(rows){
+  // Asynchronous timer samples can arrive frames later or be unavailable.
+  const times=rows.map(r=>r.gpuMs).filter(t=>Number.isFinite(t)&&t>=0).sort((a,b)=>a-b);
+  const n=times.length;
+  return {gpuSamples:n,gpuMeanMs:n?times.reduce((sum,t)=>sum+t,0)/n:null,
+    gpuP95Ms:n?times[Math.ceil(.95*n)-1]:null};
+}
+
 export function generator(seed){
   let state=seed>>>0;
   return ()=>{
@@ -222,14 +230,13 @@ export function diagnostics(app,options,seed,dispose){
   function report(){
     const peak=k=>rows.reduce((v,r)=>Math.max(v,r[k]??0),0);
     const moved=rows.some(r=>Math.abs(r.z-16)>.1||Math.abs(r.x)>.1);
-    const gpu=rows.filter(r=>r.gpuMs!=null);
     const last=rows.at(-1);
     const valid={endurance:resets===1&&peak('repaired')>0&&last?.colliders===baseline&&last?.debris===0&&last?.groups===0&&last?.visualGroups===0&&last?.broken===0&&last?.traces===0&&last?.batches===initial?.batches&&
-        (cycle%3!==2||peak('secondary')>0&&peak('collapses')>0),
+        (cycle%3!==2||peak('secondary')>0&&peak('contactLandings')===peak('secondary')&&peak('collapses')>0),
       idle:!peak('broken')&&!peak('shots')&&!moved,walk:moved,
       shot:peak('shots')===1&&peak('broken')>0,burst:peak('shots')>=2&&peak('broken')>0,
       partial:peak('broken')>0&&peak('collapses')===0,
-      collapse:peak('secondary')>0&&peak('collapses')>0,
+      collapse:peak('secondary')>0&&peak('contactLandings')===peak('secondary')&&peak('collapses')>0,
       debris:peak('debris')>=initial?.debrisLimit,
       repair:resets===9&&rows.filter(r=>r.resetEvent&&r.repaired>0&&r.dirtyCells>0).length===9,
       resets:resets>0&&resets===Math.floor((limit-1)/60)}[label]??null;
@@ -243,7 +250,8 @@ export function diagnostics(app,options,seed,dispose){
       stagedDrops:peak('stagedDrops'),retainedPanels:peak('retainedPanels'),
       stableResolution:rows.length>0&&rows.every(r=>r.width===rows[0].width&&r.height===rows[0].height),
       secondary:peak('secondary'),shots:peak('shots'),width:rows[0]?.width,height:rows[0]?.height,
-      ...framePacing(rows),gpuSamples:gpu.length,gpuMeanMs:gpu.length?gpu.reduce((n,r)=>n+r.gpuMs,0)/gpu.length:null};
+      contactLandings:peak('contactLandings'),chains:peak('chains'),
+      ...framePacing(rows),...gpuTiming(rows)};
     if(continuous)Object.assign(stats,{cycle:cycle+1,pattern:cycle%3===2?'collapse':'breach',
       endHeap:last?.heapBytes??null,endColliders:last?.colliders,endBatches:last?.batches,
       peakBatches:peak('batches'),totalElapsedMs:elapsedMs});
@@ -329,6 +337,7 @@ export function diagnostics(app,options,seed,dispose){
         resets,resetMs,resetEvent,repaired:resetEvent?scene.stats.repaired??0:0,
         dirtyCells:resetEvent?scene.stats.dirtyCells??0:0,reactivationMs:resetEvent?scene.stats.reactivationMs??0:0,
         colliders:scene.world.colliders.len(),shots:scene.stats.shots,secondary:scene.stats.secondary,
+        contactLandings:scene.stats.contactLandings,chains:scene.stats.chains,
         traces:scene.stats.traces,airHits:scene.stats.airHits,airPanels:scene.stats.airPanels,
         stagedDrops:scene.stats.stagedDrops,retainedPanels:scene.stats.retainedPanels,
         chipUploads:scene.stats.chipUploads,chipBatches:scene.stats.chipBatches,chipCount:scene.stats.chipCount,

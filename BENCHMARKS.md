@@ -58,3 +58,9 @@ En la compilación, el campo build identifica la versión y los doce primeros d�
 - stalls cuenta los intervalos de 50 ms o más. worstMs conserva el más largo, aunque afecte a menos del 1 % de la serie.
 - Son intervalos entre fotogramas. Las consultas GPU, cuando están disponibles, son una medida separada.
 - Las matrices fijan la escala de imagen. Para comparar iluminación repite la misma serie con Luz en Día y Atardecer. El botón de referencia del Xiaomi selecciona Día. La escala dinámica es opcional durante el juego normal.
+
+## Interrupción en el teléfono
+
+En la misma pestaña, vuelve al banco después de recargar y pulsa **Recuperar resúmenes**. Exporta los ensayos completos antes de iniciar otra serie. El primer resultado nuevo reemplaza la copia anterior. La copia usa sessionStorage si el navegador lo permite, se marca con summaryOnly y omite las filas por fotograma. No recupera una partida física en curso. Para el detalle usa la descarga original antes de cerrar. Borrar copia local deja intacta la tabla actual.
+
+La columna Contactos cuenta fracturas secundarias con un punto de contacto informado por Rapier. Las columnas GPU muestran media y P95 de muestras asíncronas válidas. Un guion indica que no hubo muestras. El navegador puede entregar las consultas con varios cuadros de retraso. No se atribuyen a un fotograma concreto.
