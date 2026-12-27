@@ -256,3 +256,15 @@ progress::-moz-progress-bar{background:var(--orange)}
   content:"";position:absolute;left:0;right:0;bottom:0;height:3px;
   background:#72ffdc;transform-origin:left;transform:scaleX(var(--timer,0));
 }
+
+/* Keep status, mission and aim controls in separate lanes on touch screens. */
+@media(any-pointer:coarse){
+  #objective{max-width:calc(100% - var(--left) - var(--right) - 174px)}
+}
+@media(max-width:680px){
+  .tools #fps{top:45px;line-height:12px;white-space:nowrap;letter-spacing:0}
+  #objective{font-size:9px;padding:4px 6px;top:calc(var(--top) + 64px)}
+}
+@media(any-pointer:coarse) and (max-width:475px) and (min-height:321px){
+  #objective{max-width:calc(100% - var(--left) - var(--right) - 120px)}
+}

@@ -39,7 +39,7 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 | 29. Continuidad | 90 % | Commits incrementales y registro de recuperación |
 | 30. Aceptación | 62 % | Validación del propietario y rendimiento pendientes |
 | 31. Informe | 79 % | Capturas y evidencia de acciones por revisión en README y registro |
-| 32. Alojamiento | 84 % | Caché e aislamiento comprobados en localhost. Sin comparación externa |
+| 32. Alojamiento | 86 % | Transferencia y caché por códec verificadas localmente. Comparación externa pendiente |
 
 ## Fases del Prompt Maestro V3
 
@@ -71,7 +71,7 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 
 ## Fase actual y siguiente tarea
 
-Fases 13 y 14. Revisar tamaños codificados, calentamiento de caché y los ensayos de aceptación. Usar alpha 4 en el Xiaomi. La publicación de V3 continúa sin autorizar.
+Fases 9 y 13. Revisar compact y upright, luego materiales y objetos dañados.
 
 ### Superficies de la terminal · registro inicial 55920a4
 
@@ -280,3 +280,7 @@ La ruta de Visual 46 en f2cab31 completó Corte aéreo en cuatro disparos desde 
 ### Comparación de compresión de los motores · base 96287d9
 
 CI 422 pasó con 34 Node y 27 Chromium. [Laboratorio de navegadores 2](https://github.com/Alejolora25/juego-gta/actions/runs/52029559313) sobre 96287d9 en Mesa pasó en WebKit y Firefox. Ambos detectaron un lote de 22 huellas en el Patio y restauraron la luz diurna. El laboratorio de motores 6 automático también pasó. tools/local-site-check.mjs prueba los mismos dos motores con identidad, gzip 6 y Brotli 5, en seis navegaciones aisladas por códec. Ningún proveedor externo ni cambio al producto.
+
+### HUD compacto y transferencia local · base 19f7232
+
+CI 425 y Standalone 6 verdes. Brotli 5 redujo los dos motores de 4 789 591 a 1 301 389 bytes codificados en frío. Medición en PERFORMANCE.md. Se reserva espacio para FPS, objetivo de Corte aéreo y precisión. Validación de 14 zonas y dos capturas pendientes.

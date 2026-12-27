@@ -118,16 +118,19 @@ test('touch zones remain separate after rotation at maximum size and inset',asyn
     await page.locator('#padInset').fill('60');
     await page.locator('#padSize').fill('125');
     await page.check('#challenge');
+    await page.check('#showFps');
+    await page.selectOption('#goalMode','air');
     await page.tap('#closeSettings');
     await page.tap('#start');
+    await expect(page.locator('#objective')).toContainText('Desprende');
     for(const [width,height] of [[800,420],[640,360],[480,270],[360,740]]){
       await page.setViewportSize({width,height});
       const overlaps=await page.evaluate(()=>{
-        const zones=['#stick','#run','#crouch','#jump','#fire','.weapon','#pause','.reticle','#objective'];
+        const zones=['#stick','#run','#crouch','#jump','#fire','.weapon','#pause','.reticle','#objective','.readout','#focusAim','#fly','#slow','#fps'];
         const boxes=zones.map(s=>document.querySelector(s).getBoundingClientRect());
         const bad=[];
         for(const [i,r] of boxes.entries()){
-          if(r.left<0||r.top<0||r.right>innerWidth||r.bottom>innerHeight)bad.push(zones[i]);
+          if(!r.width||!r.height||r.left<0||r.top<0||r.right>innerWidth||r.bottom>innerHeight)bad.push(zones[i]);
           for(let j=0;j<i;j++){
             const b=boxes[j];
             if(r.left<b.right&&r.right>b.left&&r.top<b.bottom&&r.bottom>b.top)bad.push(zones[i]+' '+zones[j]);

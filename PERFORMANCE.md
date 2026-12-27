@@ -101,3 +101,15 @@ La opción no se ofrece en Bajo ni durante mediciones controladas. Una pausa o u
 | Caliente | 0 B | 237,5 | 194,6 | 7,72 |
 
 La muestra es corta y usa renderizado por software. No permite atribuir cambios de FPS a la caché ni comparar proveedores. El HTML autónomo mide 7.105.456 B antes de comprimir. Arrancó sin solicitudes HTTP, disparó, reinició y abrió la matriz de 557 × 213.
+
+### Compresión de los módulos de motor · 19f7232
+
+[Standalone 6](https://github.com/Alejolora25/juego-gta/actions/runs/52029859490), Chromium con SwiftShader en localhost. Dos navegaciones por codificación. Las dos dependencias decodificadas suman 4 789 591 bytes.
+
+| Content-Encoding | Bytes codificados en frío | Transferencia de motores en caliente (bytes) | Menú frío / caliente (ms) |
+|---|---:|---:|---:|
+| identity | 4 789 591 | 0 | 462,56 / 261,33 |
+| gzip 6 | 1 490 071 | 0 | 444,67 / 270,13 |
+| br 5 | 1 301 389 | 0 | 443,21 / 277,39 |
+
+Preferir Brotli negociado por el servidor para estos módulos, con gzip e identidad como alternativas. La muestra solo permite comparar tamaños y verificar reutilización. No mide latencia de proveedores ni tiempo de GPU.

@@ -202,6 +202,17 @@ try{
     await mobile.waitForFunction(()=>window.inspectRange().running);
     await snap(mobile,'sprint');
     await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+    await mobile.tap('#pause');
+    await mobile.selectOption('#playMode','air');
+    await mobile.tap('#settingsButton');
+    await mobile.check('#showFps');
+    await mobile.tap('#closeSettings');
+    await mobile.tap('#reset');
+    for(const [name,width,height] of [['compact',480,270],['upright',360,740]]){
+      await mobile.setViewportSize({width,height});
+      await mobile.waitForSelector('#objective');
+      await snap(mobile,name);
+    }
     // Real touch inputs only. A separate run keeps gravity and sensitivity
     // independent of the synthetic overhead camera and left-hand presets.
     const pad=await scene('yard',true);
