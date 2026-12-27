@@ -26,7 +26,7 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 | 16. Jugabilidad | 86 % | Corte aéreo validado desde el inicio en cuatro pulsos táctiles emulados, gravedad 2 |
 | 17. Controles | 91 % | Preferencias aisladas y controles móviles en CI 430. Falta teléfono |
 | 18. Perfiles | 85 % | Gobernador optativo y resolución visible, banco fijo. Ensayo en teléfono pendiente |
-| 19. Optimización | 84 % | 816 triángulos menos frente a CI 430, sin mejora de FPS demostrada |
+| 19. Optimización | 85 % | Consulta espacial de pisos en ambos mapas, sin medición física |
 | 20. Benchmarks | 97 % | P95 de GPU, contacto verificado y recuperación de resúmenes en CI 429 |
 | 21. Metas de rendimiento | 35 % | Objetivos por comprobar en teléfono y ordenador |
 | 22. Web | 91 % | Cambio de mapas y iluminación comprobado en Chromium, Firefox y WebKit de Linux. Faltan dispositivos reales |
@@ -71,7 +71,7 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 
 ## Fase actual y siguiente tarea
 
-Revisar en el Puerto el coste de buscar pisos al caer restos, el aspecto de sus caras de rotura y el sombreado de carrocerías dañadas. Falta Xiaomi y alojamiento externo.
+Separar el hormigón fracturado y la chapa dañada en el atlas. Comparar Visual 53 con las nuevas capturas.
 
 ### Superficies de la terminal · registro inicial 55920a4
 
@@ -316,3 +316,7 @@ CI 430 en e36ade6 aprobó 35 Node y 28 Chromium. El Puerto registró 47 540 tri�
 ### Evidencias de alpha 5 recuperadas · base b26b62f
 
 b26b62f pasó CI 432 con 36 Node, 28 Chromium y npm audit sin alertas. Visual 53 de ecab90c recuperado desde Actions, con 15 tomas en README. Standalone 7 comprobó ambos formatos y el ensayo local de caché. PERFORMANCE registra cifras y límites. PR 2 en borrador. La mezcla requiere escucha física.
+
+### Índice de pisos supervivientes · base a3f89a4
+
+a3f89a4 conserva la evidencia de alpha 5. El índice conserva referencias a los pisos y consulta celdas de 4 unidades sin invalidaciones al reparar. En V8 pasaron las tres comprobaciones de soporte y techo, con comparación exhaustiva en ambos mapas. En Puerto se contaron 459 576 lecturas del estado de losas antes y 22 138 después para 1 824 consultas de centro y bordes. Es coste lógico, no FPS. Falta CI integrada.

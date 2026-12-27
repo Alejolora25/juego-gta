@@ -1,5 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
+import {buildCity} from '../src/sandbox/city.js';
 import {rubbleField} from '../src/sandbox/rubble.js';
 
 test('fragments settle on intact elevated tiles and follow later breaches',()=>{
@@ -48,4 +49,32 @@ test('acoustic cover follows the remaining layers above the listener',()=>{
   assert.equal(field.sheltered(ear),false);
   roof.dead=false;
   assert.equal(field.sheltered(ear),true);
+});
+
+test('floor index matches exhaustive support and cover across damage, borders and repair',()=>{
+  for(const scenario of ['yard','port']){
+    const parts=[];
+    buildCity(p=>parts.push(p),scenario);
+    const decks=parts.filter(p=>p.kind==='roof'||p.kind==='floor');
+    const field=rubbleField(parts,{},{});
+    assert.ok(decks.length);
+    const samples=[{x:-92,z:128,y:8},{x:0,y:0,z:0}];
+    for(const p of decks){
+      for(const edge of [-.5,0,.5]){
+        samples.push({x:p.x+edge*p.w,z:p.z-edge*p.d,y:p.y+p.h*.5});
+        samples.push({x:p.x-edge*p.w,z:p.z+edge*p.d,y:p.y-p.h*.5-.02});
+      }
+    }
+    for(const damage of [false,true,false]){
+      decks.forEach((p,i)=>{p.dead=damage&&i%3!==0;});
+      for(const ear of samples){
+        const column=decks.filter(p=>!p.dead&&Math.abs(p.x-ear.x)<=p.w/2&&Math.abs(p.z-ear.z)<=p.d/2);
+        const below=column.filter(p=>p.y+p.h/2<=ear.y+.04).sort((a,b)=>b.y-a.y);
+        const {support,height}=field.deckBelow(ear,ear.y);
+        assert.equal(support,below[0]??null);
+        assert.equal(height,support?support.y+support.h/2:.06);
+        assert.equal(field.sheltered(ear),column.some(p=>p.y-p.h/2>ear.y));
+      }
+    }
+  }
 });
