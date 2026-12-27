@@ -241,7 +241,7 @@ export function diagnostics(app,options,seed,dispose){
     const peak=k=>rows.reduce((v,r)=>Math.max(v,r[k]??0),0);
     const moved=rows.some(r=>Math.abs(r.z-16)>.1||Math.abs(r.x)>.1);
     const last=rows.at(-1);
-    const exercised={endurance:resets===1&&peak('repaired')>0&&last?.colliders===baseline&&last?.debris===0&&last?.groups===0&&last?.visualGroups===0&&last?.broken===0&&last?.traces===0&&last?.batches===initial?.batches&&
+    const exercised={endurance:resets===1&&peak('repaired')>0&&last?.colliders===baseline&&last?.debris===0&&last?.droppingPiles===0&&last?.groups===0&&last?.visualGroups===0&&last?.broken===0&&last?.traces===0&&last?.batches===initial?.batches&&
         (cycle%3!==2||peak('secondary')>0&&peak('contactLandings')===peak('secondary')&&peak('collapses')>0),
       idle:!peak('broken')&&!peak('shots')&&!moved,walk:moved,
       shot:peak('shots')===1&&peak('broken')>0,burst:peak('shots')>=2&&peak('shots')===Math.ceil((limit-12)/85)&&peak('broken')>0,
@@ -259,6 +259,7 @@ export function diagnostics(app,options,seed,dispose){
       peakTraces:peak('traces'),airHits:peak('airHits'),airPanels:peak('airPanels'),
       stagedDrops:peak('stagedDrops'),retainedPanels:peak('retainedPanels'),
       stableResolution:rows.length>0&&rows.every(r=>r.width===rows[0].width&&r.height===rows[0].height),
+      peakDroppingPiles:peak('droppingPiles'),rubbleLandings:peak('rubbleLandings'),
       secondary:peak('secondary'),shots:peak('shots'),width:rows[0]?.width,height:rows[0]?.height,
       contactLandings:peak('contactLandings'),chains:peak('chains'),vehicleHits:peak('vehicleHits'),
       ...framePacing(rows),...gpuTiming(rows)};
@@ -353,6 +354,7 @@ export function diagnostics(app,options,seed,dispose){
         traces:scene.stats.traces,airHits:scene.stats.airHits,airPanels:scene.stats.airPanels,
         stagedDrops:scene.stats.stagedDrops,retainedPanels:scene.stats.retainedPanels,
         chipUploads:scene.stats.chipUploads,chipBatches:scene.stats.chipBatches,chipCount:scene.stats.chipCount,
+        droppingPiles:scene.stats.droppingPiles,rubbleLandings:scene.stats.rubbleLandings,
         debris:scene.stats.debris,broken:scene.stats.destroyed,groups:scene.stats.groups??0,visualGroups:scene.stats.visualGroups??0,
         heapBytes:performance.memory?.usedJSHeapSize??null};
       if(continuous)row.batches=scene.batchCount();

@@ -1,5 +1,5 @@
 // Visual rubble follows the highest surviving tile below each sample.
-// A pile owns one batch. Rebuild only piles whose supports were removed.
+// A pile owns one batch. Update moving piles once per rendered frame.
 export function rubbleField(parts,geometry,stats){
   // Slabs never change position while attached. Keep references (not a
   // snapshot of dead) so damage and repair take effect without reindexing.
@@ -18,6 +18,7 @@ export function rubbleField(parts,geometry,stats){
   }
   const nearby=({x,z})=>columns.get(cell(x))?.get(cell(z))??empty;
   const piles=[];
+  const dropping=new Set();
   function deckBelow(chip,ceiling){
     let height=.06,support=null;
     for(const p of nearby(chip)){
@@ -43,6 +44,7 @@ export function rubbleField(parts,geometry,stats){
     chip.y=height+.008;
   }
   function count(){
+    stats.droppingPiles=dropping.size;
     stats.piles=piles.length;
     stats.elevatedPiles=piles.filter(p=>p.chips.some(c=>c.support)).length;
   }
@@ -50,25 +52,62 @@ export function rubbleField(parts,geometry,stats){
     if(!chips.length)return;
     for(const chip of chips)place(chip,chip.y);
     piles.push({chips,node:geometry.batch(chips)});
-    if(piles.length>12)piles.shift().node.destroy();
-    count();
-  }
-  function refresh(){
-    for(const pile of piles){
-      let changed=false;
-      for(const chip of pile.chips){
-        if(!chip.support?.dead)continue;
-        place(chip,chip.y);
-        changed=true;
-      }
-      if(changed){
-        pile.node.destroy();
-        pile.node=geometry.batch(pile.chips);
-      }
+    if(piles.length>12){
+      const oldest=piles.shift();
+      dropping.delete(oldest);
+      oldest.node.destroy();
     }
     count();
   }
+  function refresh(){
+    for(const pile of piles)for(const chip of pile.chips){
+      if(!chip.support?.dead)continue;
+      // A second breach can move the target again before contact.
+      const {support,height}=deckBelow(chip,chip.y);
+      chip.support=support;
+      chip.targetY=height+.008;
+      chip.speed??=0;
+      dropping.add(pile);
+    }
+    count();
+  }
+  function tick(dt,gravity){
+    for(const pile of dropping){
+      let moving=false;
+      for(const chip of pile.chips){
+        if(chip.targetY==null)continue;
+        chip.speed+=Math.abs(gravity)*dt;
+        chip.y=Math.max(chip.targetY,chip.y-chip.speed*dt);
+        if(chip.y>chip.targetY)moving=true;
+        else{
+          pile.landed=chip;
+          chip.targetY=null;
+          chip.speed=0;
+        }
+      }
+      pile.dirty=true;
+      if(!moving)dropping.delete(pile);
+    }
+    stats.droppingPiles=dropping.size;
+  }
+  // Several fixed steps can occur before one frame. Upload positions once,
+  // and emit at most one arrival cue per pile on that frame.
+  function flush(land){
+    let changed=false;
+    for(const pile of piles){
+      if(!pile.dirty)continue;
+      pile.node.moveRubble();
+      pile.dirty=false;
+      if(pile.landed){
+        land(pile.landed);
+        pile.landed=null;
+        changed=true;
+      }
+    }
+    return changed;
+  }
   function clear(){
+    dropping.clear();
     while(piles.length)piles.pop().node.destroy();
     count();
   }
@@ -77,8 +116,8 @@ export function rubbleField(parts,geometry,stats){
   function eachFoot(visit){
     for(const {chips} of piles){
       const stride=Math.ceil(chips.length/24);
-      for(let i=0;i<chips.length;i+=stride)visit(chips[i]);
+      for(let i=0;i<chips.length;i+=stride)if(chips[i].targetY==null)visit(chips[i]);
     }
   }
-  return {add,refresh,clear,deckBelow,sheltered,eachFoot};
+  return {add,refresh,tick,flush,clear,deckBelow,sheltered,eachFoot};
 }

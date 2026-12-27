@@ -4,8 +4,8 @@ import {buildCity} from '../src/sandbox/city.js';
 import {rubbleField} from '../src/sandbox/rubble.js';
 
 test('fragments settle on intact elevated tiles and follow later breaches',()=>{
-  let builds=0,releases=0;
-  const geometry={batch(){builds++;return {destroy(){releases++;}};}};
+  let builds=0,releases=0,uploads=0,arrivals=0;
+  const geometry={batch(){builds++;return {moveRubble(){uploads++;},destroy(){releases++;}};}};
   const stats={};
   const lower={kind:'floor',x:1,y:3.48,z:0,w:3,d:3,h:.24};
   const upper={...lower,y:7.08};
@@ -21,11 +21,29 @@ test('fragments settle on intact elevated tiles and follow later breaches',()=>{
   upper.dead=true;
   field.refresh();
   assert.equal(chips[0].support,lower);
-  assert.equal(builds,3);
-  assert.equal(releases,1);
+  assert.equal(builds,2);
+  assert.equal(releases,0);
+  assert.equal(stats.droppingPiles,1);
+  const land=()=>arrivals++;
+  for(let i=0;i<12;i++)field.tick(1/60,12);
+  assert.equal(field.flush(land),false);
+  assert.equal(uploads,1);
+  const y=chips[0].y,speed=chips[0].speed;
+  assert.ok(y>6.8&&y<7.21);
+  let feet=0;
+  field.eachFoot(()=>feet++);
+  assert.equal(feet,3);
   lower.dead=true;
   field.refresh();
   assert.equal(stats.elevatedPiles,0);
+  assert.equal(chips[0].y,y);
+  assert.equal(chips[0].speed,speed);
+  for(let i=0;i<120;i++)field.tick(1/60,12);
+  assert.equal(field.flush(land),true);
+  assert.equal(field.flush(land),false);
+  assert.equal(arrivals,1);
+  assert.equal(uploads,2);
+  assert.equal(stats.droppingPiles,0);
   assert.ok(chips.every(p=>p.y<.1));
   for(let i=0;i<16;i++)field.add([{x:0,y:0,z:0}]);
   assert.equal(stats.piles,12);
@@ -76,5 +94,25 @@ test('floor index matches exhaustive support and cover across damage, borders an
         assert.equal(field.sheltered(ear),column.some(p=>p.y-p.h/2>ear.y));
       }
     }
+  }
+});
+
+test('eviction and reset cancel pending motion and landing cues',()=>{
+  const tile={kind:'floor',x:0,y:3.48,z:0,w:3,d:3,h:.24};
+  const stats={};
+  const forbidden=()=>{throw Error('released pile updated');};
+  const field=rubbleField([tile],{batch:()=>({moveRubble:forbidden,destroy(){}})},stats);
+  for(const evict of [true,false]){
+    tile.dead=false;
+    field.add([{x:0,y:4,z:0}]);
+    tile.dead=true;
+    field.refresh();
+    field.tick(1/60,12);
+    assert.equal(stats.droppingPiles,1);
+    if(evict)for(let i=0;i<12;i++)field.add([{x:8,y:1,z:0}]);
+    else field.clear();
+    assert.equal(stats.droppingPiles,0);
+    field.tick(1,12);
+    assert.equal(field.flush(forbidden),false);
   }
 });

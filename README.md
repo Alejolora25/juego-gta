@@ -18,6 +18,19 @@ python3 tools/serve-site.py
 
 Abrir [el juego](http://127.0.0.1:4173/juego-gta/) o [las series automáticas](http://127.0.0.1:4173/juego-gta/bench.html). Consulta [las instrucciones del Xiaomi](BENCHMARKS.md). No hay servicio de cuentas ni subida automática de resultados.
 
+## 3.0.0-alpha.8 · Contacto con el suelo
+
+[HTML autónomo](https://github.com/Alejolora25/juego-gta/actions/runs/52150317144/artifacts/17992910239) · [Paquete web](https://github.com/Alejolora25/juego-gta/actions/runs/52150317144/artifacts/17992840641) · [Visual 58](https://github.com/Alejolora25/juego-gta/actions/runs/52150317133)
+
+En Bajo se aprecia el borde difuminado bajo los coches y el apoyo del poste en la acera. En movimiento, sigue la sombra del chasis después del impacto. Las capturas de caída muestran instantes distintos.
+
+| Antes · α7 | Después · α8 |
+|---|---|
+| ![Chasis antes](docs/compare/alpha7-vehicle.jpg) | ![Chasis después](docs/compare/alpha8-vehicle.jpg) |
+| ![Puerto antes](docs/compare/alpha7-dock.jpg) | ![Puerto después](docs/compare/alpha8-dock.jpg) |
+| ![Vegetación antes](docs/compare/alpha7-trees.jpg) | ![Vegetación después](docs/compare/alpha8-trees.jpg) |
+| ![Derrumbe antes](docs/compare/alpha7-landing.jpg) | ![Derrumbe después](docs/compare/alpha8-landing.jpg) |
+
 ## 3.0.0-alpha.7 · Canal y sonido por mapa
 
 [HTML autónomo](https://github.com/Alejolora25/juego-gta/actions/runs/52115362453/artifacts/17978766814) · [Paquete web](https://github.com/Alejolora25/juego-gta/actions/runs/52115362453/artifacts/17978716317) · [Regresión 437](https://github.com/Alejolora25/juego-gta/actions/runs/52115369102)

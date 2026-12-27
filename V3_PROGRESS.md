@@ -15,11 +15,11 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 | 5. Elección tecnológica | 90 % | Conservar PlayCanvas y Rapier según ADR 0003 |
 | 6. Reutilización | 76 % | Licencias e investigación registradas, arte propio |
 | 7. Laboratorio | 65 % | Tres escenas en SwiftShader, falta GPU física |
-| 8. Destrucción | 95 % | Contacto de derrumbe y de chasis validado en Chromium |
+| 8. Destrucción | 95 % | Caída por pisos en validación, sin aumentar cuerpos de Rapier |
 | 9. Edificios | 86 % | Visual 54 confirma caras claras y soporte |
 | 10. Vehículos | 86 % | Chapa y cabina, un contacto por vehículo, queda revisar la percepción real |
 | 11. Efectos | 88 % | Humo iluminado y recorte de profundidad verificados en Chromium |
-| 12. Iluminación | 86 % | Sombras de contacto en validación en Bajo y Atardecer |
+| 12. Iluminación | 87 % | Cuatro vistas α8 guardadas. Validar sombras móviles y retorno al reiniciar |
 | 13. Sonido | 90 % | Ambiente y agua comprobados con Web Audio. Falta escucha |
 | 14. Pulso 25 | 85 % | Lupa y confirmación de daño observadas en Visual 37. Falta teléfono físico |
 | 15. Escenarios | 83 % | Canal y puente en Visual 57, cambio de mapa validado |
@@ -71,7 +71,7 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 
 ## Fase actual y siguiente tarea
 
-Comparar Visual 58 con Visual 57 en coches, cajas, árboles y derrumbe. Verificar CI y carga en Standalone 10. Ajustar antes de presentar.
+Revisar la regresión de caída secundaria y sombras antes de entregar. Probar la serie Xiaomi con las ocho referencias.
 
 ### Superficies de la terminal · registro inicial 55920a4
 
@@ -360,3 +360,7 @@ ec13622 pasó [CI 437](https://github.com/Alejolora25/juego-gta/actions/runs/521
 ### Sombras de contacto y transición al caer · base 469b0d6
 
 469b0d6 conserva las seis capturas de referencia. Sustitución de placas oscuras bajo los coches y cajas por dos lotes de contacto de bordes suaves. Los estáticos se reconstruyen al cambiar las piezas o pilas. El móvil sigue grupos y chasis. Sin colisionadores ni luces extra. Añadidas comprobaciones de retirada y restauración en Chromium.
+
+### Caída de restos al abrir otro piso · base 56dca57
+
+56dca57 superó Standalone 10 y Visual 58. Comparadas las vistas del Puerto, chasis y aterrizaje. Regresión 438 en curso al preparar el cambio. Los restos siguen el paso fijo al abrirse el piso, conservan la velocidad si vuelve a cambiar el destino y reutilizan la malla con una subida por lote móvil y cuadro. Las secciones visuales sin cuerpo vuelven a consultar el apoyo. Cuatro pruebas de rubble pasaron en V8, incluida la retirada durante una caída. Falta validar con PlayCanvas en CI.

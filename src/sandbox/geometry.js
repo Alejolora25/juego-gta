@@ -601,6 +601,22 @@ function appendPart(b,p,origin){
   else facade(b,p,x,y,z,!!origin);
 }
 
+function bindRubble(node,mesh,positions,spans){
+  node.moveRubble=()=>{
+    let dirty=false;
+    for(const span of spans){
+      const dy=span.piece.y-span.y;
+      if(!dy)continue;
+      for(let i=span.start+1;i<span.end;i+=3)positions[i]+=dy;
+      span.y=span.piece.y;
+      dirty=true;
+    }
+    if(!dirty)return;
+    mesh.setPositions(positions);
+    mesh.update();
+  };
+}
+
 export function createGeometry(app,parts) {
   const material=new pc.StandardMaterial();
   material.diffuseVertexColor=true;
@@ -622,9 +638,14 @@ export function createGeometry(app,parts) {
   let liveBatches=0;
   function batch(pieces,origin){
       const b={positions:[],normals:[],colors:[],indices:[],uv:[]};
+      // Persistent rubble may lose its floor later. Store immutable vertex
+      // ranges only for those batches. No need to regenerate trim or normals.
+      const spans=pieces[0]?.kind==='rubble'?[]:null;
       for(const p of pieces) {
         if(p.dead&&!origin)continue;
+        const start=b.positions.length;
         appendPart(b,p,origin);
+        if(spans)spans.push({piece:p,start,end:b.positions.length,y:p.y});
       }
       if(!b.indices.length) return null;
       const mesh=new pc.Mesh(app.graphicsDevice);
@@ -635,6 +656,7 @@ export function createGeometry(app,parts) {
       mesh.setIndices(b.indices);
       mesh.update();
       const node=new pc.Entity(origin?'Section':'Block');
+      if(spans)bindRubble(node,mesh,new Float32Array(b.positions),spans);
       node.addComponent('render',{meshInstances:[new pc.MeshInstance(mesh,material,node)]});
       app.root.addChild(node);
       liveBatches++;

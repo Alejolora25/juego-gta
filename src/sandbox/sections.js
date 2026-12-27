@@ -188,6 +188,11 @@ export function sections({world,R,geometry,effects,stats,settings,random,scatter
       while(visual.length)finishVisual(visual.at(-1),false);
       count();
     },
+    supportsChanged(){
+      // These overflow groups no longer have colliders. Keep their velocity
+      // and remaining travel in sync with holes opened beneath them.
+      for(const s of visual)s.drop=clearance(s.parts,s.center,s.node);
+    },
     eachNode(visit){
       for(const s of active)visit(s.node);
       for(const s of visual)visit(s.node);
