@@ -202,6 +202,46 @@ try{
     await mobile.waitForFunction(()=>window.inspectRange().running);
     await snap(mobile,'sprint');
     await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+    // Real touch inputs only. A separate run keeps gravity and sensitivity
+    // independent of the synthetic overhead camera and left-hand presets.
+    const pad=await scene('yard',true);
+    try{
+      await pad.selectOption('#playMode','air');
+      await pad.tap('#settingsButton');
+      await pad.locator('#gravity').fill('2');
+      await pad.tap('#closeSettings');
+      await pad.tap('#start');
+      await pad.waitForFunction(()=>window.inspectRange().position[1]<1.64);
+      const controls=await pad.context().newCDPSession(pad);
+      async function aim(dx,dy){
+        for(const [type,x,y] of [['touchStart',350,181],['touchMove',350+dx,181+dy],['touchEnd',0,0]])
+          await controls.send('Input.dispatchTouchEvent',{type,touchPoints:x?[{id:8,x,y}]:[]});
+      }
+      async function trace(){
+        const state=await pad.evaluate(()=>window.inspectRange());
+        console.log('PLAYER_ROUTE',state.shots,state.destroyed,state.groups,state.airRecord,state.direction,state.position,state.sections);
+        return state;
+      }
+      for(const [i,[dx,dy]] of [[0,35],[0,-11],[105,2]].entries()){
+        await aim(dx,dy);
+        await pad.tap('#fire');
+        await pad.waitForFunction(n=>{
+          const s=window.inspectRange();
+          return s.shots===n&&s.reload===0;
+        },i+1);
+        await trace();
+      }
+      await aim(-105,-67);
+      await pad.waitForFunction(()=>window.inspectRange().groups>0,null,{timeout:8000}).catch(async error=>{
+        await trace();
+        await snap(pad,'missedRelease');
+        throw error;
+      });
+      await pad.tap('#fire');
+      await pad.waitForFunction(()=>window.inspectRange().airRecord>0||!window.inspectRange().groups);
+      const result=await trace();
+      await snap(pad,result.airRecord?'touchCut':'touchMiss');
+    }finally{await pad.close();}
   }
   await mobile.close();
   assert.deepEqual(errors,[]);

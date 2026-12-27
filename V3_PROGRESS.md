@@ -19,7 +19,7 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 | 9. Edificios | 80 % | Acabados, interiores y brechas, falta mayor variedad |
 | 10. Vehículos | 79 % | Camión con carga y chasis separados, dos ruedas y límite. Revisar en el Xiaomi |
 | 11. Efectos | 84 % | Impactos persistentes en una malla. Confirmado límite y reinicio. Medir GPU física |
-| 12. Iluminación | 82 % | Visual 42 confirma contraste día y tarde. Pendiente coste físico |
+| 12. Iluminación | 85 % | Visual 45 muestra lámparas, faros y letreros. Medir el coste real |
 | 13. Sonido | 85 % | Dos señales adicionales para carga y corte. Pendiente comprobar la mezcla |
 | 14. Pulso 25 | 85 % | Lupa y confirmación de daño observadas en Visual 37. Falta teléfono físico |
 | 15. Escenarios | 77 % | Suelos, zona de carga, arbolado y embalajes. Evaluar el Patio en el teléfono |
@@ -31,7 +31,7 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 | 21. Metas de rendimiento | 35 % | Objetivos por comprobar en teléfono y ordenador |
 | 22. Web | 86 % | Chromium sin CDN, dos cargas aisladas y motores cacheados. Falta móvil real |
 | 23. Dependencias | 92 % | Standalone #2 verificó los dos motores y su ejecución sin CDN en Chromium |
-| 24. QA | 88 % | CI 416 aprobó 30 Node y 25 Chromium. Verificar controles de escala |
+| 24. QA | 89 % | CI 418 aprobó 32 Node y 25 Chromium. Validar el reto táctil |
 | 25. Evidencias | 90 % | Comparativas en README y nuevas vistas de corte y carga. Resta revisión física |
 | 26. GitHub | 90 % | PR en borrador y artefactos, sin autorización de publicación |
 | 27. Documentación | 94 % | Guías, licencias y pruebas actualizadas para alpha 3 |
@@ -71,7 +71,7 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 
 ## Fase actual y siguiente tarea
 
-Fases 7, 13 y 14. Confirmar los tres lotes de regresión y las imágenes del reto y de las luces de calzada. Documentar la candidata y empaquetar sin publicar.
+Fases 11 a 14. Verificar ruta de cuatro pulsos en el Patio y CI 419 y 420. Revisar la toma táctil, ajustar si es necesario y exportar alpha 4.
 
 ### Superficies de la terminal · registro inicial 55920a4
 
@@ -260,3 +260,7 @@ CI 417 aprobó 30 Node y 25 Chromium. Visual 43 generó las comparativas tras aj
 ### Luces de contacto del Puerto y Patio · base 19d609a
 
 19d609a incorporó Corte aéreo. El manifiesto de ciudad confirma 12 farolas y 5 vehículos. Una malla aditiva opcional dibuja 22 huellas, se actualiza al cambiar la máscara de objetos activos y se libera al cambiar de mapa. No se añaden focos dinámicos. Prueba de daños, restauración y cambio de luz en tests/sections.spec.js. Pendientes capturas y CI.
+
+### Ruta táctil desde el punto inicial · base e52e3ad
+
+CI 418 aprobó 32 Node y 25 Chromium. Visual 44 confirmó el HUD y el corte en una escena inducida. Visual 45 confirmó faros y lámparas. Prueba adicional en tools/capture.mjs con entradas táctiles de Chromium, sin qaHit ni cambio de pose. Se usa gravedad 2 y se registra PLAYER_ROUTE para contrastar los impactos simulados en JS con el juego integrado.
