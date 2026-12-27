@@ -2,13 +2,13 @@
 
 Rama feat/zona-cero-v3 · [PR #2 en borrador](https://github.com/Alejolora25/juego-gta/pull/2). V2 sigue publicada desde main en 21d64ec. No fusionar, desplegar ni contratar servicios. El historial detallado está en [ROADMAP.md](ROADMAP.md). Antes de reanudar, verificar la cabecera remota y las acciones de esa revisión. Los porcentajes son estimaciones de alcance, no notas de calidad ni tiempos restantes.
 
-## Estado global · 84 % estimado
+## Estado global · 85 % estimado
 
 Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cobertura. No mide calidad percibida, esfuerzo restante ni cumplimiento de los FPS. Las fases organizan el trabajo y se solapan con estas secciones.
 
 | Sección V3 | Avance | Evidencia y pendiente |
 |---|---:|---|
-| 1. Misión | 83 % | Alpha 5 en preparación para pruebas físicas |
+| 1. Misión | 86 % | Alpha 5 empaquetada |
 | 2. Experiencia Xiaomi | 65 % | Prioridades aplicadas, repetir encuesta V3 |
 | 3. Referencia física | 92 % | Ocho registros de V2 disponibles en el banco. Sin JSON originales |
 | 4. Retirada | 100 % | Fuera del producto y recuperación documentada |
@@ -20,26 +20,26 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 | 10. Vehículos | 82 % | Cabinas dañadas y bujes en Visual 49. Pendiente experiencia física |
 | 11. Efectos | 86 % | Visual 50 muestra polvo en el contacto. Falta GPU real |
 | 12. Iluminación | 85 % | Visual 45 muestra lámparas, faros y letreros. Medir el coste real |
-| 13. Sonido | 85 % | Dos señales adicionales para carga y corte. Pendiente comprobar la mezcla |
+| 13. Sonido | 88 % | Filtro bajo cubierta en CI 432, falta escucha |
 | 14. Pulso 25 | 85 % | Lupa y confirmación de daño observadas en Visual 37. Falta teléfono físico |
 | 15. Escenarios | 79 % | Copas variables por parcela, suelos y lotes de carga en el Puerto |
 | 16. Jugabilidad | 86 % | Corte aéreo validado desde el inicio en cuatro pulsos táctiles emulados, gravedad 2 |
 | 17. Controles | 91 % | Preferencias aisladas y controles móviles en CI 430. Falta teléfono |
 | 18. Perfiles | 85 % | Gobernador optativo y resolución visible, banco fijo. Ensayo en teléfono pendiente |
-| 19. Optimización | 81 % | CI 403 reutilizó 100 de 280 lotes visibles. Medir coste en hardware |
+| 19. Optimización | 84 % | 816 triángulos menos frente a CI 430, sin mejora de FPS demostrada |
 | 20. Benchmarks | 97 % | P95 de GPU, contacto verificado y recuperación de resúmenes en CI 429 |
 | 21. Metas de rendimiento | 35 % | Objetivos por comprobar en teléfono y ordenador |
 | 22. Web | 91 % | Cambio de mapas y iluminación comprobado en Chromium, Firefox y WebKit de Linux. Faltan dispositivos reales |
 | 23. Dependencias | 92 % | Standalone #2 verificó los dos motores y su ejecución sin CDN en Chromium |
-| 24. QA | 93 % | CI 429 y Visual 52. Dispositivos físicos pendientes |
-| 25. Evidencias | 93 % | Nueve capturas nuevas de Chromium en README, falta hardware |
-| 26. GitHub | 93 % | Candidata 678e4e3 distribuida en Actions con motores. PR 2 en borrador |
-| 27. Documentación | 96 % | Guías de la candidata alpha 4 actualizadas |
+| 24. QA | 94 % | 36 Node y 28 Chromium en CI 432 |
+| 25. Evidencias | 95 % | Visual 53 y comparación en README |
+| 26. GitHub | 95 % | Standalone 7, PR 2 en borrador |
+| 27. Documentación | 97 % | Recuperación y documentación de alpha 5 |
 | 28. Fases | 82 % | En validación y distribución, quedan pruebas físicas y de alojamiento |
 | 29. Continuidad | 90 % | Commits incrementales y registro de recuperación |
 | 30. Aceptación | 62 % | Validación del propietario y rendimiento pendientes |
-| 31. Informe | 79 % | Capturas y evidencia de acciones por revisión en README y registro |
-| 32. Alojamiento | 86 % | Transferencia y caché por códec verificadas localmente. Comparación externa pendiente |
+| 31. Informe | 86 % | Comparativa y registros alpha 5, falta hardware |
+| 32. Alojamiento | 89 % | Aislamiento y recarga locales comprobados, proveedores pendientes |
 
 ## Fases del Prompt Maestro V3
 
@@ -51,16 +51,16 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 | 3. Laboratorio | 65 % | Tres renderizadores, 54 cuerpos, capturas y mediciones en software. Falta una GPU física representativa |
 | 4. Arquitectura | 100 % | ADR 0003 vigente. PlayCanvas 2.23.0, Rapier 0.19.3, WebGL 2 y distribución estática. Revisar solo ante evidencia nueva |
 | 5. Destrucción | 93 % | Integridad, secciones, colisiones y sobrecarga. Revisar transiciones visuales y materiales |
-| 6. Edificios y vehículos | 79 % | Cristales, caras interiores y paneles de servicio en el atlas. Revisar las capturas en el teléfono |
+| 6. Edificios y vehículos | 83 % | Cristales, caras interiores y paneles de servicio en el atlas. Revisar las capturas en el teléfono |
 | 7. Luz y efectos | 84 % | Cielo, sombras y humo con presupuesto. Faltan comparaciones de cerca y coste en móvil |
-| 8. Audio | 83 % | PCM original espacial, límites y buses. Faltan escucha crítica en altavoz y auriculares |
-| 9. Primera persona y controles | 87 % | Pulso 25, guante, tacto simultáneo, inversión y márgenes. Falta prueba física |
+| 8. Audio | 88 % | PCM original espacial, límites y buses. Faltan escucha crítica en altavoz y auriculares |
+| 9. Primera persona y controles | 90 % | Pulso 25, guante, tacto simultáneo, inversión y márgenes. Falta prueba física |
 | 10. Optimización | 83 % | Mallas locales, reactivación, descarte de caras y ensayo prolongado. Falta P99 en Xiaomi |
 | 11. Jugabilidad | 86 % | Dos mapas, Libre, 1.500 puntos, Trío y Corte aéreo desde el menú y la pausa. Pendiente evaluación del jugador |
 | 12. Benchmarks | 95 % | Ocho casos más reparación, perfiles, sesión continua, JSON y CSV. Pendiente matriz térmica real |
 | 13. Validación | 81 % | Chromium, Firefox y WebKit Linux. Faltan Edge, Android, Safari y GPU física |
 | 14. Distribución | 90 % | HTML portátil y sitio dist en Actions. Sección 32 parcialmente validada. Falta HTTPS de prueba independiente |
-| 15. Perfeccionamiento | 35 % | En curso. Contrastar cada iteración con capturas y pruebas de usuario |
+| 15. Perfeccionamiento | 65 % | En curso. Contrastar cada iteración con capturas y pruebas de usuario |
 
 ## Base recuperada
 
@@ -71,7 +71,7 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 
 ## Fase actual y siguiente tarea
 
-Fases 10, 13 y 14. Validar CI 431 y 432, revisar Visual 53, Standalone 7 y generar la evidencia de la candidata.
+Revisar en el Puerto el coste de buscar pisos al caer restos, el aspecto de sus caras de rotura y el sombreado de carrocerías dañadas. Falta Xiaomi y alojamiento externo.
 
 ### Superficies de la terminal · registro inicial 55920a4
 
@@ -312,3 +312,7 @@ CI 428 en 7d4780b pasó 34 Node y 27 Chromium. El Patio localizó un contacto y 
 ### Empaquetado alpha 5 y laboratorio de alojamiento · base ecab90c
 
 CI 430 en e36ade6 aprobó 35 Node y 28 Chromium. El Puerto registró 47 540 triángulos máximos, 65 llamadas y dos contactos frente a 44 954 triángulos de CI 429. ecab90c elimina caras internas y adapta audio. Se añade medición contra URLs de prueba existentes con control de versión, warmup, recarga, aislamiento y Worker. Primera validación prevista en localhost. Ni despliegue externo ni sustitución de V2.
+
+### Evidencias de alpha 5 recuperadas · base b26b62f
+
+b26b62f pasó CI 432 con 36 Node, 28 Chromium y npm audit sin alertas. Visual 53 de ecab90c recuperado desde Actions, con 15 tomas en README. Standalone 7 comprobó ambos formatos y el ensayo local de caché. PERFORMANCE registra cifras y límites. PR 2 en borrador. La mezcla requiere escucha física.

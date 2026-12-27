@@ -31,3 +31,7 @@ En la terminal, cinco impactos de prueba dejaban 75 piezas unidas a una única b
 En una banda que ya perdió paneles, integrityClock revisa si todas las conexiones restantes de esa banda con la cubierta llegan a una sola baldosa y quedan al menos cinco baldosas del mismo tipo. La ventana de inestabilidad separa los paneles de contacto sin borrar las paredes aisladas. Una banda con pocas piezas sigue usando la regla anterior. Es una convención de juego. En la terminal una regresión comprueba que se libera un grupo de 67 y que el reinicio restaura 794 colisionadores.
 
 Corte aéreo lee airHits de sections.hit. Solo el rayo de un proyectil contra un colisionador de un grupo activo puede marcar el corte. Un impacto cercano, la rotura por contacto y las piezas decorativas no otorgan el récord.
+
+## Alpha 5
+
+El polvo de llegada se ubica en el contacto del solver. Los restos consultan las losas que sobreviven bajo cada pieza y vuelven a descender si se destruye su apoyo.

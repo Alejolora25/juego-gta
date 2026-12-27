@@ -14,3 +14,7 @@
 - Confirmar que el ensayo del techo usa la trayectoria de Pulso 25, respeta la puntuación y no deja colisionadores extra. Mantener el presupuesto de cada perfil al separar cargas. Revisar capturas de la lupa y probar con el joystick invertido.
 
 - En Corte aéreo distinguir la preparación sintética de la ruta táctil de Visual evidence. No sumar cortes a la puntuación de piezas ya desprendidas. Al cambiar la iluminación confirmar restauración de las luces dinámicas de calzada y mantener fija la escala en el banco. Registrar build y luz al comparar JSON.
+
+## Alpha 5
+
+Retomar desde la última entrada de V3_PROGRESS.md. Para recuperar capturas de Visual evidence concatenar todos los bloques CAP_ de cada toma en orden y verificar el JPEG completo antes de guardarlo.

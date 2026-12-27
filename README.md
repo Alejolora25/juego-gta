@@ -18,6 +18,33 @@ python3 tools/serve-site.py
 
 Abrir [el juego](http://127.0.0.1:4173/juego-gta/) o [las series automáticas](http://127.0.0.1:4173/juego-gta/bench.html). Consulta [las instrucciones del Xiaomi](BENCHMARKS.md). No hay servicio de cuentas ni subida automática de resultados.
 
+## 3.0.0-alpha.5 · Prueba en el Xiaomi
+
+[Paquetes con motores y avisos](https://github.com/Alejolora25/juego-gta/actions/runs/52056827077) de b26b62f. Descarga mientras estén retenidos o regenera con los pasos anteriores. Comprueba el ajuste de sensibilidad al enfocar, la restauración de preferencias, el cambio de ambiente al perder el techo y el impacto de las secciones desprendidas. En Diagnóstico elige la referencia Xiaomi V2, inicia la serie y guarda JSON y CSV. Al recargar la pestaña se recuperan los resúmenes terminados si hay almacenamiento de sesión.
+
+### Comparación de Chromium
+
+[Visual 53](https://github.com/Alejolora25/juego-gta/actions/runs/52056574666) en ecab90c. El empaquetado posterior conserva estas escenas. Las capturas de V2 son de la referencia anterior. Los instantes de caída son muestras de la secuencia y pueden diferir entre versiones.
+
+| Vista | V2 | V3 alpha 5 |
+|---|---|---|
+| Menú | ![V2 menu](docs/compare/v2-menu.jpg) | ![V3 menu](docs/compare/alpha5-menu.jpg) |
+| Puerto | ![V2 dock](docs/compare/v2-dock.jpg) | ![V3 dock](docs/compare/alpha5-dock.jpg) |
+| Vehículo | ![V2 vehicle](docs/compare/v2-vehicle.jpg) | ![V3 vehicle](docs/compare/alpha5-vehicle.jpg) |
+| Terminal | ![V2 facade](docs/compare/v2-facade.jpg) | ![V3 facade](docs/compare/alpha5-facade.jpg) |
+| Destello | ![V2 flash](docs/compare/v2-flash.jpg) | ![V3 flash](docs/compare/alpha5-flash.jpg) |
+| Humo | ![V2 smoke](docs/compare/v2-smoke.jpg) | ![V3 smoke](docs/compare/alpha5-smoke.jpg) |
+| Derrumbe inicial | ![V2 drop0](docs/compare/v2-drop0.jpg) | ![V3 drop0](docs/compare/alpha5-drop0.jpg) |
+| Caída | ![V2 drop2](docs/compare/v2-drop2.jpg) | ![V3 drop2](docs/compare/alpha5-drop2.jpg) |
+| Restos | ![V2 rubble](docs/compare/v2-rubble.jpg) | ![V3 rubble](docs/compare/alpha5-rubble.jpg) |
+| Tacto emulado | ![V2 mobile](docs/compare/v2-mobile.jpg) | ![V3 mobile](docs/compare/alpha5-mobile.jpg) |
+
+| Terraza | Cabina | Aterrizaje |
+|---|---|---|
+| ![Hotel](docs/compare/alpha5-terrace.jpg) | ![Daño](docs/compare/alpha5-cabin.jpg) | ![Polvo](docs/compare/alpha5-landing.jpg) |
+
+Emulación en pantallas [compacta](docs/compare/alpha5-compact.jpg) y [vertical](docs/compare/alpha5-upright.jpg).
+
 ## 3.0.0-alpha.4 · Qué probar
 
 - En **Patio de pruebas** elige **Corte aéreo**. Prueba con gravedad 2. Provoca un derrumbe y espera a que aparezca la barra turquesa. Apunta al bloque en movimiento y dispara de nuevo. El récord por escenario se consulta al pausar.

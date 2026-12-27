@@ -42,3 +42,7 @@ La pisada cambia al cruzar de la explanada al asfalto, el puente o el canal deco
 Una sección que acaba de soltarse permite un segundo disparo inmediato. La barra turquesa indica el tiempo de asistencia restante. Mientras esté activa, el mundo avanza al 18 % durante un máximo de 0,75 segundos simulados. La cámara sigue respondiendo al dedo. El objetivo solo se consigue al cortar un grupo físico en movimiento. La asistencia termina al acertar o dejar de haber grupos activos. La opción Lenta del jugador se mantiene independiente.
 
 La recarga se libera una vez por caída, sin añadir munición al inventario. El récord cuenta los pulsos desde el inicio del intento. Reinicia para competir de nuevo. Puedes practicar en el Patio con gravedad 2 y después volver al valor 18.
+
+## Alpha 5
+
+Escucha el cambio al salir de una sala o destruir su cubierta. Compara el encuadre de la lupa y la sensibilidad de exploración. Las terrazas viajan con la fachada y los vehículos dejan expuestos bujes y cabina.

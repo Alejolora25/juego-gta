@@ -21,3 +21,7 @@ La variante HTTP dist-local sirve estos mismos módulos verificados desde vendor
 ## Alpha 4
 
 El cielo de atardecer, las texturas emisivas, los reflejos de calzada y las dos señales PCM del reto se generan dentro del proyecto. Las capturas de docs/compare/alpha4 proceden del propio juego. No se incorporaron bibliotecas, grabaciones ni paquetes artísticos externos en estos cambios.
+
+## Alpha 5
+
+Las comparaciones de alpha 5 son capturas del propio proyecto en Chromium mediante Visual evidence 53. Los cambios de geometría y mezcla no incorporan paquetes de terceros.

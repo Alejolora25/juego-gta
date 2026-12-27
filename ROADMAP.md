@@ -58,3 +58,7 @@ Consultar [V3_PROGRESS.md](V3_PROGRESS.md). Ya hay evidencia del interior de la 
 ## Candidata alpha 4
 
 La rama incluye la corrección del último enlace, Corte aéreo, tarde opcional, escala dinámica y registro de tirones. Próxima evaluación física en Xiaomi 17 Ultra. Comparar Día y Atardecer manteniendo mapa, perfil y resolución. Probar Corte aéreo con gravedad reducida y normal. Revisar calidad sonora y térmica antes de decidir si se cambia el perfil automático. El historial operativo está en V3_PROGRESS.md.
+
+## Alpha 5
+
+Candidata b26b62f comprobada en CI 432, Visual 53 y Standalone 7. Falta contrastar mezcla, ergonomía y coste real de los detalles en Xiaomi.

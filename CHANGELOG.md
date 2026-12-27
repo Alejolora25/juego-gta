@@ -39,3 +39,7 @@
 ## V2 · 21d64ec
 
 Punto de restauración del sitio público. Modo principal de destrucción, secciones por conectividad, dos mapas y ocho mediciones. Las revisiones previas permanecen en el historial de Git.
+
+## Alpha 5
+
+Terrazas, cabinas dañadas, contactos del solver, mezcla bajo techo, sensibilidad de enfoque, persistencia, resúmenes y medición comparada de caché.

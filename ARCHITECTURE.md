@@ -35,3 +35,7 @@ La máscara de suelo se genera una vez por mundo. scorchField conserva 20 quads 
 El cambio de hora comparte los lotes del mundo y modifica cielo, luz direccional, relleno, niebla y emisión. El atlas de emisión se crea bajo demanda por dispositivo. lightPools.js dibuja huellas aditivas sobre el suelo del mapa en una malla sin colisionadores y actualiza sus índices visibles al cambiar los vehículos o farolas. No calcula reflejos físicos. Las huellas asumen la calzada plana y la orientación de los vehículos estacionados.
 
 resolution.js observa intervalos de presentación y propone un límite de resolución a main.js. El paso fijo de Rapier se conserva. challenge.js gestiona el reto y su ventana en tiempo simulado. El sonido de disponibilidad y confirmación se genera en audio.js con el presupuesto de voces del mezclador.
+
+## Alpha 5
+
+Rapier envía el punto de contacto del solver a la capa audiovisual. La cobertura del oyente consulta los mismos pisos supervivientes que los restos. Los ajustes de usuario persisten por separado de QA y las series de medición.
