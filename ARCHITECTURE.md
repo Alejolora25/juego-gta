@@ -29,3 +29,9 @@ destruction.js calcula la partición sobre las conexiones originales. sections.j
 El proyectil entrega a world.impact el colisionador alcanzado por el barrido. sections.hit transforma el contacto a coordenadas de la malla, recorta la pieza y conserva las componentes conectadas. El mundo emite una confirmación breve desde el impacto. La interfaz no toma decisiones sobre el daño.
 
 La máscara de suelo se genera una vez por mundo. scorchField conserva 20 quads en un buffer circular y agrupa las escrituras de cada fotograma. El chasis y la caja comparten material y atlas, con geometría separada al soltar la carga. El controlador acumula el mayor aterrizaje entre fotogramas para que el mezclador de audio lo consuma una sola vez.
+
+## Iluminación, resolución y reto
+
+El cambio de hora comparte los lotes del mundo y modifica cielo, luz direccional, relleno, niebla y emisión. El atlas de emisión se crea bajo demanda por dispositivo. lightPools.js dibuja huellas aditivas sobre el suelo del mapa en una malla sin colisionadores y actualiza sus índices visibles al cambiar los vehículos o farolas. No calcula reflejos físicos. Las huellas asumen la calzada plana y la orientación de los vehículos estacionados.
+
+resolution.js observa intervalos de presentación y propone un límite de resolución a main.js. El paso fijo de Rapier se conserva. challenge.js gestiona el reto y su ventana en tiempo simulado. El sonido de disponibilidad y confirmación se genera en audio.js con el presupuesto de voces del mezclador.

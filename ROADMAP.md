@@ -54,3 +54,7 @@ Se verificó el punto 5364401 en las ejecuciones 373 y 374. No se repitieron el 
 ## Siguiente tarea
 
 Consultar [V3_PROGRESS.md](V3_PROGRESS.md). Ya hay evidencia del interior de la terminal, las dos etapas del derrumbe, el mezclador y la carrera con la palanca. En Xiaomi 17 Ultra comparar Puerto en Bajo con V2 y medir la degradación en Partida continua. Separar resultados por resolución y verificar la recarga tras cambiar de pestaña. Evaluar la claridad del gesto de dos pulgares y las mezclas con auriculares y altavoz. La tarea independiente del teléfono es medir si compensa evitar envíos de matrices de fragmentos dormidos en grupos sin cambios. No ampliar el mapa ni migrar motores por una medición de software.
+
+## Candidata alpha 4
+
+La rama incluye la corrección del último enlace, Corte aéreo, tarde opcional, escala dinámica y registro de tirones. Próxima evaluación física en Xiaomi 17 Ultra. Comparar Día y Atardecer manteniendo mapa, perfil y resolución. Probar Corte aéreo con gravedad reducida y normal. Revisar calidad sonora y térmica antes de decidir si se cambia el perfil automático. El historial operativo está en V3_PROGRESS.md.

@@ -29,10 +29,16 @@ Al tocar Disparar se lanza un pulso si está disponible. Mantén el dedo sobre e
 
 ## Trío
 
-En Ajustes y controles activa el reto de cinco pulsos y elige Trío. Rompe un cristal, una caja de madera y un vehículo en cualquier orden. Un pulso puede marcar varios objetivos. El HUD muestra solo los pendientes y la cantidad de pulsos disponibles. Cuenta desde el inicio del mapa, incluso al cambiar de reto en pausa. El récord de Trío guarda el menor número de pulsos de una victoria y es independiente de la mejor puntuación. El quinto pulso puede completar una reacción tardía. Tras el resultado la partida sigue en modo libre.
+En Ajustes y controles activa el reto y elige Trío. Rompe un cristal, una caja de madera y un vehículo en cualquier orden. Un pulso puede marcar varios objetivos. El HUD muestra solo los pendientes y la cantidad de pulsos disponibles. Cuenta desde el inicio del mapa, incluso al cambiar de reto en pausa. El récord de Trío guarda el menor número de pulsos de una victoria y es independiente de la mejor puntuación. El quinto pulso puede completar una reacción tardía. Tras el resultado la partida sigue en modo libre.
 
 ## Pulso de precisión
 
 Q o la lupa activan el enfoque. El ángulo se aproxima al 64 % del campo elegido y el movimiento de la mira baja al 60 %. El disparo sigue el centro de la cámara. Se conserva el enfoque al pausar y se quita al reiniciar. Al acertar, la mira muestra los puntos directos, un derrumbe o el número de paneles cortados en vuelo. Las acciones de preparación del banco carecen de confirmación. Los restos en vuelo ya puntuaron al desprenderse.
 
 La pisada cambia al cruzar de la explanada al asfalto, el puente o el canal decorativo. El salto tiene un golpe de llegada y el vuelo libre permanece sin pasos. El estado de los camiones se lee en el hueco detrás de la cabina. La caja se puede desplazar otra vez y persiste hasta el reinicio.
+
+## Corte aéreo
+
+Una sección que acaba de soltarse permite un segundo disparo inmediato. La barra turquesa indica el tiempo de asistencia restante. Mientras esté activa, el mundo avanza al 18 % durante un máximo de 0,75 segundos simulados. La cámara sigue respondiendo al dedo. El objetivo solo se consigue al cortar un grupo físico en movimiento. La asistencia termina al acertar o dejar de haber grupos activos. La opción Lenta del jugador se mantiene independiente.
+
+La recarga se libera una vez por caída, sin añadir munición al inventario. El récord cuenta los pulsos desde el inicio del intento. Reinicia para competir de nuevo. Puedes practicar en el Patio con gravedad 2 y después volver al valor 18.

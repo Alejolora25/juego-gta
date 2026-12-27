@@ -1,5 +1,13 @@
 # Cambios de Zona Cero
 
+## 3.0.0-alpha.4 · candidata de evaluación
+
+- Corrección de la última conexión de cubierta en la terminal.
+- Reto Corte aéreo con recarga asistida, cámara lenta, récord por escenario y señales sonoras.
+- Atardecer opcional con letreros, ventanas, faros y luces de calle que responden a los daños.
+- Escala dinámica opcional. Diagnóstico con versión, revisión y rachas de fotogramas lentos.
+- [Capturas del Puerto y el Patio](README.md). Sin cambio a la V2 pública.
+
 ## 3.0.0-alpha.3 · rama de pruebas
 
 - Cortes en vuelo, destello y hollín, huellas persistentes y separación de la caja de los camiones.

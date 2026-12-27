@@ -2,13 +2,13 @@
 
 Rama feat/zona-cero-v3 · [PR #2 en borrador](https://github.com/Alejolora25/juego-gta/pull/2). V2 sigue publicada desde main en 21d64ec. No fusionar, desplegar ni contratar servicios. El historial detallado está en [ROADMAP.md](ROADMAP.md). Antes de reanudar, verificar la cabecera remota y las acciones de esa revisión. Los porcentajes son estimaciones de alcance, no notas de calidad ni tiempos restantes.
 
-## Estado global · 82 % estimado
+## Estado global · 83 % estimado
 
 Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cobertura. No mide calidad percibida, esfuerzo restante ni cumplimiento de los FPS. Las fases organizan el trabajo y se solapan con estas secciones.
 
 | Sección V3 | Avance | Evidencia y pendiente |
 |---|---:|---|
-| 1. Misión | 76 % | V3 jugable, falta valoración del propietario |
+| 1. Misión | 81 % | Alpha 4 en evaluación, pendiente propietario |
 | 2. Experiencia Xiaomi | 65 % | Prioridades aplicadas, repetir encuesta V3 |
 | 3. Referencia física | 92 % | Ocho registros de V2 disponibles en el banco. Sin JSON originales |
 | 4. Retirada | 100 % | Fuera del producto y recuperación documentada |
@@ -23,7 +23,7 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 | 13. Sonido | 85 % | Dos señales adicionales para carga y corte. Pendiente comprobar la mezcla |
 | 14. Pulso 25 | 85 % | Lupa y confirmación de daño observadas en Visual 37. Falta teléfono físico |
 | 15. Escenarios | 77 % | Suelos, zona de carga, arbolado y embalajes. Evaluar el Patio en el teléfono |
-| 16. Jugabilidad | 83 % | Libre, puntos, Trío y Corte aéreo. Falta validar el reto y probar en móvil |
+| 16. Jugabilidad | 86 % | Corte aéreo validado desde el inicio en cuatro pulsos táctiles emulados, gravedad 2 |
 | 17. Controles | 87 % | Control de precisión y simultaneidad en emulación. Pendiente ergonomía física |
 | 18. Perfiles | 85 % | Gobernador optativo y resolución visible, banco fijo. Ensayo en teléfono pendiente |
 | 19. Optimización | 81 % | CI 403 reutilizó 100 de 280 lotes visibles. Medir coste en hardware |
@@ -32,13 +32,13 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 | 22. Web | 86 % | Chromium sin CDN, dos cargas aisladas y motores cacheados. Falta móvil real |
 | 23. Dependencias | 92 % | Standalone #2 verificó los dos motores y su ejecución sin CDN en Chromium |
 | 24. QA | 90 % | CI 420 aprobó 33 Node y 27 Chromium, incluido el reto. Pendiente verificar la ruta móvil |
-| 25. Evidencias | 90 % | Comparativas en README y nuevas vistas de corte y carga. Resta revisión física |
+| 25. Evidencias | 93 % | Nueve capturas nuevas de Chromium en README, falta hardware |
 | 26. GitHub | 90 % | PR en borrador y artefactos, sin autorización de publicación |
-| 27. Documentación | 94 % | Guías, licencias y pruebas actualizadas para alpha 3 |
-| 28. Fases | 77 % | Priorización según tabla de fases |
+| 27. Documentación | 96 % | Guías de la candidata alpha 4 actualizadas |
+| 28. Fases | 82 % | En validación y distribución, quedan pruebas físicas y de alojamiento |
 | 29. Continuidad | 90 % | Commits incrementales y registro de recuperación |
 | 30. Aceptación | 62 % | Validación del propietario y rendimiento pendientes |
-| 31. Informe | 72 % | Resultados por revisión, falta cierre final |
+| 31. Informe | 79 % | Capturas y evidencia de acciones por revisión en README y registro |
 | 32. Alojamiento | 82 % | Sitio autónomo con _headers comprobado en localhost. Sin medición externa |
 
 ## Fases del Prompt Maestro V3
@@ -50,15 +50,15 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 | 2. Investigación | 86 % | Motores, licencias y referencias estudiados. Resta contrastar límites efectivos de la cuenta y medir proveedores |
 | 3. Laboratorio | 65 % | Tres renderizadores, 54 cuerpos, capturas y mediciones en software. Falta una GPU física representativa |
 | 4. Arquitectura | 100 % | ADR 0003 vigente. PlayCanvas 2.23.0, Rapier 0.19.3, WebGL 2 y distribución estática. Revisar solo ante evidencia nueva |
-| 5. Destrucción | 91 % | Integridad, secciones, colisiones y sobrecarga. Revisar transiciones visuales y materiales |
+| 5. Destrucción | 93 % | Integridad, secciones, colisiones y sobrecarga. Revisar transiciones visuales y materiales |
 | 6. Edificios y vehículos | 79 % | Cristales, caras interiores y paneles de servicio en el atlas. Revisar las capturas en el teléfono |
 | 7. Luz y efectos | 84 % | Cielo, sombras y humo con presupuesto. Faltan comparaciones de cerca y coste en móvil |
 | 8. Audio | 83 % | PCM original espacial, límites y buses. Faltan escucha crítica en altavoz y auriculares |
 | 9. Primera persona y controles | 87 % | Pulso 25, guante, tacto simultáneo, inversión y márgenes. Falta prueba física |
-| 10. Optimización | 80 % | Mallas locales, reactivación, descarte de caras y ensayo prolongado. Falta P99 en Xiaomi |
-| 11. Jugabilidad | 83 % | Dos mapas, Libre, 1.500 puntos, Trío y Corte aéreo desde el menú y la pausa. Pendiente evaluación del jugador |
+| 10. Optimización | 83 % | Mallas locales, reactivación, descarte de caras y ensayo prolongado. Falta P99 en Xiaomi |
+| 11. Jugabilidad | 86 % | Dos mapas, Libre, 1.500 puntos, Trío y Corte aéreo desde el menú y la pausa. Pendiente evaluación del jugador |
 | 12. Benchmarks | 95 % | Ocho casos más reparación, perfiles, sesión continua, JSON y CSV. Pendiente matriz térmica real |
-| 13. Validación | 77 % | Chromium, Firefox y WebKit Linux. Faltan Edge, Android, Safari y GPU física |
+| 13. Validación | 81 % | Chromium, Firefox y WebKit Linux. Faltan Edge, Android, Safari y GPU física |
 | 14. Distribución | 84 % | HTML portátil y sitio dist en Actions. Sección 32 parcialmente validada. Falta HTTPS de prueba independiente |
 | 15. Perfeccionamiento | 35 % | En curso. Contrastar cada iteración con capturas y pruebas de usuario |
 
@@ -71,7 +71,7 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 
 ## Fase actual y siguiente tarea
 
-Fases 12 a 14. Validar la prueba táctil y el banco. Incluir capturas y comprobar el ZIP sin conexión y el sitio web local antes de la entrega.
+Fases 13 y 14. Revisar las ejecuciones de esta revisión en Actions, confirmar los dos ZIP y la matriz de diagnóstico. Si pasan, repetir la referencia física del Xiaomi y revisar el equilibrio del reto con gravedad normal.
 
 ### Superficies de la terminal · registro inicial 55920a4
 
@@ -268,3 +268,7 @@ CI 418 aprobó 32 Node y 25 Chromium. Visual 44 confirmó el HUD y el corte en u
 ### Identidad de compilación y tirones · base f2cab31
 
 CI 419 y 420 verdes. La 420 comprobó 33 Node, 27 Chromium y el audio AIR_CHALLENGE 2 1 [190, 530]. Visual 45 confirma los haces sin luces por objeto. f2cab31 añadió la prueba con entradas de pantalla. static-site.mjs añade versión y revisión al compilar. diagnostics.js y matrix.js registran los intervalos largos y la racha máxima, con pruebas y guía en BENCHMARKS.md.
+
+### Candidata alpha 4 · base 8c511e9
+
+La ruta de Visual 46 en f2cab31 completó Corte aéreo en cuatro disparos desde el punto inicial con tacto emulado y gravedad 2. Nueve imágenes de Chromium en docs/compare y README. La candidata incluye 8c511e9, nueva prueba de carga sin conexión e identificación de build. Próxima comprobación de la distribución por Actions. Se conservaron main y el borrador.

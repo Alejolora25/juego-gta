@@ -12,3 +12,5 @@
 
 - Para cambios de empaquetado ejecutar además npm run build:offline, node tools/offline-check.mjs y node tools/local-site-check.mjs. No reemplazar el sitio publicado. El servidor local de comprobación reproduce cabeceras de aislamiento y caché en la subruta. No atribuir sus resultados a un proveedor.
 - Confirmar que el ensayo del techo usa la trayectoria de Pulso 25, respeta la puntuación y no deja colisionadores extra. Mantener el presupuesto de cada perfil al separar cargas. Revisar capturas de la lupa y probar con el joystick invertido.
+
+- En Corte aéreo distinguir la preparación sintética de la ruta táctil de Visual evidence. No sumar cortes a la puntuación de piezas ya desprendidas. Al cambiar la iluminación confirmar restauración de las luces dinámicas de calzada y mantener fija la escala en el banco. Registrar build y luz al comparar JSON.

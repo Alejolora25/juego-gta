@@ -58,3 +58,9 @@ node tools/local-site-check.mjs
 ```
 
 El primer ensayo desactiva la red, toca Disparar, reinicia y entra en la serie del Xiaomi. El segundo abre dos veces un servidor temporal que lee las reglas generadas de dist-local/_headers. Comprueba el aislamiento, la ausencia de solicitudes externas, el número de descargas y los bytes de caché. Los flujos se ejecutan sin permisos de despliegue. Al probar otro alojamiento verificar las cabeceras reales, pues algunos servidores ignoran _headers. No activar caché inmutable para el HTML ni para los módulos de la aplicación sin versiones.
+
+## Controles de alpha 4
+
+- CI 420 aprobó 33 pruebas Node y 27 Chromium sobre e52e3ad. AIR_CHALLENGE informó de dos disparos, un corte y dos muestras iniciadas de 190 y 530 ms. Se requiere escucha humana para valorar la mezcla.
+- En Visual 46, PLAYER_ROUTE registró 6, 9, 24 y 24 piezas dañadas en el Patio con cuatro disparos táctiles. El último cortó el techo. Consultar touchCut y touchMiss, que distinguen el resultado de cada recorrido. La prueba con aserciones de corte en tests/sections.spec.js controla el desprendimiento aparte.
+- Verificar build en Diagnóstico, exportar JSON y CSV y contrastar los recuentos con las filas en series cortas. En modo continuo los resúmenes omiten las filas.

@@ -84,3 +84,9 @@ La segunda revisión usó hasta cuatro lotes de fragmentos. No hubo muestras de 
 El servidor atendió dos solicitudes de módulos entre ambas cargas. La cantidad decodificada fue 4.789.591 bytes en cada navegación. Es una comprobación del uso de caché local. Para comparar proveedores se necesitan varias repeticiones y HTTPS en los dominios de prueba. La pareja carece de potencia para comparar FPS. El Xiaomi de referencia sigue con ocho valores V2 transcritos.
 
 [CI 412](https://github.com/Alejolora25/juego-gta/actions/runs/52023798133) registró una malla y 120 índices para las 20 marcas. Los tres ciclos continuos terminaron con 110 lotes y 794 colisionadores cada uno. En el tercero se repararon 108 piezas y se registraron dos fragmentaciones secundarias. Una sesión de tres ciclos no caracteriza una sesión térmica de media hora.
+
+## Escala dinámica opcional
+
+La escala se limita primero por el DPR del navegador. Los perfiles alto y ultra usan como referencia 30 FPS y los demás 60. Si al menos el 25 % de intervalos excede el presupuesto en más de 24 % durante dos ventanas sucesivas de un segundo, la escala baja en pasos del 10 % del techo por eje. Para recuperar un paso se requieren seis ventanas estables. Tras un ajuste se deja un segundo de margen. El mínimo es el mayor entre 0,72 y el 80 % del máximo efectivo, siempre respetando un techo manual inferior.
+
+La opción no se ofrece en Bajo ni durante mediciones controladas. Una pausa o un intervalo de 250 ms interrumpe la racha. La prueba sintética cubre la recuperación y el límite. Pendiente comparar consumo, tirones y nitidez en el Xiaomi. Un cambio de resolución puede no ayudar si el límite es la CPU.

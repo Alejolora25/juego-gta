@@ -25,3 +25,9 @@ La carrocería dañada del camión conserva cabina y plataforma sobre un cuerpo 
 ## Un único contacto de tablero
 
 En la terminal, cinco impactos de prueba dejaban 75 piezas unidas a una única baldosa de enlace. El recuento anterior incluía siete fragmentos de pared que ya no tocaban el tablero. Ahora, si cinco o más baldosas de la misma banda conservan un solo enlace de tablero distinto, el reloj de juego separa únicamente los contactos de esa baldosa. La regla de banda casi vacía conserva prioridad. Ambas usan el mismo aviso de 0,65 segundos y la misma cola de grupos. Una inspección repetida no prolonga el aviso.
+
+## Último enlace y corte
+
+En una banda que ya perdió paneles, integrityClock revisa si todas las conexiones restantes de esa banda con la cubierta llegan a una sola baldosa y quedan al menos cinco baldosas del mismo tipo. La ventana de inestabilidad separa los paneles de contacto sin borrar las paredes aisladas. Una banda con pocas piezas sigue usando la regla anterior. Es una convención de juego. En la terminal una regresión comprueba que se libera un grupo de 67 y que el reinicio restaura 794 colisionadores.
+
+Corte aéreo lee airHits de sections.hit. Solo el rayo de un proyectil contra un colisionador de un grupo activo puede marcar el corte. Un impacto cercano, la rotura por contacto y las piezas decorativas no otorgan el récord.

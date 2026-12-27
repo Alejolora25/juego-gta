@@ -18,7 +18,31 @@ python3 tools/serve-site.py
 
 Abrir [el juego](http://127.0.0.1:4173/juego-gta/) o [las series automáticas](http://127.0.0.1:4173/juego-gta/bench.html). Consulta [las instrucciones del Xiaomi](BENCHMARKS.md). No hay servicio de cuentas ni subida automática de resultados.
 
-## 3.0.0-alpha.3 · Qué probar
+## 3.0.0-alpha.4 · Qué probar
+
+- En **Patio de pruebas** elige **Corte aéreo**. Prueba con gravedad 2. Provoca un derrumbe y espera a que aparezca la barra turquesa. Apunta al bloque en movimiento y dispara de nuevo. El récord por escenario se consulta al pausar.
+- En **Puerto industrial** activa **Atardecer en el distrito**. Comprueba las ventanas, los faros y la calle al mover un vehículo. La luz también se elige en el banco.
+- En perfil Medio prueba **Escala dinámica** junto con Mostrar FPS. El banco de medición fija la escala. Consulta [BENCHMARKS.md](BENCHMARKS.md) para repetir la referencia del Xiaomi.
+
+### Capturas de Chromium
+
+| Puerto de día | Puerto al atardecer | Faros y farolas |
+|---|---|---|
+| ![Día](docs/compare/alpha4-dayQuay.jpg) | ![Tarde](docs/compare/alpha4-duskQuay.jpg) | ![Calzada](docs/compare/alpha4-lamps.jpg) |
+
+[Visual 45](https://github.com/Alejolora25/juego-gta/actions/runs/52028409315) usa la misma cámara en las dos primeras vistas.
+
+| Sección inestable | Separación | Tras la caída |
+|---|---|---|
+| ![Un enlace](docs/compare/alpha4-joint.jpg) | ![Caída](docs/compare/alpha4-jointFall.jpg) | ![Restos](docs/compare/alpha4-jointRest.jpg) |
+
+[Visual 44](https://github.com/Alejolora25/juego-gta/actions/runs/52028084393) prepara los daños de la terminal con impactos sintéticos. El reto también se prueba de dos maneras. Las primeras dos imágenes de abajo usan un desprendimiento inducido y un disparo de prueba. La tercera es una partida distinta en [Visual 46](https://github.com/Alejolora25/juego-gta/actions/runs/52028861426) con cuatro pulsos táctiles desde la cámara del jugador y gravedad 2. Es emulación en Chromium.
+
+| Ventana de disparo | Acierto inducido | Partida táctil |
+|---|---|---|
+| ![Aviso](docs/compare/alpha4-aimWindow.jpg) | ![Corte](docs/compare/alpha4-cutWin.jpg) | ![Cuatro pulsos](docs/compare/alpha4-touchCut.jpg) |
+
+## 3.0.0-alpha.3 · Evidencias anteriores
 
 En el Patio usa Q o la lupa para reducir el campo de visión y seguir un objetivo. Con **Lenta** puedes ver el proyectil y la separación de piezas. En el Puerto busca el camión amarillo al otro lado de la avenida. Tras el impacto, comprueba si puedes desplazar la caja con otro pulso. Reinicia con R o desde Pausa.
 
