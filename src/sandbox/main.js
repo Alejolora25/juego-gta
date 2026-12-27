@@ -162,7 +162,8 @@ async function boot(){
     if(!paused){
       if(preview){preview=false;mount.enabled=true;player.position();}
       player.look(input,settings);
-      if(input.fire) gun.fire();
+      // Holding the touch trigger never queues a shot on release.
+      if(input.fire||(input.repeatFire&&!stats.reload)) gun.fire();
       input.fire=false;
       const air=settings.challenge&&settings.goalMode==='air';
       const assisted=air&&stats.airWindow>0;

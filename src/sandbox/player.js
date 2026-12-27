@@ -29,9 +29,14 @@ export function createPlayer(world,R,camera){
     flight=input.fly;
     moving=false;
     if(flight){
-      drone.x=bound(drone.x+dx);
-      drone.z=bound(drone.z+dz);
-      drone.y=pc.math.clamp(drone.y+speed*(input.z*Math.sin(pitch*Math.PI/180)+(input.ascend?1:0)-(input.crouch?1:0)),.4,55);
+      // Project forward on the view, then cap the combined three-axis
+      // intent. A steep look no longer doubles travel when ascending.
+      const tilt=pitch*Math.PI/180,forward=input.z*Math.cos(tilt);
+      const vertical=input.z*Math.sin(tilt)+Number(!!input.ascend)-Number(input.crouch);
+      const flightSpeed=(input.run?9:4.8)*dt/Math.max(1,Math.hypot(input.x,forward,vertical));
+      drone.x=bound(drone.x+(input.x*Math.cos(a)-forward*Math.sin(a))*flightSpeed);
+      drone.z=bound(drone.z-(forward*Math.cos(a)+input.x*Math.sin(a))*flightSpeed);
+      drone.y=pc.math.clamp(drone.y+vertical*flightSpeed,.4,55);
       input.jump=false;
       return;
     }

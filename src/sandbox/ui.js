@@ -14,13 +14,14 @@ export function createUI() {
   let drag = null;
   let stick = null;
   const held = new Set();
+  let latched=false;
 
   // Restore ergonomics only for play. Lab runs always start from defaults.
   const options=new URLSearchParams(location.search);
   const fixed=['bench','matrix','diagnostic','qa'].some(k=>options.has(k));
   const prefKey='zona-cero:controls:1';
   const savedKeys=['volume','sfx','ambience','sensitivity','focusGain','fov','padSize','padInset',
-    'leftHand','tapShot','autoRun','showFps'];
+    'leftHand','holdFire','toggleCrouch','tapShot','autoRun','showFps'];
   const note=byId('prefsNote');
   function saveControls(){
     if(fixed)return;
@@ -148,14 +149,17 @@ export function createUI() {
       input.z = Number(keys.has('KeyW')) - Number(keys.has('KeyS'));
     }
     input.ascend = keys.has('Space') || held.has('jump');
-    input.crouch = held.has('crouch') || keys.has('KeyC') || keys.has('ControlLeft');
+    input.repeatFire=settings.holdFire&&held.has('fire');
+    input.crouch = latched || held.has('crouch') || keys.has('KeyC') || keys.has('ControlLeft');
     input.run = !input.crouch && (held.has('run') || keys.has('ShiftLeft') || keys.has('ShiftRight') || !!stick?.sprinting);
+    byId('crouch').setAttribute('aria-pressed',String(input.crouch));
     byId('run').classList.toggle('sprinting',input.run);
   }
   function stop() {
     drag = stick = null;
     keys.clear();
     held.clear();
+    latched=false;
     byId('stick').firstElementChild.style.transform = '';
     input.fire = input.jump = false;
     input.lookX = input.lookY = 0;
@@ -179,6 +183,11 @@ export function createUI() {
   }
   function toggle(id, next = !input[id]) {
     input[id] = next;
+    if(id==='fly'){
+      latched=input.jump=false;
+      byId('jump').textContent=next?'Subir':'Saltar';
+      move();
+    }
     byId(id).setAttribute('aria-pressed', String(next));
   }
   function reset() {
@@ -287,7 +296,8 @@ export function createUI() {
       if(id==='fire'&&!drag&&e.pointerType==='touch'){
         drag={id:owner,x:e.clientX,y:e.clientY,distance:0};
       }
-      held.add(id);
+      if(id==='crouch'&&settings.toggleCrouch&&!input.fly)latched=!latched;
+      else held.add(id);
       if (id === 'jump' || id === 'fire') input[id] = true;
       move();
     };
@@ -340,7 +350,6 @@ export function createUI() {
       if(record.textContent!==text)record.textContent=text;
     }
     if(byId('reload').value!==1-stats.reload) byId('reload').value=1-stats.reload;
-    if (input.fly && (keys.has('Space') || held.has('jump'))) input.jump = true;
   }
   return {
     input, settings, update,

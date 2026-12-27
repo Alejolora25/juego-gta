@@ -71,7 +71,7 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 
 ## Fase actual y siguiente tarea
 
-Comprobar la prueba WRECK_CONTACT, límites de escombros, conteo y sonido. Revisar mandos y cámaras en móvil.
+Completar mediciones de continuidad de la serie, asegurar que no se comparen perfiles mezclados y validar entrada simultánea. Revisar CI 434.
 
 ### Superficies de la terminal · registro inicial 55920a4
 
@@ -328,3 +328,7 @@ En Visual 53 las roturas se veían oscuras y la chapa tenía el mismo patrón qu
 ### Contacto secundario de vehículos · base c233111
 
 c2331117 superó CI 433 con 37 Node y 28 Chromium. Visual 54 confirmó chapa azul y áridos claros en las mismas cámaras. Se extrae la consulta Rapier común para una reacción por vehículo o carga que alcance mobiliario ligero. El contador vehicleHits distingue estos contactos y se añadió audio PCM original. Prueba sintética en el Puerto en curso.
+
+### Dos opciones táctiles y vuelo · base 8d43887
+
+8d43887 incorpora contactos de vehículos. Visual 55 pasó. Se añade disparo sostenido y agachado con un toque, desactivados inicialmente, con liberación al cancelar o pausar. El vuelo limita el vector combinado, adapta el texto del botón y evita saltar al volver. Validación de Chromium pendiente.

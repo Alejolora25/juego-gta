@@ -173,3 +173,45 @@ test('touch and audio preferences persist in play and stay isolated from benchma
     expect(await page.locator('#volume').evaluate(e=>e.valueAsNumber)).toBe(.5);
   }finally{await page.close();}
 });
+
+test('optional tap crouch and held trigger release cleanly in flight, on cancel and on pause',async({browser})=>{
+  test.setTimeout(85000);
+  const page=await browser.newPage({viewport:{width:720,height:340},isMobile:true,hasTouch:true});
+  try{
+    await page.goto(site+'?qa&profile=low&map=yard');
+    await page.tap('#settingsButton');
+    await page.check('#toggleCrouch');
+    await page.check('#holdFire');
+    await page.tap('#closeSettings');
+    await page.tap('#start');
+    await page.waitForFunction(()=>window.inspectRange().position[1]<2);
+    await page.tap('#crouch');
+    await page.waitForFunction(()=>window.inspectRange().position[1]<1.1);
+    await page.tap('#fly');
+    await expect(page.locator('#jump')).toHaveText('Subir');
+    await expect(page.locator('#crouch')).toHaveAttribute('aria-pressed','false');
+    const cdp=await page.context().newCDPSession(page);
+    async function press(selector){
+      const {x,y,width,height}=await page.locator(selector).boundingBox();
+      await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:x+width/2,y:y+height/2,id:1}]});
+    }
+    const release=()=>cdp.send('Input.dispatchTouchEvent',{type:'touchCancel',touchPoints:[]});
+    await press('#jump');
+    await page.waitForFunction(()=>window.inspectRange().position[1]>2.1);
+    await release();
+    await page.tap('#fly');
+    await expect(page.locator('#jump')).toHaveText('Saltar');
+    await press('#fire');
+    await page.waitForFunction(()=>window.inspectRange().shots>=2);
+    await release();
+    await page.waitForFunction(()=>window.inspectRange().reload===0);
+    expect(await page.evaluate(()=>window.inspectRange().shots)).toBe(2);
+    await press('#fire');
+    await page.waitForFunction(()=>window.inspectRange().shots===3);
+    await page.keyboard.press('p');
+    await release();
+    await page.tap('#start');
+    await page.waitForFunction(()=>window.inspectRange().reload===0);
+    expect(await page.evaluate(()=>window.inspectRange().shots)).toBe(3);
+  }finally{await page.close();}
+});
