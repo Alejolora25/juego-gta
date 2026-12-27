@@ -16,6 +16,37 @@ export function xiaomiReference(report){
   return {v2Fps,v2P95,v2P99};
 }
 
+// Compare only a single complete run of the reference workload. An Adreno
+// string is a hint about a renderer, never proof of the phone model.
+export function referenceSeries(reports){
+  if(reports.length!==cases.length||new Set(reports.map(r=>r.case)).size!==cases.length)return null;
+  const identity=r=>JSON.stringify([r.build,r.browser,r.dpr,r.adapter?.renderer,r.adapter?.api,
+    r.adapter?.acceleration,r.initial?.scale,r.initial?.adaptive]);
+  const first=reports[0],key=identity(first);
+  if(!first.build||!first.adapter||!first.browser)return null;
+  let fps=0,baselineFps=0,worst=null,resetDelta=null;
+  for(const r of reports){
+    const s=r.summary;
+    if(!s||!r.initial||!sameWorkload(first.initial,r.initial)||identity(r)!==key||r.ticks!==600||r.warmup!==60||r.exercised!==true||
+      r.initial.profile!=='low'||s.stableSettings!==true||!s.stableResolution||
+      ![s.fps,s.p95,s.p99].every(v=>Number.isFinite(v)&&v>0)||s.p95>s.p99)return null;
+    const ref=xiaomiReference(r);
+    if(!ref)return null;
+    fps+=s.fps;
+    baselineFps+=ref.v2Fps;
+    if(!worst||s.p99>worst.p99)worst={name:r.case,p99:s.p99};
+    if(r.case==='resets'){
+      if(s.resets!==9||s.postResetSamples!==9)return null;
+      resetDelta=s.p99-ref.v2P99;
+    }
+  }
+  const software=first.adapter.acceleration==='software';
+  const similar=!software&&/Adreno[^0-9]*840\b/i.test(first.adapter.renderer??'')&&
+    /Android/i.test(first.browser)&&first.dpr===3;
+  return {fps:fps/cases.length,worst,software,similar,
+    deltaFps:similar?(fps-baselineFps)/cases.length:null,resetDelta:similar?resetDelta:null};
+}
+
 // Continuous runs keep one world. Compare matching workloads rather than
 // comparing the first breach with the final, more expensive collapse.
 export function drift(reports,current){

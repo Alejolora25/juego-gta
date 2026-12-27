@@ -19,7 +19,7 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 | 9. Edificios | 86 % | Visual 54 confirma caras claras y soporte |
 | 10. Vehículos | 86 % | Chapa y cabina, un contacto por vehículo, queda revisar la percepción real |
 | 11. Efectos | 88 % | Humo iluminado y recorte de profundidad verificados en Chromium |
-| 12. Iluminación | 87 % | Cuatro vistas α8 guardadas. Validar sombras móviles y retorno al reiniciar |
+| 12. Iluminación | 88 % | Sombras de contacto en Chromium, falta evaluación física |
 | 13. Sonido | 90 % | Ambiente y agua comprobados con Web Audio. Falta escucha |
 | 14. Pulso 25 | 85 % | Lupa y confirmación de daño observadas en Visual 37. Falta teléfono físico |
 | 15. Escenarios | 83 % | Canal y puente en Visual 57, cambio de mapa validado |
@@ -27,7 +27,7 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 | 17. Controles | 93 % | Disparo sostenido, agachado y vuelo en CI 435. Falta teléfono |
 | 18. Perfiles | 85 % | Gobernador optativo y resolución visible, banco fijo. Ensayo en teléfono pendiente |
 | 19. Optimización | 85 % | Consulta espacial de pisos en ambos mapas, sin medición física |
-| 20. Benchmarks | 98 % | Se descartan comparaciones mixtas. Liberación de pantalla validada con simulación |
+| 20. Benchmarks | 98 % | Resumen de la serie de referencia en pruebas. Falta serie física |
 | 21. Metas de rendimiento | 35 % | Objetivos por comprobar en teléfono y ordenador |
 | 22. Web | 92 % | CI 437 y laboratorio 3 en Linux. Pendientes dispositivos reales |
 | 23. Dependencias | 92 % | Standalone #2 verificó los dos motores y su ejecución sin CDN en Chromium |
@@ -71,7 +71,7 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 
 ## Fase actual y siguiente tarea
 
-Revisar la regresión de caída secundaria y sombras antes de entregar. Probar la serie Xiaomi con las ocho referencias.
+Verificar CI 439, comparativa de aceras y prueba de recuperación. Obtener una serie física en Xiaomi 17 Ultra.
 
 ### Superficies de la terminal · registro inicial 55920a4
 
@@ -364,3 +364,7 @@ ec13622 pasó [CI 437](https://github.com/Alejolora25/juego-gta/actions/runs/521
 ### Caída de restos al abrir otro piso · base 56dca57
 
 56dca57 superó Standalone 10 y Visual 58. Comparadas las vistas del Puerto, chasis y aterrizaje. Regresión 438 en curso al preparar el cambio. Los restos siguen el paso fijo al abrirse el piso, conservan la velocidad si vuelve a cambiar el destino y reutilizan la malla con una subida por lote móvil y cuadro. Las secciones visuales sin cuerpo vuelven a consultar el apoyo. Cuatro pruebas de rubble pasaron en V8, incluida la retirada durante una caída. Falta validar con PlayCanvas en CI.
+
+### Serie comparable y recuperación · base 0faa3fd
+
+0faa3fd superó Standalone 11 y Visual 59. Regresión 438 de 56dca57 aprobada con 38 pruebas de Node y 33 de Chromium. La serie de referencia ahora exige ocho casos únicos, nueve reinicios con su cuadro posterior y una carga homogénea. Prueba de datos sintéticos en V8 aprobada. Se retienen columnas CSV que solo figuren en filas posteriores. Se añade una comprobación de recuperación en Chromium.

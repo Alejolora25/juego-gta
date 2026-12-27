@@ -133,3 +133,32 @@ test('comparisons exclude different graphics, session builds and simulation sett
   assert.equal(drift(Array(5).fill(row),{...row,build:'rev-b'}),null);
   assert.equal(drift(Array(5).fill(row),{...row,summary:{...row.summary,stableSettings:false}}),null);
 });
+
+test('reference series rejects incomplete runs and separates software from phone data',async()=>{
+  const {cases,referenceSeries}=await import('../src/sandbox/diagnostics.js');
+  const sample=()=>cases.map(name=>({
+    case:name,valid:true,exercised:true,seed:25,done:true,limit:600,ticks:600,warmup:60,build:'test',
+    adapter:{renderer:'ANGLE (Qualcomm, Adreno (TM) 840, OpenGL ES)',api:'WebGL 2.0',acceleration:'unknown'},
+    browser:'Android Chrome/159',dpr:3,initial:{profile:'low',effective:'low',scenario:'port',shadows:false},
+    summary:{stableSettings:true,stableResolution:true,width:557,height:213,
+      fps:55,p95:20,p99:name==='resets'?70:26,resets:9,postResetSamples:9}
+  }));
+  const ok=referenceSeries(sample().reverse());
+  assert.equal(ok.fps,55);
+  assert.equal(ok.worst.name,'resets');
+  assert.equal(ok.resetDelta.toFixed(1),'-3.2');
+  assert.equal(ok.deltaFps.toFixed(2),'-4.85');
+  for(const change of [a=>a.pop(),a=>a[1]=a[0],a=>a[0].adapter.renderer='other',
+    a=>a[0].build='old',a=>a[1].summary.width++,a=>a[2].ticks--,a=>a[3].summary.p99=NaN,
+    a=>a[7].summary.postResetSamples--,a=>a[4].exercised=false]){
+    const series=sample();
+    change(series);
+    assert.equal(referenceSeries(series),null);
+  }
+  const sw=sample();
+  for(const r of sw)r.adapter.acceleration='software';
+  assert.equal(referenceSeries(sw).deltaFps,null);
+  const other=sample();
+  for(const r of other)r.adapter.renderer=null;
+  assert.equal(referenceSeries(other).resetDelta,null);
+});

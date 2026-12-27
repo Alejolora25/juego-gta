@@ -1,4 +1,4 @@
-import {cases,xiaomiReference,drift} from './diagnostics.js';
+import {cases,xiaomiReference,referenceSeries,drift} from './diagnostics.js';
 const $=id=>document.getElementById(id);
 const names=['Reposo','Exploración','Disparo','Serie de disparos','Brecha','Derrumbe','Escombros','Reinicios'];
 const labels=['Automático','Bajo','Medio','Alto','Ultra','Personalizado'];
@@ -96,7 +96,26 @@ $('recover').onclick=()=>{
   }catch{ $('message').textContent='No se pudo leer la copia de esta pestaña.'; }
 };
 showBackup();
+function compareSeries(){
+  const panel=$('comparison');
+  panel.hidden=true;
+  if(!results.length||!results.some(r=>r.referenceRun))return;
+  const totals=referenceSeries(results);
+  panel.hidden=false;
+  if(!totals){
+    panel.textContent='Serie sin comparación global. Comprueba los ocho ensayos, los reinicios y la resolución de 557 × 213.';
+    return;
+  }
+  const {fps,worst,similar,software,deltaFps,resetDelta}=totals;
+  const signed=(n,d)=>(n>0?'+':'')+n.toFixed(d);
+  const mean='Media de los 8 ensayos · '+fps.toFixed(2)+' FPS. Mayor P99 · '+
+    names[cases.indexOf(worst.name)]+' ('+worst.p99.toFixed(1)+' ms). ';
+  panel.textContent=mean+(similar?'Adreno 840 detectada. Confirma el teléfono y la versión de Chrome. Frente a V2, '+
+    signed(deltaFps,2)+' FPS y '+signed(resetDelta,1)+' ms en P99 de reinicios. Menos milisegundos es mejor.':
+    software?'Renderizado por software. Sin comparación física.':'Datos del dispositivo distintos o incompletos. Sin comparación física.');
+}
 function finish(message){
+  compareSeries();
   showBackup();
   active=false;
   releaseScreen();
@@ -115,7 +134,7 @@ function save(format){
     ...rest,profile:initial.profile,effective:initial.effective,scale:initial.scale,map:initial.scenario,dusk:!!initial.dusk,...summary,...adapter
   }));
   const quote=v=>'"'+String(v??'').replaceAll('"','""')+'"';
-  const columns=Object.keys(values[0]);
+  const columns=[...new Set(values.flatMap(v=>Object.keys(v)))];
   const csv=[columns.join(','),...values.map(v=>columns.map(k=>quote(v[k])).join(','))].join('\r\n');
   const a=document.createElement('a');
   a.href=URL.createObjectURL(new Blob([format==='csv'?csv:JSON.stringify(results)],{type:format==='csv'?'text/csv':'application/json'}));
@@ -187,6 +206,7 @@ function append(report,elapsedMs,recovered=false){
       signed(delta.fps)+' FPS · '+signed(delta.p95)+' ms P95 · '+signed(delta.reset)+' ms tras reinicio';
     $('trends').hidden=false;
   }
+  if(!recovered)report.referenceRun=referenceMode;
   results.push(structuredClone({...report,elapsedMs}));
   if(!recovered)checkpoint(results.at(-1));
   for(const key of ['v2Fps','v2P95','v2P99'])cells.push(ref?.[key]?.toFixed(key==='v2Fps'?2:1)??'—');
@@ -214,6 +234,7 @@ $('form').onsubmit=e=>{
   results=[];
   $('trends').hidden=true;
   $('breach').textContent=$('collapse').textContent='';
+  $('comparison').hidden=true;
   slot=0;
   $('backup').hidden=true;
   active=true;

@@ -18,6 +18,7 @@ test('mobile matrix completes two runs and exports verified data',async({browser
     await page.tap('#go');
     await expect(page.locator('#message')).toContainText('Serie terminada',{timeout:190000});
     await expect(page.locator('#device')).toBeVisible();
+    await expect(page.locator('#comparison')).toBeHidden();
     await expect(page.locator('tbody tr').last().locator('td').nth(2)).toHaveText(/\d+ × \d+/);
     await expect(page.locator('tbody tr').last().locator('td').nth(6)).toHaveText(/^\d+\.\d$/);
     for(const format of ['json','csv']){
@@ -121,4 +122,37 @@ test('screen lock is optional and a late grant after stopping is released',async
   });
   await page.waitForFunction(()=>window.releases===1);
   await expect(page.locator('iframe')).toHaveCount(0);
+});
+
+test('reference summary survives recovery and flags a missing reset sample',async({page})=>{
+  await page.goto(site+'bench.html');
+  await page.evaluate(()=>{
+    // Synthetic recovery fixture. No timing in this test is a measurement.
+    const keys=['idle','walk','shot','burst','partial','collapse','debris','resets'];
+    const prefix='zona-cero:series:1:';
+    sessionStorage.setItem(prefix+'count','8');
+    keys.forEach((name,i)=>sessionStorage.setItem(prefix+i,JSON.stringify({
+      summaryOnly:true,referenceRun:true,build:'fixture',browser:'Test',dpr:1,case:name,
+      warmup:60,ticks:600,limit:600,seed:25,done:true,valid:true,exercised:true,
+      adapter:{renderer:'SwiftShader',api:'WebGL 2.0',acceleration:'software'},
+      initial:{profile:'low',effective:'low',scenario:'port',shadows:false},
+      summary:{stableResolution:true,stableSettings:true,width:557,height:213,
+        resets:9,postResetSamples:9,fps:55,p95:25,p99:26+i}
+    })));
+  });
+  await page.reload();
+  await page.click('#recover');
+  const panel=page.locator('#comparison');
+  await expect(panel).toContainText('55.00 FPS');
+  await expect(panel).toContainText('Reinicios (33.0 ms)');
+  await expect(panel).toContainText('Sin comparación física');
+  await page.evaluate(()=>{
+    const key='zona-cero:series:1:7';
+    const row=JSON.parse(sessionStorage.getItem(key));
+    row.summary.postResetSamples--;
+    sessionStorage.setItem(key,JSON.stringify(row));
+  });
+  await page.reload();
+  await page.click('#recover');
+  await expect(panel).toContainText('sin comparación global');
 });
