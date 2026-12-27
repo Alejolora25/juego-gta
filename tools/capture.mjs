@@ -59,6 +59,7 @@ try{
   await view('vehicle',[11,2.3,17],[7,.8,13]);
   if(version==='v3'){
     await view('hotel',[15,10,12],[26,9,-5]);
+    await view('terrace',[21,6.7,1.8],[25.3,6.3,-4]);
     await view('trees',[-6,3.7,9],[-12,2.75,3]);
     await view('apron',[2.5,1.45,5.55],[4.8,.65,1]);
     await view('coupe',[-11,2.05,10.6],[-7,.85,7]);
@@ -106,6 +107,7 @@ try{
     await page.waitForFunction(()=>window.inspectRange().groups===0);
   }
   await view('rubble',[12,6,17],[0,3,-3]);
+  if(version==='v3')await view('chips',[2.1,1.8,4],[.3,.1,-1.7]);
   if(version==='v3'){
     await page.keyboard.press('r');
     await page.waitForFunction(()=>window.inspectRange().destroyed===0);

@@ -165,7 +165,9 @@ export function createWorld(app,camera,physics,settings,effects,random=Math.rand
       const x=point.x+random()*1.7-.85,z=point.z+random()*1.7-.85;
       const h=(.16+random()*.61)*(glass?.4:1);
       const w=size*(.45+random()*.65),d=size*(.32+random()*.65);
-      chips.push({kind:'rubble',x,z,y:point.y,w,h,d,turn:random()*6.28,
+      const surface=glass?'glass':p.kind==='door'?'steel':
+        (p.kind==='floor'||p.kind==='roof')?'slab':'wall';
+      chips.push({kind:'rubble',surface,x,z,y:point.y,w,h,d,turn:random()*6.28,
         color:glass?'#759da5':['#655f55','#c5ad8b',p.color,'#8d867a'][i%4]});
     }
     rubble.add(chips);

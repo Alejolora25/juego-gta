@@ -394,6 +394,39 @@ function panelFinish(p,industrial,bay){
   return null;
 }
 
+// Balcony fittings share a single breakable window panel. The awning
+// folds are opaque, with a colored underside visible from the street.
+function balcony(b,p,x,y,z,box){
+  const hotel=p.group==='hotel',slot=Math.round(p.x/3)+p.level*2;
+  const color=hotel?'#005354':'#762815';
+  for(const end of [-1,1]){
+    box(1.35*end,-.55,.67,.056,.86,.96,ink);
+    box(1.35*end,-.13,.67,.074,.047,.99,nickel);
+  }
+  if(slot%3===0){
+    for(let i=0;i<9;i++){
+      const left=x-1.35+i*.3,right=left+.3;
+      const shade=i%2?'#ffe7be':color;
+      const at=(u,v,w)=>[u,y+v,z+w];
+      const strip=[at(left,.56,1.31),at(right,.56,1.31),at(right,.96,.33),at(left,.96,.33)];
+      patch(b,strip,shade,1);
+      patch(b,strip.reverse(),shade,1,.54);
+      const edge=i%2?.38:.34;
+      patch(b,[at(left,edge,1.31),at(right,edge,1.31),at(right,.56,1.31),at(left,.56,1.31)],shade);
+    }
+  }else{
+    const u=slot%2?.71:-.68;
+    box(u,-.25,1.24,1.08,.27,.27,'#873a21',1);
+    box(u,-.11,1.24,1.13,.055,.31,'#d08550');
+    for(let i=0;i<7;i++){
+      const a=x+u+(i-3)*.139,h=.14+.09*Math.sin(i*12+slot);
+      const front=[a,y-.10,z+1.39];
+      patch(b,[front,[a+.15,y+h,z+1.29],[a-.14,y+h*.6,z+1.22]],i%2?'#557527':'#224730',25);
+      patch(b,[[a-.09,y-.08,z+1.39],[a,y-.25-h,z+1.54],[a+.12,y-.08,z+1.39]],'#365d1d',25);
+    }
+  }
+}
+
 function facade(b,p,x,y,z,moving){
   const box=(u,v,w,width,height,depth,color,tile=0)=>appendBox(
     b,x+u,y+v,z+w,width,height,depth,color,tile,false,
@@ -451,9 +484,15 @@ function facade(b,p,x,y,z,moving){
       if(p.level===0)box(0,-.88,.145,2.52,.15,.058,white,13);
     }else if(p.level>0&&(group==='hotel'||group==='lofts')){
       if(p.details.some(a=>a[2]===1.12)){
+        balcony(b,p,x,y,z,box);
         for(let k=-2;k<=2;k++)box(k*.61,-.54,1.19,.035,.79,.04,ink);
       }
     }
+  }
+  if(group==='hotel'&&kind==='floor'&&p.details.some(a=>a[2]===1.53)){
+    // Cool ceramic fascias tie the balconies together.
+    box(0,.055,1.815,3,.25,.05,'#074749',1);
+    box(0,.18,1.845,3,.037,.03,'#ffc879');
   }
   if(kind==='roof'&&marquees[p.finish]){
     // The sign and its brackets inherit this one roof panel's exact transform.
@@ -510,11 +549,27 @@ function appendPart(b,p,origin){
     const at=(u,v,h)=>[x+c*u*p.w-a*v*p.d,y+h*p.h,z+a*u*p.w+c*v*p.d];
     const ring=[at(-.58,-.4,0),at(-.4,.5,0),at(.56,.38,0),at(.4,-.55,0)];
     const cap=[at(-.39,-.29,.6),at(-.36,.33,.91),at(.45,.27,.38),at(.26,-.41,.24)];
+    // Use the existing random turn for variation without advancing the
+    // simulation PRNG. Saw-tooth fractures and long splinters share this batch.
+    const shard=p.surface==='glass'||p.turn<1.8;
+    if(shard){
+      ring.splice(1,1);
+      cap.splice(1,1);
+      cap[0]=at(-.49,-.32,.27);
+      cap[1]=at(.41,.33,p.surface==='glass'?1.38:.92);
+      cap[2]=at(.21,-.37,.08);
+    }
+    const top=p.surface==='glass'?2:p.surface==='slab'?5:p.surface==='steel'?6:1;
+    const side=shard?top:14;
     patch(b,ring.slice().reverse(),'#363331',0,.67);
-    patch(b,cap,p.color,1);
-    for(let j=0;j<4;j++){
-      const k=(j+1)%4;
-      patch(b,[ring[j],ring[k],cap[k],cap[j]],p.color,5,.78);
+    if(shard)patch(b,cap,p.color,top);
+    else{
+      const crest=at(.08,-.07,.77+.34*Math.sin(p.turn*5));
+      for(let j=0;j<4;j++)patch(b,[cap[j],cap[(j+1)%4],crest],p.color,top,j%2?.88:1);
+    }
+    for(let j=0;j<ring.length;j++){
+      const k=(j+1)%ring.length;
+      patch(b,[ring[j],ring[k],cap[k],cap[j]],p.color,side,.93);
     }
     return;
   }

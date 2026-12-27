@@ -71,7 +71,7 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 
 ## Fase actual y siguiente tarea
 
-Fases 12 y 13. Validar reinicio de pestaña, exportación y sesiones en Chromium. Revisar recursos de la candidata.
+Fases 6 y 9. Validar terraza y escombros, añadir preferencias de entrada y medir coste de geometría.
 
 ### Superficies de la terminal · registro inicial 55920a4
 
@@ -296,3 +296,7 @@ Visual 49 verificó efb79be. La vista cabin mostró un asiento oculto por el mar
 ### Banco recuperable y medición de contactos · base 7d4780b
 
 CI 426 y 427 en verde. Visual 50 (7d4780b) capturó polvo en el contacto de Rapier, cabina y silueta corregidas, más el recorrido táctil. Banco con resúmenes por pestaña, columnas GPU y conteo de fracturas por contacto. Validación pendiente de CI.
+
+### Terrazas y fragmentos con acabados propios · base 86f52c0
+
+CI 428 en 7d4780b pasó 34 Node y 27 Chromium. El Patio localizó un contacto y el Puerto completó dos fracturas, 111 piezas dañadas, 38 restos y 52 partículas en SwiftShader. Se añaden toldos y jardineras ligados al panel, además de distintos perfiles de escombro en el lote existente. Revisar tomas cercanas.
