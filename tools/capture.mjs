@@ -162,6 +162,12 @@ try{
     await view('roofCut',overhead,roof);
     await page.waitForFunction(()=>window.inspectRange().groups===0||window.inspectRange().sections.some(p=>p[1]<2.45));
     await view('roofFall',overhead,roof);
+    await page.keyboard.press('r');
+    await page.waitForFunction(()=>!window.inspectRange().destroyed);
+    await view('waterfront',[-42,3.6,1],[-45,.8,10]);
+    await page.evaluate(()=>window.qaFireFrom([-45,5,0],[-45,0,0]));
+    await page.waitForFunction(()=>window.inspectRange().splashes===1);
+    await view('spray',[-43,2.2,-5],[-45,1.14,0]);
   }
   await page.close();
   const mobile=await scene('yard',true);

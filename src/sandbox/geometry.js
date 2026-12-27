@@ -343,8 +343,8 @@ function loadingBay(b,x,y,z){
 }
 function ground(b,p,x,y,z){
   if(p.color==='#c6bba2'&&p.w===120)loadingBay(b,x,y+.032,z+2.02);
-  const tile=p.color==='#455463'?4:p.color==='#c6bba2'?5:p.color==='#2a8e9e'?12:0;
-  const color=tile===4?'#38414d':tile===5?'#a5967b':tile===12?'#2d8388':p.color;
+  const tile=p.color==='#455463'?4:p.color==='#c6bba2'?5:0;
+  const color=tile===4?'#38414d':tile===5?'#a5967b':p.color;
   // Repeat the surface at a consistent scale along both road axes. Only the
   // upward triangles are visible. Avoid stretching a single decal over 120 m.
   const nx=tile?Math.ceil(p.w/11):1,nz=tile?Math.ceil(p.d/11):1;
@@ -455,6 +455,24 @@ function facade(b,p,x,y,z,moving){
       industrial&&door&&v< -1.2?13:crate?9:0;
     if(container&&width===1.24)continue;
     box(u,v,w,width,height,depth,siding?'#98a4a6':c,swatch);
+  }
+  if(kind==='solid'&&p.w===.41){
+    // Solid quay edges. All trim stays in the same batch as the collider.
+    const side=x<-45?1:-1;
+    box(0,.347,0,.48,.052,p.d,'#87968e',5);
+    for(let j=-p.d/2+1;j<p.d/2;j+=5.5){
+      box(side*.206,.022,j,.11,.58,.55,rubber,15);
+      box(side*.213,.17,j,.114,.11,.56,'#f0c555',13);
+      box(0,.396,j,.43,.048,.62,'#e1a12b',13);
+    }
+  }
+  if(kind==='prop'&&p.w===2&&p.h===1){
+    // Each stripe and reflector belongs to its own breakable bridge segment.
+    for(const side of [-1,1]){
+      box(0,-.024,side*.18,1.96,.39,.036,'#fff2c6',13);
+      box(-.73,.337,side*.181,.29,.12,.038,white,26);
+    }
+    box(.96,.01,0,.064,1.02,.38,ink);
   }
   if(crate){
     for(const s of [-1,1]){

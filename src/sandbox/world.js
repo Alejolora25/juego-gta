@@ -1,3 +1,4 @@
+import {channel} from './channel.js';
 import {firstContact} from './contact.js';
 import {scorchField} from './scorch.js';
 import {targetFlags} from './challenge.js';
@@ -80,6 +81,7 @@ export function createWorld(app,camera,physics,settings,effects,random=Math.rand
   }
   for(const p of parts)if(p.kind!=='decor')attach(p);
   const geometry=createGeometry(app,parts);
+  const tide=channel(app);
   physics.step(tuning.step);
   let shake=0,lastSound=0;
   const remove=piece=>{
@@ -317,6 +319,7 @@ export function createWorld(app,camera,physics,settings,effects,random=Math.rand
   }
   let listenIn=0;
   function sync(dt){
+    tide.update(dt,camera,settings.low);
     marks.flush();
     while(debris.length>limit())if(!makeRoom())break;
     lastSound-=dt;
@@ -409,6 +412,7 @@ export function createWorld(app,camera,physics,settings,effects,random=Math.rand
     chips.destroy();
     for(const p of debris) p.node?.destroy();
     rubble.clear();
+    tide.destroy();
     marks.destroy();
     geometry.destroy();
     objects.destroy();

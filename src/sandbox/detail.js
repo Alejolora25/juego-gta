@@ -132,9 +132,8 @@ export function dockAtlas(device){
     }
     streaks(42,104);
   });
-  tile(12,'#6daabb',()=>{
-    for(let i=0;i<600;i++)rect(roll()*256,roll()*256,roll()*20,2,roll()<.6?'#113f6370':'#bfeaffba');
-  });
+  // Preserve the seeded pattern of the remaining tiles after separating water.
+  for(let i=0;i<600*4;i++)roll();
   tile(13,'#ffc33a',()=>{
     c.transform(1,0,-.6,1,0,0);
     for(let x=0;x<440;x+=56)rect(x,0,28,256,'#161f24');

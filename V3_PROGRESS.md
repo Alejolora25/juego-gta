@@ -8,7 +8,7 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 
 | Sección V3 | Avance | Evidencia y pendiente |
 |---|---:|---|
-| 1. Misión | 88 % | Alpha 6 empaquetada, falta aceptación |
+| 1. Misión | 88 % | Alpha 6 validada en software, alpha 7 en comprobación |
 | 2. Experiencia Xiaomi | 65 % | Prioridades aplicadas, repetir encuesta V3 |
 | 3. Referencia física | 92 % | Ocho registros de V2 disponibles en el banco. Sin JSON originales |
 | 4. Retirada | 100 % | Fuera del producto y recuperación documentada |
@@ -22,7 +22,7 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 | 12. Iluminación | 85 % | Visual 45 muestra lámparas, faros y letreros. Medir el coste real |
 | 13. Sonido | 89 % | Ambiente por mapa y respuesta del canal pendientes de validación |
 | 14. Pulso 25 | 85 % | Lupa y confirmación de daño observadas en Visual 37. Falta teléfono físico |
-| 15. Escenarios | 79 % | Copas variables por parcela, suelos y lotes de carga en el Puerto |
+| 15. Escenarios | 80 % | Canal y puente, comprobar normales y reacción de agua en ambos mapas |
 | 16. Jugabilidad | 86 % | Corte aéreo validado desde el inicio en cuatro pulsos táctiles emulados, gravedad 2 |
 | 17. Controles | 93 % | Disparo sostenido, agachado y vuelo en CI 435. Falta teléfono |
 | 18. Perfiles | 85 % | Gobernador optativo y resolución visible, banco fijo. Ensayo en teléfono pendiente |
@@ -71,7 +71,7 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 
 ## Fase actual y siguiente tarea
 
-Completar el acabado visual del canal, verificar el impacto de agua y el puente, ejecutar pruebas de navegador y empaquetar.
+Revisar Visual, Standalone, Browser compatibility y CI de alpha 7. Confirmar canal y puente con disparo real y cambio de mapa. Seguir con pruebas térmicas y físicas del Xiaomi.
 
 ### Superficies de la terminal · registro inicial 55920a4
 
@@ -348,3 +348,7 @@ CI 434 de 8d43887 pasó 37 Node y 28 Chromium, falló el ensayo de choque contra
 ### Ambiente de costa y respuesta del canal · base 809011f
 
 809011f conserva las evidencias de alpha 6. Se separan maquinaria del Puerto y tránsito del Patio. El agua se atenúa y panea según la cámara. Nuevo impacto de Pulso 25 con gotas y PCM, sin modificar colisionadores, daño ni presupuesto de partículas. Falta comprobar con la prueba de dos disparos y cambio de mapa.
+
+### Alpha 7 · canal y puente · base 3649eb8
+
+CI 436 de 809011f confirmó las 38 pruebas Node y 32 Chromium. 3649eb8 añade el sonido y las salpicaduras. Un material con normales desplazadas sustituye las líneas estáticas del agua. Muelles con defensas, franjas reflectantes ligadas a las barreras y dos cámaras de inspección. Se comprueba la liberación del canal al cambiar de mapa en Firefox y WebKit. Sin ampliación del mapa. Ensayos en curso.

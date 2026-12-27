@@ -80,6 +80,14 @@ try{
   await page.click('#start');
   await page.waitForFunction(()=>!window.inspectRange().settings.dusk);
   await capture('day');
+  await page.evaluate(()=>window.qaFireFrom([-45,6,0],[-45,0,0]));
+  await page.waitForFunction(()=>window.inspectRange().splashes===1);
+  const channels=await page.evaluate(async()=>{
+    const pc=await import('playcanvas');
+    return pc.Application.getApplication().root.find(n=>n.name==='Tidal channel').length;
+  });
+  assert.equal(channels,1);
+  console.log('CHANNEL_SWITCH',channels);
   assert.deepEqual(errors,[]);
   await writeFile(dir+'result.json',JSON.stringify({engine,state,report,lighting},null,2));
 } catch(error){

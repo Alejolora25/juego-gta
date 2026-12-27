@@ -235,8 +235,6 @@ export function buildCity(add,scenario='port'){
   }
 
   // Shallow tidal channel with a quay and a road bridge.
-  ground(-45,0,12,120,'#2a8e9e',.045);
-  for(let i=0;i<64;i++)ground(-49+i*7%9,-59+i*17%119,1+i%3,.09,'#73c3bd',.059);
   ground(-45,10,14,10,'#586873',.077);
   for(const x of [-51,-39])for(const z of [-28,37.75])
     box('solid',x,.33,z,.41,.66,z<0?64:44.5,steel);
