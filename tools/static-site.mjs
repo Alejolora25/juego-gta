@@ -36,4 +36,6 @@ if(lint){
   const build=pkg.version+'+'+(/^[0-9a-f]{40}$/.test(revision)?revision.slice(0,12):'local');
   const page=readFileSync('dist/index.html','utf8').replace('<head>','<head>\n  <meta name="zc-build" content="'+build+'">');
   writeFileSync('dist/index.html',page);
+  const bench=readFileSync('dist/bench.html','utf8');
+  writeFileSync('dist/bench.html',bench.replace('<head>','<head><meta name="zc-build" content="'+build+'">'));
 }

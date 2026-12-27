@@ -156,3 +156,32 @@ test('reference summary survives recovery and flags a missing reset sample',asyn
   await page.click('#recover');
   await expect(panel).toContainText('sin comparación global');
 });
+
+test('optional mobile review exports nine human ratings separate from timings',async({browser})=>{
+  const page=await browser.newPage({viewport:{width:360,height:740},hasTouch:true,isMobile:true});
+  try{
+    await page.goto(site+'bench.html');
+    await page.tap('#review summary');
+    await page.selectOption('#rating [name=scenario]','both');
+    await page.selectOption('#rating [name=profile]','low');
+    await page.selectOption('#rating [name=audio]','speaker');
+    const ratings=page.locator('#scores fieldset');
+    await expect(ratings).toHaveCount(9);
+    for(let i=0;i<9;i++){
+      await expect(page.locator('#saveRating')).toBeDisabled();
+      await ratings.nth(i).locator('label').nth(2).tap();
+    }
+    await expect(page.locator('#ratingResult')).toContainText('1.89');
+    await expect(page.locator('#json')).toBeDisabled();
+    const download=page.waitForEvent('download');
+    await page.tap('#saveRating');
+    const data=JSON.parse(await readFile(await (await download).path(),'utf8'));
+    expect(data).toMatchObject({kind:'play-review',scenario:'both',audio:'speaker',profile:'low',v2:1.89,v3:3});
+    expect(data.items).toHaveLength(9);
+    expect(data.build).toMatch(/^3\..+\+(?:[a-f0-9]{12}|local)$/);
+    await page.tap('#rating [type=reset]');
+    await expect(page.locator('#saveRating')).toBeDisabled();
+    await expect(page.locator('#ratingResult')).toHaveText('0 de 9');
+    await expect(page.locator('#cases input:checked')).toHaveCount(8);
+  }finally{await page.close();}
+});

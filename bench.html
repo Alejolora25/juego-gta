@@ -16,6 +16,18 @@ table{width:100%;font-size:14px;text-align:left;border-collapse:collapse}td,th{p
 td,th{white-space:nowrap;font-variant-numeric:tabular-nums}td:nth-child(n+3){text-align:right}
 #device,.legend{font-size:13px;color:#acd0cd;overflow-wrap:anywhere}
 .valid{color:#74e2ce}.invalid{color:#ffb479}
+#review{margin:18px 0;padding:12px;border:1px solid #30505a;border-radius:8px}
+#review summary{font-weight:bold;cursor:pointer;color:#9ddad4}
+#review fieldset{margin:0;padding:5px 0;border:none}
+#review legend{padding:0}
+#review label{position:relative;flex:1;min-width:36px}
+#review input{position:absolute;opacity:0}
+#review span{display:block;padding:10px 0;text-align:center;border-radius:5px;background:#173842}
+#review input:checked+span{background:#ff9140;color:#091f23;font-weight:bold}
+#review input:focus-visible+span{outline:2px solid white}
+#scores{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,310px),1fr));gap:12px 28px}
+#review output{display:block;color:#ffb479;margin:12px 0}
+#review select{max-width:100%}
 </style></head>
 <body><header>LORA25 / ZONA CERO V3 <a href="./">Volver al juego</a></header>
 <h1>Banco de <em>pruebas</em></h1>
@@ -51,5 +63,18 @@ td,th{white-space:nowrap;font-variant-numeric:tabular-nums}td:nth-child(n+3){tex
 </aside>
 <div id="results"><table><thead><tr><th>Perfil</th><th>Caso</th><th>Resolución</th><th>FPS</th><th>P95 ms</th><th>P99 ms</th><th>Tras reiniciar · ms</th><th>Control</th><th>V2 · FPS</th><th>V2 · P95 ms</th><th>V2 · P99 ms</th><th>GPU media · ms</th><th>GPU P95 · ms</th><th>Contactos</th></tr></thead><tbody></tbody></table></div>
 <p class="legend">Tras reiniciar muestra el mayor intervalo del cuadro siguiente a un reinicio. OK confirma que el ensayo ejecutó sus acciones. Los tiempos GPU se miden por separado con consultas WebGL cuando están disponibles. El guion indica que faltan muestras. Contactos cuenta fracturas de secciones al aterrizar. Esta pestaña guarda automáticamente los resúmenes de la última serie. Descarga JSON para conservar el detalle.</p>
+<details id="review">
+  <summary>Valorar mi partida · 9 aspectos</summary>
+  <p class="legend">Después de jugar, puntúa del 1 al 5. 1 es muy malo y 5 es excelente. La nota de V2 aparece al completar los nueve aspectos. Tus respuestas se descargan por separado y se quedan en tu dispositivo.</p>
+  <form id="rating">
+    <p><label>Mapa jugado <select name="scenario" required><option value="">Elige</option><option value="port">Puerto industrial</option><option value="yard">Patio de pruebas</option><option value="both">Ambos</option></select></label></p>
+    <p><label>Perfil elegido <select name="profile" required><option value="">Elige</option></select></label></p>
+    <p><label>Escucha <select name="audio" required><option value="">Elige</option><option value="speaker">Altavoces</option><option value="headset">Auriculares</option><option value="both">Ambos</option></select></label></p>
+    <div id="scores"></div>
+    <output id="ratingResult">0 de 9</output>
+    <button type="submit" disabled id="saveRating">↓ Valoración JSON</button>
+    <button type="reset">Limpiar valoración</button>
+  </form>
+</details>
 <div id="host"></div><div id="running" hidden><span id="progress"></span> · <span id="awake"></span> <button id="stop">Detener</button></div>
 <script type="module" src="./src/sandbox/matrix.js"></script></body></html>

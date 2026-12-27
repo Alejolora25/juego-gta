@@ -9,7 +9,7 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 | Sección V3 | Avance | Evidencia y pendiente |
 |---|---:|---|
 | 1. Misión | 90 % | Alpha 12 en preparación |
-| 2. Experiencia Xiaomi | 65 % | Prioridades aplicadas, repetir encuesta V3 |
+| 2. Experiencia Xiaomi | 69 % | Formulario opcional de nueve aspectos en pruebas. Falta valoración V3 |
 | 3. Referencia física | 92 % | Ocho registros de V2 disponibles en el banco. Sin JSON originales |
 | 4. Retirada | 100 % | Fuera del producto y recuperación documentada |
 | 5. Elección tecnológica | 90 % | Conservar PlayCanvas y Rapier según ADR 0003 |
@@ -27,13 +27,13 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 | 17. Controles | 93 % | Disparo sostenido, agachado y vuelo en CI 435. Falta teléfono |
 | 18. Perfiles | 85 % | Gobernador optativo y resolución visible, banco fijo. Ensayo en teléfono pendiente |
 | 19. Optimización | 85 % | Consulta espacial de pisos en ambos mapas, sin medición física |
-| 20. Benchmarks | 98 % | Resumen de la serie de referencia en pruebas. Falta serie física |
+| 20. Benchmarks | 98 % | Comparador y recuperación aprobados en CI 440, pendiente Xiaomi físico |
 | 21. Metas de rendimiento | 35 % | Objetivos por comprobar en teléfono y ordenador |
 | 22. Web | 92 % | CI 437 y laboratorio 3 en Linux. Pendientes dispositivos reales |
 | 23. Dependencias | 92 % | Standalone #2 verificó los dos motores y su ejecución sin CDN en Chromium |
-| 24. QA | 95 % | CI 437, 38 Node y 33 Chromium |
+| 24. QA | 95 % | Regresión 440 con 40 Node y 34 Chromium |
 | 25. Evidencias | 97 % | Pareja α10 y α11 con la misma cámara de la terminal |
-| 26. GitHub | 95 % | Standalone 12, PR 2 en borrador |
+| 26. GitHub | 95 % | Standalone 14 aprobado, PR 2 en borrador |
 | 27. Documentación | 97 % | Registro alpha 7, evidencias y referencia de perfil bajo |
 | 28. Fases | 82 % | En validación y distribución, quedan pruebas físicas y de alojamiento |
 | 29. Continuidad | 90 % | Commits incrementales y registro de recuperación |
@@ -71,7 +71,7 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 
 ## Fase actual y siguiente tarea
 
-Verificar regresiones 440 a 442, revisar audio posicional y compilar la candidata sin conexión. Pendientes escucha y GPU reales.
+Verificar que CI supera audio móvil, llama y exportación en 360 px. Preparar evidencia V2/V3 y comprobar distribución a partir del último SHA.
 
 ### Superficies de la terminal · registro inicial 55920a4
 
@@ -380,3 +380,7 @@ CI 439 en 0faa3fd aprobó 39 pruebas de Node, 33 de Chromium, 0 vulnerabilidades
 ### La carrocería se oye donde cae · base 6d5bcec
 
 6d5bcec superó Visual 61 y Standalone 13. Inspeccionadas las tres etapas visuales en la terminal y el contacto de restos. Se separan el origen del golpe y la posición de la chapa mientras se desplaza. Una posición reutilizable por chasis sin retener cuerpos en el mezclador. La atenuación se mantiene sin StereoPanner. El ensayo de navegador mueve el chasis tras un impacto y comprueba el paneo de las dos voces.
+
+### Evaluación de juego en el teléfono · base 2f7a867
+
+2f7a867 superó Standalone 14. CI 440 de 4752930 validó la recuperación de la serie Xiaomi. 40 pruebas Node y 34 de Chromium. Se incorpora formulario voluntario de nueve categorías con perfil, mapa, escucha y revisión de juego. Descarga independiente de las métricas. Campos y datos del teléfono sólo para control manual. Prueba de exportación y borrado en emulación táctil pendiente.

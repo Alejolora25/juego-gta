@@ -1,8 +1,10 @@
+import {reviewForm} from './review.js';
 import {cases,xiaomiReference,referenceSeries,drift} from './diagnostics.js';
 const $=id=>document.getElementById(id);
 const names=['Reposo','Exploración','Disparo','Serie de disparos','Brecha','Derrumbe','Escombros','Reinicios'];
 const labels=['Automático','Bajo','Medio','Alto','Ultra','Personalizado'];
 const modes=['auto','low','medium','high','ultra','custom'];
+reviewForm(modes,labels);
 function choices(id,values,labels){
   values.forEach((value,i)=>{
     const label=document.createElement('label');
