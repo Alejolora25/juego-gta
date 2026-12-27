@@ -250,7 +250,7 @@ export function diagnostics(app,options,seed,dispose){
       stagedDrops:peak('stagedDrops'),retainedPanels:peak('retainedPanels'),
       stableResolution:rows.length>0&&rows.every(r=>r.width===rows[0].width&&r.height===rows[0].height),
       secondary:peak('secondary'),shots:peak('shots'),width:rows[0]?.width,height:rows[0]?.height,
-      contactLandings:peak('contactLandings'),chains:peak('chains'),
+      contactLandings:peak('contactLandings'),chains:peak('chains'),vehicleHits:peak('vehicleHits'),
       ...framePacing(rows),...gpuTiming(rows)};
     if(continuous)Object.assign(stats,{cycle:cycle+1,pattern:cycle%3===2?'collapse':'breach',
       endHeap:last?.heapBytes??null,endColliders:last?.colliders,endBatches:last?.batches,
@@ -337,7 +337,7 @@ export function diagnostics(app,options,seed,dispose){
         resets,resetMs,resetEvent,repaired:resetEvent?scene.stats.repaired??0:0,
         dirtyCells:resetEvent?scene.stats.dirtyCells??0:0,reactivationMs:resetEvent?scene.stats.reactivationMs??0:0,
         colliders:scene.world.colliders.len(),shots:scene.stats.shots,secondary:scene.stats.secondary,
-        contactLandings:scene.stats.contactLandings,chains:scene.stats.chains,
+        contactLandings:scene.stats.contactLandings,chains:scene.stats.chains,vehicleHits:scene.stats.vehicleHits,
         traces:scene.stats.traces,airHits:scene.stats.airHits,airPanels:scene.stats.airPanels,
         stagedDrops:scene.stats.stagedDrops,retainedPanels:scene.stats.retainedPanels,
         chipUploads:scene.stats.chipUploads,chipBatches:scene.stats.chipBatches,chipCount:scene.stats.chipCount,

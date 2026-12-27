@@ -1,3 +1,4 @@
+import {firstContact} from './contact.js';
 import {scorchField} from './scorch.js';
 import {targetFlags} from './challenge.js';
 import {createChips} from './shards.js';
@@ -14,7 +15,7 @@ export function createWorld(app,camera,physics,settings,effects,random=Math.rand
   const {world,rapier:R}=physics;
   const parts=[], debris=[], marks=scorchField(app), objects=primitives(app);
   const chips=createChips(app,120);
-  const stats={sheltered:false,contactLandings:0,lastLanding:null,feedback:null,traces:0,airHits:0,airPanels:0,targets:0,circuitResult:null,circuitShots:0,stagedDrops:0,retainedPanels:0,chipBatches:0,chipUploads:0,chipCount:0,movingDebris:0,coolWrecks:0,groups:0,visualGroups:0,visualSettled:0,groupsCreated:0,secondary:0,chains:0,maxCompound:0,destroyed:0,shots:0,collapses:0,debris:0,ammo:tuning.capacity,reload:0};
+  const stats={vehicleHits:0,lastVehicleHit:null,sheltered:false,contactLandings:0,lastLanding:null,feedback:null,traces:0,airHits:0,airPanels:0,targets:0,circuitResult:null,circuitShots:0,stagedDrops:0,retainedPanels:0,chipBatches:0,chipUploads:0,chipCount:0,movingDebris:0,coolWrecks:0,groups:0,visualGroups:0,visualSettled:0,groupsCreated:0,secondary:0,chains:0,maxCompound:0,destroyed:0,shots:0,collapses:0,debris:0,ammo:tuning.capacity,reload:0};
   const player=createPlayer(world,R,camera);
   physics.addFloor(420);
   parts.push({kind:'decor',x:0,y:-.12,z:0,w:400,h:.22,d:400,color:'#657477'});
@@ -237,7 +238,8 @@ export function createWorld(app,camera,physics,settings,effects,random=Math.rand
     if(removed.some(p=>p.kind==='floor'||p.kind==='roof'))rubble.refresh();
     for(const c of collapses)falling.release(c.pieces);
     stats.meshMs=(stats.meshMs??0)+performance.now()-start;
-    for(const piece of debris){
+    // A collision breaks the contacted prop only. Do not add a second pulse.
+    if(!chain||!tiles)for(const piece of debris){
       const v=piece.body.translation();
       const dir=new pc.Vec3(v.x,v.y,v.z).sub(origin);
       if(dir.length()<tuning.radius*1.5){
@@ -268,7 +270,34 @@ export function createWorld(app,camera,physics,settings,effects,random=Math.rand
       shake=.15;
     }
   }
+  // One arcade follow-through per wreck or detached cargo. Only a confirmed
+  // contact with light scenery can break it. Never recurse into a building.
+  function lightTarget(handle){
+    const p=fixed.get(handle);
+    return p&&!p.dead&&p.kind==='prop'&&p.w<=2;
+  }
+  function vehicleContact(){
+    for(const piece of debris){
+      if(!(piece.large||piece.cargo)||piece.spent||piece.body.isSleeping())continue;
+      const v=piece.body.linvel();
+      const speed=Math.hypot(v.x,v.z);
+      const approach=Math.max(piece.approach??0,speed);
+      piece.approach=speed;
+      if(approach<2.1)continue;
+      const hit=firstContact(world,piece.body,lightTarget);
+      if(!hit)continue;
+      const prop=fixed.get(hit.handle),point=new pc.Vec3().copy(hit.point);
+      piece.spent=true;
+      stats.vehicleHits++;
+      stats.chains++;
+      stats.lastVehicleHit=point.toArray();
+      blast(point,Infinity,[prop],true);
+      effects.crush(point,prop.finish==='wood');
+      break;
+    }
+  }
   function afterStep(dt){
+    vehicleContact();
     if(stats.feedback&&(stats.feedback.left-=dt)<=0)stats.feedback=null;
     integrity.advance(dt,tiles=>{
       stats.cascades++;

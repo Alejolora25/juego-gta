@@ -156,6 +156,12 @@ function bake(ctx){
     g(.012,.24,1.23,96,36,.94,.21);
     g(.074,.23,.38,152,42,.85,.34);
   });
+  // A short double buckle followed by loose, uneven rattles.
+  sample('crush',.81,g=>{
+    g(0,.29,.9,81,136,.54,.42);
+    g(.048,.58,.39,133,64,.61,.48);
+    for(let j=0;j<9;j++)g(.085+j*.061,.19,.42-j*.035,339+noise()*187,83,.79,.82);
+  });
   return bank;
 }
 
@@ -317,6 +323,10 @@ export function soundscape(camera,settings){
       sound('collapse',.56+force*.96,p,0,true);
       sound(glass?'glass':'gravel',.21+force*.31,p,rand(.055,.14));
       if(force>.68)sound('gravel',.37,p,rand(.42,.69));
+    },
+    crush(p,wood){
+      sound('crush',.79,p,0,true);
+      sound(wood?'wood':'steel',.47,p,.075);
     },
     collide(p,kind,speed=6){
       if(!ctx||ctx.currentTime<nextImpact)return;

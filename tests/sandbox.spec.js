@@ -250,3 +250,34 @@ test('Trío completes using touch aim and real projectiles, and keeps a separate
     await expect(page.locator('#record')).toContainText('mapa · —');
   }finally{await page.close();}
 });
+
+test('a moving wreck clips a lamp through Rapier contact without firing a second pulse',async({page})=>{
+  test.setTimeout(75000);
+  await page.setViewportSize({width:480,height:300});
+  await page.addInitScript(()=>{
+    window.hitClips=0;
+    const start=AudioBufferSourceNode.prototype.start;
+    AudioBufferSourceNode.prototype.start=function(...args){
+      if(Math.round(this.buffer.duration*1000)===810)window.hitClips++;
+      return start.apply(this,args);
+    };
+  });
+  await page.goto(site+'?qa&matrix=1&profile=low&seed=74');
+  await page.click('#start');
+  await page.waitForFunction(()=>window.inspectRange().position[1]<2);
+  const initial=await page.evaluate(()=>{
+    // Seeded arcade shove toward the intact lamp. No scripted second hit.
+    window.qaHit(6.81,1.7,9.7);
+    return window.inspectRange();
+  });
+  expect(initial).toMatchObject({destroyed:1,wrecks:1,vehicleHits:0});
+  await page.waitForFunction(()=>window.inspectRange().vehicleHits===1,null,{timeout:21000});
+  const result=await page.evaluate(()=>window.inspectRange());
+  console.log('WRECK_CONTACT',result.lastVehicleHit,result.chains,result.destroyed);
+  expect(result).toMatchObject({shots:0,vehicleHits:1,chains:1,destroyed:2,wrecks:1,traces:1});
+  expect(Math.abs(result.lastVehicleHit[2]-17.6)).toBeLessThan(.3);
+  expect(await page.evaluate(()=>window.hitClips)).toBe(1);
+  await page.keyboard.press('r');
+  await page.waitForFunction(()=>!window.inspectRange().wrecks);
+  expect(await page.evaluate(()=>window.inspectRange())).toMatchObject({vehicleHits:0,lastVehicleHit:null,chains:0});
+});

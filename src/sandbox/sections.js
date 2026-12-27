@@ -1,3 +1,4 @@
+import {firstContact} from './contact.js';
 import {cutIsland,splitOnLanding} from './destruction.js';
 import * as pc from 'playcanvas';
 
@@ -135,29 +136,13 @@ export function sections({world,R,geometry,effects,stats,settings,random,scatter
       // A section can jam on other pieces before gaining speed.
       const jammed=section.age>1.6&&Math.abs(vy)<.35;
       if(jammed||section.peakFall>2.5&&slowdown>1.5){
-        // Do not mutate the solver in a callback.
-        let contact=null;
-        for(let i=0;i<body.numColliders()&&!contact;i++){
-          const collider=body.collider(i);
-          // Read manifolds outside the pair iterator. Broad-phase neighbours
-          // alone may have no solver points. Copy world coordinates immediately.
-          const neighbours=[];
-          world.contactPairsWith(collider,other=>neighbours.push(other));
-          for(const other of neighbours){
-            world.contactPair(collider,other,m=>{
-              if(contact||!m.numSolverContacts())return;
-              const pos=m.solverContactPoint(0);
-              contact={other,point:new pc.Vec3(pos.x,pos.y,pos.z)};
-            });
-            if(contact)break;
-          }
-        }
+        const contact=firstContact(world,body);
         if(contact){
-          const point=contact.point;
+          const point=new pc.Vec3().copy(contact.point);
           stats.contactLandings++;
           stats.lastLanding=point.toArray();
           const rotation=node.getRotation();
-          const handle=contact.other.handle;
+          const handle=contact.handle;
           const split=section.split?null:splitOnLanding(parts);
           const landed=split?.landed??parts;
           const samples=Math.min(landed.length,settings.low?8:18);

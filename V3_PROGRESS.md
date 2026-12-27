@@ -16,8 +16,8 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 | 6. Reutilización | 76 % | Licencias e investigación registradas, arte propio |
 | 7. Laboratorio | 65 % | Tres escenas en SwiftShader, falta GPU física |
 | 8. Destrucción | 94 % | Contacto Rapier, desintegración progresiva, sin ensayo físico tras cambio |
-| 9. Edificios | 84 % | Terrazas y superficies fracturadas, Visual 52. Revisar lectura en móvil |
-| 10. Vehículos | 82 % | Cabinas dañadas y bujes en Visual 49. Pendiente experiencia física |
+| 9. Edificios | 86 % | Visual 54 confirma caras claras y soporte |
+| 10. Vehículos | 84 % | Chapa rayada en Visual 54, prueba de contactos en curso |
 | 11. Efectos | 86 % | Visual 50 muestra polvo en el contacto. Falta GPU real |
 | 12. Iluminación | 85 % | Visual 45 muestra lámparas, faros y letreros. Medir el coste real |
 | 13. Sonido | 88 % | Filtro bajo cubierta en CI 432, falta escucha |
@@ -31,7 +31,7 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 | 21. Metas de rendimiento | 35 % | Objetivos por comprobar en teléfono y ordenador |
 | 22. Web | 91 % | Cambio de mapas y iluminación comprobado en Chromium, Firefox y WebKit de Linux. Faltan dispositivos reales |
 | 23. Dependencias | 92 % | Standalone #2 verificó los dos motores y su ejecución sin CDN en Chromium |
-| 24. QA | 94 % | 36 Node y 28 Chromium en CI 432 |
+| 24. QA | 94 % | CI 433, 37 Node y 28 Chromium |
 | 25. Evidencias | 95 % | Visual 53 y comparación en README |
 | 26. GitHub | 95 % | Standalone 7, PR 2 en borrador |
 | 27. Documentación | 97 % | Recuperación y documentación de alpha 5 |
@@ -71,7 +71,7 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 
 ## Fase actual y siguiente tarea
 
-Verificar en Actions las vistas landing, cabin, terrace y las pruebas de ambos mapas. Ajustar el siguiente cuello de botella con evidencia.
+Comprobar la prueba WRECK_CONTACT, límites de escombros, conteo y sonido. Revisar mandos y cámaras en móvil.
 
 ### Superficies de la terminal · registro inicial 55920a4
 
@@ -324,3 +324,7 @@ a3f89a4 conserva la evidencia de alpha 5. El índice conserva referencias a los 
 ### Cantos de las piezas y pintura de vehículos · base e34cc9c
 
 En Visual 53 las roturas se veían oscuras y la chapa tenía el mismo patrón que el hormigón. Separación en dos regiones del atlas actual, grano independiente, variación de luz en la base de cada fragmento y desgaste en el color propio del vehículo. Sin cambios en cuerpos físicos ni dimensiones de la textura. e34cc9c contiene el índice de pisos.
+
+### Contacto secundario de vehículos · base c233111
+
+c2331117 superó CI 433 con 37 Node y 28 Chromium. Visual 54 confirmó chapa azul y áridos claros en las mismas cámaras. Se extrae la consulta Rapier común para una reacción por vehículo o carga que alcance mobiliario ligero. El contador vehicleHits distingue estos contactos y se añadió audio PCM original. Prueba sintética en el Puerto en curso.

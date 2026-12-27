@@ -570,6 +570,11 @@ export function createEffects(app,camera,settings,random=Math.random){
     destroy:audio.destroy,
     unlock:audio.unlock,
     pause:audio.pause,
+    crush(p,wood){
+      fx.downwash(p,.52,false);
+      fx.contact(p,wood?'wood':'metal');
+      audio.crush(p,wood);
+    },
     collide(p,kind='wall',speed){fx.contact(p,kind);audio.collide(p,kind,speed);}
   };
 }
