@@ -72,7 +72,7 @@ Se consultaron los repositorios oficiales de GitHub Docs, Cloudflare y MDN. Se c
 
 ### Prueba experimental de aislamiento y recuperación
 
-En un proyecto de preview gratuito de Cloudflare conectado únicamente a la rama V3, configurar Node 22, `npm ci && npm run build` y salida dist. Desactivar promoción a producción y revisar cuotas de cuenta antes de activar. Las vistas previas son públicas por defecto, revisar acceso antes de subir recursos. Para evaluar aislamiento crear en esa salida de prueba un archivo _headers con este bloque.
+En un proyecto de preview gratuito de Cloudflare conectado únicamente a la rama V3, configurar Node 22, `npm ci && npm run build:offline` y salida dist-local. Desactivar promoción a producción y revisar cuotas de cuenta antes de activar. Las vistas previas son públicas por defecto, revisar acceso antes de subir recursos. La compilación incluye _headers con estas reglas y caché de motores versionados.
 
 ```text
 /*
@@ -88,3 +88,15 @@ Mantener CI funcional en SwiftShader. Un proveedor distinto no cambia el hardwar
 ## Ensayo de aislamiento en Chromium
 
 Ejecutar `npx playwright test tests/isolation.spec.js` tras instalar dependencias y Chromium. Sobre la misma compilación estática en localhost, Playwright añade las cabeceras del ejemplo únicamente al documento de la prueba. Un Worker modifica una página de memoria WASM compartida y se verifica el cambio desde el hilo principal. Luego se comprueba un disparo con daños y el estado de aislamiento en el informe. El juego sigue usando Rapier en un hilo. No se modifica la política de la web pública ni se mide una CDN con esta simulación.
+
+## Comparar vistas previas existentes desde la misma máquina
+
+Generar una única compilación con npm run build:offline y utilizar el mismo dist-local en cada vista autorizada. Los módulos son locales. Con Node 22, npm ci y Chromium de Playwright instalado ejecutar en Bash
+
+```sh
+HEADED=1 npm run test:hosting -- "$PREVIEW_A" "$PREVIEW_B"
+```
+
+Cada argumento es la URL base HTTPS de una vista previa sin credenciales. Se acepta HTTP en loopback. Ejecuta Chromium en una ventana visible para comprobar el adaptador físico o usa SOFTWARE=1 para permitir SwiftShader sin ventana. El ensayo también funciona con un solo destino. No realiza despliegues. Cada destino empieza en un contexto nuevo y repite la misma URL. Se exige una misma revisión identificable entre destinos y se comprueba el disparo, Puerto, día, Bajo y 557 × 213. El ensayo de humo usa 90 pasos tras 60 de precalentamiento. No sustituye la matriz del Xiaomi.
+
+En hosting-results/report.json revisar la revisión, respuesta, descargas, menú, caché, percentiles, GPU declarada, aislamiento y cambio de memoria compartida mediante Worker. webgpuApi y offscreenApi solo constatan la presencia de la API. La prueba de Worker ocurre después de las mediciones. Comparar varias repeticiones alternando el orden, observar cabeceras reales en la subruta y no inferir FPS de la latencia de red.

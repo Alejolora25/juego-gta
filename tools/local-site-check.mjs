@@ -1,3 +1,5 @@
+import {execFile} from 'node:child_process';
+import {promisify} from 'node:util';
 import {createServer} from 'node:http';
 import {gzipSync,brotliCompressSync,constants} from 'node:zlib';
 import {readFile,readdir} from 'node:fs/promises';
@@ -80,4 +82,13 @@ try{
     assert.deepEqual(issues,[]);
     await page.close();
   }
+  // Exercise the public preview probe on the same local artifact, including
+  // a real shared WASM memory update before using it on a hosting provider.
+  const {stdout}=await promisify(execFile)(process.execPath,['tools/hosting-check.mjs',origin+base],{
+    env:{...process.env,SOFTWARE:'1'},timeout:170000
+  });
+  console.log(stdout);
+  const {rows}=JSON.parse(await readFile('hosting-results/report.json','utf8'));
+  assert.deepEqual(rows.map(r=>[r.pass,r.worker]),[['cold',true],['warm',true]]);
+  assert.equal(rows[1].summary.engineTransferBytes,0);
 }finally{server.close();await browser.close();}

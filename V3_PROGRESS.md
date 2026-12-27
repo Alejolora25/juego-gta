@@ -8,7 +8,7 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 
 | Sección V3 | Avance | Evidencia y pendiente |
 |---|---:|---|
-| 1. Misión | 81 % | Alpha 4 en evaluación, pendiente propietario |
+| 1. Misión | 83 % | Alpha 5 en preparación para pruebas físicas |
 | 2. Experiencia Xiaomi | 65 % | Prioridades aplicadas, repetir encuesta V3 |
 | 3. Referencia física | 92 % | Ocho registros de V2 disponibles en el banco. Sin JSON originales |
 | 4. Retirada | 100 % | Fuera del producto y recuperación documentada |
@@ -24,7 +24,7 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 | 14. Pulso 25 | 85 % | Lupa y confirmación de daño observadas en Visual 37. Falta teléfono físico |
 | 15. Escenarios | 79 % | Copas variables por parcela, suelos y lotes de carga en el Puerto |
 | 16. Jugabilidad | 86 % | Corte aéreo validado desde el inicio en cuatro pulsos táctiles emulados, gravedad 2 |
-| 17. Controles | 89 % | Visual 48 en 480 × 270 y 360 × 740. Falta teléfono |
+| 17. Controles | 91 % | Preferencias aisladas y controles móviles en CI 430. Falta teléfono |
 | 18. Perfiles | 85 % | Gobernador optativo y resolución visible, banco fijo. Ensayo en teléfono pendiente |
 | 19. Optimización | 81 % | CI 403 reutilizó 100 de 280 lotes visibles. Medir coste en hardware |
 | 20. Benchmarks | 97 % | P95 de GPU, contacto verificado y recuperación de resúmenes en CI 429 |
@@ -71,7 +71,7 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 
 ## Fase actual y siguiente tarea
 
-Fases 8, 10 y 13. Verificar OPEN_SKY_HZ, triángulos y regresión. Preparar la distribución después.
+Fases 10, 13 y 14. Validar CI 431 y 432, revisar Visual 53, Standalone 7 y generar la evidencia de la candidata.
 
 ### Superficies de la terminal · registro inicial 55920a4
 
@@ -308,3 +308,7 @@ CI 428 en 7d4780b pasó 34 Node y 27 Chromium. El Patio localizó un contacto y 
 ### Audio bajo cubierta y geometría oculta · base e36ade6
 
 86f52c0 pasó CI 429 (35 Node, 27 Chromium), incluyendo recarga y exportación. Visual 52 en e36ade6 confirma terrazas, escombros, controles y tomas de impacto. La mezcla ahora sigue el techo sobre la cámara, con filtro y eco gradual. La instrumentación compara el filtro antes y después de abrir una brecha. Se omitieron tapas interiores de llantas, triángulos degenerados y copias por cuadro del HUD. Falta medir.
+
+### Empaquetado alpha 5 y laboratorio de alojamiento · base ecab90c
+
+CI 430 en e36ade6 aprobó 35 Node y 28 Chromium. El Puerto registró 47 540 triángulos máximos, 65 llamadas y dos contactos frente a 44 954 triángulos de CI 429. ecab90c elimina caras internas y adapta audio. Se añade medición contra URLs de prueba existentes con control de versión, warmup, recarga, aislamiento y Worker. Primera validación prevista en localhost. Ni despliegue externo ni sustitución de V2.
