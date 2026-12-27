@@ -18,6 +18,12 @@ python3 tools/serve-site.py
 
 Abrir [el juego](http://127.0.0.1:4173/juego-gta/) o [las series automáticas](http://127.0.0.1:4173/juego-gta/bench.html). Consulta [las instrucciones del Xiaomi](BENCHMARKS.md). No hay servicio de cuentas ni subida automática de resultados.
 
+## 3.0.0-alpha.9 · Escombros entre plantas
+
+[HTML autónomo](https://github.com/Alejolora25/juego-gta/actions/runs/52151174398/artifacts/17991594211) · [Paquete web](https://github.com/Alejolora25/juego-gta/actions/runs/52151174398/artifacts/17991384441) · [Regresión 439](https://github.com/Alejolora25/juego-gta/actions/runs/52151181480)
+
+En el Puerto activa Vuelo y Lenta, abre la planta superior y deja caer los restos sobre el piso intermedio. Al abrir otro hueco debajo se puede seguir el descenso. Reiniciar debe dejar la fachada limpia.
+
 ## 3.0.0-alpha.8 · Contacto con el suelo
 
 [HTML autónomo](https://github.com/Alejolora25/juego-gta/actions/runs/52150317144/artifacts/17992910239) · [Paquete web](https://github.com/Alejolora25/juego-gta/actions/runs/52150317144/artifacts/17992840641) · [Visual 58](https://github.com/Alejolora25/juego-gta/actions/runs/52150317133)

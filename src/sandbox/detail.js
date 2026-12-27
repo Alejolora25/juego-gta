@@ -70,10 +70,18 @@ export function dockAtlas(device){
       for(let j=0;j<18;j++)rect(x+=roll()*4-1,y+=roll()*4,2,2,'#23242644');
     }
   });
-  tile(5,'#999999',()=>{
+  tile(5,'#68625d',()=>{
+    // Preserve the atlas random stream. Each slab has four beveled pavers.
     for(let x=0;x<256;x+=64)for(let y=0;y<256;y+=64){
-      c.globalAlpha=.7+roll()*.3;rect(x,y,62,62,'#f1f0eb');
-      rect(x,y,62,1,'white');rect(x,y,1,62,'white');
+      const light=.76+roll()*.24;
+      for(let i=0;i<2;i++)for(let j=0;j<2;j++){
+        const u=x+32*i,v=y+32*j;
+        c.globalAlpha=light;
+        rect(u,v,30.7,30.7,(i+j)%2?'#d5d6d2':'#e5e4dc');
+        rect(u,v,30,1,'#fffdf6');
+        rect(u,v,1,30,'#f8f5ec');
+        rect(u+29,v+1,1,29,'#b1ada5');
+      }
     }
   });
   tile(6,'#637079',()=>{
@@ -131,6 +139,17 @@ export function dockAtlas(device){
       rect(x,0,6,256,'#aeabb5');rect(x,0,2,256,'#716960');
     }
     streaks(42,104);
+  });
+  // The old water slot now holds four edging stones for the road mesh.
+  tile(12,'#636461',()=>{
+    for(let i=0;i<4;i++){
+      const x=7+i*60.5;
+      rect(x+1,34,59,185,['#edede4','#c8c9c1','#f5eee1','#dad5cb'][i]);
+      rect(x+1,34,59,14,'#fffdf4');
+      rect(x+1,198,59,21,'#989586');
+      rect(x+1,34,1,169,'#ffffff');
+      rect(x+57,34,3,169,'#aeaba1');
+    }
   });
   // Preserve the seeded pattern of the remaining tiles after separating water.
   for(let i=0;i<600*4;i++)roll();

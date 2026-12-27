@@ -8,7 +8,7 @@ const cubeFaces=[
 ];
 const corners=[[-1,-1],[1,-1],[1,1],[-1,1]];
 const ink='#030b12',rubber='#010305',nickel='#8d9ca0',white='#fff7d4';
-const gloss=[48,22,206,15,14,10,82,62,208,24,46,60,143,55,18,30,216,186,24,38,232,85,85,85,85,9];
+const gloss=[48,22,206,15,14,10,82,62,208,24,46,60,14,55,18,30,216,186,24,38,232,85,85,85,85,9];
 const marquees={port:21,yard:22,hotel:23,loft:24};
 
 function vertex(b,p,normal,hex,light,tile,u,v){
@@ -251,9 +251,27 @@ function vehicle(b,p,x,y,z,wreck){
       wheel(b,x+axle,y-.33,z+1.121*sign,.077,.04,paint,sign);
     }
   }
+  if(!wreck){
+    // A shadowed lower intake, split chin and sloped fender returns.
+    const nose=(u,v,w)=>[x+u,y+v,z+w];
+    const edge=truck?-2.082:-2.134;
+    for(const s of [-1,1]){
+      const panel=[nose(-2.092,.004,s*.38),nose(-2.09,.004,s*.93),
+        nose(edge,-.21,s*.84),nose(-2.151,-.21,s*.56)];
+      patch(b,s>0?panel.reverse():panel,paint,coat);
+      box(-2.131,-.105,s*.71,.027,.078,.235,rubber,6);
+      box(-2.15,-.087,s*.71,.02,.017,.19,trim);
+      const light=[nose(-2.101,.164,s*.9),nose(-1.833,.22,s*.965),
+        nose(-1.814,.107,s*.988),nose(-2.102,.03,s*.913)];
+      patch(b,s>0?light.reverse():light,'#ffa120',26);
+    }
+    box(-2.113,-.241,0,.154,.064,1.795,ink);
+    box(-2.156,-.162,0,.045,.112,1.14,rubber,6);
+    box(-2.181,-.219,0,.035,.026,1.53,sport?paint:trim);
+  }
   box(-2.11,-.021,0,.063,.258,.87,rubber,6);
   box(-2.152,.047,0,.036,.042,.87,nickel);
-  box(-2.161,-.12,0,.04,.15,.43,white);
+  box(-2.176,-.112,0,.04,.116,.43,white);
   if(truck||pickup)box(2.042,-.029,0,.028,.17,.51,white);
   if(truck){
     if(!wreck)cargoBox(b,x+.69,y+1.14,z,paint);
@@ -341,10 +359,38 @@ function loadingBay(b,x,y,z){
     }
   }
 }
+// Flush curb stones follow the streets, skipping the junctions. Thin top
+// faces live in the existing street batch and leave crossings unobstructed.
+function curbs(b,p,x,y,z){
+  const horizontal=p.w>11;
+  const crossings=horizontal?[-23,14,39]:[-32,10,38];
+  const start=horizontal?x-p.w/2:z-p.d/2;
+  const end=horizontal?x+p.w/2:z+p.d/2;
+  for(const sign of [-1,1]){
+    const paint=(from,to)=>{
+      const length=to-from,at=(from+to)*.5;
+      const across=sign*5.69;
+      const start=b.uv.length;
+      appendBox(b,horizontal?at:x+across,y+.005,horizontal?z+across:at,
+        horizontal?length:.38,.004,horizontal?.38:length,'#918675',12,true);
+      // Use the long texture axis for the joints on both street directions.
+      if(!horizontal)for(let i=start;i<b.uv.length;i+=2){
+        const t=b.uv[i];b.uv[i]=b.uv[i+1]-.75;b.uv[i+1]=t+.75;
+      }
+    };
+    let left=start;
+    for(const gap of [...crossings,end+5.5]){
+      const right=gap-5.5;
+      const n=Math.ceil((right-left)/7);
+      for(let i=0;i<n;i++)paint(left+(right-left)*i/n,left+(right-left)*(i+1)/n);
+      left=gap+5.5;
+    }
+  }
+}
 function ground(b,p,x,y,z){
   if(p.color==='#c6bba2'&&p.w===120)loadingBay(b,x,y+.032,z+2.02);
   const tile=p.color==='#455463'?4:p.color==='#c6bba2'?5:0;
-  const color=tile===4?'#38414d':tile===5?'#a5967b':p.color;
+  const color=tile===4?'#38414d':tile===5?'#827965':p.color;
   // Repeat the surface at a consistent scale along both road axes. Only the
   // upward triangles are visible. Avoid stretching a single decal over 120 m.
   const nx=tile?Math.ceil(p.w/11):1,nz=tile?Math.ceil(p.d/11):1;
@@ -352,6 +398,7 @@ function ground(b,p,x,y,z){
   for(let i=0;i<nx;i++)for(let j=0;j<nz;j++){
     appendBox(b,x+(i+.5-nx/2)*w,y,z+(j+.5-nz/2)*d,w,p.h,d,color,tile,true);
   }
+  if(tile===4)curbs(b,p,x,y,z);
   if(tile===4&&p.w>11){
     for(const dir of [-1,1]){
       for(const u of [-11,16]){

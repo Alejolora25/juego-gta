@@ -15,14 +15,14 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 | 5. Elección tecnológica | 90 % | Conservar PlayCanvas y Rapier según ADR 0003 |
 | 6. Reutilización | 76 % | Licencias e investigación registradas, arte propio |
 | 7. Laboratorio | 65 % | Tres escenas en SwiftShader, falta GPU física |
-| 8. Destrucción | 95 % | Caída por pisos en validación, sin aumentar cuerpos de Rapier |
+| 8. Destrucción | 96 % | Segundo descenso y retirada durante la caída comprobados |
 | 9. Edificios | 86 % | Visual 54 confirma caras claras y soporte |
-| 10. Vehículos | 86 % | Chapa y cabina, un contacto por vehículo, queda revisar la percepción real |
+| 10. Vehículos | 86 % | Frontal y faldón en revisión visual |
 | 11. Efectos | 88 % | Humo iluminado y recorte de profundidad verificados en Chromium |
 | 12. Iluminación | 88 % | Sombras de contacto en Chromium, falta evaluación física |
 | 13. Sonido | 90 % | Ambiente y agua comprobados con Web Audio. Falta escucha |
 | 14. Pulso 25 | 85 % | Lupa y confirmación de daño observadas en Visual 37. Falta teléfono físico |
-| 15. Escenarios | 83 % | Canal y puente en Visual 57, cambio de mapa validado |
+| 15. Escenarios | 84 % | Acera modular en revisión sobre los dos ejes |
 | 16. Jugabilidad | 86 % | Corte aéreo validado desde el inicio en cuatro pulsos táctiles emulados, gravedad 2 |
 | 17. Controles | 93 % | Disparo sostenido, agachado y vuelo en CI 435. Falta teléfono |
 | 18. Perfiles | 85 % | Gobernador optativo y resolución visible, banco fijo. Ensayo en teléfono pendiente |
@@ -38,7 +38,7 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 | 28. Fases | 82 % | En validación y distribución, quedan pruebas físicas y de alojamiento |
 | 29. Continuidad | 90 % | Commits incrementales y registro de recuperación |
 | 30. Aceptación | 62 % | Validación del propietario y rendimiento pendientes |
-| 31. Informe | 89 % | Alpha 7 comprobada en software, sin datos físicos de V3 |
+| 31. Informe | 90 % | Alpha 9 comprobada en software, sin datos físicos de V3 |
 | 32. Alojamiento | 89 % | Aislamiento y recarga locales en Standalone 9, proveedores pendientes |
 
 ## Fases del Prompt Maestro V3
@@ -71,7 +71,7 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 
 ## Fase actual y siguiente tarea
 
-Verificar CI 439, comparativa de aceras y prueba de recuperación. Obtener una serie física en Xiaomi 17 Ultra.
+Inspeccionar Visual 60 y CI 440. Contrastar el frontal del cupé, cruces y aparcamiento. Revisar la serie de referencia recuperada.
 
 ### Superficies de la terminal · registro inicial 55920a4
 
@@ -368,3 +368,7 @@ ec13622 pasó [CI 437](https://github.com/Alejolora25/juego-gta/actions/runs/521
 ### Serie comparable y recuperación · base 0faa3fd
 
 0faa3fd superó Standalone 11 y Visual 59. Regresión 438 de 56dca57 aprobada con 38 pruebas de Node y 33 de Chromium. La serie de referencia ahora exige ocho casos únicos, nueve reinicios con su cuadro posterior y una carga homogénea. Prueba de datos sintéticos en V8 aprobada. Se retienen columnas CSV que solo figuren en filas posteriores. Se añade una comprobación de recuperación en Chromium.
+
+### Frentes de vehículos y aceras · base c49517f
+
+CI 439 en 0faa3fd aprobó 39 pruebas de Node, 33 de Chromium, 0 vulnerabilidades notificadas. UPPER_GROUP 20 2 1 1, SECOND_DROP 1 2, WRECK_SHADE 186 [184,3]. El comparador se guardó en c49517f. Se aprovecha el espacio antiguo del agua en el atlas. Prueba de generación de coches y suelo del Puerto en V8, 8 274 triángulos originales, 9 970 con bordillos individuales y 9 046 con juntas en textura y nuevos frentes. Sin nuevos lotes ni cuerpos. Verificar fotos y coste de renderizado en CI.
