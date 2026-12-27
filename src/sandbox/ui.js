@@ -15,6 +15,38 @@ export function createUI() {
   let stick = null;
   const held = new Set();
 
+  // Restore ergonomics only for play. Lab runs always start from defaults.
+  const options=new URLSearchParams(location.search);
+  const fixed=['bench','matrix','diagnostic','qa'].some(k=>options.has(k));
+  const prefKey='zona-cero:controls:1';
+  const savedKeys=['volume','sfx','ambience','sensitivity','focusGain','fov','padSize','padInset',
+    'leftHand','tapShot','autoRun','showFps'];
+  const note=byId('prefsNote');
+  function saveControls(){
+    if(fixed)return;
+    try{
+      localStorage.setItem(prefKey,JSON.stringify(Object.fromEntries(savedKeys.map(k=>[k,settings[k]]))));
+      note.textContent='Controles y audio guardados en este navegador.';
+    }catch{note.textContent='Almacenamiento restringido. Los ajustes duran esta partida.';}
+  }
+  if(fixed)note.textContent='Diagnóstico con preferencias independientes.';
+  else try{
+    const saved=JSON.parse(localStorage.getItem(prefKey));
+    for(const k of savedKeys){
+      const el=byId(k),v=saved?.[k];
+      if(el.type==='checkbox'&&typeof v==='boolean')el.checked=v;
+      if(el.type==='range'&&Number.isFinite(v))el.value=v;
+    }
+  }catch{note.textContent='Se usarán los controles predeterminados.';}
+  byId('resetControls').onclick=()=>{
+    for(const k of savedKeys){
+      const el=byId(k);
+      if(el.type==='checkbox')el.checked=el.defaultChecked;
+      else el.value=el.defaultValue;
+      el.oninput();
+    }
+    saveControls();
+  };
   byId('shadows').checked = !touch;
   for (const el of document.querySelectorAll('#options input')) {
     const sync = () => {
@@ -26,6 +58,7 @@ export function createUI() {
       byId('fps').hidden = !settings.showFps;
     };
     el.oninput = sync;
+    if(!fixed&&savedKeys.includes(el.id))el.addEventListener('change',saveControls);
     sync();
   }
   const round=byId('round'),mode=byId('goalMode');
@@ -56,9 +89,6 @@ export function createUI() {
   mode.onchange=selectRound;
   selectRound();
   const profile=byId('profile');
-  const options=new URLSearchParams(location.search);
-  // Fixed dimensions for apples-to-apples measurements.
-  const fixed=['bench','matrix','diagnostic','qa'].some(k=>options.has(k));
   function syncAdaptive(){
     const available=!fixed&&settings.scale>.72;
     byId('adaptiveRow').hidden=!available;

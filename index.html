@@ -104,6 +104,7 @@
       <label class="touch-option">Disparar al tocar la escena <input id="tapShot" type="checkbox" checked></label>
       <label class="touch-option">Palanca a la derecha <input id="leftHand" type="checkbox"></label>
       <div class="slider"><label for="sensitivity">Sensibilidad</label><output for="sensitivity" id="sensitivityValue"></output><input id="sensitivity" type="range" min=".25" max="3" step=".05" value="1"></div>
+      <div class="slider"><label for="focusGain">Sensibilidad con lupa</label><output for="focusGain" id="focusGainValue"></output><input id="focusGain" type="range" min=".2" max="1" step=".05" value=".6"></div>
       <div class="slider"><label for="fov">Campo de visión</label><output for="fov" id="fovValue"></output><input id="fov" type="range" min="55" max="95" value="70"></div>
       <div class="slider"><label for="gravity">Gravedad</label><output for="gravity" id="gravityValue"></output><input id="gravity" type="range" min="2" max="35" value="18"></div>
       <div class="slider"><label for="effects">Efectos</label><output for="effects" id="effectsValue"></output><input id="effects" type="range" min="0" max="1" step=".1" value="1"></div>
@@ -131,6 +132,8 @@
       </div>
       <label>Mostrar FPS <input id="showFps" type="checkbox"></label>
       <p class="hint"></p>
+      <p id="prefsNote" role="status">Controles y audio se guardan en este navegador.</p>
+      <button id="resetControls" type="button">Restablecer controles y audio</button>
       <button id="closeSettings" class="primary">Volver</button>
     </section>
   </main>

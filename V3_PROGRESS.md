@@ -71,7 +71,7 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 
 ## Fase actual y siguiente tarea
 
-Fases 6 y 9. Validar terraza y escombros, añadir preferencias de entrada y medir coste de geometría.
+Fases 9 y 13. Comprobar regresión móvil y Visual 52, contrastar triángulos con CI 428 y preparar alpha 5.
 
 ### Superficies de la terminal · registro inicial 55920a4
 
@@ -300,3 +300,7 @@ CI 426 y 427 en verde. Visual 50 (7d4780b) capturó polvo en el contacto de Rapi
 ### Terrazas y fragmentos con acabados propios · base 86f52c0
 
 CI 428 en 7d4780b pasó 34 Node y 27 Chromium. El Patio localizó un contacto y el Puerto completó dos fracturas, 111 piezas dañadas, 38 restos y 52 partículas en SwiftShader. Se añaden toldos y jardineras ligados al panel, además de distintos perfiles de escombro en el lote existente. Revisar tomas cercanas.
+
+### Preferencias y enfoque móvil · base 80472b4
+
+80472b4 modificó la geometría. El enfoque tiene sensibilidad propia, el navegador conserva controles y mezcla y permite restablecerlos. QA y banco siempre parten de sus valores independientes. Prueba nueva de recarga y aislamiento en 360 × 740.

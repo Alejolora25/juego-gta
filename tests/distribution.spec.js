@@ -142,3 +142,34 @@ test('touch zones remain separate after rotation at maximum size and inset',asyn
     }
   }finally{await page.close();}
 });
+
+
+test('touch and audio preferences persist in play and stay isolated from benchmarks',async({browser})=>{
+  test.setTimeout(65000);
+  const page=await browser.newPage({viewport:{width:360,height:740},isMobile:true,hasTouch:true});
+  try{
+    await page.goto(site+'?profile=low');
+    await page.tap('#settingsButton');
+    await page.check('#leftHand');
+    await page.uncheck('#tapShot');
+    await page.locator('#volume').fill('0');
+    await page.locator('#focusGain').fill('0.35');
+    await page.reload();
+    await page.tap('#settingsButton');
+    await expect(page.locator('#leftHand')).toBeChecked();
+    await expect(page.locator('#tapShot')).not.toBeChecked();
+    await expect(page.locator('#volume')).toHaveValue('0');
+    await expect(page.locator('#focusGain')).toHaveValue('0.35');
+    await page.goto(site+'?qa&profile=low');
+    await page.tap('#settingsButton');
+    await expect(page.locator('#leftHand')).not.toBeChecked();
+    await expect(page.locator('#tapShot')).toBeChecked();
+    expect(await page.locator('#focusGain').evaluate(e=>e.valueAsNumber)).toBe(.6);
+    await page.goto(site+'?profile=low');
+    await page.tap('#settingsButton');
+    await page.tap('#resetControls');
+    await expect(page.locator('#leftHand')).not.toBeChecked();
+    await expect(page.locator('#tapShot')).toBeChecked();
+    expect(await page.locator('#volume').evaluate(e=>e.valueAsNumber)).toBe(.5);
+  }finally{await page.close();}
+});

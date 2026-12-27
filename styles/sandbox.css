@@ -268,3 +268,10 @@ progress::-moz-progress-bar{background:var(--orange)}
 @media(any-pointer:coarse) and (max-width:475px) and (min-height:321px){
   #objective{max-width:calc(100% - var(--left) - var(--right) - 120px)}
 }
+
+#prefsNote{font-size:12px;color:#a9ccd0;line-height:1.4}
+#resetControls{font-size:13px;min-height:44px}
+@media(max-width:475px){
+  #options .slider{flex-wrap:wrap;padding:5px 0}
+  #options .slider input{min-width:76px;flex:1 1 100px}
+}

@@ -14,7 +14,7 @@ export function createPlayer(world,R,camera){
   let moving=false,yaw=0,pitch=0,vy=0,flight=false,short=false,eye=.72;
   const bound=v=>pc.math.clamp(v,-tuning.bounds,tuning.bounds);
   function look(input,settings){
-    const gain=settings.sensitivity*.115*(input.focusAim ? .6 : 1);
+    const gain=settings.sensitivity*.115*(input.focusAim ? settings.focusGain : 1);
     yaw=(yaw-input.lookX*gain)%360;
     pitch=pc.math.clamp(pitch-input.lookY*gain,-87,87);
     input.lookX=input.lookY=0;
