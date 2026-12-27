@@ -115,6 +115,7 @@ try{
     for(let i=0;i<10;i++)await page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>r(true))));
     const [x,y,z]=await page.evaluate(()=>window.inspectRange().wreckPosition);
     await view('wreck',[x+5,y+3,z+5],[x,y+.6,z]);
+    await view('cabin',[x+1,y+1.38,z+3.12],[x,y+.25,z]);
 
     await page.evaluate(()=>window.qaHit(26.8,2.6,7.95));
     await page.waitForFunction(()=>window.inspectRange().cargo[0]?.[0]>27.65);

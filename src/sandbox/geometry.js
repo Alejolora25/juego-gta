@@ -129,7 +129,39 @@ function vehicle(b,p,x,y,z,wreck){
   loft(shoulder,hood,paint,coat,.135,true);
   const [,start,end]=sill,[height,left,right]=cap;
   const roof=height*(wreck?.63:1);
-  loft(sill,[roof,left,right,.74],wreck?'#3c3434':'#d8e8ee',glass,.072);
+  if(!wreck){
+    loft(sill,[roof,left,right,.74],'#d8e8ee',glass,.072);
+  }else{
+    // Missing glazing exposes a dark cabin with seats and an uneven fringe
+    // of safety glass. Geometry rides the existing wreck, never a new body.
+    const span=end-start;
+    box((start+end)/2,.32,0,span,.025,1.65,ink);
+    for(const sign of [-1,1]){
+      const back=start+span*.55;
+      box(back,.39,sign*.39,.18,.18,.51,'#362b26',14);
+      box(back+.03,.49,sign*.39,.14,.12,.28,rubber);
+      for(let i=0;i<9;i++){
+        const u=start+.12+(span-.31)*i/9;
+        const h=(roof-.31)*(.08+.27*(.5+.5*Math.sin(i*42+sign)));
+        const jag=[ [x+u,y+.31,z+sign*.91],
+          [x+u+(span-.31)/9,y+.31,z+sign*.91],
+          [x+u+.07,y+.31+h,z+sign*(.91-.17*h/(roof-.31))] ];
+        patch(b,sign>0?jag:jag.reverse(),i%3?'#8eacad':'#accbd8',20);
+      }
+    }
+    // Black headliner seen through the openings.
+    box((left+right)/2,roof,0,right-left,.025,1.31,rubber);
+    if(!truck){
+      const crease=(u,v,w)=>[x+u,y+v,z+w];
+      for(const sign of [-1,1]){
+        const fold=[crease(-2.06,.17,sign*.81),crease(-1.51,.32,sign*.81),
+          crease(-1.25,.32,0),crease(-1.88,.54,-.16)];
+        patch(b,sign>0?fold:fold.reverse(),'#633f2f',14);
+        patch(b,[...fold].reverse(),ink,6);
+      }
+      patch(b,[crease(-2.06,.17,.81),crease(-1.88,.54,-.16),crease(-2.06,.17,-.81)],rubber,6);
+    }
+  }
   loft([roof,left,right,.74],[roof+.065,left+.092,right-.09,.68],paint,coat,.072,true);
   const trim=wreck?rubber:nickel;
   if(!truck&&!pickup){
@@ -163,8 +195,16 @@ function vehicle(b,p,x,y,z,wreck){
       box(-.21,-.122,sign*.986,1.63,.035,.018,sport?rubber:trim);
       box(.29,-.204,sign*.968,1.38,.073,.043,ink);
     }
-    box(start+.19,.42,sign, .19,.11,.31,ink);
-    box(start+.25,.42,1.1*sign,.1,.09,.12,nickel);
+    if(!wreck){
+      box(start+.19,.42,sign,.19,.11,.31,ink);
+      box(start+.25,.42,1.1*sign,.1,.09,.12,nickel);
+      box(start+.083,.414,1.08*sign,.014,.026,.142,'#ffc445');
+    }else{
+      // Remaining stripe of bodywork and exposed hub at the empty arch.
+      box(.12,.104,.994*sign,1.43,.083,.026,p.color,8);
+      wheel(b,x-1.33,y-.33,z+sign*1.01,.196,.11,ink);
+      wheel(b,x-1.33,y-.33,z+sign*1.073,.106,.026,'#99725b');
+    }
     box(0,-.18,sign*.99,3.73,.044,.038,truck?'#ffc43f':ink);
     box(truck?-1:.09,.185,.985*sign,.19,.045,.04,nickel);
     if(!truck&&!pickup){
@@ -249,8 +289,12 @@ function canopy(b,p,x,y,z){
   const fork=[x+.08,base+p.h*.67,z-.08];
   trunk([x,base,z],fork,.32,.19);
   for(const dir of [-1,1])trunk(fork,[x+dir*.73,base+p.h+.42,z+dir*.33],.17,.083);
+  // Rotate the crown per plot and break up the silhouette with opaque,
+  // folded leaf sprays. Seed by world address so rebuilding a cell is stable.
+  const turn=p.x*1.31+p.z*.87;
+  const cs=Math.cos(turn),sn=Math.sin(turn);
   for(const [u,v,w,width,h,depth] of p.details){
-    const px=x+u*1.48,py=y+v,pz=z+w*1.32;
+    const px=x+(u*cs-w*sn)*1.58,py=y+v,pz=z+(u*sn+w*cs)*1.52;
     const sides=7;
     const tint=[0x354523,0x5e7228,0x193b27,0x294a22];
     const pt=(i,layer)=>{
@@ -264,6 +308,19 @@ function canopy(b,p,x,y,z){
       const color='#'+tint[(j+Math.abs(Math.round(v*9)))%4].toString(16);
       patch(b,[c,a,d,e],color,25);
       patch(b,[e,d,[px,py+h*.63,pz]],j%2?'#819437':'#62832a',25);
+      // Each tuft straddles the leading edge so its root sits inside the crown.
+      const phase=turn+j*49+v;
+      const dx=d[0]-px,dz=d[2]-pz;
+      const rise=.16+.18*Math.cos(phase);
+      const point=(radius,lateral,up)=>[px+dx*radius-dz*lateral,
+        d[1]+up,pz+dz*radius+dx*lateral];
+      const root=point(.67,0,-.09),tip=point(1.48+.22*Math.sin(phase),.08,rise);
+      const l=point(1,.39,-.13),r=point(1,-.34,-.14);
+      patch(b,[root,l,tip],j%3?'#89a340':'#496622',25);
+      patch(b,[root,tip,r],j%2?'#729335':'#566e2b',25);
+      const under=point(1.13,0,-.49);
+      patch(b,[l,under,tip],'#3d5a1e',25);
+      patch(b,[tip,under,r],'#243e19',25);
     }
   }
 }

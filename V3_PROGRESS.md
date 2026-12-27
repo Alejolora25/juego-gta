@@ -24,7 +24,7 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 | 14. Pulso 25 | 85 % | Lupa y confirmación de daño observadas en Visual 37. Falta teléfono físico |
 | 15. Escenarios | 77 % | Suelos, zona de carga, arbolado y embalajes. Evaluar el Patio en el teléfono |
 | 16. Jugabilidad | 86 % | Corte aéreo validado desde el inicio en cuatro pulsos táctiles emulados, gravedad 2 |
-| 17. Controles | 87 % | Control de precisión y simultaneidad en emulación. Pendiente ergonomía física |
+| 17. Controles | 89 % | Visual 48 en 480 × 270 y 360 × 740. Falta teléfono |
 | 18. Perfiles | 85 % | Gobernador optativo y resolución visible, banco fijo. Ensayo en teléfono pendiente |
 | 19. Optimización | 81 % | CI 403 reutilizó 100 de 280 lotes visibles. Medir coste en hardware |
 | 20. Benchmarks | 96 % | Revisión y tirones por ejecución. Falta comprobar en el Xiaomi físico |
@@ -71,7 +71,7 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 
 ## Fase actual y siguiente tarea
 
-Fases 9 y 13. Revisar compact y upright, luego materiales y objetos dañados.
+Fases 6 y 7. Verificar cabina y copas. Revisar humo y respuesta de los restos al contacto.
 
 ### Superficies de la terminal · registro inicial 55920a4
 
@@ -284,3 +284,7 @@ CI 422 pasó con 34 Node y 27 Chromium. [Laboratorio de navegadores 2](https://g
 ### HUD compacto y transferencia local · base 19f7232
 
 CI 425 y Standalone 6 verdes. Brotli 5 redujo los dos motores de 4 789 591 a 1 301 389 bytes codificados en frío. Medición en PERFORMANCE.md. Se reserva espacio para FPS, objetivo de Corte aéreo y precisión. Validación de 14 zonas y dos capturas pendientes.
+
+### Carrocería abierta y arbolado · base ebbabdc
+
+ebbabdc en Visual 48 muestra HUD compacto y vertical con FPS y Corte aéreo en cuatro pulsos táctiles. Ahora las carrocerías rotas dejan ver los asientos, bordes de vidrio, bujes y capó plegado. Follaje orientado por parcela con 112 triángulos adicionales por árbol en el mismo lote. Sin cambios a Rapier. Revisar en Visual 49.
