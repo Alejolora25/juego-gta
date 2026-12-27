@@ -29,17 +29,17 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 | 19. Optimización | 81 % | CI 403 reutilizó 100 de 280 lotes visibles. Medir coste en hardware |
 | 20. Benchmarks | 96 % | Revisión y tirones por ejecución. Falta comprobar en el Xiaomi físico |
 | 21. Metas de rendimiento | 35 % | Objetivos por comprobar en teléfono y ordenador |
-| 22. Web | 86 % | Chromium sin CDN, dos cargas aisladas y motores cacheados. Falta móvil real |
+| 22. Web | 89 % | Alpha 4 ejecutada sin conexión y por HTTP local. Falta validar en teléfonos |
 | 23. Dependencias | 92 % | Standalone #2 verificó los dos motores y su ejecución sin CDN en Chromium |
 | 24. QA | 90 % | CI 420 aprobó 33 Node y 27 Chromium, incluido el reto. Pendiente verificar la ruta móvil |
 | 25. Evidencias | 93 % | Nueve capturas nuevas de Chromium en README, falta hardware |
-| 26. GitHub | 90 % | PR en borrador y artefactos, sin autorización de publicación |
+| 26. GitHub | 93 % | Candidata 678e4e3 distribuida en Actions con motores. PR 2 en borrador |
 | 27. Documentación | 96 % | Guías de la candidata alpha 4 actualizadas |
 | 28. Fases | 82 % | En validación y distribución, quedan pruebas físicas y de alojamiento |
 | 29. Continuidad | 90 % | Commits incrementales y registro de recuperación |
 | 30. Aceptación | 62 % | Validación del propietario y rendimiento pendientes |
 | 31. Informe | 79 % | Capturas y evidencia de acciones por revisión en README y registro |
-| 32. Alojamiento | 82 % | Sitio autónomo con _headers comprobado en localhost. Sin medición externa |
+| 32. Alojamiento | 84 % | Caché e aislamiento comprobados en localhost. Sin comparación externa |
 
 ## Fases del Prompt Maestro V3
 
@@ -59,7 +59,7 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 | 11. Jugabilidad | 86 % | Dos mapas, Libre, 1.500 puntos, Trío y Corte aéreo desde el menú y la pausa. Pendiente evaluación del jugador |
 | 12. Benchmarks | 95 % | Ocho casos más reparación, perfiles, sesión continua, JSON y CSV. Pendiente matriz térmica real |
 | 13. Validación | 81 % | Chromium, Firefox y WebKit Linux. Faltan Edge, Android, Safari y GPU física |
-| 14. Distribución | 84 % | HTML portátil y sitio dist en Actions. Sección 32 parcialmente validada. Falta HTTPS de prueba independiente |
+| 14. Distribución | 90 % | HTML portátil y sitio dist en Actions. Sección 32 parcialmente validada. Falta HTTPS de prueba independiente |
 | 15. Perfeccionamiento | 35 % | En curso. Contrastar cada iteración con capturas y pruebas de usuario |
 
 ## Base recuperada
@@ -71,7 +71,7 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 
 ## Fase actual y siguiente tarea
 
-Fases 13 y 14. Revisar las ejecuciones de esta revisión en Actions, confirmar los dos ZIP y la matriz de diagnóstico. Si pasan, repetir la referencia física del Xiaomi y revisar el equilibrio del reto con gravedad normal.
+Fases 13 y 14. Confirmar CI de 678e4e3 y Browser compatibility lab. Guardar resultados y revisar limitaciones de hardware y entrega web externa.
 
 ### Superficies de la terminal · registro inicial 55920a4
 
@@ -272,3 +272,7 @@ CI 419 y 420 verdes. La 420 comprobó 33 Node, 27 Chromium y el audio AIR_CHALLE
 ### Candidata alpha 4 · base 8c511e9
 
 La ruta de Visual 46 en f2cab31 completó Corte aéreo en cuatro disparos desde el punto inicial con tacto emulado y gravedad 2. Nueve imágenes de Chromium en docs/compare y README. La candidata incluye 8c511e9, nueva prueba de carga sin conexión e identificación de build. Próxima comprobación de la distribución por Actions. Se conservaron main y el borrador.
+
+### Distribución y ampliación de compatibilidad · base 678e4e3
+
+[Standalone 5](https://github.com/Alejolora25/juego-gta/actions/runs/52029374615) verificó 678e4e3 en frío y en caliente. ZIP [HTML](https://github.com/Alejolora25/juego-gta/actions/runs/52029374615/artifacts/17943696715) y [sitio](https://github.com/Alejolora25/juego-gta/actions/runs/52029374615/artifacts/17943677785) con caducidad de 14 días. Visual 47 repitió touchCut. lab/browser.mjs amplía Firefox y WebKit a alternancia de iluminación, cambio de mapa, tiro y reinicio con el reto seleccionado. Sin cambios al juego empaquetado.

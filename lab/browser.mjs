@@ -47,8 +47,41 @@ try{
   await page.keyboard.press('p');
   await page.waitForSelector('#reset');
   await capture('pause');
+  // Exercise the optional emission shader and release its lights on map change.
+  await page.click('#settingsButton');
+  await page.check('#dusk');
+  await page.click('#closeSettings');
+  await page.selectOption('#scenario','yard');
+  await page.selectOption('#playMode','air');
+  await page.click('#start');
+  await page.waitForFunction(()=>window.inspectRange().colliders===89);
+  const lighting=await page.evaluate(async()=>{
+    const pc=await import('playcanvas');
+    const root=pc.Application.getApplication().root;
+    const lamps=root.find(n=>n.name==='Road lights'&&n.enabled);
+    const {settings}=window.inspectRange();
+    return {build:window.rangeReport().build,dusk:settings.dusk,mode:settings.goalMode,
+      maps:lamps.length,lamps:lamps[0]?.render.meshInstances[0].mesh.primitive[0].count/6};
+  });
+  console.log('DUSK_MAP',JSON.stringify(lighting));
+  assert.equal(lighting.maps,1);
+  assert.equal(lighting.lamps,22);
+  assert.equal(lighting.dusk,true);
+  assert.equal(lighting.mode,'air');
+  await capture('dusk');
+  await page.click('#game',{position:{x:340,y:190}});
+  await page.waitForFunction(()=>window.inspectRange().destroyed>0);
+  await page.keyboard.press('r');
+  await page.waitForFunction(()=>window.inspectRange().destroyed===0&&window.inspectRange().colliders===89);
+  await page.keyboard.press('p');
+  await page.click('#settingsButton');
+  await page.uncheck('#dusk');
+  await page.click('#closeSettings');
+  await page.click('#start');
+  await page.waitForFunction(()=>!window.inspectRange().settings.dusk);
+  await capture('day');
   assert.deepEqual(errors,[]);
-  await writeFile(dir+'result.json',JSON.stringify({engine,state,report},null,2));
+  await writeFile(dir+'result.json',JSON.stringify({engine,state,report,lighting},null,2));
 } catch(error){
   console.error('BROWSER_FAILURE',errors,error.message);
   await capture('failure').catch(()=>{});

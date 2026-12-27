@@ -90,3 +90,14 @@ El servidor atendió dos solicitudes de módulos entre ambas cargas. La cantidad
 La escala se limita primero por el DPR del navegador. Los perfiles alto y ultra usan como referencia 30 FPS y los demás 60. Si al menos el 25 % de intervalos excede el presupuesto en más de 24 % durante dos ventanas sucesivas de un segundo, la escala baja en pasos del 10 % del techo por eje. Para recuperar un paso se requieren seis ventanas estables. Tras un ajuste se deja un segundo de margen. El mínimo es el mayor entre 0,72 y el 80 % del máximo efectivo, siempre respetando un techo manual inferior.
 
 La opción no se ofrece en Bajo ni durante mediciones controladas. Una pausa o un intervalo de 250 ms interrumpe la racha. La prueba sintética cubre la recuperación y el límite. Pendiente comparar consumo, tirones y nitidez en el Xiaomi. Un cambio de resolución puede no ayudar si el límite es la CPU.
+
+## Alpha 4 · 678e4e3
+
+[Standalone 5](https://github.com/Alejolora25/juego-gta/actions/runs/52029374615) registró en localhost y Chromium con SwiftShader, vista 540 × 320, perfil bajo y disparo de 90 ticks, los siguientes valores en un par de visitas. La primera descargó ambos motores, la segunda los reutilizó. El servidor de ensayo aplicó las cabeceras de aislamiento en ambas visitas.
+
+| Caché | Transferencia de motores | Menú ms | Clic a primer render ms | FPS |
+|---|---:|---:|---:|---:|
+| Fría | 4.790.191 B | 495,4 | 239,9 | 6,89 |
+| Caliente | 0 B | 237,5 | 194,6 | 7,72 |
+
+La muestra es corta y usa renderizado por software. No permite atribuir cambios de FPS a la caché ni comparar proveedores. El HTML autónomo mide 7.105.456 B antes de comprimir. Arrancó sin solicitudes HTTP, disparó, reinició y abrió la matriz de 557 × 213.
