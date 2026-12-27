@@ -368,6 +368,20 @@ function plume(app,camera,settings,random) {
       if(kind==='metal'||kind==='glass')spray(p,kind==='metal'?'prop':kind,settings.low?1:3);
       else spawn(p,0xd0b597,.25,.77,.72,0,.74,0,0,.49);
     },
+    downwash(p,force,glass){
+      if(!settings.effects)return;
+      // A short skirt of rolling dust follows the impact plane. Share the
+      // burst budget with the plume, keeping a few slots for chips.
+      const count=Math.ceil(cap()*.105*settings.effects*force);
+      for(let i=0;i<count;i++){
+        const a=(i+rnd(.12,.88))*Math.PI*2/count;
+        const speed=force*rnd(7,14);
+        const shade=glass?0xafced2:i%2?0xd1b497:0x836c54;
+        spawn(p,shade,.62,2*force,rnd(.9,1.56),Math.sin(a)*speed,
+          rnd(.2,1.15),Math.cos(a)*speed,0,.86);
+      }
+      if(glass)spray(p,'glass',settings.low?2:5);
+    },
     explode(p,count,kind){
       if(!settings.effects)return;
       if(kind==='settle'){
@@ -543,6 +557,13 @@ export function createEffects(app,camera,settings,random=Math.random){
     airCue:audio.airCue,
     strain:audio.strain,
     separate(p,parts){fx.separate(parts);audio.separate(p,parts.length);},
+    landing(p,parts,speed){
+      const force=Math.min(1,.26+speed*.052+Math.min(.23,parts.length*.011));
+      const glass=parts.some(part=>part.kind==='glass');
+      fx.explode(p,parts.length,'collapse');
+      fx.downwash(p,force,glass);
+      audio.landing(p,force,glass);
+    },
     explode(p,count,kind='wall'){fx.explode(p,count,kind);if(kind!=='settle')audio.explode(p,count,kind);},
     reset(){previous=step=0;fx.reset();weapon.reset();audio.reset();},
     destroy:audio.destroy,

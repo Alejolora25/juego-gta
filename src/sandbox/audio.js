@@ -160,7 +160,7 @@ function bake(ctx){
 }
 
 export function soundscape(camera,settings){
-  let suspension,ctx,bank,master,fx,air,echo,paused=false,nextImpact=0;
+  let suspension,ctx,bank,master,fx,air,echo,paused=false,nextImpact=0,nextLanding=0;
   const voices=new Set(),loops=[];
   const rand=(a,b)=>a+Math.random()*(b-a);
   function mix(){
@@ -280,7 +280,7 @@ export function soundscape(camera,settings){
       }else if(ctx.state==='suspended')ctx.resume().catch(()=>{});
     },
     reset(){
-      nextImpact=0;
+      nextLanding=nextImpact=0;
       for(const v of voices)v.source.stop();
       voices.clear();
     },
@@ -301,6 +301,14 @@ export function soundscape(camera,settings){
     load(){sound('cell',.34);},
     airCue(cue){
       sound(cue==='cut'?'cleave':'detent',.51,null,.045,true);
+    },
+    landing(p,force,glass){
+      if(!ctx||ctx.currentTime<nextLanding)return;
+      // Adjacent panels can hit in a single tick. Leave room for the launcher.
+      nextLanding=ctx.currentTime+.13;
+      sound('collapse',.56+force*.96,p,0,true);
+      sound(glass?'glass':'gravel',.21+force*.31,p,rand(.055,.14));
+      if(force>.68)sound('gravel',.37,p,rand(.42,.69));
     },
     collide(p,kind,speed=6){
       if(!ctx||ctx.currentTime<nextImpact)return;

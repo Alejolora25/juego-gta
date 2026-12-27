@@ -139,12 +139,23 @@ export function sections({world,R,geometry,effects,stats,settings,random,scatter
         let contact=null;
         for(let i=0;i<body.numColliders()&&!contact;i++){
           const collider=body.collider(i);
-          world.contactPairsWith(collider,other=>{
-            if(!contact)contact={other,point:collider.translation()};
-          });
+          // Read manifolds outside the pair iterator. Broad-phase neighbours
+          // alone may have no solver points. Copy world coordinates immediately.
+          const neighbours=[];
+          world.contactPairsWith(collider,other=>neighbours.push(other));
+          for(const other of neighbours){
+            world.contactPair(collider,other,m=>{
+              if(contact||!m.numSolverContacts())return;
+              const pos=m.solverContactPoint(0);
+              contact={other,point:new pc.Vec3(pos.x,pos.y,pos.z)};
+            });
+            if(contact)break;
+          }
         }
         if(contact){
-          const point=new pc.Vec3(contact.point.x,contact.point.y,contact.point.z);
+          const point=contact.point;
+          stats.contactLandings++;
+          stats.lastLanding=point.toArray();
           const rotation=node.getRotation();
           const handle=contact.other.handle;
           const split=section.split?null:splitOnLanding(parts);
@@ -157,7 +168,7 @@ export function sections({world,R,geometry,effects,stats,settings,random,scatter
             scatter({...p,x:pos.x,y:pos.y,z:pos.z},point);
           }
           stats.secondary++;
-          effects.explode(point,landed.length,'collapse');
+          effects.landing(point,landed,section.peakFall);
           if(split){
             // Keep the same body, pivot and transform. Removing lower hulls
             // lets the crest continue falling without adding another island.

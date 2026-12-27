@@ -17,12 +17,12 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 | 7. Laboratorio | 65 % | Tres escenas en SwiftShader, falta GPU física |
 | 8. Destrucción | 93 % | Derrumbe de 67 paneles por enlace único en Visual 41. Falta teléfono |
 | 9. Edificios | 80 % | Acabados, interiores y brechas, falta mayor variedad |
-| 10. Vehículos | 79 % | Camión con carga y chasis separados, dos ruedas y límite. Revisar en el Xiaomi |
+| 10. Vehículos | 82 % | Cabinas dañadas y bujes en Visual 49. Pendiente experiencia física |
 | 11. Efectos | 84 % | Impactos persistentes en una malla. Confirmado límite y reinicio. Medir GPU física |
 | 12. Iluminación | 85 % | Visual 45 muestra lámparas, faros y letreros. Medir el coste real |
 | 13. Sonido | 85 % | Dos señales adicionales para carga y corte. Pendiente comprobar la mezcla |
 | 14. Pulso 25 | 85 % | Lupa y confirmación de daño observadas en Visual 37. Falta teléfono físico |
-| 15. Escenarios | 77 % | Suelos, zona de carga, arbolado y embalajes. Evaluar el Patio en el teléfono |
+| 15. Escenarios | 79 % | Copas variables por parcela, suelos y lotes de carga en el Puerto |
 | 16. Jugabilidad | 86 % | Corte aéreo validado desde el inicio en cuatro pulsos táctiles emulados, gravedad 2 |
 | 17. Controles | 89 % | Visual 48 en 480 × 270 y 360 × 740. Falta teléfono |
 | 18. Perfiles | 85 % | Gobernador optativo y resolución visible, banco fijo. Ensayo en teléfono pendiente |
@@ -71,7 +71,7 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 
 ## Fase actual y siguiente tarea
 
-Fases 6 y 7. Verificar cabina y copas. Revisar humo y respuesta de los restos al contacto.
+Fases 5, 7 y 8. Comprobar Visual 50 y regresión del Patio. Revisar costes durante la caída.
 
 ### Superficies de la terminal · registro inicial 55920a4
 
@@ -288,3 +288,7 @@ CI 425 y Standalone 6 verdes. Brotli 5 redujo los dos motores de 4 789 591 a 1 3
 ### Carrocería abierta y arbolado · base ebbabdc
 
 ebbabdc en Visual 48 muestra HUD compacto y vertical con FPS y Corte aéreo en cuatro pulsos táctiles. Ahora las carrocerías rotas dejan ver los asientos, bordes de vidrio, bujes y capó plegado. Follaje orientado por parcela con 112 triángulos adicionales por árbol en el mismo lote. Sin cambios a Rapier. Revisar en Visual 49.
+
+### Derrumbes con punto de contacto · base efb79be
+
+Visual 49 verificó efb79be. La vista cabin mostró un asiento oculto por el marco y trees puntas excesivas. Ajuste de posición, color y silueta. Las secciones ahora exigen contacto del solver antes de fragmentarse, aplican polvo rasante y modulan el audio por tamaño, caída y presencia de vidrio. Pendiente comprobar el impacto, presupuesto y reinicio.

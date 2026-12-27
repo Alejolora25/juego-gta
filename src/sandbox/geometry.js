@@ -137,9 +137,9 @@ function vehicle(b,p,x,y,z,wreck){
     const span=end-start;
     box((start+end)/2,.32,0,span,.025,1.65,ink);
     for(const sign of [-1,1]){
-      const back=start+span*.55;
-      box(back,.39,sign*.39,.18,.18,.51,'#362b26',14);
-      box(back+.03,.49,sign*.39,.14,.12,.28,rubber);
+      const back=start+span*.43;
+      box(back,.39,sign*.39,.18,.18,.51,'#896647',9);
+      box(back+.03,.49,sign*.39,.14,.12,.28,'#58453e');
       for(let i=0;i<9;i++){
         const u=start+.12+(span-.31)*i/9;
         const h=(roof-.31)*(.08+.27*(.5+.5*Math.sin(i*42+sign)));
@@ -311,10 +311,10 @@ function canopy(b,p,x,y,z){
       // Each tuft straddles the leading edge so its root sits inside the crown.
       const phase=turn+j*49+v;
       const dx=d[0]-px,dz=d[2]-pz;
-      const rise=.16+.18*Math.cos(phase);
+      const rise=.035+.13*Math.cos(phase);
       const point=(radius,lateral,up)=>[px+dx*radius-dz*lateral,
         d[1]+up,pz+dz*radius+dx*lateral];
-      const root=point(.67,0,-.09),tip=point(1.48+.22*Math.sin(phase),.08,rise);
+      const root=point(.67,0,-.09),tip=point(1.38+.18*Math.sin(phase),.08,rise);
       const l=point(1,.39,-.13),r=point(1,-.34,-.14);
       patch(b,[root,l,tip],j%3?'#89a340':'#496622',25);
       patch(b,[root,tip,r],j%2?'#729335':'#566e2b',25);

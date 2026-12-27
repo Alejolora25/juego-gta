@@ -29,6 +29,9 @@ test('the yard loses supports, drops one compound roof, fractures and resets',as
   const end=await page.evaluate(()=>window.inspectRange());
   console.log('SECTION',JSON.stringify(end));
   expect(end.groups).toBe(0);
+  expect(end.contactLandings).toBe(end.secondary);
+  expect(end.lastLanding.every(Number.isFinite)).toBe(true);
+  expect(end.lastLanding[1]).toBeLessThan(release.sections[0][1]);
   expect(end.traces).toBe(6);
   const trace=await page.evaluate(async()=>{
     const pc=await import('playcanvas');
@@ -43,7 +46,7 @@ test('the yard loses supports, drops one compound roof, fractures and resets',as
   expect(end.debris).toBeLessThanOrEqual(38);
   await page.keyboard.press('r');
   await page.waitForFunction(()=>window.inspectRange().destroyed===0);
-  expect(await page.evaluate(()=>window.inspectRange())).toMatchObject({colliders:89,traces:0});
+  expect(await page.evaluate(()=>window.inspectRange())).toMatchObject({colliders:89,traces:0,contactLandings:0,lastLanding:null});
   expect(errors).toEqual([]);
 });
 

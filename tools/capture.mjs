@@ -99,6 +99,10 @@ try{
   await page.waitForFunction(()=>window.inspectRange().secondary>0);
   if(version==='v3'){
     await view('crest',[12,6,17],[0,3,-3]);
+    const landing=await page.evaluate(()=>window.inspectRange().lastLanding);
+    assert.ok(landing?.every(Number.isFinite));
+    const [lx,ly,lz]=landing;
+    await view('landing',[lx+4,ly+2,lz+8],landing);
     await page.waitForFunction(()=>window.inspectRange().groups===0);
   }
   await view('rubble',[12,6,17],[0,3,-3]);
