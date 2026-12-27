@@ -162,12 +162,76 @@ function bake(ctx){
     g(.048,.58,.39,133,64,.61,.48);
     for(let j=0;j<9;j++)g(.085+j*.061,.19,.42-j*.035,339+noise()*187,83,.79,.82);
   });
+  // Metallic ratchets at the container yard, against the softer traffic of
+  // the practice map. Leave quiet stretches between machine passes.
+  sample('gantry',7.6,g=>{
+    for(const t of [.35,4.6]){
+      g(t,2.65,.66,67,43,.52,.085);
+      g(t+.11,1.92,.22,311,-103,.37,.26);
+      for(let j=0;j<8;j++)g(t+.17*j,.22,.26,178+12*noise(),88,.84,.47);
+      g(t+1.78,.67,.44,131,176,.6,.27);
+      g(t+1.86,.42,.19,778,37,.36,.49);
+    }
+  });
+  sample('wash',3.8,g=>{
+    for(let j=0;j<48;j++){
+      const t=.063*j;
+      g(t,.68,.3+.12*Math.sin(4*t),103,0,1,.23);
+      g(t,.13,.055,246,-80,.97,.93);
+    }
+  });
+  sample('splash',1.48,g=>{
+    g(0,.54,.84,63,141,.79,.42);
+    g(.013,1.14,1.19,178,-42,.99,.51);
+    for(let i=0;i<41;i++)g(.06+i*.03+.035*noise(),.16,.19,488+359*noise(),-142,.85,.73);
+  });
   return bank;
 }
 
 export function soundscape(camera,settings){
   let suspension,ctx,bank,master,fx,air,echo,airFilter,sheltered=false,paused=false,nextImpact=0,nextLanding=0;
-  const voices=new Set(),loops=[];
+  const voices=new Set(),loops=new Map();
+  let waterfront=0;
+  function loop(slot,name,level,pan=false){
+    let state=loops.get(slot);
+    if(state?.name===name)return state;
+    if(state){
+      state.source.stop();
+      state.source.disconnect();
+      state.gain.disconnect();
+      state.pan?.disconnect();
+      loops.delete(slot);
+    }
+    if(!name)return;
+    const source=ctx.createBufferSource(),gain=ctx.createGain();
+    source.buffer=bank[name];
+    source.loop=true;
+    gain.gain.value=level;
+    const stereo=pan&&ctx.createStereoPanner?ctx.createStereoPanner():null;
+    source.connect(gain);
+    if(stereo)gain.connect(stereo).connect(air);
+    else gain.connect(air);
+    state={name,source,gain,pan:stereo};
+    loops.set(slot,state);
+    source.start();
+    return state;
+  }
+  function district(){
+    const port=settings.scenario==='port';
+    loop('district',port?'gantry':'traffic',port ? .068 : .038);
+  }
+  function shoreline(){
+    // The channel runs along x=-45 on both maps. Fade before freeing its
+    // single mono source. Hysteresis avoids churn along the outer edge.
+    const pos=camera.getPosition(),dx=-45-pos.x;
+    const d=Math.hypot(dx,Math.max(0,pos.y-2));
+    if(d>=21){if(loops.has('water'))loop('water',null);return;}
+    if(d>17&&!loops.has('water'))return;
+    const water=loop('water','wash',0,true);
+    const level=.19*Math.max(0,1-(d/18)**2);
+    water.gain.gain.setTargetAtTime(level,ctx.currentTime,.13);
+    water.pan?.pan.setTargetAtTime(camera.right.x*dx/(3+d),ctx.currentTime,.09);
+  }
   const rand=(a,b)=>a+Math.random()*(b-a);
   function mix(){
     if(!ctx)return;
@@ -201,16 +265,8 @@ export function soundscape(camera,settings){
     echo=ctx.createGain();
     echo.gain.value=.21;
     fx.connect(delay).connect(filter).connect(echo).connect(master);
-    for(const [name,level] of [['air',.51],['traffic',.038]]){
-      const source=ctx.createBufferSource();
-      source.buffer=bank[name];
-      source.loop=true;
-      loops.push(source);
-      const gain=ctx.createGain();
-      gain.gain.value=level;
-      source.connect(gain).connect(air);
-      source.start();
-    }
+    loop('wind','air',.51);
+    district();
     mix();
   }
   function spatial(v){
@@ -271,8 +327,7 @@ export function soundscape(camera,settings){
       if(!ctx)return;
       clearTimeout(suspension);
       paused=true;
-      for(const source of loops)source.stop();
-      loops.length=0;
+      for(const slot of loops.keys())loop(slot,null);
       for(const v of voices)v.source.stop();
       voices.clear();
       ctx.close().catch(()=>{});
@@ -290,7 +345,8 @@ export function soundscape(camera,settings){
       }else if(ctx.state==='suspended')ctx.resume().catch(()=>{});
     },
     reset(){
-      nextLanding=nextImpact=0;
+      nextLanding=nextImpact=waterfront=0;
+      if(ctx){district();loop('water',null);}
       for(const v of voices)v.source.stop();
       voices.clear();
     },
@@ -298,6 +354,10 @@ export function soundscape(camera,settings){
       if(ctx&&inside!==sheltered){
         sheltered=inside;
         airFilter.frequency.setTargetAtTime(inside?930:12000,ctx.currentTime,.09);
+      }
+      if(ctx&&ctx.currentTime>=waterfront){
+        waterfront=ctx.currentTime+.12;
+        shoreline();
       }
       mix();
       for(const v of voices)if(v.pan)spatial(v);
@@ -334,6 +394,11 @@ export function soundscape(camera,settings){
       sound(material(kind),Math.min(.46,.08+.033*speed),p);
     },
     explode(p,count,kind){
+      if(kind==='water'){
+        sound('splash',1.31,p,0,true);
+        sound('water',.31,p,.33);
+        return;
+      }
       sound(kind==='collapse'?'collapse':'blast',1.54,p,0,true);
       sound(material(kind),.48,p,rand(.03,.1));
       if(count>4)sound('gravel',.47,p,rand(.21,.37));

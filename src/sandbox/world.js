@@ -3,7 +3,7 @@ import {scorchField} from './scorch.js';
 import {targetFlags} from './challenge.js';
 import {createChips} from './shards.js';
 import * as pc from 'playcanvas';
-import {buildCity} from './city.js';
+import {buildCity,surfaceAt} from './city.js';
 import {rubbleField} from './rubble.js';
 import {sections} from './sections.js';
 import {damage,integrityClock,structureIndex,spatialIndex} from './destruction.js';
@@ -15,7 +15,7 @@ export function createWorld(app,camera,physics,settings,effects,random=Math.rand
   const {world,rapier:R}=physics;
   const parts=[], debris=[], marks=scorchField(app), objects=primitives(app);
   const chips=createChips(app,120);
-  const stats={vehicleHits:0,lastVehicleHit:null,sheltered:false,contactLandings:0,lastLanding:null,feedback:null,traces:0,airHits:0,airPanels:0,targets:0,circuitResult:null,circuitShots:0,stagedDrops:0,retainedPanels:0,chipBatches:0,chipUploads:0,chipCount:0,movingDebris:0,coolWrecks:0,groups:0,visualGroups:0,visualSettled:0,groupsCreated:0,secondary:0,chains:0,maxCompound:0,destroyed:0,shots:0,collapses:0,debris:0,ammo:tuning.capacity,reload:0};
+  const stats={splashes:0,vehicleHits:0,lastVehicleHit:null,sheltered:false,contactLandings:0,lastLanding:null,feedback:null,traces:0,airHits:0,airPanels:0,targets:0,circuitResult:null,circuitShots:0,stagedDrops:0,retainedPanels:0,chipBatches:0,chipUploads:0,chipCount:0,movingDebris:0,coolWrecks:0,groups:0,visualGroups:0,visualSettled:0,groupsCreated:0,secondary:0,chains:0,maxCompound:0,destroyed:0,shots:0,collapses:0,debris:0,ammo:tuning.capacity,reload:0};
   const player=createPlayer(world,R,camera);
   physics.addFloor(420);
   parts.push({kind:'decor',x:0,y:-.12,z:0,w:400,h:.22,d:400,color:'#657477'});
@@ -266,7 +266,9 @@ export function createWorld(app,camera,physics,settings,effects,random=Math.rand
       if(!collapses.length&&broken.length)effects.separate(origin,broken);
       shake=Math.max(shake,.07);
     }else{
-      effects.explode(origin,broken.length+moving.length,moving[0]?.kind??kind);
+      const water=origin.y<.22&&Math.abs(origin.z)<60&&surfaceAt(origin)==='water'&&!moving.length&&!broken.length;
+      if(water)stats.splashes++;
+      effects.explode(origin,broken.length+moving.length,water?'water':moving[0]?.kind??kind);
       shake=.15;
     }
   }

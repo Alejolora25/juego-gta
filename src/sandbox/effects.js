@@ -390,6 +390,20 @@ function plume(app,camera,settings,random) {
     },
     explode(p,count,kind){
       if(!settings.effects)return;
+      if(kind==='water'){
+        // One cool plume, outward droplet crown and flash in the same pool.
+        // No warm light, scorch, rubble or extra light source for water.
+        const n=Math.ceil(Math.min(34,cap()*.62)*settings.effects);
+        for(let i=0;i<n;i++){
+          const a=i*2.4,speed=rnd(1.7,6);
+          spawn(p,i%3?0x98e1fb:0xf2ffff,rnd(.03,.1),.01,rnd(.39,.95),
+            Math.cos(a)*speed,rnd(3,12),Math.sin(a)*speed,-23,.92,3.6,2);
+          if(i%3===0)spawn(p,0xbbe8ed,.45,1.16,rnd(.61,1.22),
+            rnd(-4,4),rnd(3,11),rnd(-4,4),0,.77);
+        }
+        spawn(p,0xd2ffff,1.26,1.85,.24,0,1.2,0,0,.83,1,2);
+        return;
+      }
       if(kind==='settle'){
         for(let i=0;i<4;i++)spawn(p,i%2?0xb7a997:0x73665b,.6,2.9,rnd(1.8,3.4),
           rnd(-3,3),rnd(.8,3),rnd(-3,3),0,.88);

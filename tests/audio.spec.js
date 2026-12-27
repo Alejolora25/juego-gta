@@ -87,3 +87,51 @@ test('Web Audio produces an impact, pauses its clock and resumes both buses',asy
   await page.waitForFunction(()=>!window.inspectRange().sheltered&&window.outdoorFilter.frequency.value>10000);
   console.log('OPEN_SKY_HZ',await page.evaluate(()=>window.outdoorFilter.frequency.value));
 });
+
+test('harbor ambience changes once per map and a live shot splashes only in the channel',async({page})=>{
+  test.setTimeout(75000);
+  await page.setViewportSize({width:540,height:330});
+  await page.addInitScript(()=>{
+    const proto=AudioBufferSourceNode.prototype,start=proto.start,stop=proto.stop;
+    const loops=new Set();
+    window.splashes=0;
+    window.beds=()=>Array.from(loops,n=>Math.round(n.buffer.duration*1000)).sort((a,b)=>a-b);
+    proto.start=function(...args){
+      if(this.loop)loops.add(this);
+      if(Math.round(this.buffer.duration*1000)===1480)window.splashes++;
+      return start.apply(this,args);
+    };
+    proto.stop=function(...args){
+      loops.delete(this);
+      return stop.apply(this,args);
+    };
+  });
+  await page.goto(site+'?qa&matrix=1&map=port&profile=low');
+  await page.click('#start');
+  await page.waitForFunction(()=>window.inspectRange().position[1]<2);
+  expect(await page.evaluate(()=>window.beds())).toEqual([6000,7600]);
+  await page.evaluate(()=>window.qaFireFrom([-45,6,0],[-45,0,0]));
+  await page.waitForFunction(()=>window.inspectRange().splashes===1);
+  expect(await page.evaluate(()=>window.splashes)).toBe(1);
+  expect(await page.evaluate(()=>window.inspectRange())).toMatchObject({shots:1,traces:0,destroyed:0});
+  await page.waitForFunction(()=>window.inspectRange().reload===0);
+  await page.evaluate(()=>window.qaFireFrom([-45,6,10],[-45,0,10]));
+  await page.waitForFunction(()=>window.inspectRange().traces===1);
+  expect(await page.evaluate(()=>window.splashes)).toBe(1);
+  await page.keyboard.press('p');
+  await page.selectOption('#scenario','yard');
+  await page.click('#start');
+  await page.waitForFunction(()=>window.inspectRange().splashes===0);
+  expect(await page.evaluate(()=>window.beds())).toEqual([4000,6000]);
+  await page.keyboard.press('f');
+  await page.keyboard.down('Shift');
+  await page.keyboard.down('a');
+  await page.waitForFunction(()=>window.inspectRange().position[0]<-31);
+  await page.keyboard.up('a');
+  await page.keyboard.up('Shift');
+  await page.waitForFunction(()=>window.beds().includes(3800));
+  console.log('WATERFRONT',await page.evaluate(()=>window.beds()));
+  await page.keyboard.press('r');
+  await page.waitForFunction(()=>window.inspectRange().position[0]>-1);
+  expect(await page.evaluate(()=>window.beds())).toEqual([4000,6000]);
+});

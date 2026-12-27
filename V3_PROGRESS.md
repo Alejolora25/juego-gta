@@ -20,7 +20,7 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 | 10. Vehículos | 86 % | Chapa y cabina, un contacto por vehículo, queda revisar la percepción real |
 | 11. Efectos | 88 % | Humo iluminado y recorte de profundidad verificados en Chromium |
 | 12. Iluminación | 85 % | Visual 45 muestra lámparas, faros y letreros. Medir el coste real |
-| 13. Sonido | 89 % | Choque PCM, filtro bajo cubierta y límites. Falta escucha en teléfono |
+| 13. Sonido | 89 % | Ambiente por mapa y respuesta del canal pendientes de validación |
 | 14. Pulso 25 | 85 % | Lupa y confirmación de daño observadas en Visual 37. Falta teléfono físico |
 | 15. Escenarios | 79 % | Copas variables por parcela, suelos y lotes de carga en el Puerto |
 | 16. Jugabilidad | 86 % | Corte aéreo validado desde el inicio en cuatro pulsos táctiles emulados, gravedad 2 |
@@ -71,7 +71,7 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 
 ## Fase actual y siguiente tarea
 
-Fases 13–15. Revisar los ocho resultados Xiaomi de 39ddabc en 557 × 213, luego Medio y Alto en resolución normal. Completar escucha, serie térmica y comparar alojamientos con build idéntico. No publicar.
+Completar el acabado visual del canal, verificar el impacto de agua y el puente, ejecutar pruebas de navegador y empaquetar.
 
 ### Superficies de la terminal · registro inicial 55920a4
 
@@ -344,3 +344,7 @@ CI 434 de 8d43887 pasó 37 Node y 28 Chromium, falló el ensayo de choque contra
 ### Alpha 6 · punto de evaluación · base 39ddabc
 
 39ddabc pasó [CI 435](https://github.com/Alejolora25/juego-gta/actions/runs/52113426852) con 38 Node, 32 Chromium y npm audit limpio. El chasis alcanzó la farola a z 17,53 y produjo un solo sonido. [Visual 56](https://github.com/Alejolora25/juego-gta/actions/runs/52113419361) pasó. Se guardaron cinco vistas en docs/compare y README. [Standalone 8](https://github.com/Alejolora25/juego-gta/actions/runs/52113419359) comprobó HTML autónomo y sitio comprimido en bucle local. PERFORMANCE y TESTING recogen mediciones. PR 2 en borrador. Sin validación en GPU física, sin URL de ensayo externa y sin cambios de producción.
+
+### Ambiente de costa y respuesta del canal · base 809011f
+
+809011f conserva las evidencias de alpha 6. Se separan maquinaria del Puerto y tránsito del Patio. El agua se atenúa y panea según la cámara. Nuevo impacto de Pulso 25 con gotas y PCM, sin modificar colisionadores, daño ni presupuesto de partículas. Falta comprobar con la prueba de dos disparos y cambio de mapa.
