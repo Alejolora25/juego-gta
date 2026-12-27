@@ -18,3 +18,7 @@
 ## Alpha 5
 
 Retomar desde la última entrada de V3_PROGRESS.md. Para recuperar capturas de Visual evidence concatenar todos los bloques CAP_ de cada toma en orden y verificar el JPEG completo antes de guardarlo.
+
+## Alpha 6
+
+Para la referencia del Xiaomi exige exercised y valid, ajustes y resolución estables. No mezcles compilaciones ni series de SwiftShader y Adreno. El ensayo de vehículo controla la posición y velocidad iniciales del chasis solo con QA. Mantén el contacto real de Rapier para el segundo impacto.

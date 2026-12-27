@@ -18,7 +18,19 @@ python3 tools/serve-site.py
 
 Abrir [el juego](http://127.0.0.1:4173/juego-gta/) o [las series automáticas](http://127.0.0.1:4173/juego-gta/bench.html). Consulta [las instrucciones del Xiaomi](BENCHMARKS.md). No hay servicio de cuentas ni subida automática de resultados.
 
-## 3.0.0-alpha.6 · En validación
+## 3.0.0-alpha.6 · Prueba en Xiaomi
+
+[Descargar HTML autónomo](https://github.com/Alejolora25/juego-gta/actions/runs/52113419359/artifacts/17977512304) · [Paquete para servidor web](https://github.com/Alejolora25/juego-gta/actions/runs/52113419359/artifacts/17977706714) · [Evidencia visual 56](https://github.com/Alejolora25/juego-gta/actions/runs/52113419361)
+
+Los ZIP de 39ddabc requieren sesión en GitHub y caducan el 10 de enero de 2027. Después, usa una ejecución reciente o compila esa revisión. Para comparar con el teléfono abre **Diagnóstico → Usar referencia Xiaomi V2 → Iniciar serie**. Exporta JSON y CSV. Repite en Medio y Alto con resolución normal por separado. Consulta [las condiciones del ensayo](BENCHMARKS.md).
+
+| Destello | Humo | Derrumbe |
+|---|---|---|
+| ![Destello en el Puerto](docs/compare/alpha6-flash.jpg) | ![Luz en el humo](docs/compare/alpha6-smoke.jpg) | ![Polvo y piezas en la calle](docs/compare/alpha6-landing.jpg) |
+
+| Cabina dañada | Corte aéreo en cuatro pulsos con tacto emulado |
+|---|---|
+| ![Vehículo](docs/compare/alpha6-cabin.jpg) | ![Corte aéreo](docs/compare/alpha6-touchCut.jpg) |
 
 En Ajustes prueba **Agacharse con un toque** y **Repetir al mantener Disparar**. Al cancelar el gesto o pausar se suelta el disparador. Un chasis o su carga pueden romper mobiliario ligero una vez por cada cuerpo en movimiento.
 

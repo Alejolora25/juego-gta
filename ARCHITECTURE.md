@@ -39,3 +39,7 @@ resolution.js observa intervalos de presentación y propone un límite de resolu
 ## Alpha 5
 
 Rapier envía el punto de contacto del solver a la capa audiovisual. La cobertura del oyente consulta los mismos pisos supervivientes que los restos. Los ajustes de usuario persisten por separado de QA y las series de medición.
+
+## Alpha 6
+
+El índice espacial restringe las consultas de suelo y oclusión acústica a las losas próximas. La consulta final comprueba daño y bordes. El contacto del solver se comparte entre la caída y el choque de vehículos, siempre con Rapier como única fuente física. El descarte en profundidad afecta al envío de partículas al renderizador y deja avanzar su vida.

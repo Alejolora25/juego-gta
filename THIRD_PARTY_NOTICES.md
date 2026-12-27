@@ -25,3 +25,7 @@ El cielo de atardecer, las texturas emisivas, los reflejos de calzada y las dos 
 ## Alpha 5
 
 Las comparaciones de alpha 5 son capturas del propio proyecto en Chromium mediante Visual evidence 53. Los cambios de geometría y mezcla no incorporan paquetes de terceros.
+
+## Alpha 6
+
+La variación de superficies, el brillo del humo y el sonido PCM de contacto son procedimientos originales del proyecto. Se conservan las dependencias y licencias de los motores de la versión anterior. Los JPEG de docs/compare se obtuvieron de las pruebas de navegador del proyecto.

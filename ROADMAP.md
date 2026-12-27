@@ -62,3 +62,7 @@ La rama incluye la corrección del último enlace, Corte aéreo, tarde opcional,
 ## Alpha 5
 
 Candidata b26b62f comprobada en CI 432, Visual 53 y Standalone 7. Falta contrastar mezcla, ergonomía y coste real de los detalles en Xiaomi.
+
+## Alpha 6
+
+Punto de evaluación 39ddabc. Antes de subir detalle o migrar, comparar el banco de referencia y la encuesta de nueve aspectos en el Xiaomi. Revisar escucha, control de vuelo, colisiones encadenadas y rendimiento sostenido con la misma compilación. Sigue pendiente HTTPS independiente y comparar caché fría y caliente entre proveedores.

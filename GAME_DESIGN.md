@@ -46,3 +46,7 @@ La recarga se libera una vez por caída, sin añadir munición al inventario. El
 ## Alpha 5
 
 Escucha el cambio al salir de una sala o destruir su cubierta. Compara el encuadre de la lupa y la sensibilidad de exploración. Las terrazas viajan con la fachada y los vehículos dejan expuestos bujes y cabina.
+
+## Alpha 6
+
+Un vehículo o una carga en movimiento pueden romper mobiliario ligero al chocar. Se limita a una reacción por cuerpo. La opción táctil de repetición conserva la cadencia del lanzador y libera la entrada al pausar. Agacharse con un toque también es opcional. Al volar se limita la velocidad combinada vertical y horizontal.

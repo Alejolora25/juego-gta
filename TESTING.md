@@ -68,3 +68,9 @@ El primer ensayo desactiva la red, toca Disparar, reinicia y entra en la serie d
 ## Alpha 5
 
 La CI 432 validó 36 pruebas Node y 28 Chromium en b26b62f. Verifica el cambio del filtro bajo techo, las preferencias tras recargar, los dos contactos del Puerto y el resumen de diagnóstico recuperado. Las capturas de Visual 53 están en README.
+
+## Alpha 6 · 39ddabc
+
+[CI 435](https://github.com/Alejolora25/juego-gta/actions/runs/52113426852) pasó 38 pruebas Node y 32 Chromium. npm audit informó cero vulnerabilidades. WRECK_CONTACT registró un contacto en (7,11 / 1,36 / 17,53), una reacción, dos objetos rotos en total y un único clip de choque. CI 434 había agotado el tiempo al depender del impulso inicial. La nueva prueba controla la aproximación, sin simular el contacto. HIDDEN_PLUME registró 51 sprites descartados. El bloqueo de pantalla se probó mediante una concesión simulada después de detener el banco.
+
+[Visual 56](https://github.com/Alejolora25/juego-gta/actions/runs/52113419361) incluyó la ruta táctil de cuatro disparos, 24 piezas, un derrumbe y un corte. [Standalone 8](https://github.com/Alejolora25/juego-gta/actions/runs/52113419359) comprobó el HTML sin CDN y el sitio local con sus motores. Pruebas de software en Linux. No certifican el sonido percibido, la temperatura ni los FPS en móvil.

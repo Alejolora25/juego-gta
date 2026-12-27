@@ -1,5 +1,12 @@
 # Cambios de Zona Cero
 
+## 3.0.0-alpha.6 · 39ddabc
+
+- Reacción de chasis y cargas contra mobiliario por contacto físico con sonido propio.
+- Desgaste de chapa y hormigón diferenciado, luz local en humo y descarte de partículas fuera de profundidad.
+- Consulta espacial de suelos, opciones táctiles de agachado y disparo, velocidad de vuelo combinada.
+- Diagnóstico de series con cambios de ajustes, comparación por versión y solicitud opcional de pantalla activa.
+
 ## 3.0.0-alpha.4 · candidata de evaluación
 
 - Corrección de la última conexión de cubierta en la terminal.

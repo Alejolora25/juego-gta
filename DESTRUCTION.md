@@ -35,3 +35,7 @@ Corte aéreo lee airHits de sections.hit. Solo el rayo de un proyectil contra un
 ## Alpha 5
 
 El polvo de llegada se ubica en el contacto del solver. Los restos consultan las losas que sobreviven bajo cada pieza y vuelven a descender si se destruye su apoyo.
+
+## Alpha 6
+
+La prueba de chasis 39ddabc separa la destrucción inicial del coche de la colisión secundaria. Tras el primer impacto, QA posiciona el chasis en movimiento hacia la farola. El juego consulta el punto de contacto de Rapier y registra vehicleHits cuando se rompe el objeto ligero. La prueba no determina la frecuencia de esa trayectoria en juego libre.

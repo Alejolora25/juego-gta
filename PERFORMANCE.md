@@ -119,3 +119,11 @@ Preferir Brotli negociado por el servidor para estos módulos, con gzip e identi
 [CI 432](https://github.com/Alejolora25/juego-gta/actions/runs/52056833763) midió el derrumbe sintético de Puerto en Chromium WebGL 2 sobre SwiftShader a 432 × 259. En 45 intervalos hubo 111 piezas rotas, dos contactos de aterrizaje, dos fracturas secundarias, picos de 38 escombros, 52 partículas, 65 llamadas y 46 724 triángulos. Media 3,98 FPS y P95 353,3 ms. No hubo muestras GPU. CI 430 daba 47 540 triángulos antes de eliminar caras. La reducción de 816 triángulos no demuestra mejora de FPS.
 
 [Standalone 7](https://github.com/Alejolora25/juego-gta/actions/runs/52056827077) ejecutó el sitio en el bucle local del runner con Brotli, 557 × 213, aislamiento, Worker y memoria compartida. En frío y al recargar se transfirieron respectivamente 1 301 989 y 0 bytes de motores. Tiempo hasta jugar 904,61 y 603,19 ms, una pareja de observaciones. Para medir dos alojamientos de prueba con la misma revisión usa `HEADED=1 npm run test:hosting -- "$A" "$B"` en un ordenador con pantalla. Faltan mediciones de proveedor y GPU física.
+
+## Alpha 6
+
+En 1.824 consultas de suelo y cubierta sobre 304 losas del Puerto, el índice redujo las comprobaciones de daño de 459.576 a 22.138 en un ensayo de lógica V8. Se muestrearon centro y dos esquinas opuestas de cada losa para ambas consultas. Esta cuenta no mide FPS.
+
+[Standalone 8](https://github.com/Alejolora25/juego-gta/actions/runs/52113419359) ejecutó 39ddabc en Chromium SwiftShader sobre bucle local con aislamiento, memoria compartida y worker. En una pareja fría y caliente a 557 × 213, primera partida en 945 y 642 ms, menú en 428 y 222 ms, motores transferidos 1.301.989 y 0 bytes. Sin extrapolación a CDN ni a móvil. Pendiente medir el P99 de reinicios frente a 73,2 ms en Xiaomi V2.
+
+En el ensayo sintético PORT_COLLAPSE de CI 435, 45 cuadros en SwiftShader dieron 3,58 FPS, P95 360,1 ms y P99 637,5 ms. Máximos de 65 llamadas de dibujo, 46.724 triángulos, 111 piezas rotas, 38 escombros y 52 partículas. Dos fracturas secundarias y dos contactos. Tiempo GPU no disponible. No comparar estos valores con los del dispositivo físico.
