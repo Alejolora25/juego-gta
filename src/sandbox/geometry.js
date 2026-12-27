@@ -14,12 +14,12 @@ const marquees={port:21,yard:22,hotel:23,loft:24};
 function vertex(b,p,normal,hex,light,tile,u,v){
   b.positions.push(...p);
   b.normals.push(...normal);
-  b.colors.push((hex>>16)*light,((hex>>8)&255)*light,(hex&255)*light,gloss[tile]??0);
+  b.colors.push((hex>>16)*light,((hex>>8)&255)*light,(hex&255)*light,tile===28?115:gloss[tile]??0);
   if(tile===0)b.uv.push(.006,.006);
   else if(tile===26||tile===27)b.uv.push(5.5/512,(261.5+(tile-26)*12)/512);
   else if(tile===8||tile===20)b.uv.push(((tile===8?0:.5)+.025+.45*u)/4,(2.025+.95*v)/4);
   else if(tile===25)b.uv.push((2.525+.45*u)/4,(3.025+.95*v)/4);
-  else if(tile===14)b.uv.push((2.025+.45*u)/4,(3.025+.95*v)/4);
+  else if(tile===14||tile===28)b.uv.push((2.025+.45*u)/4,(3.025+(tile===28?.5:0)+.45*v)/4);
   else if(tile===15)b.uv.push((3.025+.44*u)/4,(3.025+.95*v)/4);
   else if(tile>=21)b.uv.push((3.525+.45*u)/4,(3+(tile-21+.05+.9*v)/4)/4);
   else if(tile>=16)b.uv.push((tile%2+.105+.79*u)/8,(Math.floor((tile-16)/2)+.105+.79*v)/8);
@@ -52,7 +52,7 @@ function appendBox(b,x,y,z,w,h,d,color,tile=0,topOnly=false,mask=0,finish=null){
 
 // Faceted patches use their own normals so roof, windshield, hood and wheel
 // arches retain highlights even on a single static mesh.
-function patch(b,points,color,tile=0,shade=1){
+function patch(b,points,color,tile=0,shade=1,foot=1){
   const base=b.positions.length/3,hex=parseInt(color.slice(1),16);
   const [p,q,r]=points;
   const u=q[0]-p[0],v=q[1]-p[1],w=q[2]-p[2];
@@ -60,7 +60,7 @@ function patch(b,points,color,tile=0,shade=1){
   const a=v*z-w*y,c=w*x-u*z,d=u*y-v*x,len=Math.hypot(a,c,d)||1;
   const normal=[a/len,c/len,d/len];
   for(let i=0;i<points.length;i++)
-    vertex(b,points[i],normal,hex,shade,tile,i===0||i===3?0:1,i<2?1:0);
+    vertex(b,points[i],normal,hex,i<2?shade*foot:shade,tile,i===0||i===3?0:1,i<2?1:0);
   b.indices.push(base,base+1,base+2);
   if(points.length===4)b.indices.push(base,base+2,base+3);
 }
@@ -102,7 +102,7 @@ function cargoBox(b,x,y,z,paint){
 
 function vehicle(b,p,x,y,z,wreck){
   const truck=p.model==='freight',sport=p.model==='coupe',pickup=p.model==='pickup';
-  const paint=wreck?'#55362c':p.color,glass=wreck?14:20,coat=wreck?14:8;
+  const paint=p.color,coat=wreck?28:8;
   const box=(u,v,w,...rest)=>appendBox(b,x+u,y+v,z+w,...rest);
   // Horizontal sections of a pressed body. Each row defines height, nose,
   // tail and half width. The cabin narrows in both directions.
@@ -134,7 +134,7 @@ function vehicle(b,p,x,y,z,wreck){
   const [,start,end]=sill,[height,left,right]=cap;
   const roof=height*(wreck?.63:1);
   if(!wreck){
-    loft(sill,[roof,left,right,.74],'#d8e8ee',glass,.072);
+    loft(sill,[roof,left,right,.74],'#d8e8ee',20,.072);
   }else{
     // Missing glazing exposes a dark cabin with seats and an uneven fringe
     // of safety glass. Geometry rides the existing wreck, never a new body.
@@ -160,7 +160,7 @@ function vehicle(b,p,x,y,z,wreck){
       for(const sign of [-1,1]){
         const fold=[crease(-2.06,.17,sign*.81),crease(-1.51,.32,sign*.81),
           crease(-1.25,.32,0),crease(-1.88,.54,-.16)];
-        patch(b,sign>0?fold:fold.reverse(),'#633f2f',14);
+        patch(b,sign>0?fold:fold.reverse(),paint,28);
         patch(b,[...fold].reverse(),ink,6);
       }
       patch(b,[crease(-2.06,.17,.81),crease(-1.88,.54,-.16),crease(-2.06,.17,-.81)],rubber,6);
@@ -573,7 +573,7 @@ function appendPart(b,p,origin){
     }
     for(let j=0;j<ring.length;j++){
       const k=(j+1)%ring.length;
-      patch(b,[ring[j],ring[k],cap[k],cap[j]],p.color,side,.93);
+      patch(b,[ring[j],ring[k],cap[k],cap[j]],shard?p.color:'#eadbc6',side,.97,shard?.82:.49);
     }
     return;
   }

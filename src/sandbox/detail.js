@@ -198,6 +198,43 @@ export function dockAtlas(device){
     for(let y=181;y<225;y+=7)rect(137,y,79,4,'#152b34');
     rect(0,235,256,21,'#23343c');
   });
+  // Two 128 px finishes share the left half of cell 14. Paint after
+  // the old atlas sequence to preserve the seeded sky and facade details.
+  function fractureSwatch(offset,paint){
+    c.save();
+    c.translate(512,768+offset);
+    c.beginPath();c.rect(0,0,128,128);c.clip();
+    paint();
+    c.restore();
+  }
+  let grain=112;
+  const fleck=()=>((grain=Math.imul(grain,1664525)+1013904223>>>0)/4294967296);
+  fractureSwatch(0,()=>{
+    rect(0,0,128,128,'#c7b8a7');
+    // Rough aggregate with an occluded edge and a lit edge.
+    for(let i=0;i<320;i++){
+      const x=fleck()*128,y=fleck()*128,r=.6+fleck()**3*7;
+      c.fillStyle=['#837e75','#9d8c79','#e1d9c9','#bbb0a0'][i%4];
+      c.beginPath();
+      c.moveTo(x-r,y);c.lineTo(x-r*.4,y-r*.7);c.lineTo(x+r,y-r*.4);
+      c.lineTo(x+r*.54,y+r*.73);c.lineTo(x-r*.55,y+r*.5);c.fill();
+      rect(x-r*.38,y-r*.6,r,.8,'#fffcee98');
+      rect(x-r*.5,y+r*.58,r,.8,'#483c3266');
+    }
+  });
+  fractureSwatch(128,()=>{
+    const fade=c.createLinearGradient(0,0,10,124);
+    for(const [v,tint] of [[0,'#b7bfbd'],[.36,'#999da0'],[.78,'#595456'],[1,'#29272b']])fade.addColorStop(v,tint);
+    rect(0,0,128,128,fade);
+    for(let i=0;i<64;i++){
+      const x=fleck()*128,y=fleck()*128;
+      c.save();c.translate(x,y);c.rotate(-.53+fleck()*.48);
+      const w=fleck()*24;
+      rect(0,0,w,1.55,'#131f27a6');
+      rect(2,1.55,w*.65,.77,'#ffedcfab');
+      c.restore();
+    }
+  });
   // Half of the broken concrete tile holds opaque clusters of leaves.
   // Use an independent seed to keep every other material reproducible.
   c.save();

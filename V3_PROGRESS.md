@@ -71,7 +71,7 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 
 ## Fase actual y siguiente tarea
 
-Separar el hormigón fracturado y la chapa dañada en el atlas. Comparar Visual 53 con las nuevas capturas.
+Verificar en Actions las vistas landing, cabin, terrace y las pruebas de ambos mapas. Ajustar el siguiente cuello de botella con evidencia.
 
 ### Superficies de la terminal · registro inicial 55920a4
 
@@ -320,3 +320,7 @@ b26b62f pasó CI 432 con 36 Node, 28 Chromium y npm audit sin alertas. Visual 53
 ### Índice de pisos supervivientes · base a3f89a4
 
 a3f89a4 conserva la evidencia de alpha 5. El índice conserva referencias a los pisos y consulta celdas de 4 unidades sin invalidaciones al reparar. En V8 pasaron las tres comprobaciones de soporte y techo, con comparación exhaustiva en ambos mapas. En Puerto se contaron 459 576 lecturas del estado de losas antes y 22 138 después para 1 824 consultas de centro y bordes. Es coste lógico, no FPS. Falta CI integrada.
+
+### Cantos de las piezas y pintura de vehículos · base e34cc9c
+
+En Visual 53 las roturas se veían oscuras y la chapa tenía el mismo patrón que el hormigón. Separación en dos regiones del atlas actual, grano independiente, variación de luz en la base de cada fragmento y desgaste en el color propio del vehículo. Sin cambios en cuerpos físicos ni dimensiones de la textura. e34cc9c contiene el índice de pisos.
