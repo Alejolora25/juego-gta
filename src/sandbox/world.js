@@ -121,7 +121,11 @@ export function createWorld(app,camera,physics,settings,effects,random=Math.rand
     if(velocity)body.setLinvel(velocity,true);
     body.applyImpulse(away.normalize().mulScalar(speed),true);
     body.setAngvel({x:random()*7,y:random()*4,z:random()*8-4},true);
-    debris.push({node,body,finish,scale,kind:part.kind,large,time:tuning.lifetime,smoke:0,fallSpeed:0});
+    // A stable position object follows the same pose as the rendered wreck.
+    // Sound sources never retain a Rapier body or a render node.
+    const emitter=large?new pc.Vec3(...point):null;
+    debris.push({node,body,finish,scale,kind:part.kind,large,time:tuning.lifetime,smoke:0,fallSpeed:0,emitter});
+    return emitter;
   }
   function cargo(car,origin){
     const at={x:car.x+.69,y:car.y+1.14,z:car.z};
@@ -263,9 +267,11 @@ export function createWorld(app,camera,physics,settings,effects,random=Math.rand
     const reserved=debris.filter(p=>p.large||p.cargo).length+vehicles.length*2+trucks.length;
     const count=Math.min(limit()-reserved,broken.length*(distant?1:4));
     while(debris.length+count+trucks.length>limit())if(!makeRoom())break;
+    let wreckPoint=null;
     for(let i=0;i<count;i++){
       const p=vehicles[i]??broken[Math.floor(i*broken.length/count)];
-      fragment(p,origin,i<vehicles.length);
+      const emitter=fragment(p,origin,i<vehicles.length);
+      wreckPoint??=emitter;
     }
     for(const truck of trucks)cargo(truck,origin);
     for(const car of vehicles)for(const side of [-1,1])looseWheel(car,side);
@@ -278,7 +284,7 @@ export function createWorld(app,camera,physics,settings,effects,random=Math.rand
     }else{
       const water=origin.y<.22&&Math.abs(origin.z)<60&&surfaceAt(origin)==='water'&&!moving.length&&!broken.length;
       if(water)stats.splashes++;
-      effects.explode(origin,broken.length+moving.length,water?'water':moving[0]?.kind??kind);
+      effects.explode(origin,broken.length+moving.length,water?'water':moving[0]?.kind??kind,wreckPoint);
       shake=.15;
     }
   }
@@ -363,6 +369,7 @@ export function createWorld(app,camera,physics,settings,effects,random=Math.rand
       if(asleep&&p.node)continue;
       if(p.node){
         const t=p.body.translation(),r=p.body.rotation();
+        p.emitter?.set(t.x,t.y,t.z);
         p.node.setPosition(t.x,t.y,t.z);
         p.node.setRotation(r.x,r.y,r.z,r.w);
       }else{

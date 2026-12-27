@@ -627,7 +627,10 @@ export function createEffects(app,camera,settings,random=Math.random){
       fx.downwash(p,force,glass);
       audio.landing(p,force,glass);
     },
-    explode(p,count,kind='wall'){fx.explode(p,count,kind);if(kind!=='settle')audio.explode(p,count,kind);},
+    explode(p,count,kind='wall',wreckPoint){
+      fx.explode(p,count,kind);
+      if(kind!=='settle')audio.explode(p,count,kind,wreckPoint);
+    },
     reset(){previous=step=0;fx.reset();weapon.reset();audio.reset();},
     destroy:audio.destroy,
     unlock:audio.unlock,

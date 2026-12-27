@@ -276,7 +276,7 @@ export function soundscape(camera,settings){
     const side=(x*right.x+y*right.y+z*right.z)/(.1+distance);
     if(v.side===undefined||Math.abs(v.side-side)>.015){
       v.side=side;
-      v.pan.pan.setTargetAtTime(side,ctx.currentTime,.02);
+      v.pan?.pan.setTargetAtTime(side,ctx.currentTime,.02);
     }
     if(v.distance===undefined||Math.abs(v.distance-distance)>.2){
       v.distance=distance;
@@ -298,10 +298,12 @@ export function soundscape(camera,settings){
     source.buffer=bank[name];
     source.playbackRate.value=rand(.91,1.08);
     source.connect(gain);
-    if(point&&ctx.createStereoPanner){
-      v.pan=ctx.createStereoPanner();
+    if(point){
       gain.gain.value=0;
-      gain.connect(v.pan).connect(fx);
+      if(ctx.createStereoPanner){
+        v.pan=ctx.createStereoPanner();
+        gain.connect(v.pan).connect(fx);
+      }else gain.connect(fx);
       spatial(v);
     }else gain.connect(fx);
     voices.add(v);
@@ -360,7 +362,7 @@ export function soundscape(camera,settings){
         shoreline();
       }
       mix();
-      for(const v of voices)if(v.pan)spatial(v);
+      for(const v of voices)if(v.point)spatial(v);
     },
     strain(p){sound('strain',.59,p,0,true);},
     separate(p,count){sound('tear',Math.min(.87,.36+.012*count),p,0,count>=8);},
@@ -393,7 +395,7 @@ export function soundscape(camera,settings){
       nextImpact=ctx.currentTime+.08;
       sound(material(kind),Math.min(.46,.08+.033*speed),p);
     },
-    explode(p,count,kind){
+    explode(p,count,kind,wreckPoint){
       if(kind==='water'){
         sound('splash',1.31,p,0,true);
         sound('water',.31,p,.33);
@@ -402,7 +404,7 @@ export function soundscape(camera,settings){
       sound(kind==='collapse'?'collapse':'blast',1.54,p,0,true);
       sound(material(kind),.48,p,rand(.03,.1));
       if(count>4)sound('gravel',.47,p,rand(.21,.37));
-      if(kind==='car')sound('wreck',.58,p,.21);
+      if(kind==='car')sound('wreck',.58,wreckPoint??p,.21,true);
     }
   };
 }

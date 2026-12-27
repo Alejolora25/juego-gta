@@ -8,7 +8,7 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 
 | Sección V3 | Avance | Evidencia y pendiente |
 |---|---:|---|
-| 1. Misión | 89 % | Alpha 11 en preparación |
+| 1. Misión | 90 % | Alpha 12 en preparación |
 | 2. Experiencia Xiaomi | 65 % | Prioridades aplicadas, repetir encuesta V3 |
 | 3. Referencia física | 92 % | Ocho registros de V2 disponibles en el banco. Sin JSON originales |
 | 4. Retirada | 100 % | Fuera del producto y recuperación documentada |
@@ -18,9 +18,9 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 | 8. Destrucción | 96 % | Segundo descenso y retirada durante la caída comprobados |
 | 9. Edificios | 86 % | Visual 54 confirma caras claras y soporte |
 | 10. Vehículos | 87 % | Frentes y carrocerías revisados en Visual 60 |
-| 11. Efectos | 88 % | Nueva llama y recorte lateral en pruebas |
+| 11. Efectos | 90 % | Llama y humo observados en Visual 61, falta verificar envío fuera de cámara |
 | 12. Iluminación | 88 % | Sombras de contacto en Chromium, falta evaluación física |
-| 13. Sonido | 90 % | Ambiente y agua comprobados con Web Audio. Falta escucha |
+| 13. Sonido | 91 % | Chasis móvil con posición propia en pruebas, falta escucha real |
 | 14. Pulso 25 | 85 % | Lupa y confirmación de daño observadas en Visual 37. Falta teléfono físico |
 | 15. Escenarios | 85 % | Cruces y aparcamiento revisados en Visual 60 |
 | 16. Jugabilidad | 86 % | Corte aéreo validado desde el inicio en cuatro pulsos táctiles emulados, gravedad 2 |
@@ -32,7 +32,7 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 | 22. Web | 92 % | CI 437 y laboratorio 3 en Linux. Pendientes dispositivos reales |
 | 23. Dependencias | 92 % | Standalone #2 verificó los dos motores y su ejecución sin CDN en Chromium |
 | 24. QA | 95 % | CI 437, 38 Node y 33 Chromium |
-| 25. Evidencias | 96 % | Comparativa de vehículos α8 y α10, humo en evaluación |
+| 25. Evidencias | 97 % | Pareja α10 y α11 con la misma cámara de la terminal |
 | 26. GitHub | 95 % | Standalone 12, PR 2 en borrador |
 | 27. Documentación | 97 % | Registro alpha 7, evidencias y referencia de perfil bajo |
 | 28. Fases | 82 % | En validación y distribución, quedan pruebas físicas y de alojamiento |
@@ -71,7 +71,7 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 
 ## Fase actual y siguiente tarea
 
-Revisar la recuperación Xiaomi, el humo a corta distancia y la prueba lateral en CI. Validar el HTML sin conexión. Queda pendiente la evaluación física.
+Verificar regresiones 440 a 442, revisar audio posicional y compilar la candidata sin conexión. Pendientes escucha y GPU reales.
 
 ### Superficies de la terminal · registro inicial 55920a4
 
@@ -376,3 +376,7 @@ CI 439 en 0faa3fd aprobó 39 pruebas de Node, 33 de Chromium, 0 vulnerabilidades
 ### Partículas laterales y penacho del Pulso · base 4752930
 
 4752930 superó Visual 60 y Standalone 12. Inspeccionadas acera, cupé y vehículo. La nueva prueba de recorte conserva la simulación y descarta sólo el envío de quads lejos del borde lateral. En V8, usando la misma animación nueva con y sin recorte lateral durante 300 cuadros a paso fijo, una ráfaga lateral acumuló 3 534 partículas-cuadro vivas en ambos casos. Pasaron de 3 500 a cero envíos de quad en esa vista. Es una prueba lógica con dobles de WebGL, sin estimación de FPS. El humo se desvanece al cruzar la cámara y el atlas conserva el mismo tamaño.
+
+### La carrocería se oye donde cae · base 6d5bcec
+
+6d5bcec superó Visual 61 y Standalone 13. Inspeccionadas las tres etapas visuales en la terminal y el contacto de restos. Se separan el origen del golpe y la posición de la chapa mientras se desplaza. Una posición reutilizable por chasis sin retener cuerpos en el mezclador. La atenuación se mantiene sin StereoPanner. El ensayo de navegador mueve el chasis tras un impacto y comprueba el paneo de las dos voces.

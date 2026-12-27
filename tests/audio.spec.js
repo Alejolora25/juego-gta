@@ -135,3 +135,49 @@ test('harbor ambience changes once per map and a live shot splashes only in the 
   await page.waitForFunction(()=>window.inspectRange().position[0]>-1);
   expect(await page.evaluate(()=>window.beds())).toEqual([4000,6000]);
 });
+
+test('the wreck tail follows its chassis across the stereo field while the blast stays put',async({page})=>{
+  test.setTimeout(60000);
+  await page.setViewportSize({width:520,height:300});
+  await page.addInitScript(()=>{
+    const links=new WeakMap(),history=new WeakMap();
+    const update=AudioParam.prototype.setTargetAtTime;
+    AudioParam.prototype.setTargetAtTime=function(value,...more){
+      if(!history.has(this))history.set(this,[]);
+      history.get(this).push(value);
+      return update.call(this,value,...more);
+    };
+    const connect=AudioNode.prototype.connect,start=AudioBufferSourceNode.prototype.start;
+    AudioNode.prototype.connect=function(node,...rest){
+      links.set(this,node);
+      return connect.call(this,node,...rest);
+    };
+    window.stereo={};
+    AudioBufferSourceNode.prototype.start=function(...args){
+      const id=Math.round(this.buffer.duration*1000);
+      if(id===2860||id===1940){
+        const node=links.get(links.get(this));
+        window.stereo[id]=history.get(node.pan);
+      }
+      return start.apply(this,args);
+    };
+  });
+  await page.goto(site+'?qa&matrix=1&seed=25&map=port&profile=low');
+  await page.click('#start');
+  await page.waitForFunction(()=>window.inspectRange().position[1]<2);
+  const result=await page.evaluate(async()=>{
+    const pc=await import('playcanvas');
+    const app=pc.Application.getApplication();
+    const after=()=>new Promise(resolve=>app.once('postrender',()=>resolve()));
+    window.qaHit(7,.8,13);
+    for(const x of [8,-8]){
+      if(!window.qaRollWreck({x,y:5,z:13},{x:0,y:0,z:0}))throw Error('missing wreck');
+      await after();
+    }
+    return window.stereo;
+  });
+  console.log('MOVING_AUDIO',result);
+  expect(result[2860][0]).toBeGreaterThan(.4);
+  expect(result[2860].at(-1)).toBeLessThan(-.4);
+  expect(result[1940].every(x=>x>=0)).toBe(true);
+});

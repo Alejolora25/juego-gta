@@ -18,6 +18,22 @@ python3 tools/serve-site.py
 
 Abrir [el juego](http://127.0.0.1:4173/juego-gta/) o [las series automáticas](http://127.0.0.1:4173/juego-gta/bench.html). Consulta [las instrucciones del Xiaomi](BENCHMARKS.md). No hay servicio de cuentas ni subida automática de resultados.
 
+## 3.0.0-alpha.11 · Explosiones en la terminal
+
+[HTML autónomo](https://github.com/Alejolora25/juego-gta/actions/runs/52152476691/artifacts/17993660723) · [Paquete web](https://github.com/Alejolora25/juego-gta/actions/runs/52152476691/artifacts/17992954300) · [Visual 61](https://github.com/Alejolora25/juego-gta/actions/runs/52152476674)
+
+Misma cámara del Puerto, semilla 25 y perfil Bajo. Los fotogramas capturados pueden variar en tiempo simulado.
+
+| α10 | α11 |
+|---|---|
+| ![Destello antes](docs/compare/alpha10-flash.jpg) | ![Destello después](docs/compare/alpha11-flash.jpg) |
+| ![Llama antes](docs/compare/alpha10-smoke.jpg) | ![Llama después](docs/compare/alpha11-smoke.jpg) |
+| ![Humo antes](docs/compare/alpha10-soot.jpg) | ![Humo después](docs/compare/alpha11-soot.jpg) |
+
+| Piso intermedio | Contacto con el suelo |
+|---|---|
+| ![Restos sobre losa](docs/compare/alpha11-upper.jpg) | ![Caída y polvo](docs/compare/alpha11-landing.jpg) |
+
 ## 3.0.0-alpha.10 · Puerto y diagnóstico
 
 [HTML autónomo](https://github.com/Alejolora25/juego-gta/actions/runs/52151951549/artifacts/17992234658) · [Paquete web](https://github.com/Alejolora25/juego-gta/actions/runs/52151951549/artifacts/17992887721) · [Visual 60](https://github.com/Alejolora25/juego-gta/actions/runs/52151951583)
