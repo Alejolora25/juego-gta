@@ -14,6 +14,11 @@ export function rubbleField(parts,geometry,stats){
     }
     return {support,height};
   }
+  // The same surviving tiles determine whether the listener is under cover.
+  // A slab below the listener, over a different room, or in flight is ignored.
+  function sheltered({x,y,z}){
+    return decks.some(p=>!p.dead&&p.y-p.h*.5>y&&Math.abs(x-p.x)<=p.w*.5&&Math.abs(z-p.z)<=p.d*.5);
+  }
   function place(chip,ceiling){
     const {support,height}=deckBelow(chip,ceiling);
     chip.support=support;
@@ -49,5 +54,5 @@ export function rubbleField(parts,geometry,stats){
     while(piles.length)piles.pop().node.destroy();
     count();
   }
-  return {add,refresh,clear,deckBelow};
+  return {add,refresh,clear,deckBelow,sheltered};
 }

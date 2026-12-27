@@ -16,7 +16,7 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 | 6. Reutilización | 76 % | Licencias e investigación registradas, arte propio |
 | 7. Laboratorio | 65 % | Tres escenas en SwiftShader, falta GPU física |
 | 8. Destrucción | 94 % | Contacto Rapier, desintegración progresiva, sin ensayo físico tras cambio |
-| 9. Edificios | 80 % | Acabados, interiores y brechas, falta mayor variedad |
+| 9. Edificios | 84 % | Terrazas y superficies fracturadas, Visual 52. Revisar lectura en móvil |
 | 10. Vehículos | 82 % | Cabinas dañadas y bujes en Visual 49. Pendiente experiencia física |
 | 11. Efectos | 86 % | Visual 50 muestra polvo en el contacto. Falta GPU real |
 | 12. Iluminación | 85 % | Visual 45 muestra lámparas, faros y letreros. Medir el coste real |
@@ -27,11 +27,11 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 | 17. Controles | 89 % | Visual 48 en 480 × 270 y 360 × 740. Falta teléfono |
 | 18. Perfiles | 85 % | Gobernador optativo y resolución visible, banco fijo. Ensayo en teléfono pendiente |
 | 19. Optimización | 81 % | CI 403 reutilizó 100 de 280 lotes visibles. Medir coste en hardware |
-| 20. Benchmarks | 96 % | Revisión y tirones por ejecución. Falta comprobar en el Xiaomi físico |
+| 20. Benchmarks | 97 % | P95 de GPU, contacto verificado y recuperación de resúmenes en CI 429 |
 | 21. Metas de rendimiento | 35 % | Objetivos por comprobar en teléfono y ordenador |
 | 22. Web | 91 % | Cambio de mapas y iluminación comprobado en Chromium, Firefox y WebKit de Linux. Faltan dispositivos reales |
 | 23. Dependencias | 92 % | Standalone #2 verificó los dos motores y su ejecución sin CDN en Chromium |
-| 24. QA | 92 % | CI 426 y 427 en verde. Visual 50 disponible, regresión pendiente de la nueva revisión |
+| 24. QA | 93 % | CI 429 y Visual 52. Dispositivos físicos pendientes |
 | 25. Evidencias | 93 % | Nueve capturas nuevas de Chromium en README, falta hardware |
 | 26. GitHub | 93 % | Candidata 678e4e3 distribuida en Actions con motores. PR 2 en borrador |
 | 27. Documentación | 96 % | Guías de la candidata alpha 4 actualizadas |
@@ -71,7 +71,7 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 
 ## Fase actual y siguiente tarea
 
-Fases 9 y 13. Comprobar regresión móvil y Visual 52, contrastar triángulos con CI 428 y preparar alpha 5.
+Fases 8, 10 y 13. Verificar OPEN_SKY_HZ, triángulos y regresión. Preparar la distribución después.
 
 ### Superficies de la terminal · registro inicial 55920a4
 
@@ -304,3 +304,7 @@ CI 428 en 7d4780b pasó 34 Node y 27 Chromium. El Patio localizó un contacto y 
 ### Preferencias y enfoque móvil · base 80472b4
 
 80472b4 modificó la geometría. El enfoque tiene sensibilidad propia, el navegador conserva controles y mezcla y permite restablecerlos. QA y banco siempre parten de sus valores independientes. Prueba nueva de recarga y aislamiento en 360 × 740.
+
+### Audio bajo cubierta y geometría oculta · base e36ade6
+
+86f52c0 pasó CI 429 (35 Node, 27 Chromium), incluyendo recarga y exportación. Visual 52 en e36ade6 confirma terrazas, escombros, controles y tomas de impacto. La mezcla ahora sigue el techo sobre la cámara, con filtro y eco gradual. La instrumentación compara el filtro antes y después de abrir una brecha. Se omitieron tapas interiores de llantas, triángulos degenerados y copias por cuadro del HUD. Falta medir.

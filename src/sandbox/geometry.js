@@ -65,7 +65,7 @@ function patch(b,points,color,tile=0,shade=1){
   if(points.length===4)b.indices.push(base,base+2,base+3);
 }
 
-function wheel(b,x,y,z,r,d,color){
+function wheel(b,x,y,z,r,d,color,exposed=0){
   const hex=parseInt(color.slice(1),16),n=14,base=b.positions.length/3;
   for(let i=0;i<n;i++){
     const angle=i*Math.PI*2/n,u=Math.cos(angle),v=Math.sin(angle);
@@ -74,7 +74,11 @@ function wheel(b,x,y,z,r,d,color){
     }
     const j=base+i*2,k=base+((i+1)%n)*2;
     b.indices.push(j,k,k+1,j,k+1,j+1);
-    if(i>0&&i<n-1)b.indices.push(base,k,j,base+1,j+1,k+1);
+    // Nested trim hides the inner disc. Tyres still need both sides.
+    if(i>0&&i<n-1){
+      if(exposed<=0)b.indices.push(base,k,j);
+      if(exposed>=0)b.indices.push(base+1,j+1,k+1);
+    }
   }
 }
 
@@ -236,15 +240,15 @@ function vehicle(b,p,x,y,z,wreck){
       }
       if(wreck&&axle<0)continue;
       wheel(b,x+axle,y-.33,z+.934*sign,.462,.26,rubber);
-      wheel(b,x+axle,y-.33,z+1.073*sign,.272,.036,nickel);
-      wheel(b,x+axle,y-.33,z+1.1*sign,.219,.037,ink);
+      wheel(b,x+axle,y-.33,z+1.073*sign,.272,.036,nickel,sign);
+      wheel(b,x+axle,y-.33,z+1.1*sign,.219,.037,ink,sign);
       for(let i=0;i<6;i++){
         const angle=i*Math.PI/3;
         const pt=(r,a)=>[x+axle+r*Math.cos(a),y-.33+r*Math.sin(a),z+1.123*sign];
         const face=[pt(.06,angle-.4),pt(.25,angle-.11),pt(.25,angle+.16),pt(.06,angle+.3)];
         patch(b,sign>0?face:face.reverse(),nickel,8);
       }
-      wheel(b,x+axle,y-.33,z+1.121*sign,.077,.04,paint);
+      wheel(b,x+axle,y-.33,z+1.121*sign,.077,.04,paint,sign);
     }
   }
   box(-2.11,-.021,0,.063,.258,.87,rubber,6);
@@ -539,8 +543,8 @@ function appendPart(b,p,origin){
   if(p.kind==='tyre'){
     wheel(b,x,y,z,.46,.27,rubber);
     for(const side of [-1,1]){
-      wheel(b,x,y,z+.14*side,.28,.03,nickel);
-      wheel(b,x,y,z+.16*side,.17,.02,ink);
+      wheel(b,x,y,z+.14*side,.28,.03,nickel,side);
+      wheel(b,x,y,z+.16*side,.17,.02,ink,side);
     }
     return;
   }

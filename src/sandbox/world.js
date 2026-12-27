@@ -14,7 +14,7 @@ export function createWorld(app,camera,physics,settings,effects,random=Math.rand
   const {world,rapier:R}=physics;
   const parts=[], debris=[], marks=scorchField(app), objects=primitives(app);
   const chips=createChips(app,120);
-  const stats={contactLandings:0,lastLanding:null,feedback:null,traces:0,airHits:0,airPanels:0,targets:0,circuitResult:null,circuitShots:0,stagedDrops:0,retainedPanels:0,chipBatches:0,chipUploads:0,chipCount:0,movingDebris:0,coolWrecks:0,groups:0,visualGroups:0,visualSettled:0,groupsCreated:0,secondary:0,chains:0,maxCompound:0,destroyed:0,shots:0,collapses:0,debris:0,ammo:tuning.capacity,reload:0};
+  const stats={sheltered:false,contactLandings:0,lastLanding:null,feedback:null,traces:0,airHits:0,airPanels:0,targets:0,circuitResult:null,circuitShots:0,stagedDrops:0,retainedPanels:0,chipBatches:0,chipUploads:0,chipCount:0,movingDebris:0,coolWrecks:0,groups:0,visualGroups:0,visualSettled:0,groupsCreated:0,secondary:0,chains:0,maxCompound:0,destroyed:0,shots:0,collapses:0,debris:0,ammo:tuning.capacity,reload:0};
   const player=createPlayer(world,R,camera);
   physics.addFloor(420);
   parts.push({kind:'decor',x:0,y:-.12,z:0,w:400,h:.22,d:400,color:'#657477'});
@@ -284,6 +284,7 @@ export function createWorld(app,camera,physics,settings,effects,random=Math.rand
       }
     });
   }
+  let listenIn=0;
   function sync(dt){
     marks.flush();
     while(debris.length>limit())if(!makeRoom())break;
@@ -333,6 +334,11 @@ export function createWorld(app,camera,physics,settings,effects,random=Math.rand
     stats.movingDebris=moving;
     player.position(shake*.5*Math.cos(105*shake)*settings.effects);
     shake=Math.max(0,shake-dt);
+    listenIn-=dt;
+    if(listenIn<=0){
+      stats.sheltered=rubble.sheltered(camera.getPosition());
+      listenIn=.12;
+    }
   }
   function wrecks(){return debris.filter(piece=>piece.large).map(piece=>piece.node.getPosition().toArray());}
   // Retain the broad phase, materials, and untouched cells on a same-map reset.
@@ -361,7 +367,7 @@ export function createWorld(app,camera,physics,settings,effects,random=Math.rand
     const start=performance.now();
     geometry.flush();
     const reactivationMs=performance.now()-start;
-    shake=lastSound=0;
+    listenIn=shake=lastSound=0;
     random=nextRandom;
     Object.assign(stats,pristine,{piles:0,meshMs:0,repaired,dirtyCells,reactivationMs});
     player.reset();

@@ -33,3 +33,19 @@ test('fragments settle on intact elevated tiles and follow later breaches',()=>{
   assert.equal(stats.piles,0);
   assert.equal(builds,releases);
 });
+
+test('acoustic cover follows the remaining layers above the listener',()=>{
+  const tile={kind:'floor',x:1,y:3.48,z:0,w:3,d:3,h:.24};
+  const roof={...tile,kind:'roof',y:7.08};
+  const field=rubbleField([tile,roof],{},{}),ear={x:1,y:1.6,z:0};
+  assert.equal(field.sheltered(ear),true);
+  assert.equal(field.sheltered({...ear,x:4}),false);
+  assert.equal(field.sheltered({...ear,y:7.8}),false);
+  roof.dead=true;
+  assert.equal(field.sheltered(ear),true);
+  assert.equal(field.sheltered({...ear,y:4.3}),false);
+  tile.dead=true;
+  assert.equal(field.sheltered(ear),false);
+  roof.dead=false;
+  assert.equal(field.sheltered(ear),true);
+});

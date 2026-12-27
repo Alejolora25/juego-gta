@@ -301,7 +301,8 @@ export function createUI() {
   }
   const feedback=byId('feedback');
   let lastHit=null;
-  function update(stats) {
+  const readouts=['destroyed','shots','collapses','debris','score','ammo','fps'].map(byId);
+  function update(stats,fps) {
     if(lastHit!==stats.feedback){
       lastHit=stats.feedback;
       feedback.hidden=!lastHit;
@@ -310,10 +311,11 @@ export function createUI() {
         feedback.textContent=lastHit.label;
       }
     }
-    for (const id of ['destroyed','shots','collapses','debris','score','ammo','fps']) {
+    for(const el of readouts){
+      const id=el.id;
       const value = id === 'ammo' && settings.infinite ? '∞'
-        : id === 'fps' ? Math.round(stats.fps)+' FPS'+(settings.adaptive?' · '+canvas.width+'×'+canvas.height:'') : String(stats[id]);
-      if (byId(id).textContent !== value) byId(id).textContent = value;
+        : id === 'fps' ? Math.round(fps)+' FPS'+(settings.adaptive?' · '+canvas.width+'×'+canvas.height:'') : String(stats[id]);
+      if(el.textContent!==value)el.textContent=value;
     }
     const info=profile.selectedOptions[0].textContent+(profile.value==='auto'?' / '+profile.querySelector('[value="'+settings.effective+'"]').textContent:'')+ (settings.adaptive?' · Dinámica':'')+' · '+canvas.width+' × '+canvas.height;
     if(byId('renderInfo').textContent!==info)byId('renderInfo').textContent=info;
@@ -325,10 +327,10 @@ export function createUI() {
     const hint=air?airText(stats):circuit?circuitText(stats):objective(stats,settings.challenge);
     const won=!!settings.challenge&&(air?stats.airRecord:circuit?stats.circuitResult==='won':stats.won);
     if(goal.dataset.win!==String(won))goal.dataset.win=String(won);
-    goal.hidden=!hint;
+    if(goal.hidden===!!hint)goal.hidden=!hint;
     if(goal.textContent!==hint)goal.textContent=hint;
     const record=byId('record');
-    record.hidden=!settings.challenge;
+    if(record.hidden===!!settings.challenge)record.hidden=!settings.challenge;
     if(settings.challenge){
       const map=settings.scenario+':'+settings.goalMode;
       const best=air?stats.airRecord:stats.circuitShots;

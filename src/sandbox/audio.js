@@ -160,7 +160,7 @@ function bake(ctx){
 }
 
 export function soundscape(camera,settings){
-  let suspension,ctx,bank,master,fx,air,echo,paused=false,nextImpact=0,nextLanding=0;
+  let suspension,ctx,bank,master,fx,air,echo,airFilter,sheltered=false,paused=false,nextImpact=0,nextLanding=0;
   const voices=new Set(),loops=[];
   const rand=(a,b)=>a+Math.random()*(b-a);
   function mix(){
@@ -172,7 +172,8 @@ export function soundscape(camera,settings){
     };
     adjust(master,paused?0:settings.volume);
     adjust(fx,settings.sfx??1);
-    adjust(air,settings.ambience??1);
+    adjust(air,(settings.ambience??1)*(sheltered ? .54 : 1));
+    adjust(echo,sheltered ? .29 : .15);
   }
   function init(){
     ctx=new AudioContext();
@@ -183,7 +184,10 @@ export function soundscape(camera,settings){
     air=ctx.createGain();
     master.connect(ctx.createDynamicsCompressor()).connect(ctx.destination);
     fx.connect(master);
-    air.connect(master);
+    airFilter=ctx.createBiquadFilter();
+    airFilter.type='lowpass';
+    airFilter.frequency.value=12000;
+    air.connect(airFilter).connect(master);
     const delay=ctx.createDelay();
     delay.delayTime.value=.167;
     const filter=ctx.createBiquadFilter();
@@ -284,7 +288,11 @@ export function soundscape(camera,settings){
       for(const v of voices)v.source.stop();
       voices.clear();
     },
-    update(){
+    update(inside){
+      if(ctx&&inside!==sheltered){
+        sheltered=inside;
+        airFilter.frequency.setTargetAtTime(inside?930:12000,ctx.currentTime,.09);
+      }
       mix();
       for(const v of voices)if(v.pan)spatial(v);
     },

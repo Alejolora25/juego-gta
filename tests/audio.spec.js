@@ -5,6 +5,12 @@ test('Web Audio produces an impact, pauses its clock and resumes both buses',asy
   test.setTimeout(60000);
   await page.addInitScript(()=>{
     window.clips=[];
+    const filter=AudioContext.prototype.createBiquadFilter;
+    AudioContext.prototype.createBiquadFilter=function(){
+      const node=filter.call(this);
+      window.outdoorFilter??=node;
+      return node;
+    };
     const start=AudioBufferSourceNode.prototype.start;
     AudioBufferSourceNode.prototype.start=function(...args){
       window.clips.push(Math.round(this.buffer.duration*1000));
@@ -66,4 +72,18 @@ test('Web Audio produces an impact, pauses its clock and resumes both buses',asy
   await ambience(1);
   await page.click('#start');
   await page.waitForFunction(()=>window.mixer.ctx.state==='running'&&window.mixer.level()>.0001);
+  // Fly through the front panel without removing any of the decks above.
+  await page.keyboard.press('f');
+  await page.keyboard.down('Shift');
+  await page.keyboard.down('w');
+  await page.waitForFunction(()=>window.inspectRange().position[2]<-1.8);
+  await page.keyboard.up('w');
+  await page.keyboard.up('Shift');
+  await page.waitForFunction(()=>window.inspectRange().sheltered&&window.outdoorFilter.frequency.value<1500);
+  await page.evaluate(()=>{
+    const [x,,z]=window.inspectRange().position;
+    for(const y of [3.48,7.08,10.68])window.qaHit(x,y,z);
+  });
+  await page.waitForFunction(()=>!window.inspectRange().sheltered&&window.outdoorFilter.frequency.value>10000);
+  console.log('OPEN_SKY_HZ',await page.evaluate(()=>window.outdoorFilter.frequency.value));
 });

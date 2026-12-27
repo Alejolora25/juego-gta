@@ -195,7 +195,7 @@ async function boot(){
         accumulator-=tuning.step;
       }
       scene.sync(elapsed);
-      effects.update(elapsed,{landing:player.landed(),focus,reload:stats.reload,moving:player.moving,run:input.run,crouch:input.crouch});
+      effects.update(elapsed,{sheltered:stats.sheltered,landing:player.landed(),focus,reload:stats.reload,moving:player.moving,run:input.run,crouch:input.crouch});
       meter?.frame(scene,effects,settings,steps*tuning.step*1000,physicsMs,playerMs);
     }
     if(app.renderNextFrame)sky(evening);
@@ -215,7 +215,7 @@ async function boot(){
     if(now-start>=500){
       fps=Math.round(frames*1000/(now-start));start=now;frames=0;
     }
-    ui.update({...stats,fps});
+    ui.update(stats,fps);
   });
   if(options.has('qa')){
     window.qaHit=(x,y,z)=>scene.blast(new pc.Vec3(x,y,z));

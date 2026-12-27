@@ -29,11 +29,12 @@ function instrument(app, camera) {
   function quad(p,q,r,s,color,lum=1) {
     const n=xyz.length/3;
     const [a,b,c]=rgb(color).map(v=>Math.min(255,Math.round(v*lum)));
-    for(const v of [p,q,r,s]) {
+    for(const v of s?[p,q,r,s]:[p,q,r]) {
       xyz.push(...v);
       rgba.push(a,b,c,255);
     }
-    indices.push(n,n+1,n+2,n,n+2,n+3);
+    indices.push(n,n+1,n+2);
+    if(s)indices.push(n,n+2,n+3);
   }
   function finish(name) {
     const mesh=new pc.Mesh(app.graphicsDevice);
@@ -55,7 +56,7 @@ function instrument(app, camera) {
       const a=step*(i-.5), b=a+step;
       const at=(angle,r,z)=>[x+Math.cos(angle)*r,y+Math.sin(angle)*r,z];
       const light=.76+.29*Math.sin(i*step)-.15*Math.cos(i*step);
-      quad(at(a,r0,z0),at(b,r0,z0),at(b,r1,z1),at(a,r1,z1),color,
+      quad(at(a,r0,z0),at(b,r0,z0),at(b,r1,z1),r1?at(a,r1,z1):null,color,
         z0===z1 ? .84 : light);
     }
   }
@@ -535,7 +536,7 @@ export function createEffects(app,camera,settings,random=Math.random){
   const audio=soundscape(camera,settings);
   let previous=0,step=0;
   return {
-    update(dt,{landing=0,focus=0,reload,moving,run=false,crouch=false}){
+    update(dt,{sheltered=false,landing=0,focus=0,reload,moving,run=false,crouch=false}){
       if(previous>.2&&reload<=.2)audio.load();
       previous=reload;
       step-=dt;
@@ -548,7 +549,7 @@ export function createEffects(app,camera,settings,random=Math.random){
       }
       weapon.update(dt,reload,moving,run,crouch,focus);
       fx.update(dt);
-      audio.update();
+      audio.update(sheltered);
     },
     activeParticles:fx.count,
     fire(){weapon.fire();fx.fire(weapon.muzzle());audio.fire();},
