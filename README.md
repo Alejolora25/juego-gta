@@ -18,6 +18,19 @@ python3 tools/serve-site.py
 
 Abrir [el juego](http://127.0.0.1:4173/juego-gta/) o [las series automáticas](http://127.0.0.1:4173/juego-gta/bench.html). Consulta [las instrucciones del Xiaomi](BENCHMARKS.md). No hay servicio de cuentas ni subida automática de resultados.
 
+## 3.0.0-alpha.6 · En validación
+
+En Ajustes prueba **Agacharse con un toque** y **Repetir al mantener Disparar**. Al cancelar el gesto o pausar se suelta el disparador. Un chasis o su carga pueden romper mobiliario ligero una vez por cada cuerpo en movimiento.
+
+[Comparativa de materiales en Chromium](https://github.com/Alejolora25/juego-gta/actions/runs/52111478556). Mismas cámaras de ensayo, capturas de instantes de simulación distintos.
+
+| Estado | Hormigón | Chapa |
+|---|---|---|
+| Alpha 5 | ![Antes del ajuste](docs/compare/alpha5-landing.jpg) | ![Cabina anterior](docs/compare/alpha5-cabin.jpg) |
+| Superficies V3 | ![Áridos](docs/compare/surface-landing.jpg) | ![Nueva chapa](docs/compare/surface-cabin.jpg) |
+
+[Detalle de la caída](docs/compare/surface-chips.jpg)
+
 ## 3.0.0-alpha.5 · Prueba en el Xiaomi
 
 [Paquetes con motores y avisos](https://github.com/Alejolora25/juego-gta/actions/runs/52056827077) de b26b62f. Descarga mientras estén retenidos o regenera con los pasos anteriores. Comprueba el ajuste de sensibilidad al enfocar, la restauración de preferencias, el cambio de ambiente al perder el techo y el impacto de las secciones desprendidas. En Diagnóstico elige la referencia Xiaomi V2, inicia la serie y guarda JSON y CSV. Al recargar la pestaña se recuperan los resúmenes terminados si hay almacenamiento de sesión.

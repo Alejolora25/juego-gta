@@ -226,6 +226,17 @@ async function boot(){
       const start=new pc.Vec3(...from);
       gun.fire(start,new pc.Vec3(...to).sub(start));
     };
+    // Give the dynamic chassis a reproducible approach. No contact or
+    // damage is injected here. Rapier still owns each subsequent step.
+    window.qaRollWreck=(position,velocity)=>{
+      const body=scene.firstWreck();
+      if(!body)return false;
+      body.setTranslation(position,true);
+      body.setRotation({x:0,y:0,z:0,w:1},true);
+      body.setAngvel({x:0,y:0,z:0},true);
+      body.setLinvel(velocity,true);
+      return true;
+    };
     window.qaProbe=(x,y,z,down=false)=>{
       const ray=new scene.R.Ray({x,y,z},down?{x:0,y:-1,z:0}:{x:0,y:0,z:-1});
       return scene.world.castRay(ray,4,true)?.timeOfImpact??null;

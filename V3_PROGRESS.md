@@ -8,7 +8,7 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 
 | Sección V3 | Avance | Evidencia y pendiente |
 |---|---:|---|
-| 1. Misión | 86 % | Alpha 5 empaquetada |
+| 1. Misión | 87 % | Candidata alpha 6 en validación |
 | 2. Experiencia Xiaomi | 65 % | Prioridades aplicadas, repetir encuesta V3 |
 | 3. Referencia física | 92 % | Ocho registros de V2 disponibles en el banco. Sin JSON originales |
 | 4. Retirada | 100 % | Fuera del producto y recuperación documentada |
@@ -18,20 +18,20 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 | 8. Destrucción | 94 % | Contacto Rapier, desintegración progresiva, sin ensayo físico tras cambio |
 | 9. Edificios | 86 % | Visual 54 confirma caras claras y soporte |
 | 10. Vehículos | 84 % | Chapa rayada en Visual 54, prueba de contactos en curso |
-| 11. Efectos | 86 % | Visual 50 muestra polvo en el contacto. Falta GPU real |
+| 11. Efectos | 87 % | Humo iluminado y recorte de profundidad bajo prueba |
 | 12. Iluminación | 85 % | Visual 45 muestra lámparas, faros y letreros. Medir el coste real |
 | 13. Sonido | 88 % | Filtro bajo cubierta en CI 432, falta escucha |
 | 14. Pulso 25 | 85 % | Lupa y confirmación de daño observadas en Visual 37. Falta teléfono físico |
 | 15. Escenarios | 79 % | Copas variables por parcela, suelos y lotes de carga en el Puerto |
 | 16. Jugabilidad | 86 % | Corte aéreo validado desde el inicio en cuatro pulsos táctiles emulados, gravedad 2 |
-| 17. Controles | 91 % | Preferencias aisladas y controles móviles en CI 430. Falta teléfono |
+| 17. Controles | 92 % | Controles opcionales y ajuste del vuelo en validación |
 | 18. Perfiles | 85 % | Gobernador optativo y resolución visible, banco fijo. Ensayo en teléfono pendiente |
 | 19. Optimización | 85 % | Consulta espacial de pisos en ambos mapas, sin medición física |
 | 20. Benchmarks | 97 % | P95 de GPU, contacto verificado y recuperación de resúmenes en CI 429 |
 | 21. Metas de rendimiento | 35 % | Objetivos por comprobar en teléfono y ordenador |
 | 22. Web | 91 % | Cambio de mapas y iluminación comprobado en Chromium, Firefox y WebKit de Linux. Faltan dispositivos reales |
 | 23. Dependencias | 92 % | Standalone #2 verificó los dos motores y su ejecución sin CDN en Chromium |
-| 24. QA | 94 % | CI 433, 37 Node y 28 Chromium |
+| 24. QA | 93 % | CI 434 falló en contacto del vehículo, revisar corrección |
 | 25. Evidencias | 95 % | Visual 53 y comparación en README |
 | 26. GitHub | 95 % | Standalone 7, PR 2 en borrador |
 | 27. Documentación | 97 % | Recuperación y documentación de alpha 5 |
@@ -71,7 +71,7 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 
 ## Fase actual y siguiente tarea
 
-Revisar el contacto de la carga, medir el efecto de las opciones táctiles en QA y comprobar exportación y cierre de la serie.
+Consultar CI, Visual y Standalone de alpha 6. Revisar la toma de humo, resultado del choque, control de pausa y bloqueo de pantalla. Pendiente validación física del Xiaomi.
 
 ### Superficies de la terminal · registro inicial 55920a4
 
@@ -336,3 +336,7 @@ c2331117 superó CI 433 con 37 Node y 28 Chromium. Visual 54 confirmó chapa azu
 ### Calidad de mediciones y suspensión de pantalla · base 4f5321b
 
 4f5321b ajusta los controles. El banco distingue la acción ejecutada de la validez de sus condiciones y separa series de distintas revisiones. La referencia de reinicios sigue en 73,2 ms P99 al reproducir las condiciones y se rechaza al variar ajustes en la prueba V8. Se pide mantener la pantalla activa durante la serie cuando el navegador lo permita y se libera al terminar. Pruebas pendientes en Actions.
+
+### Alpha 6 · mezcla de humo y contacto reproducible · base 2a28032
+
+CI 434 de 8d43887 pasó 37 Node y 28 Chromium, falló el ensayo de choque contra farola por timeout. Se fija únicamente la aproximación del chasis para verificar el contacto del solver sin un segundo impacto inyectado. 2a28032 incorpora validación del banco. Se añade iluminación local del humo, descarte de sprites fuera de profundidad sin detener su vida, medición particleSkips y paquete alpha 6. Sin publicación.

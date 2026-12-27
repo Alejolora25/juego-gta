@@ -266,12 +266,16 @@ test('a moving wreck clips a lamp through Rapier contact without firing a second
   await page.click('#start');
   await page.waitForFunction(()=>window.inspectRange().position[1]<2);
   const initial=await page.evaluate(()=>{
-    // Seeded arcade shove toward the intact lamp. No scripted second hit.
+    // Set the approach after creating the wreck, clear of the two loose wheels.
     window.qaHit(6.81,1.7,9.7);
+    if(!window.qaRollWreck({x:7,y:1.3,z:15.9},{x:0,y:0,z:7}))throw Error('No dynamic chassis');
     return window.inspectRange();
   });
   expect(initial).toMatchObject({destroyed:1,wrecks:1,vehicleHits:0});
-  await page.waitForFunction(()=>window.inspectRange().vehicleHits===1,null,{timeout:21000});
+  await page.waitForFunction(()=>window.inspectRange().vehicleHits===1,null,{timeout:21000}).catch(async error=>{
+    console.log('WRECK_MISS',await page.evaluate(()=>window.inspectRange().wreckPosition));
+    throw error;
+  });
   const result=await page.evaluate(()=>window.inspectRange());
   console.log('WRECK_CONTACT',result.lastVehicleHit,result.chains,result.destroyed);
   expect(result).toMatchObject({shots:0,vehicleHits:1,chains:1,destroyed:2,wrecks:1,traces:1});

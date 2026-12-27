@@ -252,7 +252,7 @@ export function diagnostics(app,options,seed,dispose){
       resets:resets>0&&resets===Math.floor((limit-1)/60)}[label]??null;
     const stats={...summary(rows),stableSettings,...delivery,firstPlayMs,
       clickToPlayMs:firstPlayMs==null||clicked==null?null:firstPlayMs-clicked,...resetTiming(rows),peakDebris:peak('debris'),peakBroken:peak('broken'),
-      peakParticles:peak('particles'),chipUploads:rows.reduce((n,r)=>n+r.chipUploads,0),
+      peakParticles:peak('particles'),particleSkips:rows.reduce((n,r)=>n+r.particleSkips,0),chipUploads:rows.reduce((n,r)=>n+r.chipUploads,0),
       unchangedBatches:rows.reduce((n,r)=>n+r.chipBatches-r.chipUploads,0),
       peakChipBatches:peak('chipBatches'),peakChips:peak('chipCount'),peakDraws:peak('draws'),peakTriangles:peak('triangles'),
       peakBodies:peak('awake'),peakHeap:peak('heapBytes')||null,peakResetMs:peak('resetMs'),peakRestoreMeshMs:peak('reactivationMs'),maxRepaired:peak('repaired'),peakResetFrameMs:rows.reduce((v,r)=>r.resetEvent?Math.max(v,r.ms):v,0),resets,
@@ -345,7 +345,7 @@ export function diagnostics(app,options,seed,dispose){
         width:device.width,height:device.height,shadows:settings.shadows&&!settings.low,
         profile:settings.profile,low:settings.low,scenario:settings.scenario,
         draws:app.stats.drawCalls.total??null,triangles,renderCpuMs:frame.renderTime??null,
-        awake,sleeping,particles:effects.activeParticles?.()??null,
+        awake,sleeping,particles:effects.activeParticles(),particleSkips:effects.activeParticles()-effects.submittedParticles(),
         resets,resetMs,resetEvent,repaired:resetEvent?scene.stats.repaired??0:0,
         dirtyCells:resetEvent?scene.stats.dirtyCells??0:0,reactivationMs:resetEvent?scene.stats.reactivationMs??0:0,
         colliders:scene.world.colliders.len(),shots:scene.stats.shots,secondary:scene.stats.secondary,

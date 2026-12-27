@@ -275,6 +275,10 @@ function plume(app,camera,settings,random) {
   // Alpha blending needs depth order even after expired slots are swapped.
   // Sort references only. Keep the pool and eviction order independent.
   const draw=[];
+  // Shared by all plumes. Decay even while a burst is behind the player.
+  // Keep draw order separate from gameplay and from the live pool.
+  const pulse={x:0,y:0,z:0,life:0};
+  let submitted=0;
   const farFirst=(a,b)=>b.depth-a.depth;
   const positions=new Float32Array(max*12), colors=new Uint8Array(max*16);
   const uv=new Float32Array(max*8), idx=[];
@@ -324,7 +328,7 @@ function plume(app,camera,settings,random) {
     }
   }
   function reset(){
-    active=cursor=0;
+    active=cursor=submitted=pulse.life=0;
     obj.enabled=flash.enabled=false;
     glow=trailTime=0;
     trailAge=1;
@@ -332,6 +336,7 @@ function plume(app,camera,settings,random) {
   return {
     reset,
     count:()=>active,
+    visible:()=>submitted,
     trail(p){
       if(!settings.effects||trailTime>0)return;
       trailTime=settings.low ? .05 : .021;
@@ -389,6 +394,9 @@ function plume(app,camera,settings,random) {
         for(let i=0;i<4;i++)spawn(p,i%2?0xb7a997:0x73665b,.6,2.9,rnd(1.8,3.4),
           rnd(-3,3),rnd(.8,3),rnd(-3,3),0,.88);
         return;
+      }
+      if(kind!=='collapse'){
+        pulse.x=p.x;pulse.y=p.y;pulse.z=p.z;pulse.life=.64;
       }
       const collapse=kind==='collapse',metal=kind==='car'||kind==='prop',glass=kind==='glass';
       // Scale a whole burst to its budget. A volley must leave room for
@@ -456,9 +464,14 @@ function plume(app,camera,settings,random) {
       flash.enabled=glow>0&&!settings.low;
       if(flash.enabled)flash.light.intensity=glow*43*settings.effects;
       active=Math.min(active,cap());
+      pulse.life=Math.max(0,pulse.life-dt);
+      submitted=0;
       obj.enabled=active>0;
       if(!active)return;
       const right=camera.right, up=camera.up, forward=camera.forward;
+      const eye=camera.getPosition();
+      const eyeDepth=eye.x*forward.x+eye.y*forward.y+eye.z*forward.z;
+      const near=eyeDepth+camera.camera.nearClip,far=eyeDepth+camera.camera.farClip;
       let n=0;
       for(let index=0;index<active;){
         const p=pool[index];
@@ -481,11 +494,13 @@ function plume(app,camera,settings,random) {
         p.x+=elapsed*p.vx;p.y+=elapsed*p.vy;p.z+=elapsed*p.vz;
         if(cloud&&p.y<.08)p.y=.08;
         // Bias the brief core and sparks towards the viewer at birth.
-        p.depth=p.x*forward.x+p.y*forward.y+p.z*forward.z-
-          (p.tile===2&&p.size>1?2.5:p.tile>=2?.55:fire?.27:0)*t;
-        draw[index-1]=p;
+        // The four corners of a billboard have identical view-space depth.
+        const depth=p.x*forward.x+p.y*forward.y+p.z*forward.z;
+        if(depth<near||depth>far)continue;
+        p.depth=depth-(p.tile===2&&p.size>1?2.5:p.tile>=2?.55:fire?.27:0)*t;
+        draw[submitted++]=p;
       }
-      draw.length=active;
+      draw.length=submitted;
       draw.sort(farFirst);
       for(const p of draw){
         const t=p.life/p.duration,age=1-t;
@@ -501,6 +516,11 @@ function plume(app,camera,settings,random) {
         }
         const alpha=255*p.alpha*(cloud?t*clamp(age*12):Math.sqrt(t));
         const heat=clamp(1.28-age*1.58);
+        // Smoke catches a local amber pulse, including on Low where a
+        // second real-time light is too expensive. The lit edge stays
+        // oriented toward the hit as each sprite rolls.
+        const dx=pulse.x-p.x,dy=pulse.y-p.y,dz=pulse.z-p.z;
+        const warm=cloud&&pulse.life>0?pulse.life*clamp(1-(dx*dx+dy*dy+dz*dz)/42):0;
         const red=fire?64+191*clamp(heat*2):p.color>>16;
         const green=fire?32+(p.color>>8&255)*heat**2+85*clamp((heat-.8)*5):p.color>>8&255;
         const blue=fire?14+92*heat**7:p.color&255;
@@ -513,8 +533,13 @@ function plume(app,camera,settings,random) {
           positions[n*3]=p.x+right.x*a+up.x*b;
           positions[n*3+1]=p.y+right.y*a+up.y*b;
           positions[n*3+2]=p.z+right.z*a+up.z*b;
-          colors[n*4]=red;
-          colors[n*4+1]=Math.min(255,green);
+          let bounce=0;
+          if(warm){
+            const toward=dx*(positions[n*3]-p.x)+dy*(positions[n*3+1]-p.y)+dz*(positions[n*3+2]-p.z);
+            bounce=warm*clamp(.64+toward*.23);
+          }
+          colors[n*4]=Math.min(255,red+280*bounce);
+          colors[n*4+1]=Math.min(255,green+108*bounce);
           colors[n*4+2]=blue;
           colors[n*4+3]=alpha;
           n++;
@@ -552,6 +577,7 @@ export function createEffects(app,camera,settings,random=Math.random){
       audio.update(sheltered);
     },
     activeParticles:fx.count,
+    submittedParticles:fx.visible,
     fire(){weapon.fire();fx.fire(weapon.muzzle());audio.fire();},
     trail:fx.trail,
     smoulder:fx.smoulder,

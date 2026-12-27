@@ -215,3 +215,21 @@ test('optional tap crouch and held trigger release cleanly in flight, on cancel 
     expect(await page.evaluate(()=>window.inspectRange().shots)).toBe(3);
   }finally{await page.close();}
 });
+
+test('particles behind the player age without sending billboards to WebGL',async({page})=>{
+  test.setTimeout(55000);
+  await page.setViewportSize({width:460,height:270});
+  await page.goto(site+'?qa&profile=low&seed=25&matrix=1');
+  await page.click('#start');
+  await page.waitForFunction(()=>window.inspectRange().position[1]<2);
+  await page.evaluate(()=>window.qaHit(3,1,35));
+  await page.waitForFunction(()=>window.rangeReport().summary.particleSkips>0);
+  const first=await page.evaluate(()=>window.rangeReport().rows.find(r=>r.particleSkips>0));
+  expect(first.particleSkips).toBe(first.particles);
+  expect(first.particles).toBeGreaterThan(0);
+  console.log('HIDDEN_PLUME',first.particleSkips);
+  await page.keyboard.press('r');
+  await page.waitForFunction(()=>window.inspectRange().destroyed===0);
+  await page.evaluate(()=>window.qaHit(0,1.4,0));
+  await page.waitForFunction(()=>window.rangeReport().rows.some(r=>r.particles>0&&r.particleSkips===0));
+});
