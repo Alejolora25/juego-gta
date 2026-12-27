@@ -18,6 +18,33 @@ choices('profiles',modes,labels);
 choices('cases',cases,names);
 const selected=id=>Array.from($(id).querySelectorAll(':checked'),input=>input.value);
 let results=[],active=false,frame,interval;
+let wakeLock=null,requestId=0;
+// A screen lock is optional and scoped to one foreground series. The request
+// can resolve after Stop, after switching tabs, or during the next series.
+async function keepScreenOn(){
+  const id=++requestId;
+  const fallback='Mantén la pantalla encendida';
+  $('awake').textContent=fallback;
+  if(!navigator.wakeLock)return;
+  try{
+    const lock=await navigator.wakeLock.request('screen');
+    if(!active||id!==requestId||document.hidden){await lock.release();return;}
+    wakeLock=lock;
+    if(!lock.released)$('awake').textContent='Pantalla activa';
+    lock.addEventListener('release',()=>{
+      if(wakeLock!==lock)return;
+      wakeLock=null;
+      $('awake').textContent=fallback;
+    },{once:true});
+  }catch{ /* Playback is still possible with manual screen timeout settings. */ }
+}
+function releaseScreen(){
+  requestId++;
+  const lock=wakeLock;
+  wakeLock=null;
+  if(lock&&!lock.released)lock.release().catch(()=>{});
+}
+window.addEventListener('pagehide',releaseScreen);
 // One small record per completed trial, never the large frame arrays.
 const prefix='zona-cero:series:1:';
 let slot=0,canStore=true;
@@ -72,6 +99,7 @@ showBackup();
 function finish(message){
   showBackup();
   active=false;
+  releaseScreen();
   $('xiaomi').disabled=false;
   clearInterval(interval);
   frame?.contentWindow?.releaseBenchmark?.();
@@ -139,7 +167,8 @@ function append(report,elapsedMs,recovered=false){
   const {fps,p95,p99,cycle,pattern,width,height,peakPostResetMs}=summary;
   const profile=labels[modes.indexOf(initial.effective)]??initial.effective;
   const software=report.adapter.acceleration==='software';
-  const result=valid?'OK':'Revisar';
+  const result=valid?'OK':summary.stableSettings===false?'Ajustes cambiados':
+    summary.stableResolution===false?'Resolución variable':'Revisar';
   const label=cycle?cycle+' · '+(pattern==='breach'?'Brecha':'Derrumbe'):names[cases.indexOf(report.case)]??'Reparación';
   const cells=[initial.profile==='auto'?'Auto · '+profile:profile,label,width+' × '+height,
     fps.toFixed(1),p95.toFixed(1),p99.toFixed(1),peakPostResetMs?.toFixed(1)??'—',result];
@@ -171,6 +200,7 @@ function append(report,elapsedMs,recovered=false){
 }
 $('form').onsubmit=e=>{
   e.preventDefault();
+  if(active)return;
   const continuous=$('mode').value==='endurance';
   if(continuous&&selected('profiles').length!==1)return finish('Elige un solo perfil para la partida continua.');
   const queue=continuous?['endurance']:selected('cases');
@@ -187,6 +217,7 @@ $('form').onsubmit=e=>{
   slot=0;
   $('backup').hidden=true;
   active=true;
+  keepScreenOn();
   $('xiaomi').disabled=true;
   $('go').disabled=true;
   $('running').hidden=false;

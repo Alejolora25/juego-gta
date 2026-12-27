@@ -33,6 +33,7 @@ test('mobile matrix completes two runs and exports verified data',async({browser
         for(const report of reports){
           const {rows,summary}=report;
           expect(rows.every(r=>r.dusk)).toBe(true);
+          expect(report.exercised&&summary.stableSettings&&summary.stableResolution).toBe(true);
           expect(summary.stalls).toBe(rows.filter(r=>r.ms>=50).length);
           expect(summary.worstMs).toBeGreaterThanOrEqual(summary.p99);
         }
@@ -104,4 +105,20 @@ test('one mobile session repairs two breaches and a collapse without reloading',
     }
     expect(errors).toEqual([]);
   }finally{await page.close();}
+});
+
+test('screen lock is optional and a late grant after stopping is released',async({page})=>{
+  await page.addInitScript(()=>{
+    Object.defineProperty(navigator,'wakeLock',{value:{request:()=>new Promise(resolve=>{
+      window.grant=()=>resolve({release:async()=>{window.releases=(window.releases??0)+1;}});
+    })}});
+  });
+  await page.goto(site+'bench.html');
+  await page.evaluate(()=>{
+    document.getElementById('go').click();
+    document.getElementById('stop').click();
+    window.grant();
+  });
+  await page.waitForFunction(()=>window.releases===1);
+  await expect(page.locator('iframe')).toHaveCount(0);
 });

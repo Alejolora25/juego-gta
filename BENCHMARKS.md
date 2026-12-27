@@ -64,3 +64,7 @@ En la compilación, el campo build identifica la versión y los doce primeros d�
 En la misma pestaña, vuelve al banco después de recargar y pulsa **Recuperar resúmenes**. Exporta los ensayos completos antes de iniciar otra serie. El primer resultado nuevo reemplaza la copia anterior. La copia usa sessionStorage si el navegador lo permite, se marca con summaryOnly y omite las filas por fotograma. No recupera una partida física en curso. Para el detalle usa la descarga original antes de cerrar. Borrar copia local deja intacta la tabla actual.
 
 La columna Contactos cuenta fracturas secundarias con un punto de contacto informado por Rapier. Las columnas GPU muestran media y P95 de muestras asíncronas válidas. Un guion indica que no hubo muestras. El navegador puede entregar las consultas con varios cuadros de retraso. No se atribuyen a un fotograma concreto.
+
+### Comparabilidad y pantalla
+
+La columna de estado avisa si cambiaste la resolución o ajustes durante un ensayo. En JSON, exercised indica si ocurrió la acción esperada. valid exige también estabilidad de resolución y de ajustes. La serie de disparos estándar requiere siete disparos. vehicleHits registra los impactos confirmados de vehículos sobre mobiliario. El navegador puede permitir que la pantalla permanezca activa durante la serie. Si no lo permite, ajusta temporalmente la suspensión automática antes del ensayo largo y vuelve a activarla después. Cambiar de pestaña detiene la medición y libera la solicitud.

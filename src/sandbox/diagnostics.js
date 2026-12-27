@@ -10,7 +10,7 @@ export function xiaomiReference(report){
   const {initial:i,summary:s}=report;
   const values=baseline[report.case];
   if(!Array.isArray(values)||!report.valid||!report.done||report.seed!==25||report.limit!==600||
-      i?.scenario!=='port'||i.effective!=='low'||i.shadows||i.dusk||!s.stableResolution||
+      s.stableSettings===false||i?.scenario!=='port'||i.effective!=='low'||i.shadows||i.dusk||!s.stableResolution||
       s.width!==557||s.height!==213)return null;
   const [v2Fps,v2P95,v2P99]=values;
   return {v2Fps,v2P95,v2P99};
@@ -20,8 +20,9 @@ export function xiaomiReference(report){
 // comparing the first breach with the final, more expensive collapse.
 export function drift(reports,current){
   const s=current.summary;
-  if(!s.cycle||!current.valid||!s.stableResolution)return null;
-  const peers=reports.filter(r=>r.valid&&r.summary.cycle&&r.summary.stableResolution&&
+  if(!s.cycle||!current.valid||!s.stableResolution||s.stableSettings===false)return null;
+  const peers=reports.filter(r=>r.valid&&r.summary.cycle&&r.summary.stableResolution&&r.summary.stableSettings!==false&&
+    r.build===current.build&&r.initial.shadows===current.initial.shadows&&
     r.summary.pattern===s.pattern&&r.initial.scenario===current.initial.scenario&&
     !!r.initial.dusk===!!current.initial.dusk&&r.initial.effective===current.initial.effective&&r.summary.width===s.width&&
     r.summary.height===s.height&&r.seed===current.seed);
@@ -53,6 +54,15 @@ export function generator(seed){
     state=(Math.imul(1664525,state)+1013904223)>>>0;
     return state/4294967296;
   };
+}
+
+// Measurements taken under different workloads must not be pooled, even
+// when the device clamps both presets to the same internal resolution.
+const workload=['scenario','profile','effective','shadows','dusk','exposure','far','effects',
+  'particleLimit','debrisLimit','gravity','scale','fov','challenge','goalMode','infinite'];
+export function sameWorkload(a,b){
+  for(const key of workload)if(a[key]!==b[key])return false;
+  return true;
 }
 
 export function summary(rows){
@@ -209,7 +219,7 @@ export function diagnostics(app,options,seed,dispose){
   const continuous=bench==='endurance'&&options.has('matrix');
   const label=(cases.includes(bench)||bench==='repair'||continuous)?bench:'manual';
   const completed=[];
-  let baseline=null,cycle=0,elapsedMs=0;
+  let stableSettings=true,baseline=null,cycle=0,elapsedMs=0;
   // Cap the retained frame samples to one cycle even on high-refresh devices.
   if(continuous)window.takeCycles=()=>completed.splice(0);
   const limit=continuous?360:Math.min(3600,Math.max(60,Number(options.get('ticks'))||600));
@@ -231,16 +241,16 @@ export function diagnostics(app,options,seed,dispose){
     const peak=k=>rows.reduce((v,r)=>Math.max(v,r[k]??0),0);
     const moved=rows.some(r=>Math.abs(r.z-16)>.1||Math.abs(r.x)>.1);
     const last=rows.at(-1);
-    const valid={endurance:resets===1&&peak('repaired')>0&&last?.colliders===baseline&&last?.debris===0&&last?.groups===0&&last?.visualGroups===0&&last?.broken===0&&last?.traces===0&&last?.batches===initial?.batches&&
+    const exercised={endurance:resets===1&&peak('repaired')>0&&last?.colliders===baseline&&last?.debris===0&&last?.groups===0&&last?.visualGroups===0&&last?.broken===0&&last?.traces===0&&last?.batches===initial?.batches&&
         (cycle%3!==2||peak('secondary')>0&&peak('contactLandings')===peak('secondary')&&peak('collapses')>0),
       idle:!peak('broken')&&!peak('shots')&&!moved,walk:moved,
-      shot:peak('shots')===1&&peak('broken')>0,burst:peak('shots')>=2&&peak('broken')>0,
+      shot:peak('shots')===1&&peak('broken')>0,burst:peak('shots')>=2&&peak('shots')===Math.ceil((limit-12)/85)&&peak('broken')>0,
       partial:peak('broken')>0&&peak('collapses')===0,
       collapse:peak('secondary')>0&&peak('contactLandings')===peak('secondary')&&peak('collapses')>0,
       debris:peak('debris')>=initial?.debrisLimit,
       repair:resets===9&&rows.filter(r=>r.resetEvent&&r.repaired>0&&r.dirtyCells>0).length===9,
       resets:resets>0&&resets===Math.floor((limit-1)/60)}[label]??null;
-    const stats={...summary(rows),...delivery,firstPlayMs,
+    const stats={...summary(rows),stableSettings,...delivery,firstPlayMs,
       clickToPlayMs:firstPlayMs==null||clicked==null?null:firstPlayMs-clicked,...resetTiming(rows),peakDebris:peak('debris'),peakBroken:peak('broken'),
       peakParticles:peak('particles'),chipUploads:rows.reduce((n,r)=>n+r.chipUploads,0),
       unchangedBatches:rows.reduce((n,r)=>n+r.chipBatches-r.chipUploads,0),
@@ -255,7 +265,8 @@ export function diagnostics(app,options,seed,dispose){
     if(continuous)Object.assign(stats,{cycle:cycle+1,pattern:cycle%3===2?'collapse':'breach',
       endHeap:last?.heapBytes??null,endColliders:last?.colliders,endBatches:last?.batches,
       peakBatches:peak('batches'),totalElapsedMs:elapsedMs});
-    return {version:3,build,case:label,seed,ticks,limit,warmup,done,menuMs,adapter,valid,
+    const valid=exercised==null?null:exercised&&stableSettings&&stats.stableResolution;
+    return {version:3,build,case:label,exercised,seed,ticks,limit,warmup,done,menuMs,adapter,valid,
       synthetic:continuous||['partial','collapse','debris','repair'].includes(label),isolated:window.crossOriginIsolated,
       browser:navigator.userAgent,dpr:devicePixelRatio,initial,summary:stats,rows};
   }
@@ -320,6 +331,7 @@ export function diagnostics(app,options,seed,dispose){
         first=false;
         if(inventoryOnly)return;
       }
+      if(!done&&stableSettings&&!sameWorkload(initial,settings))stableSettings=false;
       const gpu=gpuMs();
       if(warming||ticks===0||done||last===null||now<=last)return;
       let awake=0,sleeping=0;

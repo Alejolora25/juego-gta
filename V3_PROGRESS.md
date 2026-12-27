@@ -71,7 +71,7 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 
 ## Fase actual y siguiente tarea
 
-Completar mediciones de continuidad de la serie, asegurar que no se comparen perfiles mezclados y validar entrada simultánea. Revisar CI 434.
+Revisar el contacto de la carga, medir el efecto de las opciones táctiles en QA y comprobar exportación y cierre de la serie.
 
 ### Superficies de la terminal · registro inicial 55920a4
 
@@ -332,3 +332,7 @@ c2331117 superó CI 433 con 37 Node y 28 Chromium. Visual 54 confirmó chapa azu
 ### Dos opciones táctiles y vuelo · base 8d43887
 
 8d43887 incorpora contactos de vehículos. Visual 55 pasó. Se añade disparo sostenido y agachado con un toque, desactivados inicialmente, con liberación al cancelar o pausar. El vuelo limita el vector combinado, adapta el texto del botón y evita saltar al volver. Validación de Chromium pendiente.
+
+### Calidad de mediciones y suspensión de pantalla · base 4f5321b
+
+4f5321b ajusta los controles. El banco distingue la acción ejecutada de la validez de sus condiciones y separa series de distintas revisiones. La referencia de reinicios sigue en 73,2 ms P99 al reproducir las condiciones y se rechaza al variar ajustes en la prueba V8. Se pide mantener la pantalla activa durante la serie cuando el navegador lo permita y se libera al terminar. Pruebas pendientes en Actions.

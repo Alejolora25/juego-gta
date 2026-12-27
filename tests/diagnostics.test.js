@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {gpuTiming,framePacing,drift,resetTiming,generator,summary,script} from '../src/sandbox/diagnostics.js';
+import {sameWorkload,gpuTiming,framePacing,drift,resetTiming,generator,summary,script} from '../src/sandbox/diagnostics.js';
 
 test('sampling reports elapsed time, percentiles and deterministic random streams',()=>{
   const a=generator(25),b=generator(25);
@@ -89,7 +89,7 @@ test('all eight Xiaomi V2 readings stay gated on scenario, quality, resolution a
   const report={case:'resets',valid:true,done:true,limit:600,seed:25,initial:{scenario:'port',effective:'low',shadows:false},
     summary:{stableResolution:true,width:557,height:213}};
   assert.deepEqual(cases.map(name=>xiaomiReference({...report,case:name}).v2P99),[18.3,19.1,26.4,20.4,20.3,27,27.7,73.2]);
-  for(const change of [{initial:{...report.initial,dusk:true}},{valid:false},{done:false},{limit:270},{seed:3},{case:'repair'},
+  for(const change of [{summary:{...report.summary,stableSettings:false}},{initial:{...report.initial,dusk:true}},{valid:false},{done:false},{limit:270},{seed:3},{case:'repair'},
     {initial:{...report.initial,scenario:'yard'}},{initial:{...report.initial,effective:'high'}},
     {summary:{...report.summary,stableResolution:false}},{summary:{...report.summary,width:559}}]){
     assert.equal(xiaomiReference({...report,...change}),null);
@@ -121,4 +121,15 @@ test('GPU timings exclude missing or invalid queries, keeping a legitimate zero'
   assert.deepEqual(gpuTiming([{ms:24,gpuMs:null},{}]),{gpuSamples:0,gpuMeanMs:null,gpuP95Ms:null});
   const rows=Array.from({length:20},(_,i)=>({ms:90,gpuMs:19-i}));
   assert.deepEqual(gpuTiming([...rows,{gpuMs:NaN},{gpuMs:-1}]),{gpuSamples:20,gpuMeanMs:9.5,gpuP95Ms:18});
+});
+
+test('comparisons exclude different graphics, session builds and simulation settings',()=>{
+  const preset={effective:'medium',profile:'auto',scale:1,shadows:false,gravity:18,particleLimit:92};
+  assert.ok(sameWorkload({...preset,batches:9},{...preset,volume:.3}));
+  for(const change of [{shadows:true},{profile:'medium'},{gravity:7},{particleLimit:60},{dusk:true}])
+    assert.equal(sameWorkload(preset,{...preset,...change}),false);
+  const row={build:'rev-a',valid:true,initial:preset,
+    summary:{cycle:1,pattern:'breach',stableResolution:true,stableSettings:true,width:480,height:300}};
+  assert.equal(drift(Array(5).fill(row),{...row,build:'rev-b'}),null);
+  assert.equal(drift(Array(5).fill(row),{...row,summary:{...row.summary,stableSettings:false}}),null);
 });
