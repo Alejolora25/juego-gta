@@ -37,7 +37,31 @@ try{
   const game=page.frameLocator('iframe').locator('#game');
   await page.frameLocator('iframe').locator('#hud').waitFor({state:'visible'});
   assert.deepEqual(await game.evaluate(el=>[el.width,el.height]),[557,213]);
+  // Interrupt only after a complete reference trial. Reload to discard
+  // in-memory rows and make sure the next trial actually uses the real game.
+  await page.waitForFunction(()=>document.querySelector('tbody tr'),null,{timeout:130000});
   await page.click('#stop');
+  await page.reload();
+  await page.tap('#recover');
+  assert.match(await page.textContent('#remaining'),/Exploración/);
+  await page.tap('#continue');
+  await page.waitForFunction(()=>document.querySelectorAll('tbody tr').length>=2,null,{timeout:130000});
+  await page.click('#stop');
+  const download=page.waitForEvent('download');
+  await page.tap('#json');
+  const file=await (await download).path();
+  const {readFile}=await import('node:fs/promises');
+  const [idle,walk]=JSON.parse(await readFile(file,'utf8'));
+  assert.equal(idle.build,build);
+  assert.equal(idle.case,'idle');
+  assert.ok(idle.summaryOnly&&!idle.rows&&idle.valid);
+  assert.equal(walk.case,'walk');
+  assert.ok(walk.resumed&&walk.rows.length>0&&walk.valid);
+  assert.equal(walk.build,build);
+  console.log('OFFLINE_RESUME',idle.case,walk.case,walk.summary.width,walk.summary.height);
+  await page.tap('#review summary');
+  assert.equal(await page.locator('#scores fieldset').count(),9);
+  assert.equal(await page.isDisabled('#saveRating'),true);
   console.log('OFFLINE_TEST',requests,errors);
   assert.deepEqual(errors,[]);
   assert.deepEqual(requests,[]);

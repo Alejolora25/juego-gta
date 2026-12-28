@@ -135,7 +135,7 @@ test('comparisons exclude different graphics, session builds and simulation sett
 });
 
 test('reference series rejects incomplete runs and separates software from phone data',async()=>{
-  const {cases,referenceSeries}=await import('../src/sandbox/diagnostics.js');
+  const {cases,referenceSeries,validCheckpoint}=await import('../src/sandbox/diagnostics.js');
   const sample=()=>cases.map(name=>({
     case:name,valid:true,exercised:true,seed:25,done:true,limit:600,ticks:600,warmup:60,build:'test',
     adapter:{renderer:'ANGLE (Qualcomm, Adreno (TM) 840, OpenGL ES)',api:'WebGL 2.0',acceleration:'unknown'},
@@ -143,6 +143,17 @@ test('reference series rejects incomplete runs and separates software from phone
     summary:{stableSettings:true,stableResolution:true,width:557,height:213,
       fps:55,p95:20,p99:name==='resets'?70:26,resets:9,postResetSamples:9}
   }));
+  const partial=sample().slice(0,3).map(r=>({...r,referenceRun:true}));
+  const identity={build:'test',browser:'Android Chrome/159',dpr:3};
+  assert.equal(validCheckpoint(partial,identity),true);
+  assert.equal(referenceSeries(partial),null);
+  for(const key of Object.keys(identity))assert.equal(validCheckpoint(partial,{...identity,[key]:null}),false);
+  for(const change of [a=>a.shift(),a=>a.reverse(),a=>a[0].adapter.renderer=null,
+    a=>a[2].referenceRun=false,a=>a[2].initial.gravity=1,a=>a[1].adapter.renderer='other']){
+    const copy=structuredClone(partial);
+    change(copy);
+    assert.equal(validCheckpoint(copy,identity),false);
+  }
   const ok=referenceSeries(sample().reverse());
   assert.equal(ok.fps,55);
   assert.equal(ok.worst.name,'resets');

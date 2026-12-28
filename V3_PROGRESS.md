@@ -2,19 +2,19 @@
 
 Rama feat/zona-cero-v3 · [PR #2 en borrador](https://github.com/Alejolora25/juego-gta/pull/2). V2 sigue publicada desde main en 21d64ec. No fusionar, desplegar ni contratar servicios. El historial detallado está en [ROADMAP.md](ROADMAP.md). Antes de reanudar, verificar la cabecera remota y las acciones de esa revisión. Los porcentajes son estimaciones de alcance, no notas de calidad ni tiempos restantes.
 
-## Estado global · 86 % estimado
+## Estado global · 87 % estimado
 
 Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cobertura. No mide calidad percibida, esfuerzo restante ni cumplimiento de los FPS. Las fases organizan el trabajo y se solapan con estas secciones.
 
 | Sección V3 | Avance | Evidencia y pendiente |
 |---|---:|---|
-| 1. Misión | 90 % | Alpha 14 en validación |
-| 2. Experiencia Xiaomi | 69 % | Formulario opcional de nueve aspectos en pruebas. Falta valoración V3 |
+| 1. Misión | 91 % | Alpha 15 en pruebas |
+| 2. Experiencia Xiaomi | 72 % | Formulario comprobado en Chromium móvil emulado. Falta propietario |
 | 3. Referencia física | 92 % | Ocho registros de V2 disponibles en el banco. Sin JSON originales |
 | 4. Retirada | 100 % | Fuera del producto y recuperación documentada |
 | 5. Elección tecnológica | 90 % | Conservar PlayCanvas y Rapier según ADR 0003 |
 | 6. Reutilización | 76 % | Licencias e investigación registradas, arte propio |
-| 7. Laboratorio | 68 % | Serie portátil en pruebas, falta GPU física |
+| 7. Laboratorio | 81 % | Laboratorio 10 aprobado con tres motores y exportación. Falta GPU real |
 | 8. Destrucción | 96 % | Segundo descenso y retirada durante la caída comprobados |
 | 9. Edificios | 86 % | Visual 54 confirma caras claras y soporte |
 | 10. Vehículos | 87 % | Frentes y carrocerías revisados en Visual 60 |
@@ -23,7 +23,7 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 | 13. Sonido | 91 % | CI 442 comprobó paneo de chasis, falta escucha |
 | 14. Pulso 25 | 85 % | Lupa y confirmación de daño observadas en Visual 37. Falta teléfono físico |
 | 15. Escenarios | 85 % | Cruces y aparcamiento revisados en Visual 60 |
-| 16. Jugabilidad | 84 % | Corte aéreo táctil falló en Visual 64. Reproducción y telemetría en curso |
+| 16. Jugabilidad | 89 % | Corte aéreo en cuatro pulsos táctiles confirmado en Visual 65 |
 | 17. Controles | 93 % | Disparo sostenido, agachado y vuelo en CI 435. Falta teléfono |
 | 18. Perfiles | 85 % | Gobernador optativo y resolución visible, banco fijo. Ensayo en teléfono pendiente |
 | 19. Optimización | 85 % | Consulta espacial de pisos en ambos mapas, sin medición física |
@@ -31,9 +31,9 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 | 21. Metas de rendimiento | 35 % | Objetivos por comprobar en teléfono y ordenador |
 | 22. Web | 93 % | Firefox y WebKit de Linux aprobados en laboratorio 4. Pendientes dispositivos reales |
 | 23. Dependencias | 92 % | Standalone #2 verificó los dos motores y su ejecución sin CDN en Chromium |
-| 24. QA | 94 % | Regresión 443 falló al borrar valoración. Corrección en pruebas |
+| 24. QA | 95 % | CI 445 verde tras corregir el borrado de la valoración |
 | 25. Evidencias | 97 % | Pareja α10 y α11 con la misma cámara de la terminal |
-| 26. GitHub | 95 % | Standalone 15 comprobado, PR 2 en borrador |
+| 26. GitHub | 95 % | Standalone 16 y regresión 445 verdes. PR 2 en borrador |
 | 27. Documentación | 97 % | Registro alpha 7, evidencias y referencia de perfil bajo |
 | 28. Fases | 82 % | En validación y distribución, quedan pruebas físicas y de alojamiento |
 | 29. Continuidad | 90 % | Commits incrementales y registro de recuperación |
@@ -48,7 +48,7 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 | 0. Contexto | 100 % | Inventario, recuperación y referencia física V2 documentados |
 | 1. Retirada de campaña | 100 % | Urban Legacy fuera del producto, recuperable con urban-legacy-stable-38decca |
 | 2. Investigación | 86 % | Motores, licencias y referencias estudiados. Resta contrastar límites efectivos de la cuenta y medir proveedores |
-| 3. Laboratorio | 65 % | Tres renderizadores, 54 cuerpos, capturas y mediciones en software. Falta una GPU física representativa |
+| 3. Laboratorio | 81 % | Tres renderizadores, 54 cuerpos, capturas y mediciones en software. Falta una GPU física representativa |
 | 4. Arquitectura | 100 % | ADR 0003 vigente. PlayCanvas 2.23.0, Rapier 0.19.3, WebGL 2 y distribución estática. Revisar solo ante evidencia nueva |
 | 5. Destrucción | 93 % | Integridad, secciones, colisiones y sobrecarga. Revisar transiciones visuales y materiales |
 | 6. Edificios y vehículos | 86 % | Cristales, caras interiores y paneles de servicio en el atlas. Revisar las capturas en el teléfono |
@@ -71,7 +71,7 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 
 ## Fase actual y siguiente tarea
 
-Comprobar las nuevas pruebas del laboratorio, la foto del corte y la regresión de la rama. Preparar el ensayo comparativo en Xiaomi.
+Validar Standalone con dos ensayos reales y recarga. Inspeccionar el movimiento del proyectil del Pulso, comprobar el soporte visual del derrumbe y medir coste en el móvil.
 
 ### Superficies de la terminal · registro inicial 55920a4
 
@@ -392,3 +392,7 @@ CI 442 aprobado en 2f7a867. En 074fc2c pasaron Visual 63 y Standalone 15. La reg
 ### Laboratorio portátil y recorrido táctil de Corte aéreo · base 4ec5dc1
 
 4ec5dc1 superó Standalone 16 y laboratorio 4 en Firefox y WebKit Linux. Visual 64 perdió la sección del Patio en el tercer disparo (14 piezas). El cálculo aislado en V8 predice tres paneles y una sección inestable cuando la trayectoria está libre. La causa de ese impacto concreto no consta. Se guarda lastPulse, se espera la desaparición natural de restos previos y se exige el corte con cuatro disparos reales por tacto emulado. Se añade un HTML separado del juego para automatizar los tres motores en el teléfono. Mantiene 54 piezas y 640 × 360, rota el orden y guarda tiempos individuales.
+
+### Alpha 15 · continuar una referencia interrumpida · base 5405c9f
+
+4ec5dc1 y 5405c9f superaron CI 444 y 445 con 40 Node y 37 Chromium cada una. Visual 65 confirmó corte táctil en cuatro pulsos contra puerta, dos paredes y sección móvil. 24 piezas, un derrumbe. Laboratorio 10 pasó sus cinco pruebas con un ciclo de tres motores en el HTML separado. La referencia Xiaomi se puede retomar tras una pausa o una recarga con validación de versión y carga. Marcamos ensayos añadidos y preservamos copias parciales. Se amplía la prueba de archivo sin conexión. Pendiente CI.

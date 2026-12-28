@@ -1,5 +1,5 @@
 import {reviewForm} from './review.js';
-import {cases,xiaomiReference,referenceSeries,drift} from './diagnostics.js';
+import {cases,xiaomiReference,referenceSeries,validCheckpoint,drift} from './diagnostics.js';
 const $=id=>document.getElementById(id);
 const names=['Reposo','Exploración','Disparo','Serie de disparos','Brecha','Derrumbe','Escombros','Reinicios'];
 const labels=['Automático','Bajo','Medio','Alto','Ultra','Personalizado'];
@@ -98,6 +98,11 @@ $('recover').onclick=()=>{
   }catch{ $('message').textContent='No se pudo leer la copia de esta pestaña.'; }
 };
 showBackup();
+const identity={build:document.querySelector('meta[name="zc-build"]')?.content,
+  browser:navigator.userAgent,dpr:devicePixelRatio};
+function canResume(){
+  return results.length<cases.length&&validCheckpoint(results,identity);
+}
 function compareSeries(){
   const panel=$('comparison');
   panel.hidden=true;
@@ -112,12 +117,15 @@ function compareSeries(){
   const signed=(n,d)=>(n>0?'+':'')+n.toFixed(d);
   const mean='Media de los 8 ensayos · '+fps.toFixed(2)+' FPS. Mayor P99 · '+
     names[cases.indexOf(worst.name)]+' ('+worst.p99.toFixed(1)+' ms). ';
-  panel.textContent=mean+(similar?'Adreno 840 detectada. Confirma el teléfono y la versión de Chrome. Frente a V2, '+
+  panel.textContent=(results.some(r=>r.resumed)?'Serie reanudada · revisa posibles cambios de temperatura. ':'')+mean+(similar?'Adreno 840 detectada. Confirma el teléfono y la versión de Chrome. Frente a V2, '+
     signed(deltaFps,2)+' FPS y '+signed(resetDelta,1)+' ms en P99 de reinicios. Menos milisegundos es mejor.':
     software?'Renderizado por software. Sin comparación física.':'Datos del dispositivo distintos o incompletos. Sin comparación física.');
 }
 function finish(message){
   compareSeries();
+  $('continuation').hidden=!canResume();
+  if(!$('continuation').hidden)$('remaining').textContent=
+    'Siguiente ensayo · '+names[results.length]+' ('+(results.length+1)+' de 8). Los resúmenes recuperados no incluyen cuadros.';
   showBackup();
   active=false;
   releaseScreen();
@@ -222,6 +230,14 @@ function append(report,elapsedMs,recovered=false){
 }
 $('form').onsubmit=e=>{
   e.preventDefault();
+  run(false);
+};
+$('continue').onclick=()=>{
+  if(active||!canResume())return;
+  $('xiaomi').click();
+  run(true);
+};
+function run(resuming){
   if(active)return;
   const continuous=$('mode').value==='endurance';
   if(continuous&&selected('profiles').length!==1)return finish('Elige un solo perfil para la partida continua.');
@@ -232,12 +248,15 @@ $('form').onsubmit=e=>{
   const minutes=+$('duration').value;
   const scenario=$('map').value,light=$('light').value;
   const start=performance.now(),end=start+minutes*60000;
+  const elapsedBefore=results.at(-1)?.elapsedMs??0;
   const total=continuous?3:plan.length*Number($('repeat').value);
-  results=[];
+  if(!resuming)results=[];
+  $('continuation').hidden=true;
   $('trends').hidden=true;
   $('breach').textContent=$('collapse').textContent='';
   $('comparison').hidden=true;
-  slot=0;
+  slot=results.length;
+  $('json').disabled=$('csv').disabled=true;
   $('backup').hidden=true;
   active=true;
   keepScreenOn();
@@ -245,7 +264,7 @@ $('form').onsubmit=e=>{
   $('go').disabled=true;
   $('running').hidden=false;
   $('device').hidden=true;
-  document.querySelector('tbody').replaceChildren();
+  if(!resuming)document.querySelector('tbody').replaceChildren();
   function next(){
     const i=results.length,{profile,bench}=plan[i%plan.length];
     const params=new URLSearchParams({matrix:'1',map:scenario,light,profile,bench,seed:25,ticks:600,warmup:60});
@@ -281,9 +300,14 @@ $('form').onsubmit=e=>{
       }
       if(!started||!win.benchmarkDone?.())return;
       const report=win.rangeReport();
+      if(resuming){
+        report.referenceRun=report.resumed=true;
+        if(!validCheckpoint([...results,report],identity))
+          return finish('El ensayo no coincide con los anteriores o no se completó. Se conserva la serie previa. Comprueba el perfil, la versión y el adaptador.');
+      }
       if(minutes)delete report.rows;
       // Copy into the parent realm so old frames and WebGL contexts can be collected.
-      append(report,performance.now()-start);
+      append(report,performance.now()-start+(resuming?elapsedBefore:0));
       clearInterval(interval);
       win.releaseBenchmark?.();
       frame.remove();
@@ -294,4 +318,4 @@ $('form').onsubmit=e=>{
     },250);
   }
   next();
-};
+}

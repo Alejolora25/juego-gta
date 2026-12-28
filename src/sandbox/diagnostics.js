@@ -18,8 +18,8 @@ export function xiaomiReference(report){
 
 // Compare only a single complete run of the reference workload. An Adreno
 // string is a hint about a renderer, never proof of the phone model.
-export function referenceSeries(reports){
-  if(reports.length!==cases.length||new Set(reports.map(r=>r.case)).size!==cases.length)return null;
+function referenceBatch(reports){
+  if(!reports.length||reports.length>cases.length||new Set(reports.map(r=>r.case)).size!==reports.length)return null;
   const identity=r=>JSON.stringify([r.build,r.browser,r.dpr,r.adapter?.renderer,r.adapter?.api,
     r.adapter?.acceleration,r.initial?.scale,r.initial?.adaptive]);
   const first=reports[0],key=identity(first);
@@ -45,6 +45,19 @@ export function referenceSeries(reports){
     /Android/i.test(first.browser)&&first.dpr===3;
   return {fps:fps/cases.length,worst,software,similar,
     deltaFps:similar?(fps-baselineFps)/cases.length:null,resetDelta:similar?resetDelta:null};
+}
+
+export function referenceSeries(reports){
+  return reports.length===cases.length?referenceBatch(reports):null;
+}
+
+// Only a prefix of independent reference trials can be continued. Never join
+// two endurance sessions, or treat restarting the browser as a thermal test.
+export function validCheckpoint(reports,{build,browser,dpr}){
+  return !!build&&build!=='source'&&reports.length>0&&
+    reports.every((r,i)=>r.referenceRun===true&&r.case===cases[i]&&
+      r.build===build&&r.browser===browser&&r.dpr===dpr&&r.adapter?.renderer&&r.adapter.api)&&
+    !!referenceBatch(reports);
 }
 
 // Continuous runs keep one world. Compare matching workloads rather than

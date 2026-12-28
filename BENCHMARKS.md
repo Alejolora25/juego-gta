@@ -1,5 +1,9 @@
 # Banco de pruebas de Zona Cero V3
 
+## Si se interrumpe la referencia del Xiaomi
+
+Volver a la misma pestaña y pulsar **Continuar referencia Xiaomi**. Tras recargar, pulsar antes **Recuperar resúmenes**. El próximo ensayo arranca desde el principio. Se conservan los ensayos completos válidos que sigan el orden de referencia. El panel requiere la misma compilación identificada, navegador y DPR. Al incorporar cada ensayo se vuelven a verificar el adaptador, la resolución y los ajustes. Si falta el nombre de la GPU todavía se pueden guardar los resultados e iniciar otra serie. Los informes recuperados llevan summaryOnly y los añadidos llevan resumed. Los intervalos de pausa quedan fuera del tiempo de ejecución. Para evaluar temperatura usa una sesión continua sin interrupciones. Nunca se concatenan sesiones de resistencia.
+
 ## Xiaomi 17 Ultra y PC
 
 1. Abre la compilación de la rama V3 en Chrome. El artefacto zona-cero-sin-conexion funciona sin solicitar motores externos. La URL de producción sigue en V2. Para probar en Android, abre el HTML del artefacto en Chrome tras extraerlo. Si el gestor de archivos bloquea JavaScript o la descarga, sirve el contenido del artefacto zona-cero-web-local en una red privada de confianza desde un PC mediante `python3 -m http.server 8000 --directory dist-local --bind IP_LOCAL_DEL_PC`. En el teléfono abre http://IP_LOCAL_DEL_PC:8000/bench.html con la IP de ese PC. Detén el servidor al terminar. Esta ruta HTTP no sirve para evaluar aislamiento o APIs que requieran contexto seguro.
