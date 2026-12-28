@@ -1,5 +1,5 @@
 const params=new URLSearchParams(location.search);
-const engine=params.get('engine')||'playcanvas';
+const engine=window.seriesEngine||params.get('engine')||'playcanvas';
 const canvas=document.querySelector('#lab');
 const report=document.querySelector('#report');
 const background=0xa7c7da;
@@ -171,5 +171,6 @@ async function run(){
   world.free();
   report.textContent=JSON.stringify(result,null,2);
   window.labResult=result;
+  if(window.seriesEngine||params.has('series'))gl.getExtension('WEBGL_lose_context')?.loseContext();
 }
 run().catch(e=>{report.textContent=window.labError=String(e.stack||e);});

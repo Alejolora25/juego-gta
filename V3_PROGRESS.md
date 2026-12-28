@@ -14,22 +14,22 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 | 4. Retirada | 100 % | Fuera del producto y recuperación documentada |
 | 5. Elección tecnológica | 90 % | Conservar PlayCanvas y Rapier según ADR 0003 |
 | 6. Reutilización | 76 % | Licencias e investigación registradas, arte propio |
-| 7. Laboratorio | 65 % | Tres escenas en SwiftShader, falta GPU física |
+| 7. Laboratorio | 68 % | Serie portátil en pruebas, falta GPU física |
 | 8. Destrucción | 96 % | Segundo descenso y retirada durante la caída comprobados |
 | 9. Edificios | 86 % | Visual 54 confirma caras claras y soporte |
 | 10. Vehículos | 87 % | Frentes y carrocerías revisados en Visual 60 |
-| 11. Efectos | 90 % | Llama y humo observados en Visual 61, falta verificar envío fuera de cámara |
+| 11. Efectos | 91 % | 47 partículas laterales activas y cero enviadas en CI 441 |
 | 12. Iluminación | 88 % | Sombras de contacto en Chromium, falta evaluación física |
 | 13. Sonido | 91 % | CI 442 comprobó paneo de chasis, falta escucha |
 | 14. Pulso 25 | 85 % | Lupa y confirmación de daño observadas en Visual 37. Falta teléfono físico |
 | 15. Escenarios | 85 % | Cruces y aparcamiento revisados en Visual 60 |
-| 16. Jugabilidad | 86 % | Corte aéreo validado desde el inicio en cuatro pulsos táctiles emulados, gravedad 2 |
+| 16. Jugabilidad | 84 % | Corte aéreo táctil falló en Visual 64. Reproducción y telemetría en curso |
 | 17. Controles | 93 % | Disparo sostenido, agachado y vuelo en CI 435. Falta teléfono |
 | 18. Perfiles | 85 % | Gobernador optativo y resolución visible, banco fijo. Ensayo en teléfono pendiente |
 | 19. Optimización | 85 % | Consulta espacial de pisos en ambos mapas, sin medición física |
 | 20. Benchmarks | 98 % | Comparador y recuperación aprobados en CI 440, pendiente Xiaomi físico |
 | 21. Metas de rendimiento | 35 % | Objetivos por comprobar en teléfono y ordenador |
-| 22. Web | 92 % | CI 437 y laboratorio 3 en Linux. Pendientes dispositivos reales |
+| 22. Web | 93 % | Firefox y WebKit de Linux aprobados en laboratorio 4. Pendientes dispositivos reales |
 | 23. Dependencias | 92 % | Standalone #2 verificó los dos motores y su ejecución sin CDN en Chromium |
 | 24. QA | 94 % | Regresión 443 falló al borrar valoración. Corrección en pruebas |
 | 25. Evidencias | 97 % | Pareja α10 y α11 con la misma cámara de la terminal |
@@ -71,7 +71,7 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 
 ## Fase actual y siguiente tarea
 
-Revisar regresión 444, laboratorio de navegadores y distribución. Seguir con la prueba de rendimiento y compatibilidad en equipos físicos.
+Comprobar las nuevas pruebas del laboratorio, la foto del corte y la regresión de la rama. Preparar el ensayo comparativo en Xiaomi.
 
 ### Superficies de la terminal · registro inicial 55920a4
 
@@ -388,3 +388,7 @@ CI 439 en 0faa3fd aprobó 39 pruebas de Node, 33 de Chromium, 0 vulnerabilidades
 ### Recuperación del formulario y ensayo entre navegadores · base 074fc2c
 
 CI 442 aprobado en 2f7a867. En 074fc2c pasaron Visual 63 y Standalone 15. La regresión 443 pasó las 40 pruebas Node y falló al borrar una valoración completa. La microtarea podía leer radios aún marcados durante la acción predeterminada de reset. Se limpia el estado de salida al pulsar y se recalcula en la tarea siguiente. Se refuerzan las comprobaciones de las selecciones y segunda valoración a 360 px. Laboratorio Firefox y WebKit recuperado con verificaciones de sombras, escombros, partículas y formulario.
+
+### Laboratorio portátil y recorrido táctil de Corte aéreo · base 4ec5dc1
+
+4ec5dc1 superó Standalone 16 y laboratorio 4 en Firefox y WebKit Linux. Visual 64 perdió la sección del Patio en el tercer disparo (14 piezas). El cálculo aislado en V8 predice tres paneles y una sección inestable cuando la trayectoria está libre. La causa de ese impacto concreto no consta. Se guarda lastPulse, se espera la desaparición natural de restos previos y se exige el corte con cuatro disparos reales por tacto emulado. Se añade un HTML separado del juego para automatizar los tres motores en el teléfono. Mantiene 54 piezas y 640 × 360, rota el orden y guarda tiempos individuales.

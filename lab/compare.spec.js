@@ -1,5 +1,6 @@
+import {pathToFileURL} from 'node:url';
 import {test,expect} from '@playwright/test';
-import {writeFile} from 'node:fs/promises';
+import {readFile,writeFile} from 'node:fs/promises';
 
 const lab='http://127.0.0.1:4174/';
 const save=(info,name,data)=>writeFile(info.outputPath(name+'.json'),JSON.stringify(data,null,2));
@@ -87,3 +88,29 @@ for(const [index,base] of urls.entries()){
     }
   });
 }
+
+test('portable lab releases renderers and exports a complete round on a narrow viewport',async({page},info)=>{
+  test.setTimeout(195000);
+  await import('./pack.mjs');
+  await page.setViewportSize({width:382,height:720});
+  await page.goto(pathToFileURL('lab-results/Motores.html').href);
+  await page.selectOption('#rounds','1');
+  await page.click('#start');
+  await page.waitForFunction(()=>!document.querySelector('#start').disabled,null,{timeout:180000});
+  await expect(page.locator('#status')).toContainText('Serie completa');
+  await expect(page.locator('iframe')).toHaveCount(0);
+  await page.selectOption('#rounds','6');
+  const event=page.waitForEvent('download');
+  await page.click('#download');
+  const data=JSON.parse(await readFile(await (await event).path(),'utf8'));
+  expect(data.requestedRounds).toBe(1);
+  expect(data.rows.map(r=>r.engine)).toEqual(['playcanvas','three','babylon']);
+  expect(data.rows.every(r=>r.width===640&&r.height===360&&r.intervals.length===72&&r.displaced>8)).toBe(true);
+  await save(info,'series',data);
+  await page.screenshot({path:info.outputPath('series.png'),fullPage:true});
+  console.log('SERIES_COMPLETE',data.rows.map(r=>[r.engine,r.intervals.length,r.displaced]));
+  await page.click('#start');
+  await page.click('#stop');
+  await expect(page.locator('iframe')).toHaveCount(0);
+  await expect(page.locator('#download')).toBeDisabled();
+});

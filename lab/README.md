@@ -14,6 +14,14 @@ npx playwright test --config lab/playwright.config.js
 
 El servidor solo escucha en la interfaz local, puerto 4174. Se requiere acceso a jsDelivr. Los resultados en lab-results contienen capturas antes y después, tiempos por fotograma y módulos descargados. La prueba final lee también la URL pública del juego. Para probar a mano, usar `python3 -m http.server 4174 --directory lab --bind 127.0.0.1` y abrir [el laboratorio](http://127.0.0.1:4174/). En un dispositivo conectado a una vista HTTPS de la carpeta lab, tocar el enlace de cada motor y recargar cinco veces alternando el orden. Comparar medianas con el mismo dispositivo, temperatura, orientación, resolución, navegador y versión. El resumen se muestra bajo el lienzo. El parámetro hold es exclusivo de Playwright.
 
+## Serie automática en el móvil o PC
+
+Abre **Motores.html** dentro del artefacto *comparison* del flujo Engine comparison. También puedes generar el archivo con `node lab/pack.mjs` o usar `/series.html` en el servidor del laboratorio. Las bibliotecas llegan de jsDelivr, se necesita conexión. El juego distribuido conserva un solo motor gráfico.
+
+Una ronda prueba la carga y los tres renderizadores. Tres o seis rondas rotan cuál va primero. Cada pase utiliza un documento independiente con 54 piezas, seis cuadros previos y 72 intervalos medidos. La primera vuelta puede tener la caché fría. Guarda el JSON con los ensayos individuales, tiempos de módulos, adaptador, DPR, revisión y orden. El cambio de pestaña interrumpe la prueba y conserva los ensayos terminados.
+
+Las medianas en pantalla incluyen la primera vuelta. Para un análisis con caché caliente separa la primera ronda y examina los recursos transferidos antes de comparar. El coste de CPU incluye la física. La ausencia de la marca de software no confirma una GPU física.
+
 ## Ensayo de renderizado
 
 [Acción 51067560595](https://github.com/Alejolora25/juego-gta/actions/runs/51067560595) en fba526a, [seis capturas y mediciones](https://github.com/Alejolora25/juego-gta/actions/runs/51067560595/artifacts/17550967526). Cuatro pruebas aprobadas en 14,2 s. Chromium sobre ANGLE Vulkan SwiftShader, renderizado por software. Misma escena WebGL 2 de 640 × 360, campo vertical 45°, cámara en (7, 5.4, 10), relleno uniforme y luz direccional, sin sombras ni AA. Materiales difusos aproximados según las convenciones de cada biblioteca. Suelo y 54 bloques con un cuerpo por bloque. Tras seis cuadros de calentamiento se liberan las piezas con la misma secuencia determinista. Un paso de Rapier 0.19.3 por cuadro durante 72 cuadros. En cada motor 50 piezas se desplazaron más de 0,3 unidades en Z.

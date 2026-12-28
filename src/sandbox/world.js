@@ -17,7 +17,7 @@ export function createWorld(app,camera,physics,settings,effects,random=Math.rand
   const {world,rapier:R}=physics;
   const parts=[], debris=[], marks=scorchField(app), objects=primitives(app);
   const chips=createChips(app,120);
-  const stats={droppingPiles:0,rubbleLandings:0,streetShade:0,movingShade:0,splashes:0,vehicleHits:0,lastVehicleHit:null,sheltered:false,contactLandings:0,lastLanding:null,feedback:null,traces:0,airHits:0,airPanels:0,targets:0,circuitResult:null,circuitShots:0,stagedDrops:0,retainedPanels:0,chipBatches:0,chipUploads:0,chipCount:0,movingDebris:0,coolWrecks:0,groups:0,visualGroups:0,visualSettled:0,groupsCreated:0,secondary:0,chains:0,maxCompound:0,destroyed:0,shots:0,collapses:0,debris:0,ammo:tuning.capacity,reload:0};
+  const stats={lastPulse:null,droppingPiles:0,rubbleLandings:0,streetShade:0,movingShade:0,splashes:0,vehicleHits:0,lastVehicleHit:null,sheltered:false,contactLandings:0,lastLanding:null,feedback:null,traces:0,airHits:0,airPanels:0,targets:0,circuitResult:null,circuitShots:0,stagedDrops:0,retainedPanels:0,chipBatches:0,chipUploads:0,chipCount:0,movingDebris:0,coolWrecks:0,groups:0,visualGroups:0,visualSettled:0,groupsCreated:0,secondary:0,chains:0,maxCompound:0,destroyed:0,shots:0,collapses:0,debris:0,ammo:tuning.capacity,reload:0};
   const player=createPlayer(world,R,camera);
   physics.addFloor(420);
   parts.push({kind:'decor',x:0,y:-.12,z:0,w:400,h:.22,d:400,color:'#657477'});
@@ -205,7 +205,9 @@ export function createWorld(app,camera,physics,settings,effects,random=Math.rand
   shade.update(debris,falling);
   function impact(origin,collider){
     const start=performance.now();
+    const target=fixed.get(collider.handle)?.kind??(collider.parent()?'dynamic':'ground');
     const moving=falling.hit(collider,origin,1.24);
+    stats.lastPulse={at:origin.toArray(),target:moving.length?'section':target};
     if(moving.length)stats.meshMs=(stats.meshMs??0)+performance.now()-start;
     const before=stats.score,drops=stats.collapses;
     blast(origin,tuning.radius,null,false,moving);

@@ -243,10 +243,10 @@ try{
       }
       async function trace(){
         const state=await pad.evaluate(()=>window.inspectRange());
-        console.log('PLAYER_ROUTE',state.shots,state.destroyed,state.groups,state.airRecord,state.direction,state.position,state.sections);
+        console.log('PLAYER_ROUTE',state.shots,state.destroyed,state.groups,state.airRecord,state.direction,state.position,state.sections,state.lastPulse);
         return state;
       }
-      for(const [i,[dx,dy]] of [[0,35],[0,-11],[105,2]].entries()){
+      for(const [i,[dx,dy]] of [[0,35],[0,-11],[105,7]].entries()){
         await aim(dx,dy);
         await pad.tap('#fire');
         await pad.waitForFunction(n=>{
@@ -254,8 +254,12 @@ try{
           return s.shots===n&&s.reload===0;
         },i+1);
         await trace();
+        // Allow loose chips from the two earlier shots to clear the sightline.
+        // They have real colliders and can intercept a later shot. This is
+        // ordinary simulation time, without a reset or an injected impact.
+        if(i<2)await pad.waitForFunction(()=>window.inspectRange().debris===0,null,{timeout:75000});
       }
-      await aim(-105,-67);
+      await aim(-105,-72);
       await pad.waitForFunction(()=>window.inspectRange().groups>0,null,{timeout:8000}).catch(async error=>{
         await trace();
         await snap(pad,'missedRelease');
@@ -265,6 +269,7 @@ try{
       await pad.waitForFunction(()=>window.inspectRange().airRecord>0||!window.inspectRange().groups);
       const result=await trace();
       await snap(pad,result.airRecord?'touchCut':'touchMiss');
+      assert.equal(result.airRecord,4,'the four-touch route must cut a moving group');
     }finally{await pad.close();}
   }
   await mobile.close();

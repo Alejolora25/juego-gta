@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="es">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Zona Cero · Banco de renderizado</title>
+<link rel="icon" href="data:,">
+<style>
+*{box-sizing:border-box}
+body{max-width:740px;margin:auto;background:#07191e;color:#fff9ea;font:16px/1.45 system-ui;padding:16px}
+small{color:#74e2ce;letter-spacing:.1em}
+h1{margin:8px 0;font-size:clamp(26px,6vw,44px)}
+p{color:#bdd1d1}
+section{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+select,button{padding:11px;border:1px solid #57727c;background:#10323b;color:inherit;border-radius:5px;font-weight:bold}
+#start{background:#ff903f;color:#04171e}
+button:disabled{opacity:.5}
+iframe{width:100%;height:100%;border:none}
+#view{aspect-ratio:16/9;width:min(100%,640px,85vh);background:#102332;margin:14px auto}
+#status{color:#ffb477}
+table{width:100%;font-size:clamp(12px,2.6vw,16px);border-collapse:collapse}
+td,th{padding:9px 2px;border-bottom:1px solid #344b54;text-align:right}
+td:first-child,th:first-child{text-align:left}
+</style>
+<small>LORA25 / ZONA CERO · LAB</small>
+<h1>Comparar renderizado</h1>
+<p>54 piezas · 640 × 360 · Rapier · WebGL 2. Usa conexión a Internet y deja esta pestaña visible. Los tres motores se descargan por separado.</p>
+<section><label>Rondas <select id="rounds"><option>1</option><option selected>3</option><option>6</option></select></label>
+<button id="start">Iniciar</button><button id="stop" disabled>Detener</button>
+<button id="download" disabled>↓ JSON</button></section>
+<p id="status" role="status">La primera vuelta puede llenar la caché. Para comparar usa tres o seis rondas.</p>
+<div id="view"></div>
+<table><thead><tr><th>Motor</th><th>N</th><th>FPS</th><th>P95 ms</th><th>CPU ms</th><th>Física ms</th></tr></thead><tbody></tbody></table>
+<p id="device"></p>
+<p>Medianas de las rondas completas por motor. CPU incluye física y envío del dibujo. No mide el tiempo de GPU. La escena de cajas sirve para comparar tecnologías, sin certificar la fluidez del juego.</p>
+<script type="module" src="./series.js"></script>
+</html>
