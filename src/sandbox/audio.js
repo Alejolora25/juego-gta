@@ -202,7 +202,7 @@ function bake(ctx){
 export function soundscape(camera,settings){
   let suspension,ctx,bank,master,fx,air,echo,airFilter,sheltered=false,paused=false,nextImpact=0,nextLanding=0;
   const voices=new Set(),loops=new Map();
-  let waterfront=0;
+  let waterfront=0,nextSoak=0;
   function loop(slot,name,level,pan=false){
     let state=loops.get(slot);
     if(state?.name===name)return state;
@@ -358,7 +358,7 @@ export function soundscape(camera,settings){
       }else if(ctx.state==='suspended')ctx.resume().catch(()=>{});
     },
     reset(){
-      nextLanding=nextImpact=waterfront=0;
+      nextLanding=nextImpact=waterfront=nextSoak=0;
       if(ctx){district();loop('water',null);}
       for(const v of voices)v.source.stop();
       voices.clear();
@@ -401,6 +401,12 @@ export function soundscape(camera,settings){
     crush(p,wood){
       sound('crush',.79,p,0,true);
       sound(wood?'wood':'steel',.47,p,.075);
+    },
+    drench(p,speed){
+      if(!ctx||ctx.currentTime<nextSoak)return;
+      nextSoak=ctx.currentTime+.32;
+      sound('splash',Math.min(.92,.38+.067*speed),p,0,true);
+      sound('steel',.24,p,.065);
     },
     collide(p,kind,speed=6){
       if(!ctx||ctx.currentTime<nextImpact)return;

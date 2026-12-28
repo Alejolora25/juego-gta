@@ -8,7 +8,7 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 
 | Sección V3 | Avance | Evidencia y pendiente |
 |---|---:|---|
-| 1. Misión | 92 % | Alpha 31 en validación |
+| 1. Misión | 92 % | Alpha 32 en validación |
 | 2. Experiencia Xiaomi | 72 % | Formulario comprobado en Chromium móvil emulado. Falta propietario |
 | 3. Referencia física | 92 % | Ocho registros de V2 disponibles en el banco. Sin JSON originales |
 | 4. Retirada | 100 % | Fuera del producto y recuperación documentada |
@@ -20,7 +20,7 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 | 10. Vehículos | 94 % | Chasis a 0,488 en CI 457 y dos bujes visibles en Visual 77 |
 | 11. Efectos | 94 % | Visual 79 muestra salpicadura y espuma. Pendiente chasis |
 | 12. Iluminación | 89 % | Ventanas nocturnas alineadas con los nuevos paños del fondo |
-| 13. Sonido | 94 % | CI 453 confirma fuente móvil y voz única. Falta escucha en Xiaomi |
+| 13. Sonido | 94 % | Chapa y agua en prueba de contacto. Falta escucha en Xiaomi |
 | 14. Pulso 25 | 92 % | Visual 68 confirma pulso en vuelo con lupa y reutilización |
 | 15. Escenarios | 93 % | Puerto y cruces confirmados en Visual 78 |
 | 16. Jugabilidad | 89 % | Corte aéreo en cuatro pulsos táctiles confirmado en Visual 65 |
@@ -71,7 +71,7 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 
 ## Fase actual y siguiente tarea
 
-Comprobar CI de las caídas y del cambio de dedo. Guardar las vistas del muelle, preparar enlaces de prueba y comprobar el resultado de las últimas validaciones.
+Verificar imágenes de caída, resultados de los controles, CI y paquetes. Incorporar vistas comparativas y pruebas para el Xiaomi. Sin modificar main.
 
 ### Superficies de la terminal · registro inicial 55920a4
 
@@ -464,3 +464,7 @@ e069eb6 confirmado en rama y PR con Standalone 31 correcto. Comparación opciona
 ### Alpha 31 · continuidad del gesto táctil · base 7a7d6af
 
 Rama y PR verificados en 7a7d6af. CI 460 aprobó 43 Node y 40 Chromium. La matriz 1 con 0b37119 guardó nueve casos completos de 600 pasos en Chromium sin red con SwiftShader y las exportaciones JSON y CSV. Resoluciones de laboratorio 311 × 164, 432 × 228 y 604 × 319. Cada prueba de reinicios registró las nueve muestras siguientes. Se separan los punteros del lienzo y el botón de disparo. Se conserva el movimiento más reciente del dedo secundario para evitar un salto. Opción de giro rápido fuera de la lupa, apagada por defecto. En V8, 140 píxeles en uno o 70 eventos dan el mismo giro. Prueba de dos contactos en Chromium pendiente.
+
+### Alpha 32 · salpicadura lateral y sonido de carrocería · base b6061e2
+
+b6061e2 confirmado en rama y PR. Standalone 33 y Visual 81 correctos. En wetCar, la carrocería ocultaba el primer contacto. La salpicadura de vehículos ahora sale del borde del contacto y cuenta con sonido de agua y chapa. Reutiliza el banco PCM propio, un intervalo de 320 ms entre golpes de agua y el límite de partículas. Se añade una segunda cámara y el control de una sola voz de agua para las caídas consecutivas sobre el canal y sobre la calzada. Pendiente Chromium.

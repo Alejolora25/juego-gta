@@ -225,6 +225,7 @@ try{
     });
     await page.waitForFunction(()=>window.inspectRange().waterLandings>0);
     await view('wetCar',[-43,2.2,-5],[-45,.6,0]);
+    await view('wetSide',[-40,3.7,-3],[-45,.45,0]);
   }
   await page.close();
   const mobile=await scene('yard',true);
