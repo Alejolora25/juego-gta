@@ -743,23 +743,3 @@ export function createGeometry(app,parts) {
     material.destroy();
   }};
 }
-
-export function primitives(app) {
-  const palette=new Map();
-  function spawn(type,color,x,y,z,w,h,d) {
-    if(!palette.has(color)){
-      const material=new pc.StandardMaterial();
-      material.diffuse=new pc.Color().fromString(color);
-      material.gloss=.18;
-      material.update();
-      palette.set(color,material);
-    }
-    const e=new pc.Entity(type);
-    e.addComponent('render',{type,material:palette.get(color)});
-    e.setLocalScale(w,h,d);
-    e.setPosition(x,y,z);
-    app.root.addChild(e);
-    return e;
-  }
-  return {spawn,destroy(){for(const m of palette.values())m.destroy();}};
-}

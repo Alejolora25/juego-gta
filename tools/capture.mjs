@@ -191,9 +191,30 @@ try{
     await mobile.waitForFunction(()=>window.inspectRange().fov<45);
     await snap(mobile,'focus');
     await mobile.tap('#slow');
+    // Observe the mobile shot in flight, before Rapier reports the impact.
+    await mobile.evaluate(async()=>{
+      const pc=await import('playcanvas');
+      const app=pc.Application.getApplication();
+      window.flightFrame=new Promise(resolve=>{
+        const inspect=()=>{
+          const node=app.root.findByName('Pulso 25');
+          if(!node?.enabled||node.getPosition().z>13)return;
+          app.off('postrender',inspect);
+          resolve(app.graphicsDevice.canvas.toDataURL('image/jpeg',.92).split(',')[1]);
+        };
+        app.on('postrender',inspect);
+      });
+    });
     await mobile.tap('#fire');
     await mobile.waitForSelector('#feedback');
     await snap(mobile,'feedback');
+    const flight=await mobile.evaluate(async()=>{
+      const pc=await import('playcanvas');
+      if(pc.Application.getApplication().root.findByName('Pulso 25')?.enabled)throw Error('Pulse remained after hit');
+      return Promise.race([window.flightFrame,new Promise(resolve=>setTimeout(()=>resolve(null),500))]);
+    });
+    assert.ok(flight,'no live pulse captured');
+    await save('flight',Buffer.from(flight,'base64'));
     await mobile.tap('#pause');
     await mobile.tap('#reset');
     await mobile.waitForFunction(()=>window.inspectRange().fov===70);
@@ -269,6 +290,12 @@ try{
       await pad.waitForFunction(()=>window.inspectRange().airRecord>0||!window.inspectRange().groups);
       const result=await trace();
       await snap(pad,result.airRecord?'touchCut':'touchMiss');
+      const pulses=await pad.evaluate(async()=>{
+        const pc=await import('playcanvas');
+        const nodes=pc.Application.getApplication().root.find(n=>n.name==='Pulso 25');
+        return nodes.map(n=>n.enabled);
+      });
+      assert.deepEqual(pulses,[false],'four sequential shots should reuse one pulse');
       assert.equal(result.airRecord,4,'the four-touch route must cut a moving group');
     }finally{await pad.close();}
   }

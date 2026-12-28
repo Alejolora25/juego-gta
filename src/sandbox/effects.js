@@ -36,23 +36,23 @@ function instrument(app, camera) {
     indices.push(n,n+1,n+2);
     if(s)indices.push(n,n+2,n+3);
   }
-  function finish(name) {
+  function finish(name,world=false) {
     const mesh=new pc.Mesh(app.graphicsDevice);
     mesh.setPositions(new Float32Array(xyz));
     mesh.setColors32(new Uint8Array(rgba));
     mesh.setIndices(new Uint16Array(indices));
     mesh.update();
     const obj=new pc.Entity(name);
-    mount.addChild(obj);
+    (world?app.root:mount).addChild(obj);
     obj.addComponent('render',{meshInstances:[new pc.MeshInstance(mesh,mat,obj)],
-      layers:[layer.id],castShadows:false,receiveShadows:false});
+      layers:[world?pc.LAYERID_WORLD:layer.id],castShadows:false,receiveShadows:false});
     xyz.length=rgba.length=indices.length=0;
     return obj;
   }
   // Local dimensions in millimetres. The barrel faces negative Z.
-  function tube(z0,z1,r0,r1,color,x=0,y=0) {
-    const step=Math.PI/12;
-    for(let i=0;i<24;i++) {
+  function tube(z0,z1,r0,r1,color,x=0,y=0,segments=24) {
+    const step=Math.PI*2/segments;
+    for(let i=0;i<segments;i++) {
       const a=step*(i-.5), b=a+step;
       const at=(angle,r,z)=>[x+Math.cos(angle)*r,y+Math.sin(angle)*r,z];
       const light=.76+.29*Math.sin(i*step)-.15*Math.cos(i*step);
@@ -200,10 +200,40 @@ function instrument(app, camera) {
   for(let i=0;i<4;i++)box(-95,0,-64+i*21,5,27,9,petrol);
   box(-81,0,59,13,9,3,mint);
   const cell=finish('Flux cartridge');
+  // Reuse the unlit vertex palette but depth-test against the world. Keep
+  // these nodes outside the view model, so a turn never steers a flying pulse.
+  const bolts=[];
+  function acquirePulse(){
+    const free=bolts.find(node=>!node.enabled);
+    if(free){free.enabled=true;return free;}
+    const ice=0xedffff;
+    const sides=8;
+    tube(-130,-45,0,46,ice,0,0,sides);
+    tube(-45,22,46,51,petrol,0,0,sides);
+    tube(22,38,51,60,mint,0,0,sides);
+    tube(38,44,60,44,black,0,0,sides);
+    tube(44,60,44,48,orange,0,0,sides);
+    tube(60,68,48,22,mint,0,0,sides);
+    tube(68,144,22,0,ice,0,0,sides);
+    // Four swept, luminous prongs visible from behind in slow motion.
+    for(let i=0;i<4;i++){
+      const a=i*Math.PI/2+Math.PI/4;
+      const point=(radius,z,offset=0)=>[radius*Math.cos(a+offset),radius*Math.sin(a+offset),z];
+      quad(point(34,-40),point(88,35),point(97,94),point(38,47),petrol);
+      quad(point(87,35),point(96,94),point(96,94,.25),point(87,35,.25),mint);
+      quad(point(34,-40,.25),point(88,35,.25),point(97,94,.25),point(38,47,.25),orange);
+      quad(point(97,94),point(97,94,.25),point(38,47,.25),point(38,47),mint);
+    }
+    const node=finish('Pulso 25',true);
+    node.setLocalScale(.001,.001,.001);
+    bolts.push(node);
+    return node;
+  }
   mount.setLocalScale(.001,.001,.001);
   let age=0,phase=0,shotAge=1,stride=0;
   return {
     reset(){ age=phase=stride=0;shotAge=1; },
+    acquirePulse,
     fire(){shotAge=0;},
     muzzle(){return mount.getWorldTransform().transformPoint(new pc.Vec3(0,0,-380));},
     update(dt,reload,moving,run,crouch,focus){
@@ -317,8 +347,7 @@ function plume(app,camera,settings,random) {
   app.root.addChild(flash);
   flash.addComponent('light',{type:'omni',color:new pc.Color(1,.48,.16),range:11,intensity:0});
   flash.enabled=false;
-  const muzzle=new pc.Vec3();
-  let cursor=0,active=0,trailTime=0,trailAge=1,glow=0;
+  let cursor=0,active=0,glow=0;
   const cap=()=>settings.particleLimit??(settings.low?52:settings.profile==='medium'?92:max);
 
   function spawn(pos,color,size,expand,duration,vx,vy,vz,g=0,alpha=1,stretch=1,tile=0) {
@@ -338,24 +367,19 @@ function plume(app,camera,settings,random) {
   function reset(){
     active=cursor=submitted=pulse.life=0;
     obj.enabled=flash.enabled=false;
-    glow=trailTime=0;
-    trailAge=1;
+    glow=0;
   }
   return {
     reset,
     count:()=>active,
     visible:()=>submitted,
-    trail(p){
-      if(!settings.effects||trailTime>0)return;
-      trailTime=settings.low ? .05 : .021;
-      // Blend the first few plume samples from the emitter into the centre ray.
-      const pos=trailAge<.11?new pc.Vec3().lerp(muzzle,p,trailAge/.11):p;
+    trail(pos){
+      if(!settings.effects)return;
       spawn(pos,0xc1d6d9,.062,.27,.49,0,.48,0,0,.6);
       spawn(pos,0x7dfffa,.104,-.09,.09,0,0,0,0,1,1,2);
     },
     fire(p){
       if(!settings.effects)return;
-      muzzle.copy(p);trailAge=trailTime=0;
       spawn(p,0x2effee,.13,.055,.14,0,.12,0,0,.7,1,3);
       spawn(p,0xf8ffdf,.064,.04,.1,0,0,0,0,1,1,2);
     },
@@ -480,8 +504,6 @@ function plume(app,camera,settings,random) {
     },
     update(dt){
       if(!settings.effects){reset();return;}
-      trailTime-=dt;
-      trailAge+=dt;
       glow=Math.max(0,glow-dt);
       flash.enabled=glow>0&&!settings.low;
       if(flash.enabled)flash.light.intensity=glow*43*settings.effects;
@@ -614,7 +636,13 @@ export function createEffects(app,camera,settings,random=Math.random){
     },
     activeParticles:fx.count,
     submittedParticles:fx.visible,
-    fire(){weapon.fire();fx.fire(weapon.muzzle());audio.fire();},
+    fire(origin){
+      const start=origin??weapon.muzzle();
+      weapon.fire();
+      fx.fire(start);
+      audio.fire();
+      return {start,node:weapon.acquirePulse()};
+    },
     trail:fx.trail,
     smoulder:fx.smoulder,
     airCue:audio.airCue,

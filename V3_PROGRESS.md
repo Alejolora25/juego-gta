@@ -21,19 +21,19 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 | 11. Efectos | 91 % | 47 partículas laterales activas y cero enviadas en CI 441 |
 | 12. Iluminación | 88 % | Sombras de contacto en Chromium, falta evaluación física |
 | 13. Sonido | 91 % | CI 442 comprobó paneo de chasis, falta escucha |
-| 14. Pulso 25 | 85 % | Lupa y confirmación de daño observadas en Visual 37. Falta teléfono físico |
+| 14. Pulso 25 | 88 % | Emisor y pulso comparten origen visual. CI y captura pendientes |
 | 15. Escenarios | 85 % | Cruces y aparcamiento revisados en Visual 60 |
 | 16. Jugabilidad | 89 % | Corte aéreo en cuatro pulsos táctiles confirmado en Visual 65 |
 | 17. Controles | 93 % | Disparo sostenido, agachado y vuelo en CI 435. Falta teléfono |
 | 18. Perfiles | 85 % | Gobernador optativo y resolución visible, banco fijo. Ensayo en teléfono pendiente |
 | 19. Optimización | 85 % | Consulta espacial de pisos en ambos mapas, sin medición física |
-| 20. Benchmarks | 98 % | Comparador y recuperación aprobados en CI 440, pendiente Xiaomi físico |
+| 20. Benchmarks | 98 % | Reanudación tras recarga verificada sin red en Standalone 17 |
 | 21. Metas de rendimiento | 35 % | Objetivos por comprobar en teléfono y ordenador |
 | 22. Web | 93 % | Firefox y WebKit de Linux aprobados en laboratorio 4. Pendientes dispositivos reales |
 | 23. Dependencias | 92 % | Standalone #2 verificó los dos motores y su ejecución sin CDN en Chromium |
 | 24. QA | 95 % | CI 445 verde tras corregir el borrado de la valoración |
 | 25. Evidencias | 97 % | Pareja α10 y α11 con la misma cámara de la terminal |
-| 26. GitHub | 95 % | Standalone 16 y regresión 445 verdes. PR 2 en borrador |
+| 26. GitHub | 95 % | Standalone 17 verde, PR 2 en borrador |
 | 27. Documentación | 97 % | Registro alpha 7, evidencias y referencia de perfil bajo |
 | 28. Fases | 82 % | En validación y distribución, quedan pruebas físicas y de alojamiento |
 | 29. Continuidad | 90 % | Commits incrementales y registro de recuperación |
@@ -71,7 +71,7 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 
 ## Fase actual y siguiente tarea
 
-Validar Standalone con dos ensayos reales y recarga. Inspeccionar el movimiento del proyectil del Pulso, comprobar el soporte visual del derrumbe y medir coste en el móvil.
+Inspeccionar vuelo en cámara lenta, resultado de regresión y artefactos. Evaluar humo en cámara cercana y soporte de las secciones en caída.
 
 ### Superficies de la terminal · registro inicial 55920a4
 
@@ -396,3 +396,7 @@ CI 442 aprobado en 2f7a867. En 074fc2c pasaron Visual 63 y Standalone 15. La reg
 ### Alpha 15 · continuar una referencia interrumpida · base 5405c9f
 
 4ec5dc1 y 5405c9f superaron CI 444 y 445 con 40 Node y 37 Chromium cada una. Visual 65 confirmó corte táctil en cuatro pulsos contra puerta, dos paredes y sección móvil. 24 piezas, un derrumbe. Laboratorio 10 pasó sus cinco pruebas con un ciclo de tres motores en el HTML separado. La referencia Xiaomi se puede retomar tras una pausa o una recarga con validación de versión y carga. Marcamos ensayos añadidos y preservamos copias parciales. Se amplía la prueba de archivo sin conexión. Pendiente CI.
+
+### Alpha 16 · Pulso 25 en movimiento · base 9d795c4
+
+9d795c4 pasó Standalone 17, sin solicitudes HTTP ni excepciones. Chrome emulado recuperó Reposo tras recarga, midió Exploración a 557 × 213 y exportó el JSON. HTML autónomo de 7 281 056 bytes. Se sustituye la esfera por un pulso original con anillo y cuatro aletas, reutilizable entre disparos. Estela y malla siguen el mismo paso de simulación con origen individual. El barrido central de Rapier se conserva. Se elimina la fábrica de primitivas que ya no tiene usuarios. Prueba aislada con dos pulsos en V8 aprobada. Falta CI y captura real.

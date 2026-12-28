@@ -9,13 +9,13 @@ import {buildCity,surfaceAt} from './city.js';
 import {rubbleField} from './rubble.js';
 import {sections} from './sections.js';
 import {damage,integrityClock,structureIndex,spatialIndex} from './destruction.js';
-import {createGeometry,primitives} from './geometry.js';
+import {createGeometry} from './geometry.js';
 import {createPlayer} from './player.js';
 import {tuning} from './config.js';
 
 export function createWorld(app,camera,physics,settings,effects,random=Math.random){
   const {world,rapier:R}=physics;
-  const parts=[], debris=[], marks=scorchField(app), objects=primitives(app);
+  const parts=[], debris=[], marks=scorchField(app);
   const chips=createChips(app,120);
   const stats={lastPulse:null,droppingPiles:0,rubbleLandings:0,streetShade:0,movingShade:0,splashes:0,vehicleHits:0,lastVehicleHit:null,sheltered:false,contactLandings:0,lastLanding:null,feedback:null,traces:0,airHits:0,airPanels:0,targets:0,circuitResult:null,circuitShots:0,stagedDrops:0,retainedPanels:0,chipBatches:0,chipUploads:0,chipCount:0,movingDebris:0,coolWrecks:0,groups:0,visualGroups:0,visualSettled:0,groupsCreated:0,secondary:0,chains:0,maxCompound:0,destroyed:0,shots:0,collapses:0,debris:0,ammo:tuning.capacity,reload:0};
   const player=createPlayer(world,R,camera);
@@ -437,7 +437,7 @@ export function createWorld(app,camera,physics,settings,effects,random=Math.rand
     player.reset();
     physics.step(tuning.step);
   }
-  return {firstWreck:()=>debris.find(p=>p.large)?.body,lighting:geometry.lighting,batchCount:geometry.batchCount,budget:limit,activeDebris:()=>debris.length,cargo:()=>debris.filter(p=>p.cargo).map(p=>p.node.getPosition().toArray()),wheels:()=>debris.filter(p=>p.kind==='tyre').length,scenario,restore,wrecks,player,stats,sync,blast,impact,objects,world,R,afterStep,positions:falling.positions,destroy(){
+  return {firstWreck:()=>debris.find(p=>p.large)?.body,lighting:geometry.lighting,batchCount:geometry.batchCount,budget:limit,activeDebris:()=>debris.length,cargo:()=>debris.filter(p=>p.cargo).map(p=>p.node.getPosition().toArray()),wheels:()=>debris.filter(p=>p.kind==='tyre').length,scenario,restore,wrecks,player,stats,sync,blast,impact,world,R,afterStep,positions:falling.positions,destroy(){
     falling.destroy();
     chips.destroy();
     for(const p of debris) p.node?.destroy();
@@ -446,7 +446,6 @@ export function createWorld(app,camera,physics,settings,effects,random=Math.rand
     tide.destroy();
     marks.destroy();
     geometry.destroy();
-    objects.destroy();
     world.free();
   }};
 }
