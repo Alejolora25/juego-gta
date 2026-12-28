@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {surfaceAt} from '../src/sandbox/city.js';
+import {buildCity,surfaceAt} from '../src/sandbox/city.js';
 
 test('footsteps distinguish the bridge, apron, roads and elevated deck',()=>{
   const at=(x,z,y=1.6)=>surfaceAt({x,y,z});
@@ -11,4 +11,18 @@ test('footsteps distinguish the bridge, apron, roads and elevated deck',()=>{
   assert.equal(at(-45,18),'water');
   assert.equal(at(-45,-32),'water');
   assert.equal(at(0,-4,5.1),'deck');
+});
+
+test('west quay stays open from the bridge to the turn and uses road footsteps',()=>{
+  for(const map of ['yard','port']){
+    const parts=[];
+    buildCity(p=>parts.push(p),map);
+    assert.equal(parts.filter(p=>p.finish==='depot').length,2);
+    for(const p of parts.filter(p=>p.finish==='depot'))assert.ok(p.x+p.w/2+1.13<-58);
+    for(const x of [-57,-53,-52,-50,-45,-39,-38,-37]){
+      assert.equal(surfaceAt({x,y:1.6,z:10}),x>-52&&x<-38?'deck':'road');
+      assert.equal(parts.some(p=>p.kind!=='decor'&&Math.abs(p.x-x)<p.w/2+.4&&Math.abs(p.z-10)<p.d/2+3),false);
+    }
+    assert.equal(surfaceAt({x:-55,y:1.6,z:18}),'step');
+  }
 });

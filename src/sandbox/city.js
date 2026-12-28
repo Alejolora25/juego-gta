@@ -11,6 +11,7 @@ export function surfaceAt({x,y,z}){
   if(y>3)return 'deck';
   if(Math.abs(x+45)<7&&Math.abs(z-10)<5)return 'deck';
   if(Math.abs(x+45)<6)return 'water';
+  if(x<=-52&&x>=-60&&Math.abs(z-10)<5)return 'road';
   if(roads.some(r=>Math.abs(x-r)<5.5)||x>=-38&&avenues.some(r=>Math.abs(z-r)<5.5))return 'road';
   return 'step';
 }
@@ -242,6 +243,12 @@ export function buildCity(add,scenario='port'){
     for(let i=0;i<6;i++)box('prop',-50+i*2,.52,10+sign*4.9,2,1,.34,orange,
       [[0,.39,0,2,.16,.48,white]]);
     ground(-45,10+sign*.18,14,.09,gold,.09);
+  }
+  // A short turnaround reaches the service gates beyond the west edge.
+  // Keep the entire drivable apron level and clear of decorative walls.
+  box('decor',-56,.024,10,8,.01,10,'#455463',[],null,0,'apron');
+  for(const side of [-1,1]){
+    box('decor',-63,3.7,10+side*11,5,7.4,21.8,side>0?ocean:'#b84d28',[],null,0,'depot');
   }
   // Far silhouettes are outside the playing ground.
   for(let i=0;i<21;i++){

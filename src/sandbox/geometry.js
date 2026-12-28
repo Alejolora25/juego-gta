@@ -455,7 +455,7 @@ function ground(b,p,x,y,z){
     // Asphalt tracks follow the road. Mirror alternate tiles along the
     // travel axis so neighbouring repairs meet without hard seams.
     if(tile===4){
-      const eastWest=p.w>11;
+      const eastWest=p.w>11||p.finish==='apron';
       for(let k=start;k<b.uv.length;k+=2){
         const u=b.uv[k],v=b.uv[k+1]-.25;
         const along=eastWest?u:v;
@@ -465,6 +465,16 @@ function ground(b,p,x,y,z){
     }
   }
   if(bridge)return deckDetails(b,x,y+p.h/2,z);
+  if(p.finish==='apron'){
+    const line=(u,v,w,d,c)=>appendBox(b,x+u,y+.013,z+v,w,.005,d,c,0,true);
+    for(const s of [-1,1]){
+      line(.25,4.54*s,7.5,.1,'#ece1b8');
+      line(2.74,s*.18,2.52,.09,'#f2c04e');
+      line(-2.84,s*2.33,.28,3.61,'#eae4ca');
+      for(let i=0;i<4;i++)line(-1.94, s*(.86+i*.89),1.04,.15,'#e6b333');
+    }
+    return;
+  }
   if(tile===4)curbs(b,p,x,y,z);
   if(tile===4&&p.w>11){
     for(const dir of [-1,1]){
@@ -674,8 +684,40 @@ function facade(b,p,x,y,z,moving){
   }
 }
 
+// An inaccessible silhouette beyond the western quay. All shutters, glazing
+// and warning lights share the atlas, and only their quay-facing side is drawn.
+function depot(b,p,x,y,z){
+  const wall=x+p.w/2;
+  appendBox(b,x,y,z,p.w,p.h,p.d,p.color,11);
+  const strip=(offset,h,w,d,color,tile=0,out=.04)=>{
+    const u=wall+out;
+    const pt=(s,t)=>[u,h+d*t,z+offset-w*s];
+    patch(b,[pt(-1,-1),pt(1,-1),pt(1,1),pt(-1,1)],color,tile);
+  };
+  strip(0,.51,10.9,.51,'#686767',14);
+  strip(0,7.12,10.9,.14,'#e7b65b');
+  for(let lane=-1;lane<=1;lane++){
+    const v=lane*7.15;
+    strip(v,2.17,2.94,2.17,ink,0,.066);
+    strip(v,2.08,2.72,2.08,'#8898a9',6,.082);
+    strip(v,1.07,2.72,.23,'#e4bb69',13,.095);
+    for(const s of [-1,1]){
+      strip(v+s*1.35,2.98,1.05,.23,'#749cb1',2,.096);
+      strip(v+s*2.84,1.22,.13,1.18,'#efb847',13,.102);
+      strip(v+s*1.54,6.13,1.48,.61,'#f2f0e0',lane===0?17:16,.09);
+      strip(v+s*3.4,3.62,.093,3.58,'#273943',0,.105);
+    }
+    appendBox(b,wall+.5,4.72,z+v,1.23,.18,6.35,'#254455',8);
+    strip(v,4.72,1.24,.06,white,26,1.126);
+    if(Math.abs(z+v-10)<4){
+      strip(v+1.93*Math.sign(z-10),4.02,.44,.27,white,7,.128);
+    }
+  }
+}
+
 function appendPart(b,p,origin){
   const x=p.x-(origin?.x??0),y=p.y-(origin?.y??0),z=p.z-(origin?.z??0);
+  if(p.finish==='depot')return depot(b,p,x,y,z);
   if(p.kind==='cargo')return cargoBox(b,x,y,z,p.color);
   if(p.kind==='tyre'){
     wheel(b,x,y,z,.46,.27,rubber);

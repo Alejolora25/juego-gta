@@ -22,7 +22,7 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 | 12. Iluminación | 88 % | Sombras de contacto en Chromium, falta evaluación física |
 | 13. Sonido | 94 % | CI 453 confirma fuente móvil y voz única. Falta escucha en Xiaomi |
 | 14. Pulso 25 | 92 % | Visual 68 confirma pulso en vuelo con lupa y reutilización |
-| 15. Escenarios | 90 % | Puente de Puerto en revisión |
+| 15. Escenarios | 91 % | Tablero de Puerto confirmado en Visual 76, acceso oeste en prueba |
 | 16. Jugabilidad | 89 % | Corte aéreo en cuatro pulsos táctiles confirmado en Visual 65 |
 | 17. Controles | 93 % | Disparo sostenido, agachado y vuelo en CI 435. Falta teléfono |
 | 18. Perfiles | 90 % | CI 456 y Standalone 27 verifican personalización |
@@ -71,7 +71,7 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 
 ## Fase actual y siguiente tarea
 
-Comprobar deck, waterfront y grounded en Visual 76. Revisar la continuidad de la calzada al otro lado del canal. Medición de V3 en Xiaomi y proveedores externos pendientes.
+Confirmar las vistas gates, railBreak y grounded, revisar CI 457 y la nueva compilación. Mantener pendiente el ensayo físico en Xiaomi.
 
 ### Superficies de la terminal · registro inicial 55920a4
 
@@ -440,3 +440,7 @@ aa42687 pasó Standalone 26. HTML sin conexión con escala 0,8, filtro efectivo 
 ### Alpha 25 · recuperación del puente · base e709a2a
 
 Rama y PR verificados en e709a2a. CI 454–456 aprobados. CI 456 pasó 41 Node y 40 Chromium. Altura del chasis 0,488 y artefactos de Standalone 27 disponibles. El ensayo de WebGL 2 con Worker devolvió un píxel verde. WebGPU no obtuvo adaptador. El equipo local anterior figura eliminado. Se recuperó del historial el cambio pendiente de puente, con asfalto, juntas, marcas y reflectores en cada panel. En la comparación de geometría, tablero y barreras pasan de 914 a 796 triángulos. Se corrige la cámara obstruida en Visual 75 y la altura de los bujes.
+
+### Alpha 26 · acceso occidental · base 4cc3962
+
+Rama y PR en 4cc3962. Visual 76 confirma el tablero, los bujes y la falta de continuidad de la carretera. Standalone 28 pasó sin conexión. Se prolonga la calzada con dos naves fuera del área jugable y se comprueba el sonido de pisadas en el enlace. Prueba de geometría en V8 en ambos mapas, 282 triángulos adicionales finitos, UV completas y 8 puntos libres. Nueva vista de rotura de barandilla. Se desplaza la cámara del chasis para evitar una rueda desprendida.
