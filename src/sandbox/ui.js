@@ -11,7 +11,7 @@ export function createUI() {
   const records=new Map();
   let started = false;
   let lockTime = 0;
-  let drag = null;
+  let drag = null, triggerDrag = null;
   let stick = null;
   const held = new Set();
   let latched=false;
@@ -21,7 +21,7 @@ export function createUI() {
   const fixed=['bench','matrix','diagnostic','qa'].some(k=>options.has(k));
   const prefKey='zona-cero:controls:1';
   const savedKeys=['volume','sfx','ambience','sensitivity','focusGain','fov','padSize','padInset',
-    'leftHand','holdFire','toggleCrouch','tapShot','autoRun','showFps'];
+    'leftHand','holdFire','toggleCrouch','tapShot','autoRun','swipeTurn','showFps'];
   const note=byId('prefsNote');
   function saveControls(){
     if(fixed)return;
@@ -178,7 +178,7 @@ export function createUI() {
     byId('run').classList.toggle('sprinting',input.run);
   }
   function stop() {
-    drag = stick = null;
+    drag = triggerDrag = stick = null;
     keys.clear();
     held.clear();
     latched=false;
@@ -264,24 +264,41 @@ export function createUI() {
   });
   canvas.onpointerdown = e => {
     if (e.button !== 0 || drag || input.paused) return;
+    if(triggerDrag)triggerDrag.travel=0;
     if (document.pointerLockElement === canvas) input.fire = true;
     else {
       canvas.setPointerCapture(e.pointerId);
-      drag = {id:e.pointerId,x:e.clientX,y:e.clientY,distance:0};
+      drag = {id:e.pointerId,x:e.clientX,y:e.clientY,distance:0,aimOnly:!!triggerDrag};
     }
   };
+  function sweep(d){
+    // Preserve the first 24 CSS pixels. Gain then ramps from 1 to 2.5.
+    const v=Math.max(0,d-24);
+    return d+(v<180?v*v/240:1.5*v-135);
+  }
   canvas.onpointermove = e => {
-    if (e.pointerId !== drag?.id) return;
-    const dx = e.clientX-drag.x, dy = e.clientY-drag.y;
-    drag.distance += Math.hypot(dx,dy);
-    input.lookX += dx;
-    input.lookY += dy;
-    drag.x = e.clientX;
-    drag.y = e.clientY;
+    const source=e.pointerId===drag?.id?drag:e.pointerId===triggerDrag?.id?triggerDrag:null;
+    if(!source)return;
+    const dx=e.clientX-source.x,dy=e.clientY-source.y;
+    source.x=e.clientX;
+    source.y=e.clientY;
+    // Scene thumb has priority. Keep the held trigger origin current so
+    // lifting that thumb never applies the other finger's accumulated drag.
+    if(drag&&source===triggerDrag)return;
+    source.distance+=Math.hypot(dx,dy);
+    let turn=dx;
+    if(e.pointerType==='touch'&&settings.swipeTurn&&!input.focusAim){
+      // Integrate over horizontal travel, independent of event coalescing.
+      const old=source.travel??0;
+      source.travel=old+Math.abs(dx);
+      turn=Math.sign(dx)*(sweep(source.travel)-sweep(old));
+    }else source.travel=0;
+    input.lookX+=turn;
+    input.lookY+=dy;
   };
   canvas.onpointerup = e => {
     if (drag?.id !== e.pointerId) return;
-    if (drag.distance < 6 && (e.pointerType!=='touch'||settings.tapShot)) input.fire = true;
+    if (!drag.aimOnly&&!triggerDrag&&drag.distance<6&&(e.pointerType!=='touch'||settings.tapShot))input.fire=true;
     drag = null;
   };
   canvas.onlostpointercapture = e => {if (drag?.id === e.pointerId) drag = null;};
@@ -315,8 +332,9 @@ export function createUI() {
       owner=e.pointerId;
       button.setPointerCapture(owner);
       // A second thumb can track a target during reload without firing twice.
-      if(id==='fire'&&!drag&&e.pointerType==='touch'){
-        drag={id:owner,x:e.clientX,y:e.clientY,distance:0};
+      if(id==='fire'&&e.pointerType==='touch'){
+        if(drag)drag.aimOnly=true;
+        triggerDrag={id:owner,x:e.clientX,y:e.clientY,distance:0};
       }
       if(id==='crouch'&&settings.toggleCrouch&&!input.fly)latched=!latched;
       else held.add(id);
@@ -325,7 +343,7 @@ export function createUI() {
     };
     button.onlostpointercapture = e => {
       if(e.pointerId!==owner)return;
-      if(drag?.id===owner)drag=null;
+      if(triggerDrag?.id===owner)triggerDrag=null;
       owner=null;
       held.delete(id);
       move();

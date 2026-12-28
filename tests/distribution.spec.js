@@ -152,12 +152,14 @@ test('touch and audio preferences persist in play and stay isolated from benchma
     await page.tap('#settingsButton');
     await page.check('#leftHand');
     await page.uncheck('#tapShot');
+    await page.check('#swipeTurn');
     await page.locator('#volume').fill('0');
     await page.locator('#focusGain').fill('0.35');
     await page.reload();
     await page.tap('#settingsButton');
     await expect(page.locator('#leftHand')).toBeChecked();
     await expect(page.locator('#tapShot')).not.toBeChecked();
+    await expect(page.locator('#swipeTurn')).toBeChecked();
     await expect(page.locator('#volume')).toHaveValue('0');
     await expect(page.locator('#focusGain')).toHaveValue('0.35');
     await page.goto(site+'?qa&profile=low');
@@ -170,6 +172,7 @@ test('touch and audio preferences persist in play and stay isolated from benchma
     await page.tap('#resetControls');
     await expect(page.locator('#leftHand')).not.toBeChecked();
     await expect(page.locator('#tapShot')).toBeChecked();
+    await expect(page.locator('#swipeTurn')).not.toBeChecked();
     expect(await page.locator('#volume').evaluate(e=>e.valueAsNumber)).toBe(.5);
   }finally{await page.close();}
 });
@@ -232,4 +235,45 @@ test('particles behind the player age without sending billboards to WebGL',async
   await page.waitForFunction(()=>window.inspectRange().destroyed===0);
   await page.evaluate(()=>window.qaHit(0,1.4,0));
   await page.waitForFunction(()=>window.rangeReport().rows.some(r=>r.particles>0&&r.particleSkips===0));
+});
+
+// Real touch capture on both targets, including the transition between them.
+test('a held trigger takes over aim without replaying hidden movement',async({browser})=>{
+  test.setTimeout(70000);
+  const page=await browser.newPage({viewport:{width:760,height:360},isMobile:true,hasTouch:true});
+  try{
+    await page.goto(site+'?qa&map=yard&profile=low');
+    await page.tap('#settingsButton');
+    await page.check('#swipeTurn');
+    await page.tap('#closeSettings');
+    await page.tap('#start');
+    const cdp=await page.context().newCDPSession(page);
+    const send=(type,...touchPoints)=>cdp.send('Input.dispatchTouchEvent',{type,touchPoints});
+    const fire=await page.locator('#fire').boundingBox();
+    const a={x:263,y:160,id:1},b={x:fire.x+fire.width/2,y:fire.y+fire.height/2,id:2};
+    await page.evaluate(()=>{
+      const canvas=document.querySelector('#game');
+      canvas.addEventListener('pointerdown',e=>window.sceneFinger=e.pointerId,{once:true});
+    });
+    await send('touchStart',a);
+    await send('touchStart',a,b);
+    b.x-=125;
+    a.x+=140;
+    await send('touchMove',a,b);
+    await page.waitForFunction(()=>window.inspectRange().shots===1&&window.inspectRange().direction[0]>.32);
+    const x=()=>page.evaluate(()=>window.inspectRange().direction[0]);
+    const before=await x();
+    // CDP ends all contacts together. Release the scene capture alone
+    // and send one more move so the browser dispatches lostpointercapture.
+    await page.evaluate(()=>document.querySelector('#game').releasePointerCapture(window.sceneFinger));
+    a.x++;
+    await send('touchMove',a,b);
+    b.x-=28;
+    await send('touchMove',a,b);
+    await page.waitForFunction(v=>window.inspectRange().direction[0]<v-.02,before);
+    expect(before-await x()).toBeLessThan(.085);
+    await send('touchCancel');
+    await page.waitForFunction(()=>window.inspectRange().reload===0);
+    expect(await page.evaluate(()=>window.inspectRange().shots)).toBe(1);
+  }finally{await page.close();}
 });

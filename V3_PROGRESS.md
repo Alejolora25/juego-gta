@@ -8,7 +8,7 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 
 | Sección V3 | Avance | Evidencia y pendiente |
 |---|---:|---|
-| 1. Misión | 92 % | Alpha 30 en verificación |
+| 1. Misión | 92 % | Alpha 31 en validación |
 | 2. Experiencia Xiaomi | 72 % | Formulario comprobado en Chromium móvil emulado. Falta propietario |
 | 3. Referencia física | 92 % | Ocho registros de V2 disponibles en el banco. Sin JSON originales |
 | 4. Retirada | 100 % | Fuera del producto y recuperación documentada |
@@ -24,16 +24,16 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 | 14. Pulso 25 | 92 % | Visual 68 confirma pulso en vuelo con lupa y reutilización |
 | 15. Escenarios | 93 % | Puerto y cruces confirmados en Visual 78 |
 | 16. Jugabilidad | 89 % | Corte aéreo en cuatro pulsos táctiles confirmado en Visual 65 |
-| 17. Controles | 93 % | Disparo sostenido, agachado y vuelo en CI 435. Falta teléfono |
+| 17. Controles | 93 % | Cambio de dedo y giro rápido opcional en prueba |
 | 18. Perfiles | 90 % | CI 456 y Standalone 27 verifican personalización |
 | 19. Optimización | 85 % | Consulta espacial de pisos en ambos mapas, sin medición física |
-| 20. Benchmarks | 98 % | Matriz rápida de tres perfiles en validación, ocho referencias V2 preservadas |
+| 20. Benchmarks | 98 % | Matriz rápida completa en SwiftShader, 9 casos y JSON y CSV |
 | 21. Metas de rendimiento | 35 % | Objetivos por comprobar en teléfono y ordenador |
 | 22. Web | 95 % | CI 452 valida la pérdida de contexto y el retorno al juego |
 | 23. Dependencias | 94 % | Standalone 26 valida motores locales, tres codificaciones y visita con caché |
 | 24. QA | 96 % | CI 459 pasó 43 Node y 40 Chromium |
 | 25. Evidencias | 98 % | Comparación V2/alpha 19 en Visual 70 y daño de vehículos en Visual 71 |
-| 26. GitHub | 96 % | Rama y PR en e069eb6, Standalone 31 aprobado |
+| 26. GitHub | 96 % | PR sincronizado hasta 7a7d6af y artefacto de matriz 1 disponible |
 | 27. Documentación | 97 % | Comparaciones guardadas en README y registro actualizado |
 | 28. Fases | 82 % | En validación y distribución, quedan pruebas físicas y de alojamiento |
 | 29. Continuidad | 90 % | Commits incrementales y registro de recuperación |
@@ -71,7 +71,7 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 
 ## Fase actual y siguiente tarea
 
-Comprobar las dos caídas en Chromium y la imagen wetCar. Verificar los nueve ensayos de la matriz offline y revisar la compilación de evaluación.
+Comprobar CI de las caídas y del cambio de dedo. Guardar las vistas del muelle, preparar enlaces de prueba y comprobar el resultado de las últimas validaciones.
 
 ### Superficies de la terminal · registro inicial 55920a4
 
@@ -460,3 +460,7 @@ e069eb6 confirmado en rama y PR con Standalone 31 correcto. Comparación opciona
 ### Alpha 30 · contacto del chasis con el canal · base 0b37119
 
 0b37119 verificado en rama y PR. CI 459 pasó 43 Node y 40 Chromium sobre 87f7bed. En Visual 79 ya aparecen espuma y salpicadura. Las ondas se perdían en los brillos de la superficie. Se han ensanchado y se ha reforzado la corona de gotas. El chasis y la carga pasan a evaluar su primer contacto tras la caída en el paso fijo, con sonido y efecto de superficie. Se conserva el límite de una rotura encadenada por paso. V8 comprobó índices y límites con las dos calidades. Se añade una caída controlada al canal y otra sobre el puente desde QA. El canal es una superficie de juego, sin simulación de flotación.
+
+### Alpha 31 · continuidad del gesto táctil · base 7a7d6af
+
+Rama y PR verificados en 7a7d6af. CI 460 aprobó 43 Node y 40 Chromium. La matriz 1 con 0b37119 guardó nueve casos completos de 600 pasos en Chromium sin red con SwiftShader y las exportaciones JSON y CSV. Resoluciones de laboratorio 311 × 164, 432 × 228 y 604 × 319. Cada prueba de reinicios registró las nueve muestras siguientes. Se separan los punteros del lienzo y el botón de disparo. Se conserva el movimiento más reciente del dedo secundario para evitar un salto. Opción de giro rápido fuera de la lupa, apagada por defecto. En V8, 140 píxeles en uno o 70 eventos dan el mismo giro. Prueba de dos contactos en Chromium pendiente.
