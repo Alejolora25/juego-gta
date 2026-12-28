@@ -18,6 +18,33 @@ python3 tools/serve-site.py
 
 Abrir [el juego](http://127.0.0.1:4173/juego-gta/) o [las series automáticas](http://127.0.0.1:4173/juego-gta/bench.html). Consulta [las instrucciones del Xiaomi](BENCHMARKS.md). No hay servicio de cuentas ni subida automática de resultados.
 
+## Comparación V2 y V3 en Chromium
+
+[Captura 70](https://github.com/Alejolora25/juego-gta/actions/runs/52202003152) · V2 y V3 alpha 19 · vista de 800 × 420, semilla 25, perfil bajo. La cámara de pruebas aísla los impactos mediante QA. Los tiempos de captura de las partículas y las caídas pueden diferir. El tacto es emulado. Para comparar fluidez usa el [banco](BENCHMARKS.md).
+
+| Escena | V2 | V3 |
+|---|---|---|
+| Menú | ![Menú en V2](docs/compare/v2-run70-menu.jpg) | ![Menú en V3](docs/compare/alpha19-menu.jpg) |
+| Puerto | ![Puerto en V2](docs/compare/v2-run70-dock.jpg) | ![Puerto en V3](docs/compare/alpha19-dock.jpg) |
+| Vehículo | ![Vehículo en V2](docs/compare/v2-run70-vehicle.jpg) | ![Vehículo en V3](docs/compare/alpha19-vehicle.jpg) |
+| Terminal | ![Terminal en V2](docs/compare/v2-run70-facade.jpg) | ![Terminal en V3](docs/compare/alpha19-facade.jpg) |
+| Impacto | ![Impacto en V2](docs/compare/v2-run70-flash.jpg) | ![Impacto en V3](docs/compare/alpha19-flash.jpg) |
+| Humo | ![Humo en V2](docs/compare/v2-run70-smoke.jpg) | ![Humo en V3](docs/compare/alpha19-smoke.jpg) |
+| Inicio de caída | ![Inicio de caída en V2](docs/compare/v2-run70-drop0.jpg) | ![Inicio de caída en V3](docs/compare/alpha19-drop0.jpg) |
+| Durante la caída | ![Durante la caída en V2](docs/compare/v2-run70-drop2.jpg) | ![Durante la caída en V3](docs/compare/alpha19-drop2.jpg) |
+| Escombros | ![Escombros en V2](docs/compare/v2-run70-rubble.jpg) | ![Escombros en V3](docs/compare/alpha19-rubble.jpg) |
+| Patio táctil | ![Patio táctil en V2](docs/compare/v2-run70-mobile.jpg) | ![Patio táctil en V3](docs/compare/alpha19-mobile.jpg) |
+
+[Polvo en la unión](docs/compare/alpha19-sift.jpg) · [Antes](docs/compare/alpha19-joint.jpg) · [Caída](docs/compare/alpha19-jointFall.jpg) · [Después](docs/compare/alpha19-jointRest.jpg) · [Pulso en vuelo](docs/compare/alpha19-flight.jpg) · [Corte táctil](docs/compare/alpha19-touchCut.jpg)
+
+### Daño en dos etapas
+
+[Captura 71](https://github.com/Alejolora25/juego-gta/actions/runs/52299597104) · alpha 20. QA prepara la posición del chasis antes del segundo impacto. El proyectil recorre el mundo de Rapier.
+
+| Vehículo | Primer impacto | Segundo impacto |
+|---|---|---|
+| ![Original](docs/compare/alpha20-vehicle.jpg) | ![Un eje](docs/compare/alpha20-wreck.jpg) | ![Sin ruedas](docs/compare/alpha20-stripped.jpg) |
+
 ## 3.0.0-alpha.11 · Explosiones en la terminal
 
 [HTML autónomo](https://github.com/Alejolora25/juego-gta/actions/runs/52152476691/artifacts/17993660723) · [Paquete web](https://github.com/Alejolora25/juego-gta/actions/runs/52152476691/artifacts/17992954300) · [Visual 61](https://github.com/Alejolora25/juego-gta/actions/runs/52152476674)

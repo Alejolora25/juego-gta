@@ -228,12 +228,13 @@ export function diagnostics(app,options,seed,dispose){
     api:gl?.getParameter(gl.VERSION)??device.deviceType,
     acceleration:/swiftshader|llvmpipe|softpipe|software rasterizer/i.test(renderer)?'software':'unknown'};
   // Optional asynchronous GPU samples. Never block the frame or substitute CPU time.
+  let lostContext=false;
   const extTimer=!inventoryOnly&&gl?.getExtension('EXT_disjoint_timer_query_webgl2');
   const queue=[];
   let current=null;
   if(extTimer){
     app.on('prerender',()=>{
-      if(done||warming||!ticks||queue.length>=6||gl.getQuery(extTimer.TIME_ELAPSED_EXT,gl.CURRENT_QUERY))return;
+      if(lostContext||done||warming||!ticks||queue.length>=6||gl.getQuery(extTimer.TIME_ELAPSED_EXT,gl.CURRENT_QUERY))return;
       current=gl.createQuery();
       if(current)gl.beginQuery(extTimer.TIME_ELAPSED_EXT,current);
     });
@@ -310,8 +311,8 @@ export function diagnostics(app,options,seed,dispose){
     if(continuous)Object.assign(stats,{cycle:cycle+1,pattern:cycle%3===2?'collapse':'breach',
       endHeap:last?.heapBytes??null,endColliders:last?.colliders,endBatches:last?.batches,
       peakBatches:peak('batches'),totalElapsedMs:elapsedMs});
-    const valid=exercised==null?null:exercised&&stableSettings&&stats.stableResolution;
-    return {version:3,build,case:label,exercised,seed,ticks,limit,warmup,done,menuMs,adapter,valid,
+    const valid=exercised==null?null:!lostContext&&exercised&&stableSettings&&stats.stableResolution;
+    return {version:3,build,case:label,exercised,seed,ticks,limit,warmup,done,menuMs,adapter,valid,lostContext,
       synthetic:continuous||['partial','collapse','debris','repair'].includes(label),isolated:window.crossOriginIsolated,
       browser:navigator.userAgent,dpr:devicePixelRatio,initial,summary:stats,rows};
   }
@@ -348,6 +349,12 @@ export function diagnostics(app,options,seed,dispose){
   };
   panel.hidden=true;
   return {
+    graphicsLost(){
+      // Old query handles and timer extensions are invalid after restoration.
+      lostContext=true;
+      current=previous=null;
+      queue.length=submitted=0;
+    },
     pause(){previous=null;submitted=0;},
     reset(ms){resets++;resetMs=ms;resetEvent=true;},
     step(scene,gun,input){

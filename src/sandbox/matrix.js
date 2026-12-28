@@ -131,7 +131,8 @@ function finish(message){
   releaseScreen();
   $('xiaomi').disabled=false;
   clearInterval(interval);
-  frame?.contentWindow?.releaseBenchmark?.();
+  try{frame?.contentWindow?.releaseBenchmark?.();}
+  catch(error){console.warn('No se pudo liberar el contexto de la prueba',error);}
   frame?.remove();
   frame=null;
   $('message').textContent=message;
@@ -281,6 +282,8 @@ function run(resuming){
     interval=setInterval(()=>{
       if(!active)return;
       const win=frame.contentWindow;
+      if(win.document.body?.dataset.state==='error'&&win.rangeReport?.().lostContext)
+        return finish('Se perdió el contexto gráfico en '+profile+' / '+bench+'. Se conservaron los ensayos anteriores.');
       if(performance.now()-watchdog>240000||win.document.body?.dataset.state==='error')
         return finish('Fallo de carga o tiempo agotado en '+profile+' / '+bench);
       if(!started&&win.document.body?.dataset.state==='menu'){

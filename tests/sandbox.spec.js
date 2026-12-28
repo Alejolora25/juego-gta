@@ -321,3 +321,49 @@ test('a moving wreck clips a lamp through Rapier contact without firing a second
   await page.waitForFunction(()=>!window.inspectRange().wrecks);
   expect(await page.evaluate(()=>window.inspectRange())).toMatchObject({vehicleHits:0,lastVehicleHit:null,chains:0});
 });
+
+test('WebGL loss keeps damage, releases movement and invalidates a running trial',async({page})=>{
+  test.setTimeout(100000);
+  const errors=[];
+  page.on('pageerror',e=>errors.push(e.message));
+  await page.setViewportSize({width:480,height:300});
+  const open=async(query)=>{
+    await page.goto(site+'?matrix=1&profile=low&'+query);
+    await page.click('#start');
+    await page.waitForFunction(()=>window.rangeReport().initial);
+  };
+  const lose=async()=>{
+    await page.evaluate(()=>{
+      window.loss=document.querySelector('#game').getContext('webgl2').getExtension('WEBGL_lose_context');
+      window.loss.loseContext();
+    });
+    await expect(page.locator('#retry')).toBeVisible({timeout:12000});
+    await page.evaluate(()=>new Promise(resolve=>{
+      document.querySelector('#game').addEventListener('webglcontextrestored',()=>resolve(),{once:true});
+      window.loss.restoreContext();
+    }));
+  };
+  await open('qa');
+  await page.evaluate(()=>window.qaHit(7,.86,13.95));
+  await page.keyboard.down('w');
+  await lose();
+  await expect(page.locator('body')).toHaveAttribute('data-state','paused');
+  const before=await page.evaluate(()=>window.inspectRange());
+  expect(before.wrecks).toBe(1);
+  await page.click('#start');
+  const rows=await page.evaluate(()=>window.rangeReport().rows.length);
+  await page.waitForFunction(n=>window.rangeReport().rows.length>n+3&&window.rangeReport().rows.at(-1).triangles>1000,rows);
+  await test.info().attach('graphics-restored',{body:await page.screenshot(),contentType:'image/png'});
+  const after=await page.evaluate(()=>window.inspectRange());
+  expect(after.position[2]).toBeCloseTo(before.position[2],1);
+  expect(after.destroyed).toBeGreaterThanOrEqual(before.destroyed);
+  expect(after.wrecks).toBe(1);
+  await page.keyboard.up('w');
+  await page.locator('#game').click({position:{x:200,y:130}});
+  await page.waitForFunction(()=>window.inspectRange().shots===1);
+  await open('bench=idle&ticks=600');
+  await lose();
+  await expect(page.locator('body')).toHaveAttribute('data-state','error');
+  expect(await page.evaluate(()=>window.rangeReport())).toMatchObject({lostContext:true,valid:false,done:false});
+  expect(errors).toEqual([]);
+});

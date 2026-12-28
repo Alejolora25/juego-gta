@@ -73,7 +73,30 @@ async function boot(){
   let visualRandom=diagnose?generator(seed+1):Math.random;
   const effects=createEffects(app,camera,settings,()=>visualRandom());
   document.getElementById('start').addEventListener('click',()=>effects.unlock());
+  // Install after PlayCanvas so its own resource restoration runs first.
+  let interrupted=false,missing=false,ready=false;
+  canvas.addEventListener('webglcontextlost',event=>{
+    event.preventDefault();
+    missing=true;
+    interrupted=options.has('bench')||!ready;
+    ui.graphicsLost(options.has('bench'));
+    effects.pause(true);
+    if(!ready)return;
+    paused=true;
+    accumulator=0;
+    frames=fps=0;
+    gun.cancel();
+    meter?.graphicsLost();
+  });
+  canvas.addEventListener('webglcontextrestored',()=>{
+    if(!missing||interrupted||app.graphicsDevice.contextLost)return;
+    missing=false;
+    governor.suspend();
+    resize();
+    ui.graphicsRestored();
+  });
   const physics=await new PhysicsWorld().init();
+  if(missing)throw Error('Se interrumpió la carga gráfica. Vuelve a intentar.');
   let scene,gun,paused,accumulator=0,frames=0,fps=0,start=performance.now();
   function reset(){
     shadowDirty=true;
@@ -109,6 +132,7 @@ async function boot(){
   let hadMotion=false,focus=0;
   const lastView=new Float32Array(16);
   app.on('update',dt=>{
+    if(missing)return;
     if(input.reset){
       governor.suspend();
       focus=0;
@@ -249,7 +273,8 @@ async function boot(){
       settings:{...settings},fps});
   }
   app.renderNextFrame=true;
+  ready=true;
   app.start();
-  ui.ready();
+  if(!missing)ui.ready();
 }
 boot().catch(error=>{console.error(error);ui.error(error.message);});

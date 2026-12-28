@@ -354,6 +354,15 @@ export function createUI() {
   return {
     input, settings, update,
     ready: () => show('menu'),
+    graphicsLost(interrupted){
+      if(input.paused)stop();
+      else pause();
+      byId('message').textContent=interrupted
+        ? 'Se interrumpió la prueba gráfica. Repite este ensayo para obtener una medición válida.'
+        : 'Gráficos en pausa. Esperando al navegador. Si no vuelve la imagen, reintenta para cargar una partida nueva.';
+      show('error');
+    },
+    graphicsRestored(){show(started?'paused':'menu');},
     error(message) {stop(); input.paused = true; byId('message').textContent = message; show('error');}
   };
 }

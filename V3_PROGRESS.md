@@ -2,13 +2,13 @@
 
 Rama feat/zona-cero-v3 · [PR #2 en borrador](https://github.com/Alejolora25/juego-gta/pull/2). V2 sigue publicada desde main en 21d64ec. No fusionar, desplegar ni contratar servicios. El historial detallado está en [ROADMAP.md](ROADMAP.md). Antes de reanudar, verificar la cabecera remota y las acciones de esa revisión. Los porcentajes son estimaciones de alcance, no notas de calidad ni tiempos restantes.
 
-## Estado global · 87 % estimado
+## Estado global · 88 % estimado
 
 Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cobertura. No mide calidad percibida, esfuerzo restante ni cumplimiento de los FPS. Las fases organizan el trabajo y se solapan con estas secciones.
 
 | Sección V3 | Avance | Evidencia y pendiente |
 |---|---:|---|
-| 1. Misión | 92 % | Alpha 20 en pruebas |
+| 1. Misión | 92 % | Alpha 21 en pruebas |
 | 2. Experiencia Xiaomi | 72 % | Formulario comprobado en Chromium móvil emulado. Falta propietario |
 | 3. Referencia física | 92 % | Ocho registros de V2 disponibles en el banco. Sin JSON originales |
 | 4. Retirada | 100 % | Fuera del producto y recuperación documentada |
@@ -17,7 +17,7 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 | 7. Laboratorio | 81 % | Laboratorio 10 aprobado con tres motores y exportación. Falta GPU real |
 | 8. Destrucción | 96 % | Señales previas en la unión de juego, 67 piezas en prueba aislada |
 | 9. Edificios | 86 % | Visual 54 confirma caras claras y soporte |
-| 10. Vehículos | 89 % | Daño en dos etapas en validación |
+| 10. Vehículos | 90 % | Visual 71 confirma la transición del chasis en tres vistas |
 | 11. Efectos | 93 % | Polvo visible ante el dintel en Visual 70 |
 | 12. Iluminación | 88 % | Sombras de contacto en Chromium, falta evaluación física |
 | 13. Sonido | 93 % | CI 450 verifica variación de ganancia en la caída. Falta escucha física |
@@ -29,12 +29,12 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 | 19. Optimización | 85 % | Consulta espacial de pisos en ambos mapas, sin medición física |
 | 20. Benchmarks | 98 % | 600 pasos por ensayo y 360 por ciclo comprobados en Chromium |
 | 21. Metas de rendimiento | 35 % | Objetivos por comprobar en teléfono y ordenador |
-| 22. Web | 93 % | Firefox y WebKit de Linux aprobados en laboratorio 4. Pendientes dispositivos reales |
+| 22. Web | 93 % | Recuperación tras pérdida WebGL en pruebas, faltan dispositivos físicos |
 | 23. Dependencias | 92 % | Standalone #2 verificó los dos motores y su ejecución sin CDN en Chromium |
 | 24. QA | 96 % | 41 Node y 37 Chromium en CI 450 |
-| 25. Evidencias | 97 % | Visual 70 en V2 y V3 |
-| 26. GitHub | 95 % | Standalone 21 en 5ef255b |
-| 27. Documentación | 97 % | Registro alpha 7, evidencias y referencia de perfil bajo |
+| 25. Evidencias | 98 % | Comparación V2/alpha 19 en Visual 70 y daño de vehículos en Visual 71 |
+| 26. GitHub | 95 % | Standalone 22 sin red en ef373d9 |
+| 27. Documentación | 97 % | Comparaciones guardadas en README y registro actualizado |
 | 28. Fases | 82 % | En validación y distribución, quedan pruebas físicas y de alojamiento |
 | 29. Continuidad | 90 % | Commits incrementales y registro de recuperación |
 | 30. Aceptación | 62 % | Validación del propietario y rendimiento pendientes |
@@ -71,7 +71,7 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 
 ## Fase actual y siguiente tarea
 
-Validar chasis delantero y trasero en CI, comprobar captura stripped. Conservar la serie visual 70 y actualizar documentación. Siguen pendientes el teléfono y proveedores.
+Verificar CI 451, ensayo de pérdida WebGL y captura de restauración. Revisar sonido y origen del humo en carrocerías giradas, actualizar mediciones y comprobar distribución.
 
 ### Superficies de la terminal · registro inicial 55920a4
 
@@ -416,3 +416,7 @@ bd92b4b superó Visual 69 y Standalone 20. La captura sift mostró que el dintel
 ### Alpha 20 · daños progresivos en vehículos · base 5ef255b
 
 5ef255b pasó CI 450 (41 Node, 37 Chromium), Visual 70 y Standalone 21. Se comprobaron los dos avisos junto al dintel, el corte, la voz móvil y los 600 pasos de reinicio en 10 000 ms simulados. El nuevo estado del chasis conserva qué par de ruedas se separó según el impacto. Un pulso directo sobre un chasis desprende el otro par una sola vez y deforma los paneles laterales. La copia original de la celda permanece intacta. Siguiente control con disparos reales, pose inicial controlada por QA, limpieza de colisionadores y captura.
+
+### Alpha 21 · pérdida del contexto gráfico y evidencias · base ef373d9
+
+ef373d9 pasó Visual 71 y Standalone 22. Inspección de las ruedas en wreck y stripped, sin cambiar la V2 pública. Se conservan 29 JPEG de las ejecuciones 70 y 71. Ante pérdida de WebGL se detienen pulso, audio y simulación. Solo la partida permite reanudar manualmente. El banco descarta el ensayo interrumpido y deja exportar los anteriores. Pendiente comprobar la extensión WEBGL_lose_context en Chromium y la regresión completa.

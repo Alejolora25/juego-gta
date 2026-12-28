@@ -1,5 +1,17 @@
 # Cambios de Zona Cero
 
+## 3.0.0-alpha.21 · Desarrollo
+
+- Pausa de seguridad al perder WebGL, reanudación manual y protección contra ensayos interrumpidos.
+- Comparaciones de V2 y V3 en README, con capturas de Chromium.
+
+## Alpha 7 a 20
+
+- Canal, ambiente por mapa y depósitos de escombros en superficies elevadas. Mejoras de luz, humo, impactos, fachadas, vías y accesibilidad táctil.
+- Objetivo de corte en el aire, nueva mira, pulsos reutilizables y señales visuales y sonoras ligadas a la caída.
+- El lado del impacto decide qué ruedas se sueltan. Un segundo impacto directo daña el otro eje sin duplicar puntos.
+- Pruebas de motores separadas del juego, recuperación de resúmenes de Xiaomi y duración de cada ensayo por pasos medidos. Ver [historial técnico](V3_PROGRESS.md).
+
 ## 3.0.0-alpha.6 · 39ddabc
 
 - Reacción de chasis y cargas contra mobiliario por contacto físico con sonido propio.
