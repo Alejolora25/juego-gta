@@ -8,10 +8,29 @@ const url=version==='v2'?'http://127.0.0.1:4175/':'http://127.0.0.1:4173/juego-g
 const captures='captures/'+version;
 await mkdir(captures,{recursive:true});
 const errors=[];
+// Each viewport has its own browser context. Share only successful pinned
+// engine downloads within this single capture job. Preserve CORS headers.
+const modules=new Map();
 async function scene(map,touch=false){
   const page=await browser.newPage({viewport:{width:800,height:420},isMobile:touch,hasTouch:touch});
   page.on('pageerror',e=>{console.log(e.message);errors.push(e.message);});
-  await page.goto(url+'?qa&seed=25&profile=low&map='+map);
+  await page.route('https://cdn.jsdelivr.net/npm/**',async route=>{
+    const src=route.request().url();
+    if(!/@\d+\.\d+\.\d+\//.test(src))return route.continue();
+    if(!modules.has(src)){
+      const response=await route.fetch({timeout:55000});
+      assert.equal(response.ok(),true,'Engine download failed '+src);
+      const headers={...response.headers()};
+      const body=await response.body();
+      // APIResponse.body() is already decompressed.
+      for(const name of ['content-encoding','content-length','transfer-encoding'])delete headers[name];
+      modules.set(src,{headers,body});
+      await response.dispose();
+      console.log('ENGINE_DOWNLOAD',src,body.length);
+    }
+    return route.fulfill(modules.get(src));
+  });
+  await page.goto(url+'?qa&seed=25&profile=low&map='+map,{timeout:70000});
   await page.waitForFunction(()=>['menu','error'].includes(document.body.dataset.state));
   assert.equal(await page.getAttribute('body','data-state'),'menu');
   return page;
@@ -61,6 +80,7 @@ try{
     await view('hotel',[15,10,12],[26,9,-5]);
     await view('terrace',[21,6.7,1.8],[25.3,6.3,-4]);
     await view('trees',[-6,3.7,9],[-12,2.75,3]);
+    await view('junction',[6,12,23],[14,0,10]);
     await view('apron',[2.5,1.45,5.55],[4.8,.65,1]);
     await view('coupe',[-11,2.05,10.6],[-7,.85,7]);
     await view('freight',[31,3.1,11],[26,1.3,7]);

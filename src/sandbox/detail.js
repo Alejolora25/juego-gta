@@ -62,12 +62,21 @@ export function dockAtlas(device){
     }
   });
   tile(4,'#afb4bc',()=>{
-    for(const x of [38,68,185,215]){
+    // Worn wheel paths and weathered joints at the two gutter edges.
+    const wear=c.createLinearGradient(0,0,256,0);
+    for(const [u,tint] of [[0,'#292e36a6'],[.07,'#433e340a'],[.25,'#8091a215'],
+      [.5,'#f4dcb726'],[.75,'#8497a011'],[.93,'#4139360a'],[1,'#333538ae']])
+      wear.addColorStop(u,tint);
+    rect(0,0,256,256,wear);
+    for(const x of [36,77,168,209]){
       for(let i=0;i<16;i++)rect(x+roll()*14,0,3,256,'#07080b0a');
     }
     for(let i=0;i<10;i++){
       let x=256*roll(),y=220*roll();
-      for(let j=0;j<18;j++)rect(x+=roll()*4-1,y+=roll()*4,2,2,'#23242644');
+      c.beginPath();c.moveTo(x,y);
+      for(let j=0;j<18;j++)c.lineTo(x+=roll()*4-1,y+=roll()*4);
+      c.lineWidth=1.8;c.strokeStyle='#e6d9bb40';c.stroke();
+      c.lineWidth=.94;c.strokeStyle='#23242699';c.stroke();
     }
   });
   tile(5,'#68625d',()=>{
@@ -287,7 +296,7 @@ export function dockAtlas(device){
   for(let y=0;y<1024;y++)for(let x=0;x<1024;x++){
     const tileId=(x>>8)+(y>>8)*4;
     if(!tileId||tileId===2||tileId===8)continue;
-    const noise=(roll()-.5)*(tileId===4?80:26);
+    const noise=(roll()-.5)*(tileId===4?46:26);
     for(let k=0;k<3;k++)pixels.data[(y*1024+x)*4+k]+=noise;
   }
   c.putImageData(pixels,0,0);

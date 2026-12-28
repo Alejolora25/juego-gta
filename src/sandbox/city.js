@@ -4,7 +4,7 @@ const ink='#243e4c', ocean='#187e87', sand='#f5e1b4', orange='#f47335';
 const gold='#ffc43f', white='#fff4d9', rubber='#172736', steel='#73929c';
 const paint=[ocean,orange,'#4874a6','#a64837','#29716e'];
 
-const roads=[-23,14,39],avenues=[-32,10,38];
+export const roads=[-23,14,39],avenues=[-32,10,38];
 
 // Ground decals have no individual colliders. Classify only when a step sounds.
 export function surfaceAt({x,y,z}){

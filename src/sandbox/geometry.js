@@ -1,3 +1,4 @@
+import {roads,avenues} from './city.js';
 import {lightPools} from './lightPools.js';
 import * as pc from 'playcanvas';
 import {coveredFaces,embeddedFaces} from './occlusion.js';
@@ -363,7 +364,7 @@ function loadingBay(b,x,y,z){
 // faces live in the existing street batch and leave crossings unobstructed.
 function curbs(b,p,x,y,z){
   const horizontal=p.w>11;
-  const crossings=horizontal?[-23,14,39]:[-32,10,38];
+  const crossings=horizontal?roads:avenues;
   const start=horizontal?x-p.w/2:z-p.d/2;
   const end=horizontal?x+p.w/2:z+p.d/2;
   for(const sign of [-1,1]){
@@ -382,6 +383,9 @@ function curbs(b,p,x,y,z){
     for(const gap of [...crossings,end+5.5]){
       const right=gap-5.5;
       const n=Math.ceil((right-left)/7);
+      const middle=(left+right)*.5,edge=sign*5.4;
+      if(right>left)appendBox(b,horizontal?middle:x+edge,y+.006,horizontal?z+edge:middle,
+        horizontal?right-left:.17,.01,horizontal?.17:right-left,'#111c21',0,true);
       for(let i=0;i<n;i++)paint(left+(right-left)*i/n,left+(right-left)*(i+1)/n);
       left=gap+5.5;
     }
@@ -396,7 +400,19 @@ function ground(b,p,x,y,z){
   const nx=tile?Math.ceil(p.w/11):1,nz=tile?Math.ceil(p.d/11):1;
   const w=p.w/nx,d=p.d/nz;
   for(let i=0;i<nx;i++)for(let j=0;j<nz;j++){
+    const start=b.uv.length;
     appendBox(b,x+(i+.5-nx/2)*w,y,z+(j+.5-nz/2)*d,w,p.h,d,color,tile,true);
+    // Asphalt tracks follow the road. Mirror alternate tiles along the
+    // travel axis so neighbouring repairs meet without hard seams.
+    if(tile===4){
+      const eastWest=p.w>11;
+      for(let k=start;k<b.uv.length;k+=2){
+        const u=b.uv[k],v=b.uv[k+1]-.25;
+        const along=eastWest?u:v;
+        b.uv[k]=eastWest?v:u;
+        b.uv[k+1]=.25+((i+j)%2?.25-along:along);
+      }
+    }
   }
   if(tile===4)curbs(b,p,x,y,z);
   if(tile===4&&p.w>11){
@@ -408,10 +424,9 @@ function ground(b,p,x,y,z){
       }
     }
     for(const s of [-1,1]){
-      appendBox(b,x,y+.005,z+s*5.4,p.w,.01,.17,'#111c21',0,true);
       for(let k=-45;k<48;k+=12){
         const cx=x+k;
-        if([-23,14,39].some(a=>Math.abs(cx-a)<6))continue;
+        if(roads.some(a=>Math.abs(cx-a)<6.2))continue;
         appendBox(b,cx,y+.006,z+s*5.1,1.24,.01,.35,'#353e46',6,true);
       }
     }
@@ -419,8 +434,7 @@ function ground(b,p,x,y,z){
   if(tile===4&&p.w===11){
     // Vertical roads have channels along the curb and short steel drains.
     for(const s of [-1,1]){
-      appendBox(b,x+s*5.4,y+.006,z,.17,.01,p.d,'#111c21',0,true);
-      for(let k=-55;k<60;k+=14)
+      for(let k=-55;k<60;k+=14)if(avenues.every(a=>Math.abs(z+k-a)>6.2))
         appendBox(b,x+s*5.1,y+.007,z+k,.32,.01,1.4,'#384046',6,true);
     }
   }

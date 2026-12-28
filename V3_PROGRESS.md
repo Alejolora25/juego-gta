@@ -21,8 +21,8 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 | 11. Efectos | 91 % | 47 partículas laterales activas y cero enviadas en CI 441 |
 | 12. Iluminación | 88 % | Sombras de contacto en Chromium, falta evaluación física |
 | 13. Sonido | 91 % | CI 442 comprobó paneo de chasis, falta escucha |
-| 14. Pulso 25 | 88 % | Emisor y pulso comparten origen visual. CI y captura pendientes |
-| 15. Escenarios | 85 % | Cruces y aparcamiento revisados en Visual 60 |
+| 14. Pulso 25 | 90 % | Pulso en vuelo y reutilización aprobados en Visual 67 V3, ajustar encuadre |
+| 15. Escenarios | 87 % | Huellas en ambos ejes y canales abiertos en los cruces. Capturas pendientes |
 | 16. Jugabilidad | 89 % | Corte aéreo en cuatro pulsos táctiles confirmado en Visual 65 |
 | 17. Controles | 93 % | Disparo sostenido, agachado y vuelo en CI 435. Falta teléfono |
 | 18. Perfiles | 85 % | Gobernador optativo y resolución visible, banco fijo. Ensayo en teléfono pendiente |
@@ -33,7 +33,7 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 | 23. Dependencias | 92 % | Standalone #2 verificó los dos motores y su ejecución sin CDN en Chromium |
 | 24. QA | 95 % | CI 445 verde tras corregir el borrado de la valoración |
 | 25. Evidencias | 97 % | Pareja α10 y α11 con la misma cámara de la terminal |
-| 26. GitHub | 95 % | Standalone 17 verde, PR 2 en borrador |
+| 26. GitHub | 95 % | Standalone 18 verde. Mantener PR 2 en borrador |
 | 27. Documentación | 97 % | Registro alpha 7, evidencias y referencia de perfil bajo |
 | 28. Fases | 82 % | En validación y distribución, quedan pruebas físicas y de alojamiento |
 | 29. Continuidad | 90 % | Commits incrementales y registro de recuperación |
@@ -71,7 +71,7 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 
 ## Fase actual y siguiente tarea
 
-Inspeccionar vuelo en cámara lenta, resultado de regresión y artefactos. Evaluar humo en cámara cercana y soporte de las secciones en caída.
+Inspeccionar vuelo, intersección y vehículo. Seguir regresiones, empaquetado y comparación de capturas. Validar P99 y sonido con dispositivo real.
 
 ### Superficies de la terminal · registro inicial 55920a4
 
@@ -400,3 +400,7 @@ CI 442 aprobado en 2f7a867. En 074fc2c pasaron Visual 63 y Standalone 15. La reg
 ### Alpha 16 · Pulso 25 en movimiento · base 9d795c4
 
 9d795c4 pasó Standalone 17, sin solicitudes HTTP ni excepciones. Chrome emulado recuperó Reposo tras recarga, midió Exploración a 557 × 213 y exportó el JSON. HTML autónomo de 7 281 056 bytes. Se sustituye la esfera por un pulso original con anillo y cuatro aletas, reutilizable entre disparos. Estela y malla siguen el mismo paso de simulación con origen individual. El barrido central de Rapier se conserva. Se elimina la fábrica de primitivas que ya no tiene usuarios. Prueba aislada con dos pulsos en V8 aprobada. Falta CI y captura real.
+
+### Alpha 17 · cruces del Puerto y visibilidad con lupa · base b0f5679
+
+b0f5679 superó Standalone 18 y la mitad V3 de Visual 67, incluido el reaprovechamiento de un pulso en cuatro disparos. V2 agotó 30 s de navegación al abrir el Patio. Ahora se conserva la respuesta de los módulos versionados de jsDelivr entre cámaras del mismo trabajo de evidencia. No afecta a las pruebas de red. La primera captura de vuelo mostró la mira delante del pulso al usar lupa. Se limita la elevación bajo aumento. En V8, para los seis tramos del Puerto, las bandas de desagüe que cruzaban intersecciones pasan de doce a cero y las UV del asfalto siguen el sentido de marcha en ambos ejes. Mallas de vías de 660 a 696 triángulos con los mismos lotes y colisiones. Falta inspección de las nuevas imágenes.
