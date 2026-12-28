@@ -252,11 +252,11 @@ async function boot(){
     };
     // Give the dynamic chassis a reproducible approach. No contact or
     // damage is injected here. Rapier still owns each subsequent step.
-    window.qaRollWreck=(position,velocity)=>{
+    window.qaRollWreck=(position,velocity,rotation={x:0,y:0,z:0,w:1})=>{
       const body=scene.firstWreck();
       if(!body)return false;
       body.setTranslation(position,true);
-      body.setRotation({x:0,y:0,z:0,w:1},true);
+      body.setRotation(rotation,true);
       body.setAngvel({x:0,y:0,z:0},true);
       body.setLinvel(velocity,true);
       return true;
@@ -268,7 +268,7 @@ async function boot(){
   }
   if(diagnose){
     window.inspectRange=()=>({...scene.stats,particles:effects.activeParticles(),
-      submittedParticles:effects.submittedParticles(),fov:camera.camera.fov,running:input.run,wheels:scene.wheels(),wheelMasks:scene.wheelMasks(),cargo:scene.cargo(),sections:scene.positions(),wrecks:scene.wrecks().length,wreckPosition:scene.wrecks()[0],position:camera.getPosition().toArray(),
+      submittedParticles:effects.submittedParticles(),fov:camera.camera.fov,running:input.run,wheels:scene.wheels(),wheelMasks:scene.wheelMasks(),wreckSource:scene.wreckSource(),cargo:scene.cargo(),sections:scene.positions(),wrecks:scene.wrecks().length,wreckPosition:scene.wrecks()[0],position:camera.getPosition().toArray(),
       direction:camera.forward.toArray(),colliders:scene.world.colliders.len(),
       settings:{...settings},fps});
   }

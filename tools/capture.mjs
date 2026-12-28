@@ -152,6 +152,7 @@ try{
     await page.waitForFunction(()=>window.inspectRange().reload===0);
     const [wx,wy,wz]=await page.evaluate(()=>window.inspectRange().wreckPosition);
     await view('stripped',[wx+1,wy+1.65,wz+4],[wx,wy,wz]);
+    await view('fold',[wx+3.4,wy+1.96,wz+2.8],[wx+.75,wy+.22,wz]);
 
     await page.evaluate(()=>window.qaHit(26.8,2.6,7.95));
     await page.waitForFunction(()=>window.inspectRange().cargo[0]?.[0]>27.65);

@@ -693,6 +693,11 @@ export function createEffects(app,camera,settings,random=Math.random){
     destroy:audio.destroy,
     unlock:audio.unlock,
     pause:audio.pause,
+    shear(p){
+      fx.downwash(p,.29,false);
+      fx.contact(p,'metal');
+      audio.shear(p);
+    },
     crush(p,wood){
       fx.downwash(p,.52,false);
       fx.contact(p,wood?'wood':'metal');

@@ -127,3 +127,14 @@ En 1.824 consultas de suelo y cubierta sobre 304 losas del Puerto, el índice re
 [Standalone 8](https://github.com/Alejolora25/juego-gta/actions/runs/52113419359) ejecutó 39ddabc en Chromium SwiftShader sobre bucle local con aislamiento, memoria compartida y worker. En una pareja fría y caliente a 557 × 213, primera partida en 945 y 642 ms, menú en 428 y 222 ms, motores transferidos 1.301.989 y 0 bytes. Sin extrapolación a CDN ni a móvil. Pendiente medir el P99 de reinicios frente a 73,2 ms en Xiaomi V2.
 
 En el ensayo sintético PORT_COLLAPSE de CI 435, 45 cuadros en SwiftShader dieron 3,58 FPS, P95 360,1 ms y P99 637,5 ms. Máximos de 65 llamadas de dibujo, 46.724 triángulos, 111 piezas rotas, 38 escombros y 52 partículas. Dos fracturas secundarias y dos contactos. Tiempo GPU no disponible. No comparar estos valores con los del dispositivo físico.
+
+## Alpha 20 · ef373d9
+
+[CI 451](https://github.com/Alejolora25/juego-gta/actions/runs/52299604991) en Chromium con ANGLE y SwiftShader. Las dos pruebas usan resoluciones distintas.
+
+| Ensayo | Resolución | Tiempo real / simulado (ms) | FPS | P50 / P95 / P99 (ms) | Máx. llamadas / triángulos |
+|---|---|---|---|---|---|
+| Derrumbe | 432 × 259 | 9043,3 / 4500 | 4,98 | 178 / 405,7 / 499,6 | 63 / 48400 |
+| Reinicios | 360 × 223 | 10158,7 / 10000 | 22,44 | 44,4 / 48,6 / 51,4 | 52 / 19534 |
+
+Derrumbe de 270 pasos. 111 piezas, dos fragmentaciones secundarias con dos contactos, máximos de 38 escombros y 52 partículas. Física acumulada de CPU de 73,6 ms sobre 45 cuadros. Cero muestras de GPU. Los nueve reinicios sobre 600 pasos alcanzaron 1,2 ms de restauración y un máximo de 48 ms en los cuadros de reinicio. El P99 global incluye otros cuadros. CI 450 registró 88,4 ms de P99 global en el mismo ensayo de reinicios. No se atribuye esa diferencia al cambio de chasis ni se extrapola al Xiaomi.

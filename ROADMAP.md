@@ -66,3 +66,7 @@ Candidata b26b62f comprobada en CI 432, Visual 53 y Standalone 7. Falta contrast
 ## Alpha 6
 
 Punto de evaluación 39ddabc. Antes de subir detalle o migrar, comparar el banco de referencia y la encuesta de nueve aspectos en el Xiaomi. Revisar escucha, control de vuelo, colisiones encadenadas y rendimiento sostenido con la misma compilación. Sigue pendiente HTTPS independiente y comparar caché fría y caliente entre proveedores.
+
+## Alpha 22
+
+Evidencias emparejadas de V2 y V3 en README. Revisar pérdida WebGL y anclaje de vehículos en CI antes de pruebas físicas. Conservar las ocho muestras del Xiaomi como referencia de V2. Sigue pendiente contrastar el banco de V3 y los porcentajes subjetivos en el dispositivo.

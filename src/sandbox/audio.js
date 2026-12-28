@@ -185,6 +185,17 @@ function bake(ctx){
     g(.013,1.14,1.19,178,-42,.99,.51);
     for(let i=0;i<41;i++)g(.06+i*.03+.035*noise(),.16,.19,488+359*noise(),-142,.85,.73);
   });
+  // A short split and loose fittings bounce against the receding chassis.
+  // Render as one mono voice so this effect fits the mobile voice limit.
+  sample('shear',1.17,g=>{
+    g(0,.32,.85,98,269,.46,.55);
+    g(.032,.44,.54,388,-173,.49,.36);
+    for(const [i,t] of [.18,.38,.54,.67,.77,.84,.89].entries()){
+      const a=.52/(1+i*.36);
+      g(t,.18,a,167,62,.72,.42);
+      g(t+.008,.26,a*.59,712+noise()*85,58,.28,.76);
+    }
+  });
   return bank;
 }
 
@@ -386,6 +397,7 @@ export function soundscape(camera,settings){
       sound(glass?'glass':'gravel',.21+force*.31,p,rand(.055,.14));
       if(force>.68)sound('gravel',.37,p,rand(.42,.69));
     },
+    shear(p){sound('shear',.82,p,.055,true);},
     crush(p,wood){
       sound('crush',.79,p,0,true);
       sound(wood?'wood':'steel',.47,p,.075);

@@ -1,6 +1,10 @@
 # Cambios de Zona Cero
 
-## 3.0.0-alpha.21 · Desarrollo
+## 3.0.0-alpha.22 · Desarrollo
+
+- Daño de chapa distinto delante y detrás, humo móvil y sonido específico al separar el segundo eje.
+
+## 3.0.0-alpha.21
 
 - Pausa de seguridad al perder WebGL, reanudación manual y protección contra ensayos interrumpidos.
 - Comparaciones de V2 y V3 en README, con capturas de Chromium.

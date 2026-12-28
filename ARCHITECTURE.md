@@ -43,3 +43,9 @@ Rapier envía el punto de contacto del solver a la capa audiovisual. La cobertur
 ## Alpha 6
 
 El índice espacial restringe las consultas de suelo y oclusión acústica a las losas próximas. La consulta final comprueba daño y bordes. El contacto del solver se comparte entre la caída y el choque de vehículos, siempre con Rapier como única fuente física. El descarte en profundidad afecta al envío de partículas al renderizador y deja avanzar su vida.
+
+## Ciclo de vida y chasis · alpha 22
+
+En juego el evento webglcontextlost silencia el mezclador, cancela la entrada y detiene los pasos de Rapier. PlayCanvas gestiona los recursos gráficos. Tras la restauración se solicita un cuadro y solo el jugador reanuda. Un ensayo interrumpido termina como inválido. Los identificadores de consulta GPU del contexto perdido se descartan.
+
+La carrocería dinámica recibe una copia del descriptor original con máscara de ruedas. Cada eje se desprende una vez. El segundo cambio de malla conserva el cuerpo y la pose. El anclaje móvil de chapa usa coordenadas locales transformadas a mundo. Sonido y nuevas emisiones de humo lo comparten. Las partículas ya emitidas conservan su posición en el mundo.

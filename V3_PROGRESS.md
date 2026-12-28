@@ -8,7 +8,7 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 
 | Sección V3 | Avance | Evidencia y pendiente |
 |---|---:|---|
-| 1. Misión | 92 % | Alpha 21 en pruebas |
+| 1. Misión | 92 % | Alpha 22 en pruebas |
 | 2. Experiencia Xiaomi | 72 % | Formulario comprobado en Chromium móvil emulado. Falta propietario |
 | 3. Referencia física | 92 % | Ocho registros de V2 disponibles en el banco. Sin JSON originales |
 | 4. Retirada | 100 % | Fuera del producto y recuperación documentada |
@@ -17,10 +17,10 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 | 7. Laboratorio | 81 % | Laboratorio 10 aprobado con tres motores y exportación. Falta GPU real |
 | 8. Destrucción | 96 % | Señales previas en la unión de juego, 67 piezas en prueba aislada |
 | 9. Edificios | 86 % | Visual 54 confirma caras claras y soporte |
-| 10. Vehículos | 90 % | Visual 71 confirma la transición del chasis en tres vistas |
+| 10. Vehículos | 91 % | CI 451 verifica ejes y reinicio. Falta revisar pliegue trasero |
 | 11. Efectos | 93 % | Polvo visible ante el dintel en Visual 70 |
 | 12. Iluminación | 88 % | Sombras de contacto en Chromium, falta evaluación física |
-| 13. Sonido | 93 % | CI 450 verifica variación de ganancia en la caída. Falta escucha física |
+| 13. Sonido | 93 % | Nueva voz espacial de desprendimiento en pruebas |
 | 14. Pulso 25 | 92 % | Visual 68 confirma pulso en vuelo con lupa y reutilización |
 | 15. Escenarios | 89 % | Intersección sin canales transversales en Visual 68 |
 | 16. Jugabilidad | 89 % | Corte aéreo en cuatro pulsos táctiles confirmado en Visual 65 |
@@ -31,9 +31,9 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 | 21. Metas de rendimiento | 35 % | Objetivos por comprobar en teléfono y ordenador |
 | 22. Web | 93 % | Recuperación tras pérdida WebGL en pruebas, faltan dispositivos físicos |
 | 23. Dependencias | 92 % | Standalone #2 verificó los dos motores y su ejecución sin CDN en Chromium |
-| 24. QA | 96 % | 41 Node y 37 Chromium en CI 450 |
+| 24. QA | 96 % | CI 451 con 41 Node y 38 Chromium |
 | 25. Evidencias | 98 % | Comparación V2/alpha 19 en Visual 70 y daño de vehículos en Visual 71 |
-| 26. GitHub | 95 % | Standalone 22 sin red en ef373d9 |
+| 26. GitHub | 95 % | Standalone 23 aprobado sin red y Visual 72 verde |
 | 27. Documentación | 97 % | Comparaciones guardadas en README y registro actualizado |
 | 28. Fases | 82 % | En validación y distribución, quedan pruebas físicas y de alojamiento |
 | 29. Continuidad | 90 % | Commits incrementales y registro de recuperación |
@@ -71,7 +71,7 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 
 ## Fase actual y siguiente tarea
 
-Verificar CI 451, ensayo de pérdida WebGL y captura de restauración. Revisar sonido y origen del humo en carrocerías giradas, actualizar mediciones y comprobar distribución.
+Revisar CI 452, comprobar daño y anclaje en Visual 73 y CI de alpha 22. Completar ajustes gráficos personalizados y validación de rendimiento sin mezclar perfiles.
 
 ### Superficies de la terminal · registro inicial 55920a4
 
@@ -420,3 +420,7 @@ bd92b4b superó Visual 69 y Standalone 20. La captura sift mostró que el dintel
 ### Alpha 21 · pérdida del contexto gráfico y evidencias · base ef373d9
 
 ef373d9 pasó Visual 71 y Standalone 22. Inspección de las ruedas en wreck y stripped, sin cambiar la V2 pública. Se conservan 29 JPEG de las ejecuciones 70 y 71. Ante pérdida de WebGL se detienen pulso, audio y simulación. Solo la partida permite reanudar manualmente. El banco descarta el ensayo interrumpido y deja exportar los anteriores. Pendiente comprobar la extensión WEBGL_lose_context en Chromium y la regresión completa.
+
+### Alpha 22 · foco móvil de daño y sonido de chapa · base aaf43e6
+
+ef373d9 superó CI 451 con 41 pruebas de Node, 38 Chromium y cero avisos de npm audit. aaf43e6 pasó Standalone 23 y Visual 72. CI 452 en marcha. El capó solo se pliega al perder el eje delantero y el portón al perder el trasero. El sonido y el humo usan el último extremo dañado en el sistema de coordenadas del chasis. Una voz de 28 080 muestras mono a 24 kHz sustituye el doble sonido genérico al desprenderse el segundo eje. En V8 el banco genera 26 muestras y shear da RMS 0,142. Prueba añadida con giro de 180 grados y recuento de voces. Falta escucha y medición física.

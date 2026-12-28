@@ -156,7 +156,19 @@ function vehicle(b,p,x,y,z,wreck){
     }
     // Black headliner seen through the openings.
     box((left+right)/2,roof,0,right-left,.025,1.31,rubber);
-    if(!truck){
+    if(p.missing&2){
+      // Fold a lip away from the rear deck only after that end is struck.
+      const dent=(u,v,w)=>[x+u,y+v,z+w*p.flank];
+      const rim=[dent(1.51,.321,.15),dent(1.99,.29,.2),dent(2.06,.42,.77),dent(1.66,.58,.84)];
+      for(const face of [[rim[0],rim[3],rim[2]],[rim[0],rim[2],rim[1]]]){
+        patch(b,p.flank>0?face:face.reverse(),paint,28);
+        patch(b,face.reverse(),ink,6);
+      }
+      // Exposed dark metal and a broken edge underneath the lifted panel.
+      patch(b,[rim[3],dent(1.65,.31,.92),dent(1.99,.19,.93),rim[2]],rubber,6);
+      box(1.91,.2,p.flank*.925,.24,.06,.12,'#9d6753',28);
+    }
+    if(!truck&&(p.missing&1)){
       const crease=(u,v,w)=>[x+u,y+v,z+w];
       for(const sign of [-1,1]){
         const fold=[crease(-2.06,.17,sign*.81),crease(-1.51,.32,sign*.81),

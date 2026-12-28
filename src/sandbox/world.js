@@ -97,13 +97,22 @@ export function createWorld(app,camera,physics,settings,effects,random=Math.rand
     remove(debris.splice(index,1)[0]);
     return true;
   }
+  // A single mutable world-space point serves the smoke and positional tail.
+  // Only the source follows the body. Already emitted particles stay behind.
+  function trackDamage(piece){
+    const {node,emitter,car}=piece;
+    emitter.set(car.rearDamage?1.65:-1.49,.47,car.flank*.63);
+    node.getRotation().transformVector(emitter,emitter).add(node.getPosition());
+    emitter.y=Math.max(.09,emitter.y);
+  }
   function fragment(part,origin,large,velocity){
     const size=large?1:.15+random()*.28;
     const [w,h,d]=[part.w,part.h,part.d].map(v=>Math.min(v,Math.max(.09,size*v)));
     const point=[part.x,part.y,part.z].map((c,i)=>c+([part.w-w,part.h-h,part.d-d][i])*(random()-.5));
     // The first hit removes the nearer wheel pair. Keep the damage mask
     // on the dynamic copy only, never on the cached pristine road model.
-    const car=large?{...part,missing:origin.x>part.x?2:1}:null;
+    const car=large?{...part,missing:origin.x>part.x?2:1,
+      rearDamage:origin.x>part.x,flank:origin.z<part.z?-1:1}:null;
     const node=car?geometry.batch([car],car):null;
     const finish=part.kind==='glass'?'glass':part.kind==='tree'||part.finish==='wood'?'wood':
       part.kind==='door'||part.kind==='prop'||part.kind==='car'?'metal':'stone';
@@ -127,7 +136,9 @@ export function createWorld(app,camera,physics,settings,effects,random=Math.rand
     // A stable position object follows the same pose as the rendered wreck.
     // Sound sources never retain a Rapier body or a render node.
     const emitter=large?new pc.Vec3(...point):null;
-    debris.push({node,body,car,finish,scale,kind:part.kind,large,time:tuning.lifetime,smoke:0,fallSpeed:0,emitter});
+    const piece={node,body,car,finish,scale,kind:part.kind,large,time:tuning.lifetime,smoke:0,fallSpeed:0,emitter};
+    if(large)trackDamage(piece);
+    debris.push(piece);
     return emitter;
   }
   function cargo(car,origin){
@@ -227,18 +238,20 @@ export function createWorld(app,camera,physics,settings,effects,random=Math.rand
     const {car,body}=piece;
     const rear=car.missing===1;
     car.missing=3;
+    car.rearDamage=rear;
     const next=geometry.batch([car],car);
     const t=body.translation(),q=body.rotation();
     next.setPosition(t.x,t.y,t.z);
     next.setRotation(q.x,q.y,q.z,q.w);
     piece.node.destroy();
     piece.node=next;
+    trackDamage(piece);
     piece.smoke=0;
     piece.time=Math.max(piece.time,3);
     for(const side of [-1,1])looseWheel(car,side,rear,body);
     shade.dirty();
     stats.stripped++;
-    return true;
+    return piece.emitter;
   }
   function impact(origin,collider){
     const start=performance.now();
@@ -250,7 +263,7 @@ export function createWorld(app,camera,physics,settings,effects,random=Math.rand
     const before=stats.score,drops=stats.collapses;
     blast(origin,tuning.radius,null,false,moving);
     if(stripped){
-      effects.crush(origin,false);
+      effects.shear(stripped);
       stats.feedback={kind:'hit',left:.85,label:'EJE SUELTO'};
     }
     const delta=stats.score-before;
@@ -401,25 +414,26 @@ export function createWorld(app,camera,physics,settings,effects,random=Math.rand
     for(let i=debris.length-1;i>=0;i--){
       const p=debris[i];
       if(p.time>0)p.time-=dt;
-      if(p.large){
-        if(p.time<=0)cooled++;
-        else if((p.smoke-=dt)<=0){
-          const at=p.body.translation();
-          effects.smoulder(new pc.Vec3(at.x,at.y+.72,at.z));
-          p.smoke=settings.low?.36:.2;
-        }
-      }else if(!p.cargo&&p.time<=0){
+      if(!p.large&&!p.cargo&&p.time<=0){
         remove(p);
         debris.splice(i,1);
         continue;
       }
       const asleep=p.body.isSleeping();
-      if(asleep&&p.node)continue;
       if(p.node){
-        const t=p.body.translation(),r=p.body.rotation();
-        p.emitter?.set(t.x,t.y,t.z);
-        p.node.setPosition(t.x,t.y,t.z);
-        p.node.setRotation(r.x,r.y,r.z,r.w);
+        if(!asleep){
+          const t=p.body.translation(),r=p.body.rotation();
+          p.node.setPosition(t.x,t.y,t.z);
+          p.node.setRotation(r.x,r.y,r.z,r.w);
+          if(p.emitter&&p.time>0)trackDamage(p);
+        }
+        if(p.large){
+          if(p.time<=0)cooled++;
+          else if((p.smoke-=dt)<=0){
+            effects.smoulder(p.emitter);
+            p.smoke=settings.low?.36:.2;
+          }
+        }
       }else{
         chips.add(p,asleep);
         stats.chipCount++;
@@ -483,7 +497,7 @@ export function createWorld(app,camera,physics,settings,effects,random=Math.rand
     player.reset();
     physics.step(tuning.step);
   }
-  return {wheelMasks:()=>debris.filter(p=>p.car).map(p=>p.car.missing),firstWreck:()=>debris.find(p=>p.large)?.body,lighting:geometry.lighting,batchCount:geometry.batchCount,budget:limit,activeDebris:()=>debris.length,cargo:()=>debris.filter(p=>p.cargo).map(p=>p.node.getPosition().toArray()),wheels:()=>debris.filter(p=>p.kind==='tyre').length,scenario,restore,wrecks,player,stats,sync,blast,impact,world,R,afterStep,positions:falling.positions,destroy(){
+  return {wreckSource:()=>debris.find(p=>p.car)?.emitter.toArray(),wheelMasks:()=>debris.filter(p=>p.car).map(p=>p.car.missing),firstWreck:()=>debris.find(p=>p.large)?.body,lighting:geometry.lighting,batchCount:geometry.batchCount,budget:limit,activeDebris:()=>debris.length,cargo:()=>debris.filter(p=>p.cargo).map(p=>p.node.getPosition().toArray()),wheels:()=>debris.filter(p=>p.kind==='tyre').length,scenario,restore,wrecks,player,stats,sync,blast,impact,world,R,afterStep,positions:falling.positions,destroy(){
     falling.destroy();
     chips.destroy();
     for(const p of debris) p.node?.destroy();

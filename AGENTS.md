@@ -22,3 +22,7 @@ Retomar desde la última entrada de V3_PROGRESS.md. Para recuperar capturas de V
 ## Alpha 6
 
 Para la referencia del Xiaomi exige exercised y valid, ajustes y resolución estables. No mezcles compilaciones ni series de SwiftShader y Adreno. El ensayo de vehículo controla la posición y velocidad iniciales del chasis solo con QA. Mantén el contacto real de Rapier para el segundo impacto.
+
+## Continuidad desde alpha 22
+
+Consultar la última entrada de V3_PROGRESS.md y los checks del SHA remoto antes de reanudar. Las capturas de Visual 70 y 71 están en README. Verificar recuperación WebGL mediante pérdida real de contexto en Chromium y separar los ensayos interrumpidos. Conservar la relación entre máscara del chasis, anclaje audiovisual y estado original al reiniciar.

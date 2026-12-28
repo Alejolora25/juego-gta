@@ -31,3 +31,5 @@ Las comparaciones de alpha 5 son capturas del propio proyecto en Chromium median
 La variación de superficies, el brillo del humo y el sonido PCM de contacto son procedimientos originales del proyecto. Se conservan las dependencias y licencias de los motores de la versión anterior. Los JPEG de docs/compare se obtuvieron de las pruebas de navegador del proyecto.
 
 En alpha 7 las ondas, el color del canal y el audio PCM de maquinaria, agua e impacto son procedimientos originales. Sin nuevos paquetes ni grabaciones externas.
+
+El pliegue de la chapa, los paneles rasgados, los avisos de caída y la muestra mono shear de 24 kHz son creación procedural del proyecto. Las comparaciones de V2 y V3 son capturas propias de las ejecuciones Visual 70 y 71. No se añadieron bibliotecas ni audios de terceros.

@@ -84,3 +84,7 @@ Tras jugar, abre **Valorar mi partida** al final del banco. Elige el mapa, el pe
 ## Límites de los ensayos desde alpha 19
 
 El informe separa los pasos medidos (measuredSteps, steps por cuadro) del tiempo de pared de los cuadros completos. Tras 60 pasos previos, 600 pasos de medida equivalen a 10 000 ms simulados a 60 Hz. Cada ciclo continuo mide 360 pasos. El coste de CPU y el tiempo real de los cuadros que cruzan el calentamiento incluyen el cuadro completo. No se recortan esos tiempos para calcular FPS. Las consultas GPU no incluyen el calentamiento ni pasan pendientes de un ciclo a otro. Una muestra GPU ausente sigue siendo nula. El primer y último cuadro parcial pueden influir en la comparación de dispositivos lentos.
+
+## Interrupción gráfica
+
+Si el navegador pierde el contexto WebGL, el banco detiene la serie. Guarda los resultados anteriores o continúa la referencia Xiaomi desde el último resumen válido. El ensayo afectado debe repetirse. Los informes de diagnóstico manual indican lostContext si se perdió el contexto. Evita mezclar estos registros con mediciones continuas.

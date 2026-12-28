@@ -125,6 +125,14 @@ test('touch controls can aim, launch and move a vehicle wreck',async({browser})=
 test('a rear hit and a second direct pulse strip a chassis once, then reset cleanly',async({page})=>{
   test.setTimeout(85000);
   await page.setViewportSize({width:560,height:310});
+  await page.addInitScript(()=>{
+    window.shears=0;
+    const start=AudioBufferSourceNode.prototype.start;
+    AudioBufferSourceNode.prototype.start=function(...args){
+      if(Math.round(this.buffer.duration*1000)===1170)window.shears++;
+      return start.apply(this,args);
+    };
+  });
   await page.goto(site+'?qa&matrix=1&profile=low&seed=25');
   await page.click('#start');
   await page.waitForFunction(()=>window.inspectRange().position[1]<2);
@@ -134,6 +142,13 @@ test('a rear hit and a second direct pulse strip a chassis once, then reset clea
     return window.inspectRange();
   });
   expect(first).toMatchObject({wheelMasks:[2],wheels:2,stripped:0,wrecks:1,shots:0});
+  expect(first.wreckSource[0]).toBeCloseTo(8.65);
+  // A half turn brings the damaged rear to the opposite side in world space.
+  await page.evaluate(()=>window.qaRollWreck({x:7,y:6,z:13},{x:0,y:0,z:0},{x:0,y:1,z:0,w:0}));
+  await page.waitForFunction(()=>window.inspectRange().wreckSource[0]<6);
+  const turned=await snapshot();
+  expect(turned.wreckSource[0]-turned.wreckPosition[0]).toBeCloseTo(-1.65);
+  expect(turned.wreckSource[2]-turned.wreckPosition[2]).toBeCloseTo(-.63);
   for(let i=1;i<=2;i++){
     await page.evaluate(i=>{
       const y=4+i*4;
@@ -149,6 +164,7 @@ test('a rear hit and a second direct pulse strip a chassis once, then reset clea
     expect(state).toMatchObject({wheelMasks:[3],stripped:1,wheels:4,wrecks:1,
       score:first.score,destroyed:first.destroyed});
     expect(state.lastPulse.target).toBe(i===1?'chassis':'dynamic');
+    expect(await page.evaluate(()=>window.shears)).toBe(1);
     expect(state.debris).toBeLessThanOrEqual(state.settings.debrisLimit);
   }
   await page.keyboard.press('r');

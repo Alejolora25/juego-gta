@@ -50,3 +50,7 @@ Escucha el cambio al salir de una sala o destruir su cubierta. Compara el encuad
 ## Alpha 6
 
 Un vehículo o una carga en movimiento pueden romper mobiliario ligero al chocar. Se limita a una reacción por cuerpo. La opción táctil de repetición conserva la cadencia del lanzador y libera la entrada al pausar. Agacharse con un toque también es opcional. Al volar se limita la velocidad combinada vertical y horizontal.
+
+## Daño progresivo
+
+El primer impacto suelta el par de ruedas más cercano y deja una carrocería móvil. Acertar directamente en el chasis libera el otro par con un sonido de chapa y la indicación EJE SUELTO. La puntuación solo cambia si se rompen objetos nuevos. El humo sale por el último extremo dañado. Reiniciar devuelve los ejes, los cristales y las piezas de la calle a su estado inicial.
