@@ -15,14 +15,14 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 | 5. Elección tecnológica | 90 % | Conservar PlayCanvas y Rapier según ADR 0003 |
 | 6. Reutilización | 76 % | Licencias e investigación registradas, arte propio |
 | 7. Laboratorio | 81 % | Laboratorio 10 aprobado con tres motores y exportación. Falta GPU real |
-| 8. Destrucción | 96 % | Segundo descenso y retirada durante la caída comprobados |
+| 8. Destrucción | 96 % | Señales previas en la unión de juego, 67 piezas en prueba aislada |
 | 9. Edificios | 86 % | Visual 54 confirma caras claras y soporte |
 | 10. Vehículos | 87 % | Frentes y carrocerías revisados en Visual 60 |
 | 11. Efectos | 91 % | 47 partículas laterales activas y cero enviadas en CI 441 |
 | 12. Iluminación | 88 % | Sombras de contacto en Chromium, falta evaluación física |
-| 13. Sonido | 91 % | CI 442 comprobó paneo de chasis, falta escucha |
-| 14. Pulso 25 | 90 % | Pulso en vuelo y reutilización aprobados en Visual 67 V3, ajustar encuadre |
-| 15. Escenarios | 87 % | Huellas en ambos ejes y canales abiertos en los cruces. Capturas pendientes |
+| 13. Sonido | 92 % | Posición del crujido corregida, voz móvil en validación. Falta escucha física |
+| 14. Pulso 25 | 92 % | Visual 68 confirma pulso en vuelo con lupa y reutilización |
+| 15. Escenarios | 89 % | Intersección sin canales transversales en Visual 68 |
 | 16. Jugabilidad | 89 % | Corte aéreo en cuatro pulsos táctiles confirmado en Visual 65 |
 | 17. Controles | 93 % | Disparo sostenido, agachado y vuelo en CI 435. Falta teléfono |
 | 18. Perfiles | 85 % | Gobernador optativo y resolución visible, banco fijo. Ensayo en teléfono pendiente |
@@ -32,8 +32,8 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 | 22. Web | 93 % | Firefox y WebKit de Linux aprobados en laboratorio 4. Pendientes dispositivos reales |
 | 23. Dependencias | 92 % | Standalone #2 verificó los dos motores y su ejecución sin CDN en Chromium |
 | 24. QA | 95 % | CI 445 verde tras corregir el borrado de la valoración |
-| 25. Evidencias | 97 % | Pareja α10 y α11 con la misma cámara de la terminal |
-| 26. GitHub | 95 % | Standalone 18 verde. Mantener PR 2 en borrador |
+| 25. Evidencias | 97 % | Visual 68 aprobada en V2 y V3 |
+| 26. GitHub | 95 % | Standalone 19 aprobado. PR 2 en borrador |
 | 27. Documentación | 97 % | Registro alpha 7, evidencias y referencia de perfil bajo |
 | 28. Fases | 82 % | En validación y distribución, quedan pruebas físicas y de alojamiento |
 | 29. Continuidad | 90 % | Commits incrementales y registro de recuperación |
@@ -71,7 +71,7 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 
 ## Fase actual y siguiente tarea
 
-Inspeccionar vuelo, intersección y vehículo. Seguir regresiones, empaquetado y comparación de capturas. Validar P99 y sonido con dispositivo real.
+Verificar desprendimientos, movimiento de la voz de rotura, telemetría y compilación sin red. Registrar imágenes reales, actualizar las guías y verificar la rama.
 
 ### Superficies de la terminal · registro inicial 55920a4
 
@@ -404,3 +404,7 @@ CI 442 aprobado en 2f7a867. En 074fc2c pasaron Visual 63 y Standalone 15. La reg
 ### Alpha 17 · cruces del Puerto y visibilidad con lupa · base b0f5679
 
 b0f5679 superó Standalone 18 y la mitad V3 de Visual 67, incluido el reaprovechamiento de un pulso en cuatro disparos. V2 agotó 30 s de navegación al abrir el Patio. Ahora se conserva la respuesta de los módulos versionados de jsDelivr entre cámaras del mismo trabajo de evidencia. No afecta a las pruebas de red. La primera captura de vuelo mostró la mira delante del pulso al usar lupa. Se limita la elevación bajo aumento. En V8, para los seis tramos del Puerto, las bandas de desagüe que cruzaban intersecciones pasan de doce a cero y las UV del asfalto siguen el sentido de marcha en ambos ejes. Mallas de vías de 660 a 696 triángulos con los mismos lotes y colisiones. Falta inspección de las nuevas imágenes.
+
+### Alpha 18 · aviso en la unión y audio durante la caída · base 23f4207
+
+CI 446 superó 40 pruebas Node y 37 Chromium. Visual 68 y Standalone 19 aprobados en 23f4207. Inspeccionados encuadre con lupa, cruce y cupé. El aviso podía sonar en el primer muro superviviente en vez del contacto de juego. La reproducción aislada en V8 confirma dos avisos en la puerta de la terminal y liberación de 67 piezas tras 0,65 s simulados. Se añade polvo del atlas en esa unión y se mueve el origen de la rotura junto con el grupo, sin cambiar su pivote ni duplicar voces tras un corte. Pendiente CI.

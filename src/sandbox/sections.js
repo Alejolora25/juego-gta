@@ -71,10 +71,13 @@ export function sections({world,R,geometry,effects,stats,settings,random,scatter
     }
     if(motion)body.setLinvel(motion.velocity,true);
     body.setAngvel(motion?.spin??{x:random()-.5,y:.12,z:random()-.5},true);
-    active.push({node,body,center,parts,hulls,peakFall:motion?.peakFall??0,age:0,split:motion?.split??false});
+    // A tear voice follows the first falling batch. Never change the
+    // immutable mesh pivot or replay that voice on a mid-air cut.
+    const emitter=motion?null:center.clone();
+    active.push({node,body,center,emitter,parts,hulls,peakFall:motion?.peakFall??0,age:0,split:motion?.split??false});
     stats.groupsCreated++;
     stats.maxCompound=Math.max(stats.maxCompound,parts.length);
-    if(!motion)effects.separate(center,parts);
+    if(emitter)effects.separate(emitter,parts);
     budget();
   }
 
@@ -117,6 +120,7 @@ export function sections({world,R,geometry,effects,stats,settings,random,scatter
       s.speed+=Math.abs(settings.gravity)*dt;
       const amount=Math.min(s.drop,s.speed*dt);
       s.node.translate(0,-amount,0);
+      s.emitter?.copy(s.node.getPosition());
       s.drop-=amount;
       if(s.drop<=.001||s.age>18)finishVisual(s,true);
     }
@@ -125,6 +129,7 @@ export function sections({world,R,geometry,effects,stats,settings,random,scatter
       const {body,node,parts,center}=section;
       const t=body.translation(),q=body.rotation();
       node.setPosition(t.x,t.y,t.z);
+      section.emitter?.copy(t);
       node.setRotation(q.x,q.y,q.z,q.w);
       section.age+=dt;
       if(section.split&&section.age<.14)continue;

@@ -390,6 +390,22 @@ function plume(app,camera,settings,random) {
       spawn(p,0x35323a,.34,1.37,rnd(1.8,2.9),rnd(-.6,.6),rnd(1.5,3),rnd(-.6,.6),0,.69);
       spawn(p,0xff7612,.24,.25,rnd(.3,.58),rnd(-.4,.4),1.4,0,0,.92,1,1);
     },
+    sift(panel,stage){
+      if(!settings.effects)return 0;
+      // Two small puffs at the top seam of a still-connected tile.
+      // Keep the first burst legible without starting another explosion.
+      const across=panel.w>=panel.d;
+      const tint=panel.kind==='glass'?0xbfe5ef:0xe6c593;
+      for(const side of [-1,1]){
+        const along=side*(stage ? .38:.2),out=stage ? .44:.26;
+        const at={x:panel.x+(across?panel.w*along:panel.w*.5+out),
+          y:panel.y+panel.h*.5-.09,
+          z:panel.z+(across?panel.d*.5+out:panel.d*along)};
+        spawn(at,tint,.15,stage ? .72:.45,.72,across?side*.53:.93,-2.8,
+          across ? .93:side*.53,0,.94);
+      }
+      return 2;
+    },
     separate(parts){
       if(!settings.effects)return;
       // Distribute dust over real panel edges, leaving room for the landing.
@@ -649,6 +665,7 @@ export function createEffects(app,camera,settings,random=Math.random){
     smoulder:fx.smoulder,
     airCue:audio.airCue,
     strain:audio.strain,
+    sift:fx.sift,
     separate(p,parts){fx.separate(parts);audio.separate(p,parts.length);},
     landing(p,parts,speed){
       const force=Math.min(1,.26+speed*.052+Math.min(.23,parts.length*.011));

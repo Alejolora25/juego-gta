@@ -17,7 +17,7 @@ export function createWorld(app,camera,physics,settings,effects,random=Math.rand
   const {world,rapier:R}=physics;
   const parts=[], debris=[], marks=scorchField(app);
   const chips=createChips(app,120);
-  const stats={lastPulse:null,droppingPiles:0,rubbleLandings:0,streetShade:0,movingShade:0,splashes:0,vehicleHits:0,lastVehicleHit:null,sheltered:false,contactLandings:0,lastLanding:null,feedback:null,traces:0,airHits:0,airPanels:0,targets:0,circuitResult:null,circuitShots:0,stagedDrops:0,retainedPanels:0,chipBatches:0,chipUploads:0,chipCount:0,movingDebris:0,coolWrecks:0,groups:0,visualGroups:0,visualSettled:0,groupsCreated:0,secondary:0,chains:0,maxCompound:0,destroyed:0,shots:0,collapses:0,debris:0,ammo:tuning.capacity,reload:0};
+  const stats={warningPuffs:0,lastPulse:null,droppingPiles:0,rubbleLandings:0,streetShade:0,movingShade:0,splashes:0,vehicleHits:0,lastVehicleHit:null,sheltered:false,contactLandings:0,lastLanding:null,feedback:null,traces:0,airHits:0,airPanels:0,targets:0,circuitResult:null,circuitShots:0,stagedDrops:0,retainedPanels:0,chipBatches:0,chipUploads:0,chipCount:0,movingDebris:0,coolWrecks:0,groups:0,visualGroups:0,visualSettled:0,groupsCreated:0,secondary:0,chains:0,maxCompound:0,destroyed:0,shots:0,collapses:0,debris:0,ammo:tuning.capacity,reload:0};
   const player=createPlayer(world,R,camera);
   physics.addFloor(420);
   parts.push({kind:'decor',x:0,y:-.12,z:0,w:400,h:.22,d:400,color:'#657477'});
@@ -239,7 +239,7 @@ export function createWorld(app,camera,physics,settings,effects,random=Math.rand
       const warning=building.integrity==='unstable';
       integrity.inspect(id);
       if(!warning&&building.integrity==='unstable'){
-        const panel=building.layers.get(building.band).find(p=>!p.dead);
+        const panel=integrity.warningPanel(id);
         effects.strain(new pc.Vec3(panel.x,panel.y,panel.z));
       }
     }
@@ -316,6 +316,9 @@ export function createWorld(app,camera,physics,settings,effects,random=Math.rand
       break;
     }
   }
+  function warn(panel,stage){
+    stats.warningPuffs+=effects.sift(panel,stage);
+  }
   function afterStep(dt){
     rubble.tick(dt,settings.gravity);
     vehicleContact();
@@ -325,7 +328,8 @@ export function createWorld(app,camera,physics,settings,effects,random=Math.rand
       const p=tiles[0];
       // The input is restricted to the remaining tiles, so the next deck stays intact.
       blast(new pc.Vec3(p.x,p.y,p.z),Infinity,tiles);
-    });
+    },warn);
+    stats.unstable=integrity.size;
     falling.update(dt,(handle,point)=>{
       const p=fixed.get(handle);
       if(p&&p.kind!=='solid'){

@@ -151,10 +151,15 @@ test('one deck contact starts a local release even with eight surviving wall pan
   }
   assert.equal(building.layers.get(0).filter(p=>!p.dead).length,8);
   assert.equal(clock.size,1);
-  clock.advance(.4,()=>assert.fail('early'));
+  const warnings=[];
+  const warn=(p,stage)=>warnings.push([p.kind,p.x,p.dead===true,stage]);
+  assert.equal(clock.warningPanel('terminal').kind,'door');
+  clock.advance(.4,()=>assert.fail('early'),warn);
   clock.inspect('terminal');
+  clock.advance(.1,()=>assert.fail('early'),warn);
+  assert.deepEqual(warnings,[['door',0,false,0],['door',0,false,1]]);
   let released=0;
-  clock.advance(.25,tiles=>{
+  clock.advance(.15,tiles=>{
     assert.equal(tiles.length,1);
     const {collapses}=damage(tiles,groups,tiles[0],Infinity);
     assert.equal(collapses.length,1);

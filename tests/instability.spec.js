@@ -7,9 +7,24 @@ test('a connected remnant releases, settles and can be rebuilt twice',async({pag
   page.on('pageerror',e=>errors.push(e.message));
   await page.addInitScript(()=>{
     window.samples=[];
+    window.tearGains=[];
+    const links=new WeakMap();
+    const connect=AudioNode.prototype.connect;
+    AudioNode.prototype.connect=function(node,...rest){
+      links.set(this,node);
+      return connect.call(this,node,...rest);
+    };
+    const history=new WeakMap(),set=AudioParam.prototype.setTargetAtTime;
+    AudioParam.prototype.setTargetAtTime=function(value,...rest){
+      if(!history.has(this))history.set(this,[]);
+      history.get(this).push(value);
+      return set.call(this,value,...rest);
+    };
     const start=AudioBufferSourceNode.prototype.start;
     AudioBufferSourceNode.prototype.start=function(...args){
       if(this.buffer){
+        if(Math.abs(this.buffer.duration-1.14)<.001)
+          window.tearGains.push(history.get(links.get(this).gain));
         const pcm=this.buffer.getChannelData(0);
         window.samples.push({duration:this.buffer.duration,loop:this.loop,signal:pcm.some(x=>Math.abs(x)>.001)});
       }
@@ -61,7 +76,9 @@ test('a connected remnant releases, settles and can be rebuilt twice',async({pag
   expect(samples.filter(s=>s.loop&&s.signal)).toHaveLength(2);
   // Distinct PCM cues for the unstable state, detachment and actual contact.
   const cues=[.64,1.14,2.35].map(t=>samples.filter(s=>s.signal&&Math.abs(s.duration-t)<.001).length);
-  console.log('DROP_CUES',...cues);
+  const gains=await page.evaluate(()=>window.tearGains);
+  console.log('DROP_CUES',...cues,'TEAR_GAIN',gains);
+  expect(gains.some(track=>track?.some(value=>Math.abs(value-track[0])>.0001))).toBe(true);
   for(const count of cues)expect(count).toBeGreaterThanOrEqual(2);
   expect(errors).toEqual([]);
 });
@@ -140,9 +157,10 @@ test('a single roof joint releases the hanging terminal and resets intact',async
   console.log('SINGLE_TILE',before.destroyed,after.cascades,after.maxCompound,after.secondary);
   expect(after.cascades).toBeGreaterThan(0);
   expect(after.maxCompound).toBe(67);
+  expect(after.warningPuffs).toBe(4);
   await page.keyboard.press('r');
   await page.waitForFunction(()=>window.inspectRange().destroyed===0);
-  expect(await page.evaluate(()=>window.inspectRange())).toMatchObject({colliders:794,groups:0,unstable:0});
+  expect(await page.evaluate(()=>window.inspectRange())).toMatchObject({colliders:794,groups:0,unstable:0,warningPuffs:0});
 });
 
 test('side plumes keep simulating outside the lens without drawing billboards',async({page})=>{

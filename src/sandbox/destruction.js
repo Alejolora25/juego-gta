@@ -147,26 +147,44 @@ export function integrityClock(groups){
     }
     const sparse=band!==null&&weakest<=.28;
     if(sparse||hinge){
-      const time=pending.get(group)?.time??.65;
+      const previous=pending.get(group);
+      const time=previous?.time??.65;
       building.band=sparse?band:hinge.level;
-      pending.set(group,{time,contacts:sparse?null:hinge.contacts});
+      pending.set(group,{time,warnings:previous?.warnings??0,contacts:sparse?null:hinge.contacts});
       building.integrity='unstable';
     }else{
       pending.delete(group);
       building.integrity=building.every(p=>p.dead)?'collapsed':'damaged';
     }
   }
-  function advance(dt,breakBand){
+  // Report a panel that is still in the failing set. An isolated wall
+  // stub may be in the same row without belonging to the single joint.
+  function warningPanel(id){
+    const event=pending.get(id);
+    if(!event)return;
+    const building=groups.get(id);
+    const tiles=event.contacts??building.layers.get(building.band);
+    return tiles.find(p=>!p.dead&&p.links.some(link=>!link.dead&&
+      link.level===p.level&&(link.kind==='floor'||link.kind==='roof')))??tiles.find(p=>!p.dead);
+  }
+  function advance(dt,breakBand,warn){
     for(const [id,event] of pending){
       event.time-=dt;
-      if(event.time>1e-8)continue;
+      if(event.time>1e-8){
+        if(warn&&event.warnings<2&&event.time<=(event.warnings ? .19 : .47)){
+          const panel=warningPanel(id);
+          if(panel)warn(panel,event.warnings);
+          event.warnings++;
+        }
+        continue;
+      }
       pending.delete(id);
       const building=groups.get(id);
       const tiles=(event.contacts??building.layers.get(building.band)).filter(p=>!p.dead);
       if(tiles.length)breakBand(tiles);
     }
   }
-  return {inspect,advance,get size(){return pending.size;}};
+  return {inspect,advance,warningPanel,get size(){return pending.size;}};
 }
 
 // Arcade staging. Keep one connected upper silhouette for a second drop.
