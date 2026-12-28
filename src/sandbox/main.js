@@ -170,16 +170,15 @@ async function boot(){
       const elapsed=Math.min(dt,.15)*(assisted ? .18 : input.slow ? .25 : 1);
       accumulator+=elapsed;
       world.gravity.y=-settings.gravity;
-      let playerMs=0,physicsMs=0,steps=0;
+      let playerMs=0,physicsMs=0;
       scene.stats.meshMs=0;
       while(accumulator>=tuning.step){
-        meter?.step(scene,gun,input);
+        const sampleBoundary=meter?.step(scene,gun,input);
         const t=meter?performance.now():0;
         player.tick(input,tuning.step,settings.gravity);
         const moved=meter?performance.now():0;
         physics.step(tuning.step);
         if(meter){playerMs+=moved-t;physicsMs+=performance.now()-moved;}
-        steps++;
         gun.tick(tuning.step);
         scene.afterStep(tuning.step);
         resolveAttempt(stats,gun.inFlight);
@@ -194,10 +193,11 @@ async function boot(){
           stats.airReady=!stats.groups;
         }
         accumulator-=tuning.step;
+        if(sampleBoundary)break;
       }
       scene.sync(elapsed);
       effects.update(elapsed,{sheltered:stats.sheltered,landing:player.landed(),focus,reload:stats.reload,moving:player.moving,run:input.run,crouch:input.crouch});
-      meter?.frame(scene,effects,settings,steps*tuning.step*1000,physicsMs,playerMs);
+      meter?.frame(scene,effects,settings,tuning.step*1000,physicsMs,playerMs);
     }
     if(app.renderNextFrame)sky(evening);
     // A stationary camera with no live debris reuses the directional shadow map.

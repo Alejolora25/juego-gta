@@ -151,7 +151,7 @@ try{
     await page.evaluate(()=>{for(const hit of [[-7,2,-4],[4,2,-5],[5,4,-7],[6,1,-9],[-5,2,-9]])window.qaHit(...hit);});
     await view('joint',[12,4,10],[0,4,-4]);
     await page.waitForFunction(()=>window.inspectRange().warningPuffs>=2);
-    await view('sift',[2,3.4,6],[0,2.52,0]);
+    await view('sift',[1.9,3.4,6.4],[0,2.52,0]);
     await page.waitForFunction(()=>window.inspectRange().maxCompound===67);
     await view('jointFall',[12,4,10],[0,4,-4]);
     await page.waitForFunction(()=>window.inspectRange().groups===0);

@@ -108,6 +108,9 @@ test('session trends require six comparable cycles and preserve unavailable read
   wide.summary.width=940;
   const bad={...row(9,1),valid:false};
   assert.equal(drift([...data.slice(1),other,wide,bad],end),null);
+  const modified=row(7,50);
+  modified.initial.gravity=8;
+  assert.equal(drift(data,modified),null);
   assert.deepEqual(drift([...data,other,wide,bad],end),{samples:6,fps:-10,p95:10,heap:null,reset:10});
   assert.equal(drift(data,bad),null);
 });
@@ -161,7 +164,7 @@ test('reference series rejects incomplete runs and separates software from phone
   assert.equal(ok.deltaFps.toFixed(2),'-4.85');
   for(const change of [a=>a.pop(),a=>a[1]=a[0],a=>a[0].adapter.renderer='other',
     a=>a[0].build='old',a=>a[1].summary.width++,a=>a[2].ticks--,a=>a[3].summary.p99=NaN,
-    a=>a[7].summary.postResetSamples--,a=>a[4].exercised=false]){
+    a=>a[7].summary.postResetSamples--,a=>a[5].summary.measuredSteps=602,a=>a[4].exercised=false]){
     const series=sample();
     change(series);
     assert.equal(referenceSeries(series),null);

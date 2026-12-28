@@ -27,7 +27,7 @@ function referenceBatch(reports){
   let fps=0,baselineFps=0,worst=null,resetDelta=null;
   for(const r of reports){
     const s=r.summary;
-    if(!s||!r.initial||!sameWorkload(first.initial,r.initial)||identity(r)!==key||r.ticks!==600||r.warmup!==60||r.exercised!==true||
+    if(!s||!r.initial||(s.measuredSteps!=null&&s.measuredSteps!==600)||!sameWorkload(first.initial,r.initial)||identity(r)!==key||r.ticks!==600||r.warmup!==60||r.exercised!==true||
       r.initial.profile!=='low'||s.stableSettings!==true||!s.stableResolution||
       ![s.fps,s.p95,s.p99].every(v=>Number.isFinite(v)&&v>0)||s.p95>s.p99)return null;
     const ref=xiaomiReference(r);
@@ -66,7 +66,7 @@ export function drift(reports,current){
   const s=current.summary;
   if(!s.cycle||!current.valid||!s.stableResolution||s.stableSettings===false)return null;
   const peers=reports.filter(r=>r.valid&&r.summary.cycle&&r.summary.stableResolution&&r.summary.stableSettings!==false&&
-    r.build===current.build&&r.initial.shadows===current.initial.shadows&&
+    r.build===current.build&&sameWorkload(r.initial,current.initial)&&
     r.summary.pattern===s.pattern&&r.initial.scenario===current.initial.scenario&&
     !!r.initial.dusk===!!current.initial.dusk&&r.initial.effective===current.initial.effective&&r.summary.width===s.width&&
     r.summary.height===s.height&&r.seed===current.seed);
@@ -233,7 +233,7 @@ export function diagnostics(app,options,seed,dispose){
   let current=null;
   if(extTimer){
     app.on('prerender',()=>{
-      if(done||queue.length>=6||gl.getQuery(extTimer.TIME_ELAPSED_EXT,gl.CURRENT_QUERY))return;
+      if(done||warming||!ticks||queue.length>=6||gl.getQuery(extTimer.TIME_ELAPSED_EXT,gl.CURRENT_QUERY))return;
       current=gl.createQuery();
       if(current)gl.beginQuery(extTimer.TIME_ELAPSED_EXT,current);
     });
@@ -266,7 +266,7 @@ export function diagnostics(app,options,seed,dispose){
   let stableSettings=true,baseline=null,cycle=0,elapsedMs=0;
   // Cap the retained frame samples to one cycle even on high-refresh devices.
   if(continuous)window.takeCycles=()=>completed.splice(0);
-  const limit=continuous?360:Math.min(3600,Math.max(60,Number(options.get('ticks'))||600));
+  const limit=continuous?360:Math.min(3600,Math.max(60,Math.floor(Number(options.get('ticks'))||600)));
   const rows=[];
   const menuMs=performance.now();
   const delivery=deliveryMetrics(performance.getEntriesByType('navigation')[0],
@@ -275,7 +275,7 @@ export function diagnostics(app,options,seed,dispose){
   document.getElementById('start').addEventListener('click',()=>{
     clicked=performance.now();
   },{once:true,capture:true});
-  let previous=null, ticks=0, done=false, first=true, initial;
+  let previous=null, ticks=0, recordedTicks=0, done=false, first=true, initial;
   let resets=0,resetMs=0,resetEvent=false;
   const panel=document.createElement('aside');
   panel.style.cssText='position:fixed;z-index:80;bottom:6px;left:50%;transform:translateX(-50%);background:#071c21ed;color:white;padding:6px 10px;border-radius:8px;font:12px monospace;white-space:nowrap';
@@ -294,7 +294,7 @@ export function diagnostics(app,options,seed,dispose){
       debris:peak('debris')>=initial?.debrisLimit,
       repair:resets===9&&rows.filter(r=>r.resetEvent&&r.repaired>0&&r.dirtyCells>0).length===9,
       resets:resets>0&&resets===Math.floor((limit-1)/60)}[label]??null;
-    const stats={...summary(rows),stableSettings,...delivery,firstPlayMs,
+    const stats={...summary(rows),measuredSteps:recordedTicks,stableSettings,...delivery,firstPlayMs,
       clickToPlayMs:firstPlayMs==null||clicked==null?null:firstPlayMs-clicked,...resetTiming(rows),peakDebris:peak('debris'),peakBroken:peak('broken'),
       peakParticles:peak('particles'),particleSkips:rows.reduce((n,r)=>n+r.particleSkips,0),chipUploads:rows.reduce((n,r)=>n+r.chipUploads,0),
       unchangedBatches:rows.reduce((n,r)=>n+r.chipBatches-r.chipUploads,0),
@@ -358,8 +358,11 @@ export function diagnostics(app,options,seed,dispose){
       }
       if(label!=='manual')script(label,continuous?cycle*limit+ticks:ticks,scene,gun,input);
       ticks++;
+      // At the end of a trial, sample the world before taking the next
+      // fixed step. Unspent time stays in the simulation accumulator.
+      return label!=='manual'&&ticks===limit;
     },
-    frame(scene,effects,settings,simMs,physicsMs,playerMs){
+    frame(scene,effects,settings,stepMs,physicsMs,playerMs){
       if(inventoryOnly&&initial)return;
       if(panel.hidden)panel.hidden=false;
       const now=performance.now(),last=previous;
@@ -385,8 +388,12 @@ export function diagnostics(app,options,seed,dispose){
       });
       const frame=app.stats.frame;
       const pos=scene.player.body.translation();
-      const row={ms:now-last,dusk:!!settings.dusk,x:pos.x,z:pos.z,collapses:scene.stats.collapses,cascades:scene.stats.cascades,
-        gpuMs:gpu,effective:settings.effective,simMs,physicsMs,playerMs,meshMs:scene.stats.meshMs??0,
+      // Account for measured ticks only, even when warm-up ends mid-frame.
+      // CPU costs and elapsed wall time still cover the complete frame.
+      const steps=ticks-recordedTicks;
+      recordedTicks=ticks;
+      const row={ms:now-last,steps,dusk:!!settings.dusk,x:pos.x,z:pos.z,collapses:scene.stats.collapses,cascades:scene.stats.cascades,
+        gpuMs:gpu,effective:settings.effective,simMs:steps*stepMs,physicsMs,playerMs,meshMs:scene.stats.meshMs??0,
         width:device.width,height:device.height,shadows:settings.shadows&&!settings.low,
         profile:settings.profile,low:settings.low,scenario:settings.scenario,
         draws:app.stats.drawCalls.total??null,triangles,renderCpuMs:frame.renderTime??null,
@@ -411,8 +418,9 @@ export function diagnostics(app,options,seed,dispose){
         delete result.rows;
         completed.push({...result,done:true});
         if(completed.length>8)completed.shift();
-        ticks=resets=rows.length=0;
+        recordedTicks=ticks=resets=rows.length=0;
         cycle++;
+        clearQueries();
         return;
       }
       if(rows.length>=12000||label!=='manual'&&ticks>=limit){

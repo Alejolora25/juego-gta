@@ -396,13 +396,24 @@ function plume(app,camera,settings,random) {
       // Keep the first burst legible without starting another explosion.
       const across=panel.w>=panel.d;
       const tint=panel.kind==='glass'?0xbfe5ef:0xe6c593;
+      // Start beyond the lintel, including projecting awnings. Rear and
+      // side trim may point away from the positive face.
+      const axis=across?2:0;
+      let lip=(across?panel.d:panel.w)*.5;
+      for(const detail of panel.details??[]){
+        const edge=Math.sign(detail[axis])*(Math.abs(detail[axis])+detail[axis+3]*.5);
+        if(Math.abs(edge)>Math.abs(lip))lip=edge;
+      }
+      const out=lip+Math.sign(lip)*.09;
       for(const side of [-1,1]){
-        const along=side*(stage ? .38:.2),out=stage ? .44:.26;
-        const at={x:panel.x+(across?panel.w*along:panel.w*.5+out),
-          y:panel.y+panel.h*.5-.09,
-          z:panel.z+(across?panel.d*.5+out:panel.d*along)};
-        spawn(at,tint,.15,stage ? .72:.45,.72,across?side*.53:.93,-2.8,
-          across ? .93:side*.53,0,.94);
+        const along=side*(stage ? .34 : .16);
+        const at={x:panel.x+(across?panel.w*along:out),
+          y:panel.y+panel.h*.5-.18,
+          z:panel.z+(across?out:panel.d*along)};
+        const drift=Math.sign(out)*.92;
+        spawn(at,tint,.26,stage ? .97 : .78,.88,across?side*.53:drift,-3.3,
+          across?drift:side*.53,0,1);
+        spawn(at,0xffdba3,.049,.021,.45,side*.15,-2.6,0,-6,.86,2.7,2);
       }
       return 2;
     },

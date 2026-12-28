@@ -34,6 +34,9 @@ test('mobile matrix completes two runs and exports verified data',async({browser
         for(const report of reports){
           const {rows,summary}=report;
           expect(rows.every(r=>r.dusk)).toBe(true);
+          expect(summary.measuredSteps).toBe(600);
+          expect(rows.reduce((n,row)=>n+row.steps,0)).toBe(600);
+          expect(summary.simulatedMs).toBeCloseTo(10000,5);
           expect(report.exercised&&summary.stableSettings&&summary.stableResolution).toBe(true);
           expect(summary.stalls).toBe(rows.filter(r=>r.ms>=50).length);
           expect(summary.worstMs).toBeGreaterThanOrEqual(summary.p99);
@@ -96,6 +99,8 @@ test('one mobile session repairs two breaches and a collapse without reloading',
       expect(r.valid&&r.done&&r.synthetic).toBeTruthy();
       expect(r.rows).toBeUndefined();
       expect(r.summary.cycle).toBe(i+1);
+      expect(r.summary.measuredSteps).toBe(360);
+      expect(r.summary.simulatedMs).toBeCloseTo(6000,5);
       expect(r.summary.deltaFps).toBeNull();
       expect(r.summary.peakTraces).toBeGreaterThan(0);
       expect(r.summary.resets).toBe(1);
