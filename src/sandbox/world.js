@@ -42,6 +42,9 @@ export function createWorld(app,camera,physics,settings,effects,random=Math.rand
   }
   function chassis(part,emit,wreck=false){
     const rings=part.shell.slice();
+    // Parked vehicles keep their cheap original contact envelope. Wrecks
+    // rest on the underside and the two tyres that are still attached.
+    if(wreck)rings[0]=[-.49,-1.98,1.98,.885];
     if(wreck&&part.model==='freight')rings.pop();
     const [height,a,b,w]=rings[6];
     rings[6]=[height*(wreck?.63:1)+.065,a,b,w];
@@ -120,9 +123,13 @@ export function createWorld(app,camera,physics,settings,effects,random=Math.rand
     if(large)node.setPosition(...point);
     const body=world.createRigidBody(R.RigidBodyDesc.dynamic().setTranslation(...point)
       .setLinearDamping(.26).setAngularDamping(.6));
+    let supports=null;
     if(large){
       chassis(part,(shape,x,y,z)=>world.createCollider(shape.setTranslation(x,y,z)
         .setDensity(1.4).setRestitution(.24).setFriction(.68),body),true);
+      const axle=car.missing===1?1.32:-1.33;
+      supports=[-1,1].map(side=>world.createCollider(wheelShape()
+        .setTranslation(axle,-.33,side*.934).setDensity(.55).setRestitution(.15),body));
     }else world.createCollider(R.ColliderDesc.cuboid(w/2,h/2,d/2).setDensity(.7)
       .setRestitution(.24).setFriction(.68),body);
     const away=new pc.Vec3(...point).sub(origin);
@@ -136,7 +143,7 @@ export function createWorld(app,camera,physics,settings,effects,random=Math.rand
     // A stable position object follows the same pose as the rendered wreck.
     // Sound sources never retain a Rapier body or a render node.
     const emitter=large?new pc.Vec3(...point):null;
-    const piece={node,body,car,finish,scale,kind:part.kind,large,time:tuning.lifetime,smoke:0,fallSpeed:0,emitter};
+    const piece={node,body,car,supports,finish,scale,kind:part.kind,large,time:tuning.lifetime,smoke:0,fallSpeed:0,emitter};
     if(large)trackDamage(piece);
     debris.push(piece);
     return emitter;
@@ -154,6 +161,10 @@ export function createWorld(app,camera,physics,settings,effects,random=Math.rand
     body.setAngvel({x:-side*2.2,y:random()-.5,z:-1.45},true);
     debris.push({node,body,kind:'cargo',cargo:true,finish:'metal',fallSpeed:0,time:0});
   }
+  function wheelShape(){
+    return R.ColliderDesc.cylinder(.14,.46)
+      .setRotation({x:Math.SQRT1_2,y:0,z:0,w:Math.SQRT1_2}).setFriction(.84);
+  }
   function looseWheel(car,side,rear,parent=null){
     if(debris.length>=limit()&&!makeRoom())return;
     // Second-hit wheels inherit the live pose, including a tipped chassis.
@@ -168,9 +179,7 @@ export function createWorld(app,camera,physics,settings,effects,random=Math.rand
     node.setPosition(anchor.x,anchor.y,anchor.z);
     const body=world.createRigidBody(R.RigidBodyDesc.dynamic()
       .setTranslation(anchor.x,anchor.y,anchor.z).setAngularDamping(.43));
-    world.createCollider(R.ColliderDesc.cylinder(.14,.46)
-      .setRotation({x:Math.SQRT1_2,y:0,z:0,w:Math.SQRT1_2})
-      .setFriction(.84).setRestitution(.45),body);
+    world.createCollider(wheelShape().setRestitution(.45),body);
     const v=new pc.Vec3((rear?1:-1)*(3+random()*3),2+random()*3,side*(2+random()));
     if(parent){
       body.setRotation(rot,true);
@@ -248,6 +257,8 @@ export function createWorld(app,camera,physics,settings,effects,random=Math.rand
     trackDamage(piece);
     piece.smoke=0;
     piece.time=Math.max(piece.time,3);
+    for(const support of piece.supports)world.removeCollider(support,true);
+    piece.supports=null;
     for(const side of [-1,1])looseWheel(car,side,rear,body);
     shade.dirty();
     stats.stripped++;
@@ -497,7 +508,7 @@ export function createWorld(app,camera,physics,settings,effects,random=Math.rand
     player.reset();
     physics.step(tuning.step);
   }
-  return {wreckSource:()=>debris.find(p=>p.car)?.emitter.toArray(),wheelMasks:()=>debris.filter(p=>p.car).map(p=>p.car.missing),firstWreck:()=>debris.find(p=>p.large)?.body,lighting:geometry.lighting,batchCount:geometry.batchCount,budget:limit,activeDebris:()=>debris.length,cargo:()=>debris.filter(p=>p.cargo).map(p=>p.node.getPosition().toArray()),wheels:()=>debris.filter(p=>p.kind==='tyre').length,scenario,restore,wrecks,player,stats,sync,blast,impact,world,R,afterStep,positions:falling.positions,destroy(){
+  return {attachedTyres:()=>debris.find(p=>p.car)?.supports?.length??0,wreckSource:()=>debris.find(p=>p.car)?.emitter.toArray(),wheelMasks:()=>debris.filter(p=>p.car).map(p=>p.car.missing),firstWreck:()=>debris.find(p=>p.large)?.body,lighting:geometry.lighting,batchCount:geometry.batchCount,budget:limit,activeDebris:()=>debris.length,cargo:()=>debris.filter(p=>p.cargo).map(p=>p.node.getPosition().toArray()),wheels:()=>debris.filter(p=>p.kind==='tyre').length,scenario,restore,wrecks,player,stats,sync,blast,impact,world,R,afterStep,positions:falling.positions,destroy(){
     falling.destroy();
     chips.destroy();
     for(const p of debris) p.node?.destroy();

@@ -8,7 +8,7 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 
 | Sección V3 | Avance | Evidencia y pendiente |
 |---|---:|---|
-| 1. Misión | 92 % | Alpha 23 en pruebas |
+| 1. Misión | 92 % | Alpha 24 en pruebas |
 | 2. Experiencia Xiaomi | 72 % | Formulario comprobado en Chromium móvil emulado. Falta propietario |
 | 3. Referencia física | 92 % | Ocho registros de V2 disponibles en el banco. Sin JSON originales |
 | 4. Retirada | 100 % | Fuera del producto y recuperación documentada |
@@ -17,10 +17,10 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 | 7. Laboratorio | 81 % | Laboratorio 10 aprobado con tres motores y exportación. Falta GPU real |
 | 8. Destrucción | 96 % | Señales previas en la unión de juego, 67 piezas en prueba aislada |
 | 9. Edificios | 86 % | Visual 54 confirma caras claras y soporte |
-| 10. Vehículos | 91 % | CI 451 verifica ejes y reinicio. Falta revisar pliegue trasero |
+| 10. Vehículos | 92 % | Visual 73 confirmó pliegues y reveló el hueco inferior. Ajuste en validación |
 | 11. Efectos | 93 % | Polvo visible ante el dintel en Visual 70 |
 | 12. Iluminación | 88 % | Sombras de contacto en Chromium, falta evaluación física |
-| 13. Sonido | 93 % | Nueva voz espacial de desprendimiento en pruebas |
+| 13. Sonido | 94 % | CI 453 confirma fuente móvil y voz única. Falta escucha en Xiaomi |
 | 14. Pulso 25 | 92 % | Visual 68 confirma pulso en vuelo con lupa y reutilización |
 | 15. Escenarios | 89 % | Intersección sin canales transversales en Visual 68 |
 | 16. Jugabilidad | 89 % | Corte aéreo en cuatro pulsos táctiles confirmado en Visual 65 |
@@ -31,9 +31,9 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 | 21. Metas de rendimiento | 35 % | Objetivos por comprobar en teléfono y ordenador |
 | 22. Web | 95 % | CI 452 valida la pérdida de contexto y el retorno al juego |
 | 23. Dependencias | 92 % | Standalone #2 verificó los dos motores y su ejecución sin CDN en Chromium |
-| 24. QA | 96 % | CI 452 con 41 Node y 39 Chromium |
+| 24. QA | 96 % | CI 453 con 41 Node y 39 Chromium |
 | 25. Evidencias | 98 % | Comparación V2/alpha 19 en Visual 70 y daño de vehículos en Visual 71 |
-| 26. GitHub | 95 % | Standalone 24 aprobado sin red |
+| 26. GitHub | 95 % | Standalone 25 sin red y Visual 74 aprobados |
 | 27. Documentación | 97 % | Comparaciones guardadas en README y registro actualizado |
 | 28. Fases | 82 % | En validación y distribución, quedan pruebas físicas y de alojamiento |
 | 29. Continuidad | 90 % | Commits incrementales y registro de recuperación |
@@ -71,7 +71,7 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 
 ## Fase actual y siguiente tarea
 
-Verificar CI 453 y 454, revisar pliegue en Visual 73 y perfil personalizado en Chromium y HTML portátil. Determinar si el banco refleja los límites reales de GPU. No hay datos físicos de V3.
+Revisar CI 454 y 455, captura grounded y OFFLINE_CUSTOM. Corregir fallos antes de avanzar. Verificar entrega de resultados por perfil y la recuperación del banco móvil.
 
 ### Superficies de la terminal · registro inicial 55920a4
 
@@ -428,3 +428,7 @@ ef373d9 superó CI 451 con 41 pruebas de Node, 38 Chromium y cero avisos de npm 
 ### Alpha 23 · personalización del banco y texturas · base 8c58be0
 
 aaf43e6 pasó CI 452 con 41 Node y 39 Chromium. WEBGL_lose_context confirma la vuelta a pausa, el chasis conservado, la reanudación y el descarte de una medición. 8c58be0 superó Standalone 24. Personalizado ahora fija los controles por serie y exporta el filtro pedido y efectivo, suavizado concedido y presupuestos. En juego se ajustan atlas y mapa de sombras sin cambiar de escena. El suavizado depende de la creación del contexto. Se conservan los preajustes de referencia. Pendiente prueba del perfil en navegador.
+
+### Alpha 24 · apoyo de la carrocería · base d913af0
+
+CI 453 en 8c58be0 confirma 41 Node, 39 Chromium, una voz de chapa y giro del foco en 180 grados. Visual 73 mostró el pliegue posterior pero también un hueco bajo el vehículo sin ruedas. Las ruedas que siguen montadas usan dos cilindros del mismo cuerpo. Al separarlas solo queda la envolvente de la carrocería hasta su base visible a −0,49. La captura grounded y la comprobación de altura aíslan una calle libre de fragmentos. d913af0 pasó Visual 74 y Standalone 25. Se añade comprobación de ajustes personalizados sin red. El entorno local previo figura eliminado. Trabajo sincronizado mediante el conector GitHub y pruebas en Actions.

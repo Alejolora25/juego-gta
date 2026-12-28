@@ -141,7 +141,7 @@ test('a rear hit and a second direct pulse strip a chassis once, then reset clea
     window.qaHit(8.6,.85,13);
     return window.inspectRange();
   });
-  expect(first).toMatchObject({wheelMasks:[2],wheels:2,stripped:0,wrecks:1,shots:0});
+  expect(first).toMatchObject({wheelMasks:[2],wheels:2,attachedTyres:2,stripped:0,wrecks:1,shots:0});
   expect(first.wreckSource[0]).toBeCloseTo(8.65);
   // A half turn brings the damaged rear to the opposite side in world space.
   await page.evaluate(()=>window.qaRollWreck({x:7,y:6,z:13},{x:0,y:0,z:0},{x:0,y:1,z:0,w:0}));
@@ -161,12 +161,25 @@ test('a rear hit and a second direct pulse strip a chassis once, then reset clea
     },i);
     const state=await snapshot();
     console.log('CHASSIS',i,state.lastPulse,state.wheelMasks,state.stripped,state.wheels,state.score);
-    expect(state).toMatchObject({wheelMasks:[3],stripped:1,wheels:4,wrecks:1,
+    expect(state).toMatchObject({wheelMasks:[3],stripped:1,wheels:4,attachedTyres:0,wrecks:1,
       score:first.score,destroyed:first.destroyed});
     expect(state.lastPulse.target).toBe(i===1?'chassis':'dynamic');
     expect(await page.evaluate(()=>window.shears)).toBe(1);
     expect(state.debris).toBeLessThanOrEqual(state.settings.debrisLimit);
   }
+  // Place it away from the original wheels and debris, let Rapier settle it.
+  await page.evaluate(()=>window.qaRollWreck({x:0,y:1.15,z:23},{x:0,y:0,z:0}));
+  await page.waitForFunction(()=>{
+    const p=window.inspectRange().wreckPosition;
+    return p&&Math.abs(p[2]-23)<.3&&p[1]<.54;
+  });
+  await page.evaluate(async()=>{
+    for(let i=0;i<8;i++)await new Promise(resolve=>requestAnimationFrame(resolve));
+  });
+  const settled=await snapshot();
+  console.log('BARE_CHASSIS_HEIGHT',settled.wreckPosition[1]);
+  expect(settled.wreckPosition[1]).toBeLessThan(.54);
+  expect(settled.wreckPosition[1]).toBeGreaterThan(.42);
   await page.keyboard.press('r');
   await page.waitForFunction(()=>window.inspectRange().wrecks===0);
   expect(await snapshot()).toMatchObject({wheels:0,wheelMasks:[],stripped:0,colliders:794});

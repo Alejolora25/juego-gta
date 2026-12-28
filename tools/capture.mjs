@@ -153,6 +153,12 @@ try{
     const [wx,wy,wz]=await page.evaluate(()=>window.inspectRange().wreckPosition);
     await view('stripped',[wx+1,wy+1.65,wz+4],[wx,wy,wz]);
     await view('fold',[wx+3.4,wy+1.96,wz+2.8],[wx+.75,wy+.22,wz]);
+    await page.evaluate(()=>window.qaRollWreck({x:0,y:1.15,z:23},{x:0,y:0,z:0}));
+    await page.waitForFunction(()=>{
+      const p=window.inspectRange().wreckPosition;
+      return p&&p[2]>22.5&&p[1]<.54;
+    });
+    await view('grounded',[.62,.5,26.7],[0,.47,23]);
 
     await page.evaluate(()=>window.qaHit(26.8,2.6,7.95));
     await page.waitForFunction(()=>window.inspectRange().cargo[0]?.[0]>27.65);
