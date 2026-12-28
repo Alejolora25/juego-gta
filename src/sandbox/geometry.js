@@ -260,8 +260,8 @@ function vehicle(b,p,x,y,z,wreck){
         patch(b,sign>0?lip:lip.reverse(),ink,8);
       }
       if(wreck&&(p.missing&(axle<0?1:2))){
-        wheel(b,x+axle,y-.33,z+sign*1.01,.196,.11,ink);
-        wheel(b,x+axle,y-.33,z+sign*1.073,.106,.026,'#99725b');
+        wheel(b,x+axle,y-.318,z+sign*1.01,.162,.11,ink);
+        wheel(b,x+axle,y-.318,z+sign*1.073,.093,.026,'#876356');
         continue;
       }
       wheel(b,x+axle,y-.33,z+.934*sign,.462,.26,rubber);
@@ -415,10 +415,36 @@ function curbs(b,p,x,y,z){
     }
   }
 }
+// Road bridge. Keep the joints and lane markings on the permanent deck.
+// No new materials, entities or collision shapes. Rails break independently.
+function deckDetails(b,x,y,z){
+  const band=(u,v,w,d,color,tile=0,lift=.005)=>
+    appendBox(b,x+u,y+lift,z+v,w,.004,d,color,tile,true);
+  for(const s of [-1,1]){
+    band(0,4.39*s,14,.66,'#4c5359',6);
+    band(0,4.01*s,14,.098,'#ded1ad');
+    for(const u of [-6.15,6.15]){
+      band(u,2.22*s,.25,4.2,'#111d26',0,.009);
+      for(const edge of [-1,1])band(u+edge*.106,2.22*s,.037,4.2,'#96a2ab',0,.012);
+      for(let j=0;j<5;j++)band(u,(.53+j*.82)*s,.2,.068,'#59616a',0,.012);
+    }
+    for(let i=-5;i<=5;i+=2)band(i,4.37*s,.84,.23,'#e59a30',13,.009);
+    for(let i=-1;i<=1;i++){
+      const u=x+i*3.78,v=z+s*2.2,a=y+.01;
+      const point=(du,dv)=>[u+s*du,a,v+s*dv];
+      for(const side of [-1,1]){
+        const face=[point(.61,0),point(-.17,side*.75),point(-.51,side*.75),point(.27,0)];
+        patch(b,side>0?face.reverse():face,'#c7c6b9');
+      }
+    }
+  }
+}
+
 function ground(b,p,x,y,z){
   if(p.color==='#c6bba2'&&p.w===120)loadingBay(b,x,y+.032,z+2.02);
-  const tile=p.color==='#455463'?4:p.color==='#c6bba2'?5:0;
-  const color=tile===4?'#38414d':tile===5?'#827965':p.color;
+  const bridge=p.color==='#586873'&&p.w===14&&p.d===10;
+  const tile=p.color==='#455463'||bridge?4:p.color==='#c6bba2'?5:0;
+  const color=bridge?'#47515c':tile===4?'#38414d':tile===5?'#827965':p.color;
   // Repeat the surface at a consistent scale along both road axes. Only the
   // upward triangles are visible. Avoid stretching a single decal over 120 m.
   const nx=tile?Math.ceil(p.w/11):1,nz=tile?Math.ceil(p.d/11):1;
@@ -438,6 +464,7 @@ function ground(b,p,x,y,z){
       }
     }
   }
+  if(bridge)return deckDetails(b,x,y+p.h/2,z);
   if(tile===4)curbs(b,p,x,y,z);
   if(tile===4&&p.w>11){
     for(const dir of [-1,1]){
@@ -554,8 +581,16 @@ function facade(b,p,x,y,z,moving){
   if(kind==='prop'&&p.w===2&&p.h===1){
     // Each stripe and reflector belongs to its own breakable bridge segment.
     for(const side of [-1,1]){
-      box(0,-.024,side*.18,1.96,.39,.036,'#fff2c6',13);
-      box(-.73,.337,side*.181,.29,.12,.038,white,26);
+      const tag=(u,v,w,h,color,tile,depth)=>{
+        const pt=(du,dv)=>[x+u+du*w,y+v+dv*h,z+side*depth];
+        const face=[pt(-1,-1),pt(1,-1),pt(1,1),pt(-1,1)];
+        patch(b,side>0?face:face.reverse(),color,tile);
+      };
+      tag(0,-.024,.98,.195,'#fff2c6',13,.18);
+      tag(-.73,.337,.145,.06,white,26,.248);
+      tag(.72,.032,.095,.23,ink,0,.194);
+      tag(.72,.147,.07,.047,'#ff7333',27,.2);
+      tag(.72,-.051,.07,.047,white,26,.2);
     }
     box(.96,.01,0,.064,1.02,.38,ink);
   }

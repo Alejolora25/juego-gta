@@ -158,7 +158,7 @@ try{
       const p=window.inspectRange().wreckPosition;
       return p&&p[2]>22.5&&p[1]<.54;
     });
-    await view('grounded',[.62,.5,26.7],[0,.47,23]);
+    await view('grounded',[.62,.61,19.15],[0,.47,23]);
 
     await page.evaluate(()=>window.qaHit(26.8,2.6,7.95));
     await page.waitForFunction(()=>window.inspectRange().cargo[0]?.[0]>27.65);
@@ -204,6 +204,7 @@ try{
     await page.keyboard.press('r');
     await page.waitForFunction(()=>!window.inspectRange().destroyed);
     await view('waterfront',[-42,3.6,1],[-45,.8,10]);
+    await view('deck',[-37,2.1,12.5],[-45,.18,10]);
     await page.evaluate(()=>window.qaFireFrom([-45,5,0],[-45,0,0]));
     await page.waitForFunction(()=>window.inspectRange().splashes===1);
     await view('spray',[-43,2.2,-5],[-45,1.14,0]);

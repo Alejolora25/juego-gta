@@ -8,7 +8,7 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 
 | Sección V3 | Avance | Evidencia y pendiente |
 |---|---:|---|
-| 1. Misión | 92 % | Alpha 24 en pruebas |
+| 1. Misión | 92 % | Alpha 25 en validación |
 | 2. Experiencia Xiaomi | 72 % | Formulario comprobado en Chromium móvil emulado. Falta propietario |
 | 3. Referencia física | 92 % | Ocho registros de V2 disponibles en el banco. Sin JSON originales |
 | 4. Retirada | 100 % | Fuera del producto y recuperación documentada |
@@ -17,29 +17,29 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 | 7. Laboratorio | 81 % | Laboratorio 10 aprobado con tres motores y exportación. Falta GPU real |
 | 8. Destrucción | 96 % | Señales previas en la unión de juego, 67 piezas en prueba aislada |
 | 9. Edificios | 86 % | Visual 54 confirma caras claras y soporte |
-| 10. Vehículos | 92 % | Visual 73 confirmó pliegues y reveló el hueco inferior. Ajuste en validación |
+| 10. Vehículos | 93 % | Altura 0,488 en CI 456. Pendiente nueva vista lateral |
 | 11. Efectos | 93 % | Polvo visible ante el dintel en Visual 70 |
 | 12. Iluminación | 88 % | Sombras de contacto en Chromium, falta evaluación física |
 | 13. Sonido | 94 % | CI 453 confirma fuente móvil y voz única. Falta escucha en Xiaomi |
 | 14. Pulso 25 | 92 % | Visual 68 confirma pulso en vuelo con lupa y reutilización |
-| 15. Escenarios | 89 % | Intersección sin canales transversales en Visual 68 |
+| 15. Escenarios | 90 % | Puente de Puerto en revisión |
 | 16. Jugabilidad | 89 % | Corte aéreo en cuatro pulsos táctiles confirmado en Visual 65 |
 | 17. Controles | 93 % | Disparo sostenido, agachado y vuelo en CI 435. Falta teléfono |
-| 18. Perfiles | 88 % | Ajustes de filtro y sombras en juego, serie configurable en validación |
+| 18. Perfiles | 90 % | CI 456 y Standalone 27 verifican personalización |
 | 19. Optimización | 85 % | Consulta espacial de pisos en ambos mapas, sin medición física |
 | 20. Benchmarks | 98 % | Personalizado por serie en pruebas. Se conservan los ocho casos de Xiaomi |
 | 21. Metas de rendimiento | 35 % | Objetivos por comprobar en teléfono y ordenador |
 | 22. Web | 95 % | CI 452 valida la pérdida de contexto y el retorno al juego |
 | 23. Dependencias | 94 % | Standalone 26 valida motores locales, tres codificaciones y visita con caché |
-| 24. QA | 96 % | CI 453 con 41 Node y 39 Chromium |
+| 24. QA | 96 % | CI 456 con 41 Node y 40 Chromium |
 | 25. Evidencias | 98 % | Comparación V2/alpha 19 en Visual 70 y daño de vehículos en Visual 71 |
-| 26. GitHub | 95 % | Standalone 26 con perfil personalizado y artefactos |
+| 26. GitHub | 96 % | Rama verificada y artefactos de Standalone 27 disponibles |
 | 27. Documentación | 97 % | Comparaciones guardadas en README y registro actualizado |
 | 28. Fases | 82 % | En validación y distribución, quedan pruebas físicas y de alojamiento |
 | 29. Continuidad | 90 % | Commits incrementales y registro de recuperación |
 | 30. Aceptación | 62 % | Validación del propietario y rendimiento pendientes |
 | 31. Informe | 92 % | Alpha 19 comprobada en software. Faltan datos físicos |
-| 32. Alojamiento | 90 % | Pruebas de Worker y cómputo real en validación. Faltan proveedores externos |
+| 32. Alojamiento | 91 % | WebGL 2 en Worker verificado localmente. WebGPU sin adaptador. Faltan proveedores |
 
 ## Fases del Prompt Maestro V3
 
@@ -71,7 +71,7 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 
 ## Fase actual y siguiente tarea
 
-Validar capturas grounded, CI 454 y 455 y el nuevo informe de alojamiento. Actualizar resultados de alpha 24 e investigar incompatibilidades si aparecen.
+Comprobar deck, waterfront y grounded en Visual 76. Revisar la continuidad de la calzada al otro lado del canal. Medición de V3 en Xiaomi y proveedores externos pendientes.
 
 ### Superficies de la terminal · registro inicial 55920a4
 
@@ -436,3 +436,7 @@ CI 453 en 8c58be0 confirma 41 Node, 39 Chromium, una voz de chapa y giro del foc
 ### Prueba de capacidades después de medir · base aa42687
 
 aa42687 pasó Standalone 26. HTML sin conexión con escala 0,8, filtro efectivo 4×, sin sombras ni AA. Motores de 4 789 591 bytes sin codificación, 1 490 071 en Gzip y 1 301 389 en Brotli. Cero bytes de motores en la segunda visita bajo /juego-gta/ local. Nuevo ensayo aislado para leer un píxel de WebGL 2 en Worker y el resultado de una operación WebGPU en la visita caliente, tras liberar el juego. No cambia la ruta principal. Pendiente ejecución.
+
+### Alpha 25 · recuperación del puente · base e709a2a
+
+Rama y PR verificados en e709a2a. CI 454–456 aprobados. CI 456 pasó 41 Node y 40 Chromium. Altura del chasis 0,488 y artefactos de Standalone 27 disponibles. El ensayo de WebGL 2 con Worker devolvió un píxel verde. WebGPU no obtuvo adaptador. El equipo local anterior figura eliminado. Se recuperó del historial el cambio pendiente de puente, con asfalto, juntas, marcas y reflectores en cada panel. En la comparación de geometría, tablero y barreras pasan de 914 a 796 triángulos. Se corrige la cámara obstruida en Visual 75 y la altura de los bujes.
