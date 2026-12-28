@@ -8,7 +8,7 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 
 | Sección V3 | Avance | Evidencia y pendiente |
 |---|---:|---|
-| 1. Misión | 90 % | Alpha 12 en preparación |
+| 1. Misión | 90 % | Alpha 14 en validación |
 | 2. Experiencia Xiaomi | 69 % | Formulario opcional de nueve aspectos en pruebas. Falta valoración V3 |
 | 3. Referencia física | 92 % | Ocho registros de V2 disponibles en el banco. Sin JSON originales |
 | 4. Retirada | 100 % | Fuera del producto y recuperación documentada |
@@ -20,7 +20,7 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 | 10. Vehículos | 87 % | Frentes y carrocerías revisados en Visual 60 |
 | 11. Efectos | 90 % | Llama y humo observados en Visual 61, falta verificar envío fuera de cámara |
 | 12. Iluminación | 88 % | Sombras de contacto en Chromium, falta evaluación física |
-| 13. Sonido | 91 % | Chasis móvil con posición propia en pruebas, falta escucha real |
+| 13. Sonido | 91 % | CI 442 comprobó paneo de chasis, falta escucha |
 | 14. Pulso 25 | 85 % | Lupa y confirmación de daño observadas en Visual 37. Falta teléfono físico |
 | 15. Escenarios | 85 % | Cruces y aparcamiento revisados en Visual 60 |
 | 16. Jugabilidad | 86 % | Corte aéreo validado desde el inicio en cuatro pulsos táctiles emulados, gravedad 2 |
@@ -31,9 +31,9 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 | 21. Metas de rendimiento | 35 % | Objetivos por comprobar en teléfono y ordenador |
 | 22. Web | 92 % | CI 437 y laboratorio 3 en Linux. Pendientes dispositivos reales |
 | 23. Dependencias | 92 % | Standalone #2 verificó los dos motores y su ejecución sin CDN en Chromium |
-| 24. QA | 95 % | Regresión 440 con 40 Node y 34 Chromium |
+| 24. QA | 94 % | Regresión 443 falló al borrar valoración. Corrección en pruebas |
 | 25. Evidencias | 97 % | Pareja α10 y α11 con la misma cámara de la terminal |
-| 26. GitHub | 95 % | Standalone 14 aprobado, PR 2 en borrador |
+| 26. GitHub | 95 % | Standalone 15 comprobado, PR 2 en borrador |
 | 27. Documentación | 97 % | Registro alpha 7, evidencias y referencia de perfil bajo |
 | 28. Fases | 82 % | En validación y distribución, quedan pruebas físicas y de alojamiento |
 | 29. Continuidad | 90 % | Commits incrementales y registro de recuperación |
@@ -71,7 +71,7 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 
 ## Fase actual y siguiente tarea
 
-Verificar que CI supera audio móvil, llama y exportación en 360 px. Preparar evidencia V2/V3 y comprobar distribución a partir del último SHA.
+Revisar regresión 444, laboratorio de navegadores y distribución. Seguir con la prueba de rendimiento y compatibilidad en equipos físicos.
 
 ### Superficies de la terminal · registro inicial 55920a4
 
@@ -384,3 +384,7 @@ CI 439 en 0faa3fd aprobó 39 pruebas de Node, 33 de Chromium, 0 vulnerabilidades
 ### Evaluación de juego en el teléfono · base 2f7a867
 
 2f7a867 superó Standalone 14. CI 440 de 4752930 validó la recuperación de la serie Xiaomi. 40 pruebas Node y 34 de Chromium. Se incorpora formulario voluntario de nueve categorías con perfil, mapa, escucha y revisión de juego. Descarga independiente de las métricas. Campos y datos del teléfono sólo para control manual. Prueba de exportación y borrado en emulación táctil pendiente.
+
+### Recuperación del formulario y ensayo entre navegadores · base 074fc2c
+
+CI 442 aprobado en 2f7a867. En 074fc2c pasaron Visual 63 y Standalone 15. La regresión 443 pasó las 40 pruebas Node y falló al borrar una valoración completa. La microtarea podía leer radios aún marcados durante la acción predeterminada de reset. Se limpia el estado de salida al pulsar y se recalcula en la tarea siguiente. Se refuerzan las comprobaciones de las selecciones y segunda valoración a 360 px. Laboratorio Firefox y WebKit recuperado con verificaciones de sombras, escombros, partículas y formulario.

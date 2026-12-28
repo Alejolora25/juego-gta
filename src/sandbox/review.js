@@ -44,7 +44,14 @@ export function reviewForm(profiles,labels){
     return {kind:'play-review',build,scenario:read('scenario'),profile:read('profile'),audio:read('audio'),v2,v3,items};
   }
   form.onchange=score;
-  form.onreset=()=>queueMicrotask(score);
+  // Native reset fires before the default action clears the fields. A microtask
+  // can still read the old radio values on a real tap. Clear the UI now and
+  // recompute from the final values after the event (even if it was canceled).
+  form.onreset=()=>{
+    submit.disabled=true;
+    status.textContent='0 de '+aspects.length;
+    setTimeout(score,0);
+  };
   form.onsubmit=e=>{
     e.preventDefault();
     const data=score();

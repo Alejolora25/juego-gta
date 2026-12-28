@@ -182,6 +182,11 @@ test('optional mobile review exports nine human ratings separate from timings',a
     await page.tap('#rating [type=reset]');
     await expect(page.locator('#saveRating')).toBeDisabled();
     await expect(page.locator('#ratingResult')).toHaveText('0 de 9');
+    await expect(page.locator('#scores input:checked')).toHaveCount(0);
+    for(const select of await page.locator('#rating select').all())await expect(select).toHaveValue('');
+    await ratings.first().locator('label').last().tap();
+    await expect(page.locator('#ratingResult')).toHaveText('1 de 9');
+    await expect(page.locator('#saveRating')).toBeDisabled();
     await expect(page.locator('#cases input:checked')).toHaveCount(8);
   }finally{await page.close();}
 });

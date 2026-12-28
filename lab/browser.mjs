@@ -47,6 +47,12 @@ try{
   await page.keyboard.press('p');
   await page.waitForSelector('#reset');
   await capture('pause');
+  const recovered=await page.evaluate(()=>{
+    const s=window.inspectRange();
+    return [s.droppingPiles,s.rubbleLandings,s.movingShade,s.submittedParticles,s.streetShade];
+  });
+  assert.deepEqual(recovered.slice(0,4),[0,0,0,0]);
+  assert.ok(recovered[4]>0);
   // Exercise the optional emission shader and release its lights on map change.
   await page.click('#settingsButton');
   await page.check('#dusk');
@@ -88,8 +94,27 @@ try{
   });
   assert.equal(channels,1);
   console.log('CHANNEL_SWITCH',channels);
+  await page.goto('http://127.0.0.1:4173/juego-gta/bench.html');
+  await page.click('#xiaomi');
+  await page.click('#review summary');
+  const bench=await page.evaluate(()=>({
+    selected:document.querySelectorAll('#cases input:checked').length,
+    build:document.querySelector('meta[name="zc-build"]').content,
+    aspects:document.querySelectorAll('#scores fieldset').length,
+    pending:document.getElementById('saveRating').disabled
+  }));
+  assert.equal(bench.selected,8);
+  assert.equal(bench.aspects,9);
+  assert.equal(bench.pending,true);
+  assert.match(bench.build,/^3\..+\+(?:[a-f0-9]{12}|local)$/);
+  await page.click('#scores label');
+  await page.waitForFunction(()=>document.querySelector('#ratingResult').textContent==='1 de 9');
+  await page.click('#rating [type=reset]');
+  await page.waitForFunction(()=>document.querySelector('#ratingResult').textContent==='0 de 9');
+  console.log('RECOVERY_REVIEW',JSON.stringify({recovered,bench}));
+  await capture('review');
   assert.deepEqual(errors,[]);
-  await writeFile(dir+'result.json',JSON.stringify({engine,state,report,lighting},null,2));
+  await writeFile(dir+'result.json',JSON.stringify({engine,state,report,lighting,recovered,bench},null,2));
 } catch(error){
   console.error('BROWSER_FAILURE',errors,error.message);
   await capture('failure').catch(()=>{});
