@@ -8,7 +8,7 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 
 | Sección V3 | Avance | Evidencia y pendiente |
 |---|---:|---|
-| 1. Misión | 92 % | Alpha 27 en validación |
+| 1. Misión | 92 % | Alpha 28 en prueba de agua |
 | 2. Experiencia Xiaomi | 72 % | Formulario comprobado en Chromium móvil emulado. Falta propietario |
 | 3. Referencia física | 92 % | Ocho registros de V2 disponibles en el banco. Sin JSON originales |
 | 4. Retirada | 100 % | Fuera del producto y recuperación documentada |
@@ -16,13 +16,13 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 | 6. Reutilización | 76 % | Licencias e investigación registradas, arte propio |
 | 7. Laboratorio | 81 % | Laboratorio 10 aprobado con tres motores y exportación. Falta GPU real |
 | 8. Destrucción | 96 % | Señales previas en la unión de juego, 67 piezas en prueba aislada |
-| 9. Edificios | 86 % | Visual 54 confirma caras claras y soporte |
+| 9. Edificios | 87 % | Cuatro acabados de horizonte en Visual 78 |
 | 10. Vehículos | 94 % | Chasis a 0,488 en CI 457 y dos bujes visibles en Visual 77 |
 | 11. Efectos | 93 % | Polvo visible ante el dintel en Visual 70 |
-| 12. Iluminación | 88 % | Sombras de contacto en Chromium, falta evaluación física |
+| 12. Iluminación | 89 % | Ventanas nocturnas alineadas con los nuevos paños del fondo |
 | 13. Sonido | 94 % | CI 453 confirma fuente móvil y voz única. Falta escucha en Xiaomi |
 | 14. Pulso 25 | 92 % | Visual 68 confirma pulso en vuelo con lupa y reutilización |
-| 15. Escenarios | 92 % | Puerto confirmado en Visual 77 y fondo en revisión |
+| 15. Escenarios | 93 % | Puerto y cruces confirmados en Visual 78 |
 | 16. Jugabilidad | 89 % | Corte aéreo en cuatro pulsos táctiles confirmado en Visual 65 |
 | 17. Controles | 93 % | Disparo sostenido, agachado y vuelo en CI 435. Falta teléfono |
 | 18. Perfiles | 90 % | CI 456 y Standalone 27 verifican personalización |
@@ -71,7 +71,7 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 
 ## Fase actual y siguiente tarea
 
-Revisar Visual 78 y CI 458–459. Guardar vistas comparativas del muelle. Registrar pruebas físicas solo con datos del Xiaomi.
+Verificar el paso del agua al puente, captura de ondas, reinicio y CI antes de consolidar las evidencias.
 
 ### Superficies de la terminal · registro inicial 55920a4
 
@@ -448,3 +448,7 @@ Rama y PR en 4cc3962. Visual 76 confirma el tablero, los bujes y la falta de con
 ### Alpha 27 · horizonte y calles · base 186be6c
 
 186be6c verificado en rama y PR. Visual 77 confirmó muelle, barandilla rota y ambos bujes en el mismo plano. Standalone 29 pasó. CI 457 aprobó 41 Node y 40 Chromium para 4cc3962. Se separan las vistas de las avenidas y las torres de fondo, con cuatro fachadas en la misma celda del atlas y ventanas emisivas coincidentes. Nueve salidas decorativas. V8 pasó tres pruebas de superficie y límites. Geometría del perímetro en ambos mapas de 2016 a 1710 triángulos. Agrupar el fondo en celdas de 36 reduce las celdas totales de buildCity de 107 a 91 en Puerto y de 103 a 87 en Patio. No equivale a draw calls visibles ni a una medición de GPU.
+
+### Alpha 28 · ondas del canal y cámara de evidencia · base 87f7bed
+
+CI 458 aprobó 42 Node y 40 Chromium en 186be6c. 87f7bed verificado en rama y PR. Visual 78 confirma el horizonte de día y de tarde y la continuidad vial. Standalone 30 aprobado. El encuadre spray vacío reveló que la cámara de evidencia se aplicaba después de descartar las partículas. La siguiente vista de QA se prepara antes de empaquetarlas. Espuma dinámica de impactos y pasos en el agua, una malla bajo demanda y cuatro ondas simultáneas. Prueba en V8 con dobles de malla y seis entradas consecutivas, 768 índices en Bajo o 1536 en normal. Se verificaron recorte, caducidad y limpieza. Falta confirmar render y sonido en navegador.

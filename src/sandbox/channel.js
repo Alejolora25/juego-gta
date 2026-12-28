@@ -58,8 +58,14 @@ export function channel(app){
   node.setLocalScale(12,1,120);
   node.addComponent('render',{type:'plane',material:mat,castShadows:false});
   app.root.addChild(node);
-  let phase=0,elapsed=0;
+  let phase=0,elapsed=0,rings=null;
   return {
+    ripple(point,small=false){
+      rings??=wakes(app);
+      rings.add(point,small);
+    },
+    tick(dt,low,strength){return rings?.update(dt,low,strength)??0;},
+    reset(){rings?.reset();phase=elapsed=0;},
     update(dt,camera,low){
       phase=(phase+dt*.066)%1;
       elapsed+=dt;
@@ -71,6 +77,94 @@ export function channel(app){
       mat.normalMapOffset.set(phase,phase*2);
       mat.update();
     },
-    destroy(){node.destroy();mat.destroy();normals.destroy();albedo.destroy();}
+    destroy(){rings?.destroy();node.destroy();mat.destroy();normals.destroy();albedo.destroy();}
+  };
+}
+
+// Up to four overlapping wakes in a single transient mesh. Clip the foam
+// to the channel and each bank of the bridge, even for grazing impacts.
+function wakes(app){
+  const count=4,segments=32;
+  const positions=new Float32Array(count*segments*2*4*3);
+  const colors=new Uint8Array(positions.length/3*4);
+  const triangles=[];
+  for(let i=0;i<positions.length/3;i+=4)triangles.push(i,i+1,i+2,i,i+2,i+3);
+  const mesh=new pc.Mesh(app.graphicsDevice);
+  mesh.clear(true,false);
+  mesh.setPositions(positions);
+  mesh.setColors32(colors);
+  mesh.setIndices(triangles);
+  mesh.update();
+  const foam=new pc.StandardMaterial();
+  foam.useLighting=false;
+  foam.emissive=new pc.Color(.79,.98,1);
+  foam.opacityVertexColor=true;
+  foam.opacityVertexColorChannel='a';
+  foam.blendType=pc.BLEND_NORMAL;
+  foam.depthWrite=false;
+  foam.cull=pc.CULLFACE_NONE;
+  foam.update();
+  const obj=new pc.Entity('Foam');
+  obj.addComponent('render',{meshInstances:[new pc.MeshInstance(mesh,foam,obj)],
+    castShadows:false,receiveShadows:false});
+  obj.enabled=false;
+  app.root.addChild(obj);
+  const slots=Array.from({length:count},()=>({life:0}));
+  const circle=Array.from({length:segments},(_,i)=>{
+    const a=i*Math.PI*2/segments;
+    return {x:Math.cos(a),z:Math.sin(a),scale:1+.047*Math.cos(5*a)+.023*Math.sin(9*a)};
+  });
+  let cursor=0,n=0;
+  function point(p,i,r,a){
+    const s=circle[i%segments];
+    positions[n*3]=Math.max(-51,Math.min(-39,p.x+s.x*r*s.scale));
+    positions[n*3+1]=.067;
+    positions[n*3+2]=Math.max(p.z<5?-60:15,Math.min(p.z<5?5:60,p.z+s.z*r*s.scale));
+    colors[n*4+3]=a;
+    n++;
+  }
+  function reset(){
+    cursor=0;
+    for(const p of slots)p.life=0;
+    obj.enabled=false;
+  }
+  return {
+    add({x,z},small){
+      const duration=small?.95:2.1;
+      Object.assign(slots[cursor],{x,z,small,duration,life:duration});
+      cursor=(cursor+1)%count;
+    },
+    update(dt,low,strength){
+      if(!strength){reset();return 0;}
+      n=0;
+      let active=0;
+      const step=low?2:1;
+      for(const p of slots){
+        if(p.life<=0||(p.life-=dt)<=0)continue;
+        active++;
+        const age=1-p.life/p.duration;
+        const radius=.12+(p.small?1.16:5.36)*age*(1.66-.66*age);
+        for(let k=0;k<(p.small?1:2);k++){
+          const r=k?radius*.72:radius,w=p.small?.046:.095+.12*age;
+          for(let i=0;i<segments;i+=step){
+            const a=(p.small?115:k?128:210)*(1-age)*Math.min(1,strength)*(.74+.25*Math.sin(i*7+age*9));
+            point(p,i,r,a);
+            point(p,i+step,r,a);
+            point(p,i+step,Math.max(0,r-w),0);
+            point(p,i,Math.max(0,r-w),0);
+          }
+        }
+      }
+      obj.enabled=n>0;
+      if(n){
+        mesh.setPositions(positions);
+        mesh.setColors32(colors);
+        mesh.update();
+        mesh.primitive[0].count=n/4*6;
+      }
+      return active;
+    },
+    reset,
+    destroy(){obj.destroy();foam.destroy();}
   };
 }

@@ -60,6 +60,7 @@ try{
     const mount=cam.findByName('Impulse projector');
     window.takeView=async(pos,target)=>{
       const frame=await new Promise(resolve=>{
+        window.qaNextView?.(pos,target);
         app.once('prerender',()=>{
           cam.setPosition(...pos);
           cam.lookAt(...target);
@@ -214,6 +215,8 @@ try{
     await page.evaluate(()=>window.qaFireFrom([-45,5,0],[-45,0,0]));
     await page.waitForFunction(()=>window.inspectRange().splashes===1);
     await view('spray',[-43,2.2,-5],[-45,1.14,0]);
+    await page.waitForFunction(()=>window.inspectRange().reload<.42);
+    await view('wake',[-43,5,-5],[-45,0,0]);
   }
   await page.close();
   const mobile=await scene('yard',true);

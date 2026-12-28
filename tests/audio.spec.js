@@ -113,11 +113,17 @@ test('harbor ambience changes once per map and a live shot splashes only in the 
   await page.evaluate(()=>window.qaFireFrom([-45,6,0],[-45,0,0]));
   await page.waitForFunction(()=>window.inspectRange().splashes===1);
   expect(await page.evaluate(()=>window.splashes)).toBe(1);
-  expect(await page.evaluate(()=>window.inspectRange())).toMatchObject({shots:1,traces:0,destroyed:0});
+  expect(await page.evaluate(()=>window.inspectRange())).toMatchObject({shots:1,traces:0,destroyed:0,wakes:1});
   await page.waitForFunction(()=>window.inspectRange().reload===0);
   await page.evaluate(()=>window.qaFireFrom([-45,6,10],[-45,0,10]));
   await page.waitForFunction(()=>window.inspectRange().traces===1);
+  await page.waitForFunction(()=>window.inspectRange().wakes===0);
   expect(await page.evaluate(()=>window.splashes)).toBe(1);
+  await page.evaluate(()=>window.qaHit(-45,.01,-4));
+  await page.waitForFunction(()=>window.inspectRange().wakes===1);
+  await page.keyboard.press('r');
+  await page.waitForFunction(()=>!window.inspectRange().wakes&&!window.inspectRange().splashes);
+  expect(await page.evaluate(()=>window.splashes)).toBe(2);
   await page.keyboard.press('p');
   await page.selectOption('#scenario','yard');
   await page.click('#start');
