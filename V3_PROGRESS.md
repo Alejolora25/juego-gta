@@ -8,7 +8,7 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 
 | Sección V3 | Avance | Evidencia y pendiente |
 |---|---:|---|
-| 1. Misión | 92 % | Alpha 28 en prueba de agua |
+| 1. Misión | 92 % | Alpha 29 en comprobación |
 | 2. Experiencia Xiaomi | 72 % | Formulario comprobado en Chromium móvil emulado. Falta propietario |
 | 3. Referencia física | 92 % | Ocho registros de V2 disponibles en el banco. Sin JSON originales |
 | 4. Retirada | 100 % | Fuera del producto y recuperación documentada |
@@ -27,13 +27,13 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 | 17. Controles | 93 % | Disparo sostenido, agachado y vuelo en CI 435. Falta teléfono |
 | 18. Perfiles | 90 % | CI 456 y Standalone 27 verifican personalización |
 | 19. Optimización | 85 % | Consulta espacial de pisos en ambos mapas, sin medición física |
-| 20. Benchmarks | 98 % | Personalizado por serie en pruebas. Se conservan los ocho casos de Xiaomi |
+| 20. Benchmarks | 98 % | Matriz rápida de tres perfiles en validación, ocho referencias V2 preservadas |
 | 21. Metas de rendimiento | 35 % | Objetivos por comprobar en teléfono y ordenador |
 | 22. Web | 95 % | CI 452 valida la pérdida de contexto y el retorno al juego |
 | 23. Dependencias | 94 % | Standalone 26 valida motores locales, tres codificaciones y visita con caché |
 | 24. QA | 96 % | CI 457 con 41 Node y 40 Chromium |
 | 25. Evidencias | 98 % | Comparación V2/alpha 19 en Visual 70 y daño de vehículos en Visual 71 |
-| 26. GitHub | 96 % | Rama verificada y artefactos de Standalone 27 disponibles |
+| 26. GitHub | 96 % | Rama y PR en e069eb6, Standalone 31 aprobado |
 | 27. Documentación | 97 % | Comparaciones guardadas en README y registro actualizado |
 | 28. Fases | 82 % | En validación y distribución, quedan pruebas físicas y de alojamiento |
 | 29. Continuidad | 90 % | Commits incrementales y registro de recuperación |
@@ -71,7 +71,7 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 
 ## Fase actual y siguiente tarea
 
-Verificar el paso del agua al puente, captura de ondas, reinicio y CI antes de consolidar las evidencias.
+Verificar Mobile profile matrix, CI y capturas del canal. Incorporar las evidencias y los enlaces de descarga verificados. Sigue pendiente evaluar en el Xiaomi.
 
 ### Superficies de la terminal · registro inicial 55920a4
 
@@ -452,3 +452,7 @@ Rama y PR en 4cc3962. Visual 76 confirma el tablero, los bujes y la falta de con
 ### Alpha 28 · ondas del canal y cámara de evidencia · base 87f7bed
 
 CI 458 aprobó 42 Node y 40 Chromium en 186be6c. 87f7bed verificado en rama y PR. Visual 78 confirma el horizonte de día y de tarde y la continuidad vial. Standalone 30 aprobado. El encuadre spray vacío reveló que la cámara de evidencia se aplicaba después de descartar las partículas. La siguiente vista de QA se prepara antes de empaquetarlas. Espuma dinámica de impactos y pasos en el agua, una malla bajo demanda y cuatro ondas simultáneas. Prueba en V8 con dobles de malla y seis entradas consecutivas, 768 índices en Bajo o 1536 en normal. Se verificaron recorte, caducidad y limpieza. Falta confirmar render y sonido en navegador.
+
+### Alpha 29 · comparación rápida en el dispositivo · base e069eb6
+
+e069eb6 confirmado en rama y PR con Standalone 31 correcto. Comparación opcional de Bajo, Medio y Alto a tamaño normal. Tres cargas por perfil, nueve registros. La tabla mantiene la referencia fija V2 separada. V8 comprobó un lote sintético y descartó muestras incompletas, orientación distinta, adaptador distinto y reinicios insuficientes. Se añade una ejecución aislada sobre el HTML portátil sin red, con exportación JSON y CSV en Chromium. Datos de software exclusivamente.

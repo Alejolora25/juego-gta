@@ -1,5 +1,5 @@
 import {reviewForm} from './review.js';
-import {cases,xiaomiReference,referenceSeries,validCheckpoint,drift} from './diagnostics.js';
+import {cases,xiaomiReference,referenceSeries,validCheckpoint,drift,fieldCases,fieldProfiles,fieldSummary} from './diagnostics.js';
 const $=id=>document.getElementById(id);
 const names=['Reposo','Exploración','Disparo','Serie de disparos','Brecha','Derrumbe','Escombros','Reinicios'];
 const labels=['Automático','Bajo','Medio','Alto','Ultra','Personalizado'];
@@ -148,7 +148,28 @@ function compareSeries(){
     signed(deltaFps,2)+' FPS y '+signed(resetDelta,1)+' ms en P99 de reinicios. Menos milisegundos es mejor.':
     software?'Renderizado por software. Sin comparación física.':'Datos del dispositivo distintos o incompletos. Sin comparación física.');
 }
+function compareField(){
+  const panel=$('fieldResult');
+  panel.hidden=!results.some(r=>r.fieldRun);
+  if(panel.hidden)return;
+  const groups=fieldSummary(results);
+  if(!groups){
+    panel.textContent='Sin comparativa de perfiles. Comprueba los nueve ensayos, los reinicios, la orientación y las resoluciones.';
+    return;
+  }
+  panel.textContent=results[0].adapter.acceleration==='software'?
+    'Renderizado por software. Sin certificación física.':'Resultados de esta sesión. Repite tras enfriar el dispositivo.';
+  const name=k=>names[cases.indexOf(k)];
+  for(const row of groups){
+    const line=document.createElement('div');
+    line.textContent=labels[modes.indexOf(row.profile)]+' · '+row.width+' × '+row.height+
+      ' · Media más baja '+row.fps.toFixed(1)+' FPS ('+name(row.slowest)+') · Mayor P99 '+
+      row.p99.toFixed(1)+' ms ('+name(row.worst)+')';
+    panel.append(line);
+  }
+}
 function finish(message){
+  compareField();
   compareSeries();
   $('continuation').hidden=!canResume();
   if(!$('continuation').hidden)$('remaining').textContent=
@@ -156,7 +177,7 @@ function finish(message){
   showBackup();
   active=false;
   releaseScreen();
-  $('xiaomi').disabled=false;
+  $('field').disabled=$('xiaomi').disabled=false;
   clearInterval(interval);
   try{frame?.contentWindow?.releaseBenchmark?.();}
   catch(error){console.warn('No se pudo liberar el contexto de la prueba',error);}
@@ -194,11 +215,11 @@ function modeChanged(){
 }
 $('duration').onchange=$('mode').onchange=modeChanged;
 modeChanged();
-let referenceMode=false;
-$('xiaomi').onclick=()=>{
+let referenceMode=false,fieldMode=false;
+function preset(field){
   if(active)return;
-  for(const el of $('profiles').querySelectorAll('input'))el.checked=el.value==='low';
-  for(const el of $('cases').querySelectorAll('input'))el.checked=true;
+  for(const el of $('profiles').querySelectorAll('input'))el.checked=field?fieldProfiles.includes(el.value):el.value==='low';
+  for(const el of $('cases').querySelectorAll('input'))el.checked=!field||fieldCases.includes(el.value);
   customLoad.hidden=true;
   $('repair').checked=false;
   $('mode').value='series';
@@ -207,12 +228,17 @@ $('xiaomi').onclick=()=>{
   $('duration').value='0';
   $('repeat').value='1';
   modeChanged();
-  referenceMode=true;
-  $('reference').hidden=false;
-};
+  fieldMode=field;
+  referenceMode=!field;
+  $('fieldNote').hidden=!field;
+  $('reference').hidden=field;
+}
+$('field').onclick=()=>preset(true);
+$('xiaomi').onclick=()=>preset(false);
 $('form').addEventListener('change',()=>{
   if(active)return;
-  referenceMode=false;
+  referenceMode=fieldMode=false;
+  $('fieldNote').hidden=true;
   $('reference').hidden=true;
 });
 function fitReference(){
@@ -292,7 +318,8 @@ function run(resuming){
   $('backup').hidden=true;
   active=true;
   keepScreenOn();
-  $('xiaomi').disabled=true;
+  $('fieldResult').hidden=true;
+  $('field').disabled=$('xiaomi').disabled=true;
   $('go').disabled=true;
   $('running').hidden=false;
   $('device').hidden=true;
@@ -335,6 +362,7 @@ function run(resuming){
       }
       if(!started||!win.benchmarkDone?.())return;
       const report=win.rangeReport();
+      if(fieldMode)Object.assign(report,{fieldRun:true,viewportWidth:win.innerWidth,viewportHeight:win.innerHeight});
       if(resuming){
         report.referenceRun=report.resumed=true;
         if(!validCheckpoint([...results,report],identity))

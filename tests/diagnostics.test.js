@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {sameWorkload,gpuTiming,framePacing,drift,resetTiming,generator,summary,script} from '../src/sandbox/diagnostics.js';
+import {fieldSummary,fieldProfiles,fieldCases,sameWorkload,gpuTiming,framePacing,drift,resetTiming,generator,summary,script} from '../src/sandbox/diagnostics.js';
 
 test('sampling reports elapsed time, percentiles and deterministic random streams',()=>{
   const a=generator(25),b=generator(25);
@@ -176,4 +176,28 @@ test('reference series rejects incomplete runs and separates software from phone
   const other=sample();
   for(const r of other)r.adapter.renderer=null;
   assert.equal(referenceSeries(other).resetDelta,null);
+});
+
+test('profile comparison requires nine consistent trials and keeps different pixel budgets',()=>{
+  const reports=fieldProfiles.flatMap((profile,i)=>fieldCases.map((name,j)=>({
+    fieldRun:true,build:'fixture',browser:'test',dpr:3,adapter:{acceleration:'software'},
+    case:name,seed:25,viewportWidth:800,viewportHeight:340,exercised:true,done:true,
+    valid:true,ticks:600,limit:600,warmup:60,
+    initial:{scenario:'port',profile,effective:profile,dusk:false},
+    summary:{width:550+i*100,height:210+i*40,stableResolution:true,stableSettings:true,
+      measuredSteps:600,resets:9,postResetSamples:9,fps:42+j,p95:24,p99:31+j}
+  })));
+  const result=fieldSummary(reports);
+  assert.equal(result[2].width,750);
+  assert.equal(result[1].worst,'resets');
+  assert.equal(result[0].slowest,'walk');
+  assert.equal(fieldSummary(reports.slice(0,-1)),null);
+  for(const [key,value] of [['viewportWidth',700],['fieldRun',false],['referenceRun',true],
+    ['case','walk'],['adapter',{renderer:'other'}],['warmup',0],['valid',false]]){
+    const copy=reports.slice();
+    copy[7]={...copy[7],[key]:value};
+    assert.equal(fieldSummary(copy),null);
+  }
+  reports[2].summary.postResetSamples--;
+  assert.equal(fieldSummary(reports),null);
 });

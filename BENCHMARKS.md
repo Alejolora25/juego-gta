@@ -1,5 +1,11 @@
 # Banco de pruebas de Zona Cero V3
 
+## Comparación corta en pantalla normal
+
+Después de guardar la referencia V2, deja enfriar el teléfono. Abre Diagnóstico en horizontal y pulsa **Comparar Bajo, Medio y Alto** y **Iniciar serie**. Se miden exploración, derrumbe programado y reinicios en cada perfil. El orden es fijo. Mantén estable la orientación, el brillo y la energía. Guarda JSON y CSV antes de comenzar otra tanda. La tabla indica los píxeles internos de cada ensayo. El ancho y alto de la ventana se exportan en píxeles CSS.
+
+El resumen señala la menor media de FPS de los tres casos y el mayor P99 por perfil. Se omite si cambia la ventana, falta un ensayo, cambia la configuración de un perfil o faltan muestras de los nueve reinicios. El calentamiento del teléfono puede afectar al último perfil. Repite ese perfil por separado tras una pausa antes de concluir. SwiftShader sirve para validar el flujo de prueba.
+
 ## Perfil Personalizado
 
 En el banco, marca **Personalizado**. Ajusta escala sobre CSS, distancia, partículas, escombros, luz, efectos, filtro de textura, resolución de sombras y suavizado. Inicia la serie. Los parámetros quedan fijos al comenzar y solo afectan las filas de ese perfil. Cada ensayo crea un contexto nuevo, excepto en Partida continua. La opción de suavizado se solicita al crear WebGL y el navegador puede rechazarla.

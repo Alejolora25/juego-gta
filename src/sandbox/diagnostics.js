@@ -6,6 +6,41 @@ const baseline={
   burst:[59.98,18.3,20.4],partial:[59.86,17.9,20.3],collapse:[60.19,19.2,27],
   debris:[60.02,18.2,27.7],resets:[58.40,17.9,73.2]
 };
+export const fieldProfiles=['low','medium','high'];
+export const fieldCases=['walk','collapse','resets'];
+
+// Each profile keeps its own framebuffer. Reject interrupted or mixed runs.
+// Report the slowest trial, never an average across unlike workloads.
+export function fieldSummary(reports){
+  if(reports.length!==fieldProfiles.length*fieldCases.length)return null;
+  const key=r=>JSON.stringify([r.build,r.browser,r.dpr,r.adapter?.renderer,r.adapter?.api,
+    r.adapter?.acceleration,r.viewportWidth,r.viewportHeight]);
+  const first=reports[0];
+  if(!first?.build||!first.browser||!first.adapter||!first.viewportWidth||!first.viewportHeight)return null;
+  const groups=[];
+  for(const profile of fieldProfiles){
+    const group=reports.filter(r=>r.initial?.profile===profile);
+    const ref=group[0];
+    if(group.length!==fieldCases.length||!fieldCases.every(k=>group.some(r=>r.case===k)))return null;
+    let worst=null,slowest=null;
+    for(const r of group){
+      const {summary:s,initial:i}=r;
+      if(!r.fieldRun||r.referenceRun||r.lostContext||key(r)!==key(first)||
+        !r.valid||!r.exercised||!r.done||r.ticks!==600||r.limit!==600||r.seed!==25||r.warmup!==60||
+        i.effective!==profile||i.scenario!=='port'||i.dusk||!sameWorkload(ref.initial,i)||
+        !s?.stableResolution||!s.stableSettings||s.measuredSteps!==600||
+        !(s.width>0&&s.height>0)||s.width!==ref.summary.width||s.height!==ref.summary.height||
+        ![s.fps,s.p95,s.p99].every(v=>Number.isFinite(v)&&v>0)||s.p99<s.p95||
+        (r.case==='resets'&&(s.resets!==9||s.postResetSamples!==9)))return null;
+      if(!worst||worst.summary.p99<s.p99)worst=r;
+      if(!slowest||slowest.summary.fps>s.fps)slowest=r;
+    }
+    groups.push({profile,width:ref.summary.width,height:ref.summary.height,
+      fps:slowest.summary.fps,slowest:slowest.case,p99:worst.summary.p99,worst:worst.case});
+  }
+  return groups;
+}
+
 export function xiaomiReference(report){
   const {initial:i,summary:s}=report;
   const values=baseline[report.case];

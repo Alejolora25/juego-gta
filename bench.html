@@ -34,13 +34,14 @@ td,th{white-space:nowrap;font-variant-numeric:tabular-nums}td:nth-child(n+3){tex
 <body><header>LORA25 / ZONA CERO V3 <a href="./">Volver al juego</a></header>
 <h1>Banco de <em>pruebas</em></h1>
 <p>Gira el teléfono en horizontal. Deja esta pestaña visible y evita tocar el juego. Descarga los resultados antes de salir.</p>
-<p><button id="xiaomi" type="button">Usar referencia Xiaomi V2</button></p>
+<p><button id="xiaomi" type="button">Usar referencia Xiaomi V2</button> <button id="field" type="button">Comparar Bajo, Medio y Alto</button></p>
 <p id="reference" class="legend" hidden>Puerto · Bajo · 557 × 213 internos · 8 ensayos · semilla 25. Pulsa Iniciar serie. Cambiar la selección vuelve al tamaño normal. La referencia es una transcripción de V2 en Adreno 840. Usar el mismo tamaño no reproduce el teléfono.</p>
 <aside id="backup" hidden>
   <button id="recover" type="button">Recuperar resúmenes</button>
   <button id="discard" type="button">Borrar copia local</button>
   <p class="legend" id="backupNote"></p>
 </aside>
+<p id="fieldNote" class="legend" hidden>Puerto · 9 ensayos en el tamaño actual de pantalla. Mantén la orientación. Cada perfil prueba exploración, derrumbe y reinicios. Pulsa Iniciar serie. La prueba de derrumbe usa impactos programados.</p>
 <form id="form">
 <fieldset id="profiles"><legend>01 · Perfiles</legend></fieldset>
 <fieldset id="customLoad" hidden>
@@ -68,6 +69,7 @@ td,th{white-space:nowrap;font-variant-numeric:tabular-nums}td:nth-child(n+3){tex
   <button id="continue" type="button">Continuar referencia Xiaomi</button>
   <span class="legend" id="remaining"></span>
 </div>
+<section id="fieldResult" aria-live="polite" hidden></section>
 <section id="comparison" aria-live="polite" hidden></section>
 <aside id="trends" hidden>
 <strong>Evolución de la partida</strong>

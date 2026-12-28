@@ -240,3 +240,20 @@ test('a custom mobile series measures its selected workload and exports effectiv
     expect(errors).toEqual([]);
   }finally{await page.close();}
 });
+
+test('quick comparison isolates normal resolutions from the Xiaomi V2 preset',async({page})=>{
+  await page.setViewportSize({width:375,height:740});
+  await page.goto(site+'bench.html');
+  await page.click('#xiaomi');
+  await page.click('#field');
+  const chosen=id=>page.locator('#'+id+' input:checked').evaluateAll(els=>els.map(e=>e.value));
+  expect(await chosen('profiles')).toEqual(['low','medium','high']);
+  expect(await chosen('cases')).toEqual(['walk','collapse','resets']);
+  await expect(page.locator('#reference')).toBeHidden();
+  await expect(page.locator('#fieldNote')).toBeVisible();
+  await page.selectOption('#light','dusk');
+  await expect(page.locator('#fieldNote')).toBeHidden();
+  await page.click('#xiaomi');
+  expect(await chosen('profiles')).toEqual(['low']);
+  await expect(page.locator('#reference')).toBeVisible();
+});
