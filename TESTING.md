@@ -79,3 +79,7 @@ La CI 432 validó 36 pruebas Node y 28 Chromium en b26b62f. Verifica el cambio d
 
 - Con el sitio de pruebas, ejecutar `npx playwright test tests/sandbox.spec.js -g "WebGL loss|rear hit"`. El primer ensayo solicita WEBGL_lose_context en Chromium y comprueba que la partida permanece en pausa al recuperar la imagen, que no se arrastra la entrada y que se vuelve a disparar. Repite la pérdida durante reposo y exige invalidación. En un teléfono, comprobar además la recuperación al cambiar de aplicación.
 - El ensayo de ejes gira el cuerpo de Rapier, verifica la fuente de efectos, dispara desde posiciones de QA, exige una sola rotura secundaria, comprueba los puntos y reinicia. Revisar las tomas wreck, stripped y fold en Visual evidence. El giro y la altura de ensayo son sintéticos.
+
+## Verificación de alojamiento
+
+Standalone ejecuta el flujo local dos veces en la subruta del repositorio con caché fría y caliente y guarda hosting-results/report.json. En la segunda visita, el Worker debe devolver el píxel RGBA 0,255,0,255. El estado de WebGPU es informativo mientras el juego mantenga WebGL 2. Ver lab/README.md para comparar sitios de prueba ya existentes.

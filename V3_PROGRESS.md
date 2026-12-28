@@ -30,16 +30,16 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 | 20. Benchmarks | 98 % | Personalizado por serie en pruebas. Se conservan los ocho casos de Xiaomi |
 | 21. Metas de rendimiento | 35 % | Objetivos por comprobar en teléfono y ordenador |
 | 22. Web | 95 % | CI 452 valida la pérdida de contexto y el retorno al juego |
-| 23. Dependencias | 92 % | Standalone #2 verificó los dos motores y su ejecución sin CDN en Chromium |
+| 23. Dependencias | 94 % | Standalone 26 valida motores locales, tres codificaciones y visita con caché |
 | 24. QA | 96 % | CI 453 con 41 Node y 39 Chromium |
 | 25. Evidencias | 98 % | Comparación V2/alpha 19 en Visual 70 y daño de vehículos en Visual 71 |
-| 26. GitHub | 95 % | Standalone 25 sin red y Visual 74 aprobados |
+| 26. GitHub | 95 % | Standalone 26 con perfil personalizado y artefactos |
 | 27. Documentación | 97 % | Comparaciones guardadas en README y registro actualizado |
 | 28. Fases | 82 % | En validación y distribución, quedan pruebas físicas y de alojamiento |
 | 29. Continuidad | 90 % | Commits incrementales y registro de recuperación |
 | 30. Aceptación | 62 % | Validación del propietario y rendimiento pendientes |
 | 31. Informe | 92 % | Alpha 19 comprobada en software. Faltan datos físicos |
-| 32. Alojamiento | 89 % | Aislamiento y recarga locales en Standalone 9, proveedores pendientes |
+| 32. Alojamiento | 90 % | Pruebas de Worker y cómputo real en validación. Faltan proveedores externos |
 
 ## Fases del Prompt Maestro V3
 
@@ -71,7 +71,7 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 
 ## Fase actual y siguiente tarea
 
-Revisar CI 454 y 455, captura grounded y OFFLINE_CUSTOM. Corregir fallos antes de avanzar. Verificar entrega de resultados por perfil y la recuperación del banco móvil.
+Validar capturas grounded, CI 454 y 455 y el nuevo informe de alojamiento. Actualizar resultados de alpha 24 e investigar incompatibilidades si aparecen.
 
 ### Superficies de la terminal · registro inicial 55920a4
 
@@ -432,3 +432,7 @@ aaf43e6 pasó CI 452 con 41 Node y 39 Chromium. WEBGL_lose_context confirma la v
 ### Alpha 24 · apoyo de la carrocería · base d913af0
 
 CI 453 en 8c58be0 confirma 41 Node, 39 Chromium, una voz de chapa y giro del foco en 180 grados. Visual 73 mostró el pliegue posterior pero también un hueco bajo el vehículo sin ruedas. Las ruedas que siguen montadas usan dos cilindros del mismo cuerpo. Al separarlas solo queda la envolvente de la carrocería hasta su base visible a −0,49. La captura grounded y la comprobación de altura aíslan una calle libre de fragmentos. d913af0 pasó Visual 74 y Standalone 25. Se añade comprobación de ajustes personalizados sin red. El entorno local previo figura eliminado. Trabajo sincronizado mediante el conector GitHub y pruebas en Actions.
+
+### Prueba de capacidades después de medir · base aa42687
+
+aa42687 pasó Standalone 26. HTML sin conexión con escala 0,8, filtro efectivo 4×, sin sombras ni AA. Motores de 4 789 591 bytes sin codificación, 1 490 071 en Gzip y 1 301 389 en Brotli. Cero bytes de motores en la segunda visita bajo /juego-gta/ local. Nuevo ensayo aislado para leer un píxel de WebGL 2 en Worker y el resultado de una operación WebGPU en la visita caliente, tras liberar el juego. No cambia la ruta principal. Pendiente ejecución.

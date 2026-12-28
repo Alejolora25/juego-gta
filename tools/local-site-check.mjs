@@ -91,4 +91,12 @@ try{
   const {rows}=JSON.parse(await readFile('hosting-results/report.json','utf8'));
   assert.deepEqual(rows.map(r=>[r.pass,r.worker]),[['cold',true],['warm',true]]);
   assert.equal(rows[1].summary.engineTransferBytes,0);
+  assert.equal(rows[0].probes,undefined);
+  const {secure,offscreen,compute}=rows[1].probes;
+  console.log('CAPABILITY_PROBE',JSON.stringify(rows[1].probes));
+  assert.equal(secure,true);
+  assert.equal(offscreen.status,'ok');
+  assert.deepEqual(offscreen.pixel,[0,255,0,255]);
+  if(compute.status==='ok')assert.equal(compute.value,25);
+  assert.notEqual(compute.status,'invalid-value');
 }finally{server.close();await browser.close();}

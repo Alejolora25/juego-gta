@@ -1,6 +1,7 @@
 // Launch against an existing preview. Do not deploy, modify the target, or
 // forward credentials. Reuse exactly the same benchmark for each base URL.
 import assert from 'node:assert/strict';
+import {probeGraphics} from './capability-probe.mjs';
 import {chromium} from '@playwright/test';
 import {mkdir,writeFile} from 'node:fs/promises';
 
@@ -66,9 +67,10 @@ try{
         const policy=Object.fromEntries(['cache-control','cross-origin-opener-policy','cross-origin-embedder-policy',
           'cross-origin-resource-policy','content-security-policy','content-encoding'].map(k=>[k,headers[k]??null]));
         const row={host:base.host,pass,policy,...data};
+        await page.evaluate(()=>window.releaseBenchmark());
+        if(pass==='warm')row.probes=await page.evaluate(probeGraphics);
         rows.push(row);
         console.log('HOSTING',JSON.stringify(row));
-        await page.evaluate(()=>window.releaseBenchmark());
       }
       assert.deepEqual(errors,[]);
     }finally{await page.close();}
