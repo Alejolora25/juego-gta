@@ -8,7 +8,7 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 
 | Sección V3 | Avance | Evidencia y pendiente |
 |---|---:|---|
-| 1. Misión | 92 % | Alpha 25 en validación |
+| 1. Misión | 92 % | Alpha 27 en validación |
 | 2. Experiencia Xiaomi | 72 % | Formulario comprobado en Chromium móvil emulado. Falta propietario |
 | 3. Referencia física | 92 % | Ocho registros de V2 disponibles en el banco. Sin JSON originales |
 | 4. Retirada | 100 % | Fuera del producto y recuperación documentada |
@@ -17,12 +17,12 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 | 7. Laboratorio | 81 % | Laboratorio 10 aprobado con tres motores y exportación. Falta GPU real |
 | 8. Destrucción | 96 % | Señales previas en la unión de juego, 67 piezas en prueba aislada |
 | 9. Edificios | 86 % | Visual 54 confirma caras claras y soporte |
-| 10. Vehículos | 93 % | Altura 0,488 en CI 456. Pendiente nueva vista lateral |
+| 10. Vehículos | 94 % | Chasis a 0,488 en CI 457 y dos bujes visibles en Visual 77 |
 | 11. Efectos | 93 % | Polvo visible ante el dintel en Visual 70 |
 | 12. Iluminación | 88 % | Sombras de contacto en Chromium, falta evaluación física |
 | 13. Sonido | 94 % | CI 453 confirma fuente móvil y voz única. Falta escucha en Xiaomi |
 | 14. Pulso 25 | 92 % | Visual 68 confirma pulso en vuelo con lupa y reutilización |
-| 15. Escenarios | 91 % | Tablero de Puerto confirmado en Visual 76, acceso oeste en prueba |
+| 15. Escenarios | 92 % | Puerto confirmado en Visual 77 y fondo en revisión |
 | 16. Jugabilidad | 89 % | Corte aéreo en cuatro pulsos táctiles confirmado en Visual 65 |
 | 17. Controles | 93 % | Disparo sostenido, agachado y vuelo en CI 435. Falta teléfono |
 | 18. Perfiles | 90 % | CI 456 y Standalone 27 verifican personalización |
@@ -31,7 +31,7 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 | 21. Metas de rendimiento | 35 % | Objetivos por comprobar en teléfono y ordenador |
 | 22. Web | 95 % | CI 452 valida la pérdida de contexto y el retorno al juego |
 | 23. Dependencias | 94 % | Standalone 26 valida motores locales, tres codificaciones y visita con caché |
-| 24. QA | 96 % | CI 456 con 41 Node y 40 Chromium |
+| 24. QA | 96 % | CI 457 con 41 Node y 40 Chromium |
 | 25. Evidencias | 98 % | Comparación V2/alpha 19 en Visual 70 y daño de vehículos en Visual 71 |
 | 26. GitHub | 96 % | Rama verificada y artefactos de Standalone 27 disponibles |
 | 27. Documentación | 97 % | Comparaciones guardadas en README y registro actualizado |
@@ -71,7 +71,7 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 
 ## Fase actual y siguiente tarea
 
-Confirmar las vistas gates, railBreak y grounded, revisar CI 457 y la nueva compilación. Mantener pendiente el ensayo físico en Xiaomi.
+Revisar Visual 78 y CI 458–459. Guardar vistas comparativas del muelle. Registrar pruebas físicas solo con datos del Xiaomi.
 
 ### Superficies de la terminal · registro inicial 55920a4
 
@@ -444,3 +444,7 @@ Rama y PR verificados en e709a2a. CI 454–456 aprobados. CI 456 pasó 41 Node y
 ### Alpha 26 · acceso occidental · base 4cc3962
 
 Rama y PR en 4cc3962. Visual 76 confirma el tablero, los bujes y la falta de continuidad de la carretera. Standalone 28 pasó sin conexión. Se prolonga la calzada con dos naves fuera del área jugable y se comprueba el sonido de pisadas en el enlace. Prueba de geometría en V8 en ambos mapas, 282 triángulos adicionales finitos, UV completas y 8 puntos libres. Nueva vista de rotura de barandilla. Se desplaza la cámara del chasis para evitar una rueda desprendida.
+
+### Alpha 27 · horizonte y calles · base 186be6c
+
+186be6c verificado en rama y PR. Visual 77 confirmó muelle, barandilla rota y ambos bujes en el mismo plano. Standalone 29 pasó. CI 457 aprobó 41 Node y 40 Chromium para 4cc3962. Se separan las vistas de las avenidas y las torres de fondo, con cuatro fachadas en la misma celda del atlas y ventanas emisivas coincidentes. Nueve salidas decorativas. V8 pasó tres pruebas de superficie y límites. Geometría del perímetro en ambos mapas de 2016 a 1710 triángulos. Agrupar el fondo en celdas de 36 reduce las celdas totales de buildCity de 107 a 91 en Puerto y de 103 a 87 en Patio. No equivale a draw calls visibles ni a una medición de GPU.

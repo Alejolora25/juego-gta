@@ -9,14 +9,17 @@ const cubeFaces=[
 ];
 const corners=[[-1,-1],[1,-1],[1,1],[-1,1]];
 const ink='#030b12',rubber='#010305',nickel='#8d9ca0',white='#fff7d4';
-const gloss=[48,22,206,15,14,10,82,62,208,24,46,60,14,55,18,30,216,186,24,38,232,85,85,85,85,9];
+const gloss=[48,22,206,15,14,10,82,62,208,24,46,60,14,55,18,30,216,186,24,38,232,85,85,85,85,9,0,0,115,72,41,52];
 const marquees={port:21,yard:22,hotel:23,loft:24};
 
 function vertex(b,p,normal,hex,light,tile,u,v){
   b.positions.push(...p);
   b.normals.push(...normal);
-  b.colors.push((hex>>16)*light,((hex>>8)&255)*light,(hex&255)*light,tile===28?115:gloss[tile]??0);
-  if(tile===0)b.uv.push(.006,.006);
+  b.colors.push((hex>>16)*light,((hex>>8)&255)*light,(hex&255)*light,gloss[tile]??0);
+  if(tile===10||tile>=29&&tile<=31){
+    const i=tile===10?0:tile-28;
+    b.uv.push((4+i%2+.04+.92*u)/8,(4+(i>>1)+.04+.92*v)/8);
+  }else if(tile===0)b.uv.push(.006,.006);
   else if(tile===26||tile===27)b.uv.push(5.5/512,(261.5+(tile-26)*12)/512);
   else if(tile===8||tile===20)b.uv.push(((tile===8?0:.5)+.025+.45*u)/4,(2.025+.95*v)/4);
   else if(tile===25)b.uv.push((2.525+.45*u)/4,(3.025+.95*v)/4);
@@ -464,6 +467,12 @@ function ground(b,p,x,y,z){
       }
     }
   }
+  if(p.finish==='outlet'){
+    const alongX=p.w>11;
+    for(let i=-15;i<=15;i+=5)
+      appendBox(b,x+(alongX?i:0),y+.015,z+(alongX?0:i),alongX?2.6:.14,.01,alongX?.14:2.6,'#dbb864',0,true);
+    return;
+  }
   if(bridge)return deckDetails(b,x,y+p.h/2,z);
   if(p.finish==='apron'){
     const line=(u,v,w,d,c)=>appendBox(b,x+u,y+.013,z+v,w,.005,d,c,0,true);
@@ -563,8 +572,7 @@ function facade(b,p,x,y,z,moving){
   const industrial=['warehouse','terminal','customs','annex'].includes(group);
   const bay=glass&&p.details.some(detail=>detail[3]===2.94);
   const tile=glass?2:wall?(group==='lofts'||group==='bungalow'?3:1):
-    container?11:crate?9:door?6:kind==='floor'||kind==='roof'?5:
-    kind==='decor'&&p.w===7?10:0;
+    container?11:crate?9:door?6:kind==='floor'||kind==='roof'?5:0;
   const face=glass?(p.color==='#263d47'?'#bcb08a':'#778992'):
     door?'#61737b':wall&&group==='terminal'?'#c2b39b':p.color;
   const finish=panelFinish(p,industrial,bay);
@@ -717,6 +725,21 @@ function depot(b,p,x,y,z){
 
 function appendPart(b,p,origin){
   const x=p.x-(origin?.x??0),y=p.y-(origin?.y??0),z=p.z-(origin?.z??0);
+  if(p.finish==='skyline'){
+    const style=p.level,h=p.h,roof=y+h*.5;
+    // A roof cap and three walls. The rear face points away from every
+    // playable viewpoint, even in flight. Keep roofs free of window UVs.
+    const back=Math.abs(p.x)>Math.abs(p.z)?(p.x>0?1:2):(p.z>0?16:32);
+    const trim={tile:0,color:0x556773};
+    appendBox(b,x,y,z,p.w,h,p.d,p.color,style?28+style:10,false,8|back,{2:trim});
+    if(style===1||style===3){
+      appendBox(b,x,roof+.85,z,5,1.7,5,'#556773',6,false,8|back);
+      if(style===3)appendBox(b,x-.9,roof+3,z,1.08,2.6,1.08,'#556773',0,false,8|back);
+    }else{
+      appendBox(b,x,roof+.25,z,7.15,.5,7.15,'#485562',0,false,8|back);
+    }
+    return;
+  }
   if(p.finish==='depot')return depot(b,p,x,y,z);
   if(p.kind==='cargo')return cargoBox(b,x,y,z,p.color);
   if(p.kind==='tyre'){
@@ -790,7 +813,11 @@ export function createGeometry(app,parts) {
   const cells=new Map();
   const dirty=new Set();
   for(const p of parts) {
-    const key=[Math.floor(p.x/18),Math.floor(p.z/18),p.kind==='decor'].join('/');
+    // Static skyline pieces share larger bins along the perimeter. Avoid
+    // splitting batches by setback or mixing them with the playable cells.
+    const distant=p.finish==='outlet'||p.finish==='skyline';
+    const key=distant?['far',Math.floor(p.x/36),Math.floor(p.z/36)].join('/'):
+      [Math.floor(p.x/18),Math.floor(p.z/18),p.kind==='decor'].join('/');
     if(!cells.has(key)) cells.set(key,{parts:[],entity:null});
     p.cell=cells.get(key);
     p.cell.parts.push(p);

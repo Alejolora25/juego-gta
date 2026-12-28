@@ -250,12 +250,23 @@ export function buildCity(add,scenario='port'){
   for(const side of [-1,1]){
     box('decor',-63,3.7,10+side*11,5,7.4,21.8,side>0?ocean:'#b84d28',[],null,0,'depot');
   }
-  // Far silhouettes are outside the playing ground.
-  for(let i=0;i<21;i++){
-    const h=7+(i*13)%22;
-    const c=['#668597','#87a1ab','#88aeb7'][i%3];
-    for(const [x,z] of [[i*8-80,-77],[i*8-80,76],[74,i*8-80],[-74,i*8-80]])
-      box('decor',x,h/2,z,7,h,7,c,[[0,h/2+.75,0,4,1.5,4,c]]);
+  // Far silhouettes stay outside the play area and leave a view down every street.
+  for(let edge=0;edge<4;edge++){
+    const horizontal=edge<2,sign=edge%2?1:-1;
+    const lanes=horizontal?roads:avenues;
+    for(let i=0;i<21;i++){
+      const a=i*8-80,index=i+edge*31;
+      const street=lanes.some(n=>Math.abs(n-a)<9)||horizontal&&Math.abs(a+45)<9;
+      const back=sign*(street?98:75+(index*7)%5);
+      const h=8+(index*13+edge*5)%23;
+      const style=(i*3+edge)%4;
+      const color=['#aec2ca','#82a9bc','#d2b098','#9aadb8'][style];
+      box('decor',horizontal?a:back,h/2,horizontal?back:a,7,h,7,color,[],null,style,'skyline');
+    }
+    if(edge!==2)for(const lane of lanes){
+      box('decor',horizontal?lane:sign*77,.012,horizontal?sign*77:lane,
+        horizontal?11:34,.01,horizontal?34:11,'#455463',[],null,0,'outlet');
+    }
   }
   for(const x of [-29,30]){
     box('decor',x,11,-62,1.6,22,1.6,orange,[

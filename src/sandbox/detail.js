@@ -2,6 +2,20 @@ import * as pc from 'playcanvas';
 
 // Original dock surfaces, generated once per WebGL device. Packed in one sampler
 // so glass, road paint and masonry can coexist in a single destructible batch.
+// Shared window coordinates prevent daylight frames and evening lights from
+// drifting apart. Four 128px blocks occupy the previous skyline swatch.
+function skylineWindows(draw){
+  for(let style=0;style<4;style++){
+    const cols=[4,6,3,5][style],rows=[7,10,5,9][style];
+    for(let i=0;i<cols;i++)for(let j=0;j<rows;j++){
+      const step=116/cols,row=112/rows;
+      const x=128*(style%2)+6+i*step,y=128*(style>>1)+9+j*row;
+      const gap=style===1?1:style===2?6:4;
+      draw(x+gap*.5,y,step-gap,row*(style===1?.86:.63),style,
+        (i*17+j*13+i*j*5+style*3)%11);
+    }
+  }
+}
 const atlases=new WeakMap();
 export function dockAtlas(device){
   if(atlases.has(device))return atlases.get(device);
@@ -138,10 +152,18 @@ export function dockAtlas(device){
     for(let i=0;i<240;i++)rect(roll()*255,roll()*256,roll()*96,1,'#87452645');
   });
   tile(10,'#ced6db',()=>{
-    for(let y=8;y<256;y+=25)for(let x=12;x<251;x+=48){
-      rect(x,y,40,14,roll()<.08?'#ffed9a':'#6d8797');
-      rect(x,y,40,4,'#455666');
-    }
+    // Preserve the deterministic stream used by the rest of the atlas.
+    for(let i=0;i<50;i++)roll();
+    rect(128,0,128,128,'#547383');
+    rect(0,128,128,128,'#f0e7d1');
+    rect(128,128,128,128,'#768f98');
+    skylineWindows((x,y,w,h,style,k)=>{
+      rect(x,y,w,h+1,'#fbf7e7');
+      rect(x,y,w,h,k===1?'#ebd8a9':k<5?'#506779':'#33495d');
+      rect(x,y,w,2,'#253744');
+      if(style===2)rect(x+w*.5,y,2,h,'#a2a295');
+      if(style===3)rect(x-3,y,2,h+6,'#ced6dc');
+    });
   });
   tile(11,'white',()=>{
     for(let x=0;x<256;x+=18){
@@ -338,9 +360,10 @@ export function eveningAtlas(device){
     c.fillStyle='#ffdfaa';
     c.fillText(label,480,405.5+i*32,52);
   }
-  for(let y=268;y<380;y+=12.5)for(let x=263;x<382;x+=24){
-    if((Math.floor(y)+x)%5<2)rect(x,y,17,5,'#ffb05c');
-  }
+  skylineWindows((x,y,w,h,style,k)=>{
+    if(k<4)rect(256+x/2,257+y/2,w/2,h/2-1,
+      k===0?'#92ccdc':style===1?'#faa652':'#ffc979');
+  });
   // Reserved slivers in the metal swatch supply front and rear lamps.
   rect(2,258,7,7,'#ffe2ab');
   rect(2,270,7,7,'#ff3512');
