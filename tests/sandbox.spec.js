@@ -122,6 +122,42 @@ test('touch controls can aim, launch and move a vehicle wreck',async({browser})=
 });
 
 
+test('a rear hit and a second direct pulse strip a chassis once, then reset cleanly',async({page})=>{
+  test.setTimeout(85000);
+  await page.setViewportSize({width:560,height:310});
+  await page.goto(site+'?qa&matrix=1&profile=low&seed=25');
+  await page.click('#start');
+  await page.waitForFunction(()=>window.inspectRange().position[1]<2);
+  const snapshot=()=>page.evaluate(()=>window.inspectRange());
+  const first=await page.evaluate(()=>{
+    window.qaHit(8.6,.85,13);
+    return window.inspectRange();
+  });
+  expect(first).toMatchObject({wheelMasks:[2],wheels:2,stripped:0,wrecks:1,shots:0});
+  for(let i=1;i<=2;i++){
+    await page.evaluate(i=>{
+      const y=4+i*4;
+      if(!window.qaRollWreck({x:7,y,z:13},{x:0,y:0,z:0}))throw Error('missing chassis');
+      window.qaFireFrom([7,y,16],[7,y,13]);
+    },i);
+    await page.waitForFunction(n=>{
+      const s=window.inspectRange();
+      return s.shots===n&&s.reload===0;
+    },i);
+    const state=await snapshot();
+    console.log('CHASSIS',i,state.lastPulse,state.wheelMasks,state.stripped,state.wheels,state.score);
+    expect(state).toMatchObject({wheelMasks:[3],stripped:1,wheels:4,wrecks:1,
+      score:first.score,destroyed:first.destroyed});
+    expect(state.lastPulse.target).toBe(i===1?'chassis':'dynamic');
+    expect(state.debris).toBeLessThanOrEqual(state.settings.debrisLimit);
+  }
+  await page.keyboard.press('r');
+  await page.waitForFunction(()=>window.inspectRange().wrecks===0);
+  expect(await snapshot()).toMatchObject({wheels:0,wheelMasks:[],stripped:0,colliders:794});
+  await page.evaluate(()=>window.qaHit(5.5,.85,13));
+  expect(await snapshot()).toMatchObject({wheelMasks:[1],wheels:2,stripped:0});
+});
+
 test('cabins and cargo stop virtual shots at the rendered height before and after reset',async({page})=>{
   test.setTimeout(95000);
   await page.setViewportSize({width:480,height:280});

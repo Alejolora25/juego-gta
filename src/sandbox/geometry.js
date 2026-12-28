@@ -207,8 +207,16 @@ function vehicle(b,p,x,y,z,wreck){
     }else{
       // Remaining stripe of bodywork and exposed hub at the empty arch.
       box(.12,.104,.994*sign,1.43,.083,.026,p.color,8);
-      wheel(b,x-1.33,y-.33,z+sign*1.01,.196,.11,ink);
-      wheel(b,x-1.33,y-.33,z+sign*1.073,.106,.026,'#99725b');
+      if(p.missing===3){
+        const plate=(u,v,w)=>[x+u,y+v,z+w*sign];
+        // Torn rocker panels leave a dark seam on the flattened shell.
+        for(const [at,depth] of [[-.65,.13],[.04,.21],[.49,.09]]){
+          const flap=[plate(at,.05,1),plate(at+.33,.13,1),
+            plate(at+.46,-depth,1.14),plate(at+.17,-.28,1.08)];
+          patch(b,sign>0?flap.reverse():flap,paint,28);
+          patch(b,flap.reverse(),rubber,6);
+        }
+      }
     }
     box(0,-.18,sign*.99,3.73,.044,.038,truck?'#ffc43f':ink);
     box(truck?-1:.09,.185,.985*sign,.19,.045,.04,nickel);
@@ -239,7 +247,11 @@ function vehicle(b,p,x,y,z,wreck){
         const lip=[edge(a,.47,1.068),edge(a,.55,1.018),edge(d,.55,1.018),edge(d,.47,1.068)];
         patch(b,sign>0?lip:lip.reverse(),ink,8);
       }
-      if(wreck&&axle<0)continue;
+      if(wreck&&(p.missing&(axle<0?1:2))){
+        wheel(b,x+axle,y-.33,z+sign*1.01,.196,.11,ink);
+        wheel(b,x+axle,y-.33,z+sign*1.073,.106,.026,'#99725b');
+        continue;
+      }
       wheel(b,x+axle,y-.33,z+.934*sign,.462,.26,rubber);
       wheel(b,x+axle,y-.33,z+1.073*sign,.272,.036,nickel,sign);
       wheel(b,x+axle,y-.33,z+1.1*sign,.219,.037,ink,sign);

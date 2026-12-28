@@ -8,7 +8,7 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 
 | Sección V3 | Avance | Evidencia y pendiente |
 |---|---:|---|
-| 1. Misión | 92 % | Alpha 19 en pruebas |
+| 1. Misión | 92 % | Alpha 20 en pruebas |
 | 2. Experiencia Xiaomi | 72 % | Formulario comprobado en Chromium móvil emulado. Falta propietario |
 | 3. Referencia física | 92 % | Ocho registros de V2 disponibles en el banco. Sin JSON originales |
 | 4. Retirada | 100 % | Fuera del producto y recuperación documentada |
@@ -17,28 +17,28 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 | 7. Laboratorio | 81 % | Laboratorio 10 aprobado con tres motores y exportación. Falta GPU real |
 | 8. Destrucción | 96 % | Señales previas en la unión de juego, 67 piezas en prueba aislada |
 | 9. Edificios | 86 % | Visual 54 confirma caras claras y soporte |
-| 10. Vehículos | 87 % | Frentes y carrocerías revisados en Visual 60 |
-| 11. Efectos | 92 % | Avisos de inestabilidad con polvo del atlas. Revisar dintel |
+| 10. Vehículos | 89 % | Daño en dos etapas en validación |
+| 11. Efectos | 93 % | Polvo visible ante el dintel en Visual 70 |
 | 12. Iluminación | 88 % | Sombras de contacto en Chromium, falta evaluación física |
-| 13. Sonido | 92 % | Posición del crujido corregida, voz móvil en validación. Falta escucha física |
+| 13. Sonido | 93 % | CI 450 verifica variación de ganancia en la caída. Falta escucha física |
 | 14. Pulso 25 | 92 % | Visual 68 confirma pulso en vuelo con lupa y reutilización |
 | 15. Escenarios | 89 % | Intersección sin canales transversales en Visual 68 |
 | 16. Jugabilidad | 89 % | Corte aéreo en cuatro pulsos táctiles confirmado en Visual 65 |
 | 17. Controles | 93 % | Disparo sostenido, agachado y vuelo en CI 435. Falta teléfono |
 | 18. Perfiles | 85 % | Gobernador optativo y resolución visible, banco fijo. Ensayo en teléfono pendiente |
 | 19. Optimización | 85 % | Consulta espacial de pisos en ambos mapas, sin medición física |
-| 20. Benchmarks | 98 % | Medición por pasos exactos en V8. Falta Chromium y Xiaomi |
+| 20. Benchmarks | 98 % | 600 pasos por ensayo y 360 por ciclo comprobados en Chromium |
 | 21. Metas de rendimiento | 35 % | Objetivos por comprobar en teléfono y ordenador |
 | 22. Web | 93 % | Firefox y WebKit de Linux aprobados en laboratorio 4. Pendientes dispositivos reales |
 | 23. Dependencias | 92 % | Standalone #2 verificó los dos motores y su ejecución sin CDN en Chromium |
-| 24. QA | 95 % | CI 445 verde tras corregir el borrado de la valoración |
-| 25. Evidencias | 97 % | Visual 68 aprobada en V2 y V3 |
-| 26. GitHub | 95 % | Standalone 20 verde. PR 2 en borrador |
+| 24. QA | 96 % | 41 Node y 37 Chromium en CI 450 |
+| 25. Evidencias | 97 % | Visual 70 en V2 y V3 |
+| 26. GitHub | 95 % | Standalone 21 en 5ef255b |
 | 27. Documentación | 97 % | Registro alpha 7, evidencias y referencia de perfil bajo |
 | 28. Fases | 82 % | En validación y distribución, quedan pruebas físicas y de alojamiento |
 | 29. Continuidad | 90 % | Commits incrementales y registro de recuperación |
 | 30. Aceptación | 62 % | Validación del propietario y rendimiento pendientes |
-| 31. Informe | 90 % | Alpha 9 comprobada en software, sin datos físicos de V3 |
+| 31. Informe | 92 % | Alpha 19 comprobada en software. Faltan datos físicos |
 | 32. Alojamiento | 89 % | Aislamiento y recarga locales en Standalone 9, proveedores pendientes |
 
 ## Fases del Prompt Maestro V3
@@ -71,7 +71,7 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 
 ## Fase actual y siguiente tarea
 
-Verificar el contador real de pasos y los dos orígenes del aviso en capturas. Revisar referencias, artefactos y pruebas del PR. Obtener mediciones físicas del propietario.
+Validar chasis delantero y trasero en CI, comprobar captura stripped. Conservar la serie visual 70 y actualizar documentación. Siguen pendientes el teléfono y proveedores.
 
 ### Superficies de la terminal · registro inicial 55920a4
 
@@ -412,3 +412,7 @@ CI 446 superó 40 pruebas Node y 37 Chromium. Visual 68 y Standalone 19 aprobado
 ### Alpha 19 · tiempo simulado y avisos visibles · base bd92b4b
 
 bd92b4b superó Visual 69 y Standalone 20. La captura sift mostró que el dintel ocultaba parte del polvo. Se corrige el origen según la cara exterior del adorno y se añaden motas dentro del presupuesto de partículas. En CI 445, el ensayo de reinicios había contado 10 033 ms simulados por mezclar pasos fuera de la muestra. Ahora la simulación toma la muestra antes del paso siguiente y conserva el sobrante. Se descartan consultas GPU entre ciclos. En V8, con uno, dos, tres, cuatro, siete y nueve pasos por cuadro, se registraron 600 pasos medidos y 10 000 ms simulados. Tiempo real y GPU se informan aparte. Pendiente CI.
+
+### Alpha 20 · daños progresivos en vehículos · base 5ef255b
+
+5ef255b pasó CI 450 (41 Node, 37 Chromium), Visual 70 y Standalone 21. Se comprobaron los dos avisos junto al dintel, el corte, la voz móvil y los 600 pasos de reinicio en 10 000 ms simulados. El nuevo estado del chasis conserva qué par de ruedas se separó según el impacto. Un pulso directo sobre un chasis desprende el otro par una sola vez y deforma los paneles laterales. La copia original de la celda permanece intacta. Siguiente control con disparos reales, pose inicial controlada por QA, limpieza de colisionadores y captura.

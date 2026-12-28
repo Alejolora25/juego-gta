@@ -142,6 +142,16 @@ try{
     const [x,y,z]=await page.evaluate(()=>window.inspectRange().wreckPosition);
     await view('wreck',[x+5,y+3,z+5],[x,y+.6,z]);
     await view('cabin',[x+1,y+1.38,z+3.12],[x,y+.25,z]);
+    // Isolate the second hit from stray debris. Only pose the wreck.
+    // Use normal shot travel, Rapier impact and a moving camera target.
+    await page.evaluate(()=>{
+      window.qaRollWreck({x:7,y:4,z:13},{x:0,y:0,z:0});
+      window.qaFireFrom([7,4,16],[7,4,13]);
+    });
+    await page.waitForFunction(()=>window.inspectRange().stripped===1,null,{timeout:10000});
+    await page.waitForFunction(()=>window.inspectRange().reload===0);
+    const [wx,wy,wz]=await page.evaluate(()=>window.inspectRange().wreckPosition);
+    await view('stripped',[wx+1,wy+1.65,wz+4],[wx,wy,wz]);
 
     await page.evaluate(()=>window.qaHit(26.8,2.6,7.95));
     await page.waitForFunction(()=>window.inspectRange().cargo[0]?.[0]>27.65);
