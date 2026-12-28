@@ -195,3 +195,48 @@ test('optional mobile review exports nine human ratings separate from timings',a
     await expect(page.locator('#cases input:checked')).toHaveCount(8);
   }finally{await page.close();}
 });
+
+test('a custom mobile series measures its selected workload and exports effective settings',async({browser})=>{
+  test.setTimeout(120000);
+  const page=await browser.newPage({viewport:{width:460,height:280},hasTouch:true,isMobile:true});
+  const errors=[];
+  page.on('pageerror',e=>errors.push(e.message));
+  try{
+    await page.goto(site+'bench.html');
+    await page.uncheck('#profiles [value="low"]');
+    await page.check('#profiles [value="custom"]');
+    await expect(page.locator('#customLoad')).toBeVisible();
+    await page.locator('#cases input').evaluateAll(els=>els.forEach(e=>e.checked=e.value==='idle'));
+    await page.selectOption('#customLoad [name=shadowSize]','0');
+    await page.selectOption('#customLoad [name=filterLevel]','4');
+    await page.uncheck('#customLoad [name=aa]');
+    await page.fill('#customLoad [name=scale]','0.85');
+    await page.fill('#customLoad [name=debrisLimit]','50');
+    await page.fill('#customLoad [name=particleLimit]','80');
+    await page.fill('#customLoad [name=effects]','0.7');
+    await page.tap('#go');
+    await expect(page.locator('#message')).toContainText('Serie terminada',{timeout:90000});
+    for(const format of ['json','csv']){
+      const download=page.waitForEvent('download');
+      await page.tap('#'+format);
+      const data=await readFile(await (await download).path(),'utf8');
+      if(format==='json'){
+        const [report]=JSON.parse(data);
+        expect(report).toMatchObject({valid:true,done:true,case:'idle',
+          initial:{profile:'custom',filterLevel:4,scale:.85,debrisLimit:50,particleLimit:80,
+            shadows:false,effects:.7,antialias:false},summary:{measuredSteps:600,stableSettings:true}});
+        expect(report.initial.effectiveFilter).toBeGreaterThanOrEqual(1);
+        expect(report.initial.effectiveFilter).toBeLessThanOrEqual(4);
+        console.log('CUSTOM_QUALITY',JSON.stringify(report.initial));
+      }else{
+        for(const key of ['effectiveFilter','antialias','shadows','particleLimit','debrisLimit','effects'])
+          expect(data.split('\n')[0]).toContain(key);
+      }
+    }
+    await page.tap('#xiaomi');
+    await expect(page.locator('#customLoad')).toBeHidden();
+    await expect(page.locator('#profiles input:checked')).toHaveCount(1);
+    await expect(page.locator('#profiles input[value="low"]')).toBeChecked();
+    expect(errors).toEqual([]);
+  }finally{await page.close();}
+});

@@ -19,6 +19,33 @@ function choices(id,values,labels){
 choices('profiles',modes,labels);
 choices('cases',cases,names);
 const selected=id=>Array.from($(id).querySelectorAll(':checked'),input=>input.value);
+const customLoad=$('customLoad');
+for(const [key,title,min,max,step,value] of [
+  ['scale','Escala',.65,2,.05,1],['far','Visibilidad',80,280,10,170],
+  ['debrisLimit','Escombros',20,120,2,64],['particleLimit','Partículas',30,140,5,90],
+  ['exposure','Iluminación',.75,1.35,.05,1],['effects','Efectos',0,1,.1,1]
+]){
+  const label=document.createElement('label'),input=document.createElement('input');
+  const output=document.createElement('output');
+  label.className='control';
+  Object.assign(input,{type:'range',name:key,min,max,step,value});
+  input.oninput=()=>{output.value=input.value;};
+  input.oninput();
+  input.setAttribute('aria-label',title);
+  label.append(title,output,input);
+  customLoad.append(label);
+}
+function readCustom(){
+  const params={};
+  for(const el of customLoad.querySelectorAll('input,select')){
+    if(el.type==='checkbox')params[el.name]=el.checked?'1':'0';
+    else if(el.name==='shadowSize'&&el.value==='0')params.shadows='0';
+    else params[el.name]=el.value;
+  }
+  return params;
+}
+$('profiles').onchange=()=>{customLoad.hidden=!selected('profiles').includes('custom');};
+$('profiles').onchange();
 let results=[],active=false,frame,interval;
 let wakeLock=null,requestId=0;
 // A screen lock is optional and scoped to one foreground series. The request
@@ -142,7 +169,9 @@ function finish(message){
 }
 function save(format){
   const values=results.map(({summary,initial,adapter,rows,...rest})=>({
-    ...rest,profile:initial.profile,effective:initial.effective,scale:initial.scale,map:initial.scenario,dusk:!!initial.dusk,...summary,...adapter
+    ...rest,filterLevel:initial.filterLevel,effectiveFilter:initial.effectiveFilter,antialias:initial.antialias,
+    shadows:initial.shadows,shadowSize:initial.shadowSize,exposure:initial.exposure,far:initial.far,
+    particleLimit:initial.particleLimit,debrisLimit:initial.debrisLimit,effects:initial.effects,profile:initial.profile,effective:initial.effective,scale:initial.scale,map:initial.scenario,dusk:!!initial.dusk,...summary,...adapter
   }));
   const quote=v=>'"'+String(v??'').replaceAll('"','""')+'"';
   const columns=[...new Set(values.flatMap(v=>Object.keys(v)))];
@@ -170,6 +199,7 @@ $('xiaomi').onclick=()=>{
   if(active)return;
   for(const el of $('profiles').querySelectorAll('input'))el.checked=el.value==='low';
   for(const el of $('cases').querySelectorAll('input'))el.checked=true;
+  customLoad.hidden=true;
   $('repair').checked=false;
   $('mode').value='series';
   $('map').value='port';
@@ -248,6 +278,7 @@ function run(resuming){
   if(!plan.length)return finish('Elige al menos un perfil y un ensayo.');
   const minutes=+$('duration').value;
   const scenario=$('map').value,light=$('light').value;
+  const custom=readCustom();
   const start=performance.now(),end=start+minutes*60000;
   const elapsedBefore=results.at(-1)?.elapsedMs??0;
   const total=continuous?3:plan.length*Number($('repeat').value);
@@ -269,6 +300,7 @@ function run(resuming){
   function next(){
     const i=results.length,{profile,bench}=plan[i%plan.length];
     const params=new URLSearchParams({matrix:'1',map:scenario,light,profile,bench,seed:25,ticks:600,warmup:60});
+    if(profile==='custom')for(const [key,v] of Object.entries(custom))params.set(key,v);
     frame=document.createElement('iframe');
     fitReference();
     frame.title='Zona Cero · '+bench;

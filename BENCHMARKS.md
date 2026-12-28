@@ -1,5 +1,11 @@
 # Banco de pruebas de Zona Cero V3
 
+## Perfil Personalizado
+
+En el banco, marca **Personalizado**. Ajusta escala sobre CSS, distancia, partículas, escombros, luz, efectos, filtro de textura, resolución de sombras y suavizado. Inicia la serie. Los parámetros quedan fijos al comenzar y solo afectan las filas de ese perfil. Cada ensayo crea un contexto nuevo, excepto en Partida continua. La opción de suavizado se solicita al crear WebGL y el navegador puede rechazarla.
+
+En JSON revisa initial y summary. En CSV revisa filterLevel (solicitado), effectiveFilter (limitado por el adaptador), antialias (concedido), shadows y shadowSize (ignorar si shadows es falso), scale, width y height. Compara la misma escena, semilla y resolución real. Para reproducir la V2 el botón de referencia restablece el perfil Bajo y excluye las opciones personalizadas.
+
 ## Si se interrumpe la referencia del Xiaomi
 
 Volver a la misma pestaña y pulsar **Continuar referencia Xiaomi**. Tras recargar, pulsar antes **Recuperar resúmenes**. El próximo ensayo arranca desde el principio. Se conservan los ensayos completos válidos que sigan el orden de referencia. El panel requiere la misma compilación identificada, navegador y DPR. Al incorporar cada ensayo se vuelven a verificar el adaptador, la resolución y los ajustes. Si falta el nombre de la GPU todavía se pueden guardar los resultados e iniciar otra serie. Los informes recuperados llevan summaryOnly y los añadidos llevan resumed. Los intervalos de pausa quedan fuera del tiempo de ejecución. Para evaluar temperatura usa una sesión continua sin interrupciones. Nunca se concatenan sesiones de resistencia.

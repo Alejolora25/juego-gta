@@ -36,6 +36,17 @@ test('root goes from loading to menu, WebGL, WASM, all profiles and the diagnost
     await expect(page.locator('#profile')).toHaveValue(profile);
     if(profile!=='auto')await expect(page.locator('#low')).toBeChecked({checked:profile==='low'});
   }
+  await page.selectOption('#profile','custom');
+  await page.selectOption('#filterLevel','4');
+  await page.selectOption('#shadowSize','512');
+  await expect(page.locator('#renderInfo')).toContainText('Filtro');
+  await page.waitForFunction(async()=>{
+    const pc=await import('playcanvas');
+    const {dockAtlas}=await import('./src/sandbox/detail.js');
+    const app=pc.Application.getApplication(),d=app.graphicsDevice;
+    return dockAtlas(d).anisotropy===Math.min(4,d.maxAnisotropy||1)&&
+      app.root.findComponents('light').some(l=>l.castShadows&&l.shadowResolution===512);
+  });
   await page.selectOption('#profile','medium');
   await page.check('#adaptive');
   await expect(page.locator('#renderInfo')).toContainText('Dinámica');

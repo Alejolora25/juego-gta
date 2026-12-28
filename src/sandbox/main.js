@@ -1,3 +1,4 @@
+import {dockAtlas} from './detail.js';
 import {resolutionGovernor} from './resolution.js';
 import {advanceAir,resolveAttempt,resolveCircuit} from './challenge.js';
 import {harborSky} from './sky.js';
@@ -21,7 +22,17 @@ async function boot(){
   const canvas=document.getElementById('game');
   if(!window.WebGL2RenderingContext||!window.WebAssembly)
     throw Error('Este navegador necesita WebGL 2 y WebAssembly. Activa la aceleración gráfica y vuelve a cargar.');
-  const app=new pc.Application(canvas,{graphicsDeviceOptions:{antialias:true,alpha:false}});
+  const antialias=!(options.get('profile')==='custom'&&options.get('aa')==='0');
+  const app=new pc.Application(canvas,{graphicsDeviceOptions:{antialias,alpha:false}});
+  const device=app.graphicsDevice;
+  settings.antialias=!!device.gl.getContextAttributes()?.antialias;
+  let maxFilter=Math.max(1,device.maxAnisotropy||1);
+  function surfaceQuality(){
+    settings.effectiveFilter=Math.min(settings.filterLevel,maxFilter);
+    dockAtlas(device).anisotropy=settings.effectiveFilter;
+    sun.light.shadowResolution=Math.min(device.maxTextureSize||2048,settings.shadowSize);
+    shadowDirty=app.renderNextFrame=true;
+  }
   const camera=new pc.Entity('View');
   camera.addComponent('camera',{nearClip:.025,farClip:240,clearColor:new pc.Color(.52,.79,.92)});
   app.root.addChild(camera);
@@ -30,7 +41,6 @@ async function boot(){
   sun.setEulerAngles(48,-32,0);
   sun.light.intensity=1.65;
   sun.light.shadowDistance=48;
-  sun.light.shadowResolution=1024;
   sun.light.normalOffsetBias=.035;
   fill.light.intensity=.52;
   rim.light.intensity=.22;
@@ -56,7 +66,7 @@ async function boot(){
     low=settings.low;
     quality=settings.profile;
     scale=settings.scale;
-    sun.light.shadowResolution=settings.effective==='ultra'?2048:1024;
+    surfaceQuality();
     shadowDirty=true;
     adaptive=settings.adaptive;
     const max=Math.min(window.devicePixelRatio,scale);
@@ -91,6 +101,7 @@ async function boot(){
   canvas.addEventListener('webglcontextrestored',()=>{
     if(!missing||interrupted||app.graphicsDevice.contextLost)return;
     missing=false;
+    maxFilter=Math.max(1,device.maxAnisotropy||1);
     governor.suspend();
     resize();
     ui.graphicsRestored();
@@ -142,6 +153,8 @@ async function boot(){
       app.renderNextFrame=true;
     }
     if(low!==settings.low||quality!==settings.profile||scale!==settings.scale||adaptive!==settings.adaptive) resize();
+    if(sun.light.shadowResolution!==Math.min(device.maxTextureSize||2048,settings.shadowSize)||
+        settings.effectiveFilter!==Math.min(settings.filterLevel,maxFilter))surfaceQuality();
     if(evening!==settings.dusk)atmosphere(settings.dusk);
     const intensity=(evening?1.48:1.65)*settings.exposure;
     if(camera.camera.farClip!==settings.far||sun.light.intensity!==intensity){

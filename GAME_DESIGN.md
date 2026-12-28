@@ -54,3 +54,7 @@ Un vehículo o una carga en movimiento pueden romper mobiliario ligero al chocar
 ## Daño progresivo
 
 El primer impacto suelta el par de ruedas más cercano y deja una carrocería móvil. Acertar directamente en el chasis libera el otro par con un sonido de chapa y la indicación EJE SUELTO. La puntuación solo cambia si se rompen objetos nuevos. El humo sale por el último extremo dañado. Reiniciar devuelve los ejes, los cristales y las piezas de la calle a su estado inicial.
+
+## Acabado de superficies
+
+Personalizado permite elegir el filtro de las superficies en perspectiva (1×, 2×, 4× u 8×) y mapas de sombras de 512, 1024 o 2048. El filtrado afecta el atlas de superficies. Las luces del atardecer conservan su propio atlas. La lectura en opciones indica el filtro disponible y si el contexto concedió suavizado. El banco permite variar el suavizado entre partidas.

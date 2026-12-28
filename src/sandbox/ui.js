@@ -95,6 +95,22 @@ export function createUI() {
     byId('adaptiveRow').hidden=!available;
     settings.adaptive=available&&byId('adaptive').checked;
   }
+  const custom=options.get('profile')==='custom';
+  const knobs=['scale','debrisLimit','particleLimit','far','exposure'];
+  if(custom){
+    // Use native range clamping and snapping, as for the actual options form.
+    for(const key of [...knobs,'effects']){
+      const v=options.get(key),el=byId(key);
+      if(v?.trim()&&Number.isFinite(+v)){
+        el.value=String(+v);
+        el.oninput();
+      }
+    }
+    for(const key of ['filterLevel','shadowSize']){
+      const el=byId(key);
+      if([...el.options].some(o=>o.value===options.get(key)))el.value=options.get(key);
+    }
+  }
   function selectQuality(){
     settings.profile=profile.value;
     const constrained=touch&&((navigator.deviceMemory??8)<=4||devicePixelRatio>2);
@@ -105,7 +121,9 @@ export function createUI() {
       low:[.72,38,52,140],medium:[1,62,92,175],high:[1.4,100,140,240],
       ultra:[2,120,140,280]
     }[mode];
-    for(const [i,key] of ['scale','debrisLimit','particleLimit','far','exposure'].entries()){
+    settings.filterLevel=values?2:+byId('filterLevel').value;
+    settings.shadowSize=values?(mode==='ultra'?2048:1024):+byId('shadowSize').value;
+    for(const [i,key] of knobs.entries()){
       settings[key]=values?(values[i]??1):Number(byId(key).value);
     }
     syncAdaptive();
@@ -116,6 +134,9 @@ export function createUI() {
   byId('scale').addEventListener('input',()=>{
     if(settings.profile==='custom')syncAdaptive();
   });
+  for(const key of ['filterLevel','shadowSize']){
+    byId(key).onchange=()=>{settings[key]=+byId(key).value;};
+  }
   profile.onchange=selectQuality;
   byId('low').onchange=()=>{
     profile.value=byId('low').checked?'low':'high';
@@ -125,6 +146,7 @@ export function createUI() {
   if(options.get('light')==='dusk')settings.dusk=byId('dusk').checked=true;
   if(options.get('map')==='yard')settings.scenario=byId('scenario').value='yard';
   selectQuality();
+  if(custom&&options.get('shadows')==='0')settings.shadows=byId('shadows').checked=false;
   for (const hint of document.querySelectorAll('.hint')) {
     hint.textContent = touch
       ? 'Arrastra por la escena para apuntar. Usa la lupa para apuntar con precisión. Puedes arrastrar desde Disparar. En vuelo, usa Saltar y Bajar.'
@@ -327,7 +349,8 @@ export function createUI() {
         : id === 'fps' ? Math.round(fps)+' FPS'+(settings.adaptive?' · '+canvas.width+'×'+canvas.height:'') : String(stats[id]);
       if(el.textContent!==value)el.textContent=value;
     }
-    const info=profile.selectedOptions[0].textContent+(profile.value==='auto'?' / '+profile.querySelector('[value="'+settings.effective+'"]').textContent:'')+ (settings.adaptive?' · Dinámica':'')+' · '+canvas.width+' × '+canvas.height;
+    const info=profile.selectedOptions[0].textContent+(profile.value==='auto'?' / '+profile.querySelector('[value="'+settings.effective+'"]').textContent:'')+ (settings.adaptive?' · Dinámica':'')+' · '+canvas.width+' × '+canvas.height+
+      (settings.profile==='custom'?' · Filtro '+settings.effectiveFilter+'×'+(settings.antialias?' · AA':''):'');
     if(byId('renderInfo').textContent!==info)byId('renderInfo').textContent=info;
     const goal=byId('objective');
     const circuit=settings.challenge&&settings.goalMode==='circuit';

@@ -1,6 +1,10 @@
 # Cambios de Zona Cero
 
-## 3.0.0-alpha.22 · Desarrollo
+## 3.0.0-alpha.23 · Desarrollo
+
+- Perfil Personalizado configurable en la serie automática y exportación de ajustes efectivos. En partida se puede ajustar el filtrado y el tamaño del mapa de sombras.
+
+## 3.0.0-alpha.22
 
 - Daño de chapa distinto delante y detrás, humo móvil y sonido específico al separar el segundo eje.
 

@@ -8,7 +8,7 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 
 | Sección V3 | Avance | Evidencia y pendiente |
 |---|---:|---|
-| 1. Misión | 92 % | Alpha 22 en pruebas |
+| 1. Misión | 92 % | Alpha 23 en pruebas |
 | 2. Experiencia Xiaomi | 72 % | Formulario comprobado en Chromium móvil emulado. Falta propietario |
 | 3. Referencia física | 92 % | Ocho registros de V2 disponibles en el banco. Sin JSON originales |
 | 4. Retirada | 100 % | Fuera del producto y recuperación documentada |
@@ -25,15 +25,15 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 | 15. Escenarios | 89 % | Intersección sin canales transversales en Visual 68 |
 | 16. Jugabilidad | 89 % | Corte aéreo en cuatro pulsos táctiles confirmado en Visual 65 |
 | 17. Controles | 93 % | Disparo sostenido, agachado y vuelo en CI 435. Falta teléfono |
-| 18. Perfiles | 85 % | Gobernador optativo y resolución visible, banco fijo. Ensayo en teléfono pendiente |
+| 18. Perfiles | 88 % | Ajustes de filtro y sombras en juego, serie configurable en validación |
 | 19. Optimización | 85 % | Consulta espacial de pisos en ambos mapas, sin medición física |
-| 20. Benchmarks | 98 % | 600 pasos por ensayo y 360 por ciclo comprobados en Chromium |
+| 20. Benchmarks | 98 % | Personalizado por serie en pruebas. Se conservan los ocho casos de Xiaomi |
 | 21. Metas de rendimiento | 35 % | Objetivos por comprobar en teléfono y ordenador |
-| 22. Web | 93 % | Recuperación tras pérdida WebGL en pruebas, faltan dispositivos físicos |
+| 22. Web | 95 % | CI 452 valida la pérdida de contexto y el retorno al juego |
 | 23. Dependencias | 92 % | Standalone #2 verificó los dos motores y su ejecución sin CDN en Chromium |
-| 24. QA | 96 % | CI 451 con 41 Node y 38 Chromium |
+| 24. QA | 96 % | CI 452 con 41 Node y 39 Chromium |
 | 25. Evidencias | 98 % | Comparación V2/alpha 19 en Visual 70 y daño de vehículos en Visual 71 |
-| 26. GitHub | 95 % | Standalone 23 aprobado sin red y Visual 72 verde |
+| 26. GitHub | 95 % | Standalone 24 aprobado sin red |
 | 27. Documentación | 97 % | Comparaciones guardadas en README y registro actualizado |
 | 28. Fases | 82 % | En validación y distribución, quedan pruebas físicas y de alojamiento |
 | 29. Continuidad | 90 % | Commits incrementales y registro de recuperación |
@@ -51,14 +51,14 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 | 3. Laboratorio | 81 % | Tres renderizadores, 54 cuerpos, capturas y mediciones en software. Falta una GPU física representativa |
 | 4. Arquitectura | 100 % | ADR 0003 vigente. PlayCanvas 2.23.0, Rapier 0.19.3, WebGL 2 y distribución estática. Revisar solo ante evidencia nueva |
 | 5. Destrucción | 93 % | Integridad, secciones, colisiones y sobrecarga. Revisar transiciones visuales y materiales |
-| 6. Edificios y vehículos | 86 % | Cristales, caras interiores y paneles de servicio en el atlas. Revisar las capturas en el teléfono |
+| 6. Edificios y vehículos | 89 % | Cristales, paneles, pliegues y ejes desprendibles. Revisar las capturas en el teléfono |
 | 7. Luz y efectos | 88 % | Cielo, sombras y humo con presupuesto. Faltan comparaciones de cerca y coste en móvil |
-| 8. Audio | 88 % | PCM original espacial, límites y buses. Faltan escucha crítica en altavoz y auriculares |
+| 8. Audio | 91 % | PCM espacial de chapa y colapsos, límites y buses. Faltan escucha crítica en altavoz y auriculares |
 | 9. Primera persona y controles | 90 % | Pulso 25, guante, tacto simultáneo, inversión y márgenes. Falta prueba física |
 | 10. Optimización | 83 % | Mallas locales, reactivación, descarte de caras y ensayo prolongado. Falta P99 en Xiaomi |
 | 11. Jugabilidad | 86 % | Dos mapas, Libre, 1.500 puntos, Trío y Corte aéreo desde el menú y la pausa. Pendiente evaluación del jugador |
 | 12. Benchmarks | 98 % | Ocho casos más reparación, perfiles, sesión continua, JSON y CSV. Pendiente matriz térmica real |
-| 13. Validación | 88 % | Chromium, Firefox y WebKit Linux. Faltan Edge, Android, Safari y GPU física |
+| 13. Validación | 90 % | Recuperación WebGL, Chromium, Firefox y WebKit Linux. Faltan Edge, Android, Safari y GPU física |
 | 14. Distribución | 90 % | HTML portátil y sitio dist en Actions. Sección 32 parcialmente validada. Falta HTTPS de prueba independiente |
 | 15. Perfeccionamiento | 65 % | En curso. Contrastar cada iteración con capturas y pruebas de usuario |
 
@@ -71,7 +71,7 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 
 ## Fase actual y siguiente tarea
 
-Revisar CI 452, comprobar daño y anclaje en Visual 73 y CI de alpha 22. Completar ajustes gráficos personalizados y validación de rendimiento sin mezclar perfiles.
+Verificar CI 453 y 454, revisar pliegue en Visual 73 y perfil personalizado en Chromium y HTML portátil. Determinar si el banco refleja los límites reales de GPU. No hay datos físicos de V3.
 
 ### Superficies de la terminal · registro inicial 55920a4
 
@@ -424,3 +424,7 @@ ef373d9 pasó Visual 71 y Standalone 22. Inspección de las ruedas en wreck y st
 ### Alpha 22 · foco móvil de daño y sonido de chapa · base aaf43e6
 
 ef373d9 superó CI 451 con 41 pruebas de Node, 38 Chromium y cero avisos de npm audit. aaf43e6 pasó Standalone 23 y Visual 72. CI 452 en marcha. El capó solo se pliega al perder el eje delantero y el portón al perder el trasero. El sonido y el humo usan el último extremo dañado en el sistema de coordenadas del chasis. Una voz de 28 080 muestras mono a 24 kHz sustituye el doble sonido genérico al desprenderse el segundo eje. En V8 el banco genera 26 muestras y shear da RMS 0,142. Prueba añadida con giro de 180 grados y recuento de voces. Falta escucha y medición física.
+
+### Alpha 23 · personalización del banco y texturas · base 8c58be0
+
+aaf43e6 pasó CI 452 con 41 Node y 39 Chromium. WEBGL_lose_context confirma la vuelta a pausa, el chasis conservado, la reanudación y el descarte de una medición. 8c58be0 superó Standalone 24. Personalizado ahora fija los controles por serie y exporta el filtro pedido y efectivo, suavizado concedido y presupuestos. En juego se ajustan atlas y mapa de sombras sin cambiar de escena. El suavizado depende de la creación del contexto. Se conservan los preajustes de referencia. Pendiente prueba del perfil en navegador.
