@@ -217,6 +217,14 @@ try{
     await view('spray',[-43,2.2,-5],[-45,1.14,0]);
     await page.waitForFunction(()=>window.inspectRange().reload<.42);
     await view('wake',[-43,5,-5],[-45,0,0]);
+    await page.keyboard.press('r');
+    await page.waitForFunction(()=>!window.inspectRange().splashes);
+    await page.evaluate(()=>{
+      window.qaHit(7,.8,13);
+      if(!window.qaRollWreck({x:-45,y:3,z:0},{x:0,y:-4,z:0}))throw Error('wreck missing');
+    });
+    await page.waitForFunction(()=>window.inspectRange().waterLandings>0);
+    await view('wetCar',[-43,2.2,-5],[-45,.6,0]);
   }
   await page.close();
   const mobile=await scene('yard',true);

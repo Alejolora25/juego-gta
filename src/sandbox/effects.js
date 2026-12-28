@@ -432,6 +432,15 @@ function plume(app,camera,settings,random) {
     },
     contact(p,kind){
       if(!settings.effects||active>cap()*.8)return;
+      if(kind==='water'){
+        for(let i=0;i<(settings.low?5:11);i++){
+          const a=i*2.4;
+          spawn(p,0xc0f1ff,rnd(.09,.17),.04,.61,
+            Math.cos(a)*2.7,rnd(3,6),Math.sin(a)*2.7,-16,.94,2.4,2);
+        }
+        spawn(p,0xafe2f4,.42,.91,.69,0,2.8,0,0,.76);
+        return;
+      }
       if(kind==='metal'||kind==='glass')spray(p,kind==='metal'?'prop':kind,settings.low?1:3);
       else spawn(p,0xd0b597,.25,.77,.72,0,.74,0,0,.49);
     },
@@ -457,8 +466,8 @@ function plume(app,camera,settings,random) {
         const n=Math.ceil(Math.min(34,cap()*.62)*settings.effects);
         for(let i=0;i<n;i++){
           const a=i*2.4,speed=rnd(1.7,6);
-          spawn(p,i%3?0x98e1fb:0xf2ffff,rnd(.03,.1),.01,rnd(.39,.95),
-            Math.cos(a)*speed,rnd(3,12),Math.sin(a)*speed,-23,.92,3.6,2);
+          spawn(p,i%3?0x98e1fb:0xf2ffff,rnd(.08,.15),.02,rnd(.39,.95),
+            Math.cos(a)*speed,rnd(3,12),Math.sin(a)*speed,-23,.96,2.65,2);
           if(i%3===0)spawn(p,0xbbe8ed,.45,1.16,rnd(.61,1.22),
             rnd(-4,4),rnd(3,11),rnd(-4,4),0,.77);
         }

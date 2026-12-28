@@ -328,7 +328,7 @@ export function soundscape(camera,settings){
   }
   const material=kind=>({
     glass:'glass',car:'steel',prop:'steel',metal:'steel',door:'steel',
-    wood:'wood',tree:'wood',tyre:'tyre'
+    wood:'wood',tree:'wood',tyre:'tyre',water:'water'
   })[kind]??'gravel';
   return {
     unlock(){

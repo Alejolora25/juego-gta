@@ -8,7 +8,7 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 
 | Sección V3 | Avance | Evidencia y pendiente |
 |---|---:|---|
-| 1. Misión | 92 % | Alpha 29 en comprobación |
+| 1. Misión | 92 % | Alpha 30 en verificación |
 | 2. Experiencia Xiaomi | 72 % | Formulario comprobado en Chromium móvil emulado. Falta propietario |
 | 3. Referencia física | 92 % | Ocho registros de V2 disponibles en el banco. Sin JSON originales |
 | 4. Retirada | 100 % | Fuera del producto y recuperación documentada |
@@ -18,7 +18,7 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 | 8. Destrucción | 96 % | Señales previas en la unión de juego, 67 piezas en prueba aislada |
 | 9. Edificios | 87 % | Cuatro acabados de horizonte en Visual 78 |
 | 10. Vehículos | 94 % | Chasis a 0,488 en CI 457 y dos bujes visibles en Visual 77 |
-| 11. Efectos | 93 % | Polvo visible ante el dintel en Visual 70 |
+| 11. Efectos | 94 % | Visual 79 muestra salpicadura y espuma. Pendiente chasis |
 | 12. Iluminación | 89 % | Ventanas nocturnas alineadas con los nuevos paños del fondo |
 | 13. Sonido | 94 % | CI 453 confirma fuente móvil y voz única. Falta escucha en Xiaomi |
 | 14. Pulso 25 | 92 % | Visual 68 confirma pulso en vuelo con lupa y reutilización |
@@ -31,7 +31,7 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 | 21. Metas de rendimiento | 35 % | Objetivos por comprobar en teléfono y ordenador |
 | 22. Web | 95 % | CI 452 valida la pérdida de contexto y el retorno al juego |
 | 23. Dependencias | 94 % | Standalone 26 valida motores locales, tres codificaciones y visita con caché |
-| 24. QA | 96 % | CI 457 con 41 Node y 40 Chromium |
+| 24. QA | 96 % | CI 459 pasó 43 Node y 40 Chromium |
 | 25. Evidencias | 98 % | Comparación V2/alpha 19 en Visual 70 y daño de vehículos en Visual 71 |
 | 26. GitHub | 96 % | Rama y PR en e069eb6, Standalone 31 aprobado |
 | 27. Documentación | 97 % | Comparaciones guardadas en README y registro actualizado |
@@ -71,7 +71,7 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 
 ## Fase actual y siguiente tarea
 
-Verificar Mobile profile matrix, CI y capturas del canal. Incorporar las evidencias y los enlaces de descarga verificados. Sigue pendiente evaluar en el Xiaomi.
+Comprobar las dos caídas en Chromium y la imagen wetCar. Verificar los nueve ensayos de la matriz offline y revisar la compilación de evaluación.
 
 ### Superficies de la terminal · registro inicial 55920a4
 
@@ -456,3 +456,7 @@ CI 458 aprobó 42 Node y 40 Chromium en 186be6c. 87f7bed verificado en rama y PR
 ### Alpha 29 · comparación rápida en el dispositivo · base e069eb6
 
 e069eb6 confirmado en rama y PR con Standalone 31 correcto. Comparación opcional de Bajo, Medio y Alto a tamaño normal. Tres cargas por perfil, nueve registros. La tabla mantiene la referencia fija V2 separada. V8 comprobó un lote sintético y descartó muestras incompletas, orientación distinta, adaptador distinto y reinicios insuficientes. Se añade una ejecución aislada sobre el HTML portátil sin red, con exportación JSON y CSV en Chromium. Datos de software exclusivamente.
+
+### Alpha 30 · contacto del chasis con el canal · base 0b37119
+
+0b37119 verificado en rama y PR. CI 459 pasó 43 Node y 40 Chromium sobre 87f7bed. En Visual 79 ya aparecen espuma y salpicadura. Las ondas se perdían en los brillos de la superficie. Se han ensanchado y se ha reforzado la corona de gotas. El chasis y la carga pasan a evaluar su primer contacto tras la caída en el paso fijo, con sonido y efecto de superficie. Se conserva el límite de una rotura encadenada por paso. V8 comprobó índices y límites con las dos calidades. Se añade una caída controlada al canal y otra sobre el puente desde QA. El canal es una superficie de juego, sin simulación de flotación.

@@ -187,3 +187,25 @@ test('the wreck tail follows its chassis across the stereo field while the blast
   expect(result[2860].at(-1)).toBeLessThan(-.4);
   expect(result[1940].every(x=>x>=0)).toBe(true);
 });
+
+test('heavy contacts use the canal or the deck without spending a shot',async({page})=>{
+  test.setTimeout(70000);
+  await page.goto(site+'?qa&matrix=1&map=port&profile=low&seed=25');
+  await page.click('#start');
+  await page.waitForFunction(()=>window.inspectRange().position[1]<2);
+  for(const z of [0,10]){
+    expect(await page.evaluate(z=>{
+      window.qaHit(7,.8,13);
+      return window.qaRollWreck({x:-45,y:3,z},{x:0,y:-4,z:0});
+    },z)).toBe(true);
+    await page.waitForFunction(()=>window.inspectRange().heavyLandings>0);
+    const state=await page.evaluate(()=>window.inspectRange());
+    expect(state.waterLandings>0).toBe(z===0);
+    expect(state.wakes>0).toBe(z===0);
+    expect(state.splashes).toBe(0);
+    expect(state.shots).toBe(0);
+    await page.keyboard.press('r');
+    await page.waitForFunction(()=>window.inspectRange().destroyed===0);
+    expect(await page.evaluate(()=>window.inspectRange())).toMatchObject({heavyLandings:0,waterLandings:0,wakes:0});
+  }
+});

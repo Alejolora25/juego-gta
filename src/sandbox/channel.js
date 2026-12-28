@@ -145,9 +145,9 @@ function wakes(app){
         const age=1-p.life/p.duration;
         const radius=.12+(p.small?1.16:5.36)*age*(1.66-.66*age);
         for(let k=0;k<(p.small?1:2);k++){
-          const r=k?radius*.72:radius,w=p.small?.046:.095+.12*age;
+          const r=k?radius*.72:radius,w=p.small?.061:.19+.16*age;
           for(let i=0;i<segments;i+=step){
-            const a=(p.small?115:k?128:210)*(1-age)*Math.min(1,strength)*(.74+.25*Math.sin(i*7+age*9));
+            const a=(p.small?132:k?175:255)*Math.sqrt(1-age)*Math.min(1,strength)*(.74+.25*Math.sin(i*7+age*9));
             point(p,i,r,a);
             point(p,i+step,r,a);
             point(p,i+step,Math.max(0,r-w),0);
