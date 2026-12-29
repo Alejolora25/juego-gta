@@ -17,13 +17,13 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 | 7. Laboratorio | 81 % | Laboratorio 10 aprobado con tres motores y exportación. Falta GPU real |
 | 8. Destrucción | 98 % | CI 484 pasó el corte y los contactos reales. Queda revisión de calidad física por el usuario |
 | 9. Edificios | 90 % | Visual 106 confirma bordes rotos y huecos reales en la terminal |
-| 10. Vehículos | 95 % | Detalles de la caja y carga confirmados en Visual 99. Segundo eje en revisión |
+| 10. Vehículos | 95 % | Chasis, pérdida de ejes y contacto canal/puente verificados en Chromium. Falta valoración física |
 | 11. Efectos | 95 % | Destellos y humo comprobados. Nueva interacción con restos en validación |
 | 12. Iluminación | 89 % | Ventanas nocturnas alineadas con los nuevos paños del fondo |
 | 13. Sonido | 96 % | Desconexión del eco al cambiar de escena y límite de filtros. Falta prueba de escucha |
 | 14. Pulso 25 | 92 % | Visual 68 confirma pulso en vuelo con lupa y reutilización |
 | 15. Escenarios | 95 % | Visual 92 confirma grúas, esclusas y canal en Chromium |
-| 16. Jugabilidad | 92 % | Pulso 25 interactúa con escombros ya asentados, pendiente Chromium |
+| 16. Jugabilidad | 93 % | Visual 108 muestra el segundo impacto y el regreso de fragmentos |
 | 17. Controles | 95 % | CI 472 y 476 confirmaron la corrección fina y la rotación en emulación |
 | 18. Perfiles | 90 % | CI 456 y Standalone 27 verifican personalización |
 | 19. Optimización | 90 % | Censo de 64 ciclos en Chromium, falta sesión larga en GPU física |
@@ -32,8 +32,8 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 | 22. Web | 95 % | CI 452 valida la pérdida de contexto y el retorno al juego |
 | 23. Dependencias | 94 % | Standalone 26 valida motores locales, tres codificaciones y visita con caché |
 | 24. QA | 97 % | CI 491 pasó 57 Node y 46 Chromium |
-| 25. Evidencias | 98 % | Capturas de impactos y corte guardadas en README |
-| 26. GitHub | 97 % | 231116b confirmado en GitHub y PR. Sin publicar |
+| 25. Evidencias | 98 % | README conserva la secuencia de cuatro tomas del segundo impacto y ambas vistas de la terminal |
+| 26. GitHub | 97 % | 13af467 confirmado en rama y PR. Sin publicar |
 | 27. Documentación | 97 % | Comparaciones guardadas en README y registro actualizado |
 | 28. Fases | 82 % | En validación y distribución, quedan pruebas físicas y de alojamiento |
 | 29. Continuidad | 90 % | Commits incrementales y registro de recuperación |
@@ -71,7 +71,7 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 
 ## Fase actual y siguiente tarea
 
-Leer CI 492 a 494, Visual 108 y Continuous recovery 8. Corregir cualquier fallo, conservar las vistas del segundo impacto y revisar la compatibilidad de la compilación portátil.
+Comprobar Continuous recovery 8, los registros RUBBLE_RETURN y ECHO_RESET de CI, y RUBBLE_CHECK del laboratorio. Quedan escucha en Xiaomi, rendimiento físico y alojamiento HTTPS de prueba independiente.
 
 ### Superficies de la terminal · registro inicial 55920a4
 
@@ -588,3 +588,7 @@ eec0365 sincronizado. CI 491 de 8ae6ead aprobó 57 Node y 46 Chromium con corte 
 ### Alpha 56 · reinicio del eco y de restos en movimiento · base 231116b
 
 231116b confirmado en la rama y PR #2. CI 490 terminó con 56 Node y 46 Chromium, sin vulnerabilidades. La desconexión de las voces no vaciaba las muestras ya recibidas por el retardo de 167 ms. Tras un efecto se retira la ruta de eco completa al restablecer y se conserva la de ambiente. El siguiente reinicio silencioso reutiliza el nuevo retardo. Prueba de conexiones con dobles de Web Audio en V8, 120 impactos y 240 reinicios. Se mantuvieron 2 fuentes, 1 retardo, 2 filtros y 0 paneos, y ninguno de esos nodos conectado después de destruir. La prueba real en Chromium verifica el cambio de mapa mientras el reloj está suspendido. Continuous recovery incluye un disparo tras cada derrumbe completado y comprueba al restaurar la ausencia de puntos, marcas, partículas y montones en vuelo. No equivale a escucha en el teléfono.
+
+### Compatibilidad del segundo impacto · base 13af467
+
+GitHub confirmó 13af467 en la referencia y en el PR, padre 231116b. La primera lectura devolvió la cabecera anterior. Se volvió a consultar sin repetir la escritura. Visual 108 produjo 76 tomas. Las cuatro del Patio muestran el fragmento frente al humo y el polvo al volver. En README se incluyen las imágenes de 231116b. Standalone 60 de 13af467 pasó sin errores de carga, HTML portátil de prueba en el artefacto 18171021286 y distribución web en 18171615374. El laboratorio incorpora la misma interacción de escombros y la limpieza tras reiniciar en Firefox y WebKit, ambos en Linux con Mesa.

@@ -94,6 +94,42 @@ try{
   });
   assert.equal(channels,1);
   console.log('CHANNEL_SWITCH',channels);
+  await page.keyboard.press('r');
+  await page.waitForFunction(()=>!window.inspectRange().shots&&!window.inspectRange().splashes);
+  // Exercise the new damage batches under Mesa too. Start with the same
+  // synthetic sequence as the Chromium fixture, then use the regular ray.
+  await page.evaluate(()=>{
+    for(const [x,z] of [[0,.14],[0,-9],[-4,-8],[4,-8],[-4,-2],[4,-2]])
+      window.qaHit(x,.45,z);
+  });
+  await page.waitForFunction(()=>{
+    const s=window.inspectRange();
+    return s.secondary>0&&!s.groups&&!!window.qaRubblePoint();
+  },null,{timeout:60000});
+  const score=await page.evaluate(()=>{
+    const [x,y,z]=window.qaRubblePoint();
+    const before=window.inspectRange().score;
+    window.qaFireFrom([x,y+1.2,z],[x,y,z]);
+    return before;
+  });
+  await page.waitForFunction(()=>window.inspectRange().rubbleLifted>0);
+  await capture('rubble-impact');
+  await page.waitForFunction(()=>window.inspectRange().droppingPiles===0);
+  const rubble=await page.evaluate(()=>{
+    const {score,rubbleLifted,rubbleLandings,shots}=window.inspectRange();
+    return {score,rubbleLifted,rubbleLandings,shots};
+  });
+  assert.equal(rubble.score,score);
+  assert.equal(rubble.shots,1);
+  assert.ok(rubble.rubbleLifted<=10&&rubble.rubbleLandings>0);
+  await page.keyboard.press('r');
+  await page.waitForFunction(()=>window.inspectRange().rubbleLifted===0);
+  const restored=await page.evaluate(()=>{
+    const {score,colliders,particles,rubbleLandings,piles}=window.inspectRange();
+    return {score,colliders,particles,rubbleLandings,piles};
+  });
+  assert.deepEqual(restored,{score:0,colliders:89,particles:0,rubbleLandings:0,piles:0});
+  console.log('RUBBLE_CHECK',JSON.stringify({rubble,restored}));
   await page.goto('http://127.0.0.1:4173/juego-gta/bench.html');
   await page.click('#xiaomi');
   await page.click('#review summary');
@@ -114,7 +150,7 @@ try{
   console.log('RECOVERY_REVIEW',JSON.stringify({recovered,bench}));
   await capture('review');
   assert.deepEqual(errors,[]);
-  await writeFile(dir+'result.json',JSON.stringify({engine,state,report,lighting,recovered,bench},null,2));
+  await writeFile(dir+'result.json',JSON.stringify({engine,state,report,lighting,recovered,rubble,restored,bench},null,2));
 } catch(error){
   console.error('BROWSER_FAILURE',errors,error.message);
   await capture('failure').catch(()=>{});

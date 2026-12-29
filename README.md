@@ -30,6 +30,16 @@ Capturas de Chromium en perfil bajo, Puerto y semilla 25. El disparo de inspecci
 
 En el Patio, [corte de la cubierta](docs/compare/alpha48-roofCut.jpg) y [descenso del borde que permanece conectado](docs/compare/alpha48-roofFall.jpg). El proyectil viaja por la escena tras la preparación sintética. La prueba de CI 489 registró 510 puntos antes y después del corte.
 
+## Segundo impacto en el Patio
+
+El primer derrumbe se prepara con el guion de prueba. Pulso 25 dispara después contra los restos desde una posición controlada. Capturas de [Visual 108](https://github.com/Alejolora25/juego-gta/actions/runs/52582298889) en Chromium.
+
+| En reposo | Nuevo impacto |
+|---|---|
+| ![Patio tras el derrumbe](docs/compare/alpha55-heapStill.jpg) | ![Segundo impacto](docs/compare/alpha55-heapPulse.jpg) |
+| **Fragmento en vuelo** | **Regreso al suelo** |
+| ![Fragmento frente al humo](docs/compare/alpha55-heapArc.jpg) | ![Caída entre el polvo](docs/compare/alpha55-heapRest.jpg) |
+
 ## Terminal después del impacto
 
 La misma cámara en Chromium una vez que se dispersa el humo. Los cantos se generan solo donde falta la losa vecina. Al reiniciar se recupera la superficie intacta.
