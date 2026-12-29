@@ -18,6 +18,18 @@ python3 tools/serve-site.py
 
 Abrir [el juego](http://127.0.0.1:4173/juego-gta/) o [las series automáticas](http://127.0.0.1:4173/juego-gta/bench.html). Consulta [las instrucciones del Xiaomi](BENCHMARKS.md). No hay servicio de cuentas ni subida automática de resultados.
 
+## Impacto y corte aéreo
+
+Capturas de Chromium en perfil bajo, Puerto y semilla 25. El disparo de inspección es sintético. Las dos primeras tomas corresponden a cuadros consecutivos de captura, sin garantizar una sincronía exacta entre ejecuciones. El humo se observa tras al menos 900 ms simulados.
+
+| [Visual 101 · alpha 48](https://github.com/Alejolora25/juego-gta/actions/runs/52482070622) | [Visual 103 · alpha 50](https://github.com/Alejolora25/juego-gta/actions/runs/52483022632) |
+|---|---|
+| ![Destello anterior](docs/compare/alpha48-flash.jpg) | ![Núcleo luminoso y estelas](docs/compare/alpha50-flash.jpg) |
+| ![Expansión anterior](docs/compare/alpha48-smoke.jpg) | ![Giro del fuego](docs/compare/alpha50-smoke.jpg) |
+| ![Residuo anterior](docs/compare/alpha48-soot.jpg) | ![Humo ascendente](docs/compare/alpha50-soot.jpg) |
+
+En el Patio, [corte de la cubierta](docs/compare/alpha48-roofCut.jpg) y [descenso del borde que permanece conectado](docs/compare/alpha48-roofFall.jpg). El proyectil viaja por la escena tras la preparación sintética. La prueba de CI 489 registró 510 puntos antes y después del corte.
+
 ## Vehículos del Puerto
 
 | Antes · Visual 94 | Después · [Visual 99](https://github.com/Alejolora25/juego-gta/actions/runs/52481399997) |

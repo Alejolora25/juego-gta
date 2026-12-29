@@ -8,7 +8,7 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 
 | Sección V3 | Avance | Evidencia y pendiente |
 |---|---:|---|
-| 1. Misión | 93 % | Alpha 46 en desarrollo. V2 intacta |
+| 1. Misión | 93 % | Alpha 52 verificada en Chromium y HTML portátil |
 | 2. Experiencia Xiaomi | 72 % | Formulario comprobado en Chromium móvil emulado. Falta propietario |
 | 3. Referencia física | 92 % | Ocho registros de V2 disponibles en el banco. Sin JSON originales |
 | 4. Retirada | 100 % | Fuera del producto y recuperación documentada |
@@ -20,20 +20,20 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 | 10. Vehículos | 95 % | Detalles de la caja y carga confirmados en Visual 99. Segundo eje en revisión |
 | 11. Efectos | 95 % | Núcleo, estelas y sombreado de humo en revisión |
 | 12. Iluminación | 89 % | Ventanas nocturnas alineadas con los nuevos paños del fondo |
-| 13. Sonido | 95 % | Filtro espacial de paneles en validación. Falta escucha física |
+| 13. Sonido | 96 % | Filtro comprobado en Chromium. Sin escucha física |
 | 14. Pulso 25 | 92 % | Visual 68 confirma pulso en vuelo con lupa y reutilización |
 | 15. Escenarios | 95 % | Visual 92 confirma grúas, esclusas y canal en Chromium |
 | 16. Jugabilidad | 91 % | CI 480 confirma una segunda pulsación anticipada al caer |
 | 17. Controles | 95 % | CI 472 y 476 confirmaron la corrección fina y la rotación en emulación |
 | 18. Perfiles | 90 % | CI 456 y Standalone 27 verifican personalización |
-| 19. Optimización | 87 % | Contadores del dibujo actual en revisión. GPU física pendiente |
-| 20. Benchmarks | 99 % | Matriz 3 sin duplicados. Pendiente validar los pasos exactos de reinicio |
+| 19. Optimización | 88 % | 54 ciclos estables en recursos contados. Investigar evolución del heap |
+| 20. Benchmarks | 99 % | CI 489 verifica nueve pasos programados. Matriz 3 recuperó 135 fotogramas como resumen y completó 8 pruebas |
 | 21. Metas de rendimiento | 35 % | Objetivos por comprobar en teléfono y ordenador |
 | 22. Web | 95 % | CI 452 valida la pérdida de contexto y el retorno al juego |
 | 23. Dependencias | 94 % | Standalone 26 valida motores locales, tres codificaciones y visita con caché |
-| 24. QA | 96 % | CI 484 verificó 56 Node y 45 Chromium. Nueva prueba de ciclo de audio |
-| 25. Evidencias | 98 % | Comparaciones en el repositorio, incluidos vehículos de Visual 99 |
-| 26. GitHub | 97 % | Rama y PR verificados en 77112a0. Sin publicar |
+| 24. QA | 97 % | CI 489 pasó 56 Node y 46 Chromium |
+| 25. Evidencias | 98 % | Capturas de impactos y corte guardadas en README |
+| 26. GitHub | 97 % | 701b8df confirmado en rama y PR. Sin publicar |
 | 27. Documentación | 97 % | Comparaciones guardadas en README y registro actualizado |
 | 28. Fases | 82 % | En validación y distribución, quedan pruebas físicas y de alojamiento |
 | 29. Continuidad | 90 % | Commits incrementales y registro de recuperación |
@@ -71,7 +71,7 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 
 ## Fase actual y siguiente tarea
 
-Consultar SOAK_COMPLETE, DOOR_FILTER_HZ y CI 488. Revisar la captura del núcleo del pulso y los datos de distribución de la rama.
+Contrastar HEAP_DELTA y HEAP_COUNTS en la siguiente prueba de recuperación. Mejorar los bordes de las brechas de la terminal y revisar su restauración.
 
 ### Superficies de la terminal · registro inicial 55920a4
 
@@ -568,3 +568,7 @@ d7e811c verificado en la rama y en el PR. Paneles de puerta de carga, reflectant
 ### Alpha 52 · liberación de voces y recuperación continua · base e64b4b1
 
 e64b4b1 verificado en GitHub y PR. CI 484 de 72ff025 aprobado con 56 Node y 45 Chromium. Cortes, contactos y ruedas confirmados con Rapier. El mezclador desconecta las voces canceladas en la misma operación aunque el reloj de audio esté suspendido. Continuous recovery comprueba al reiniciar que se mantienen los dos ambientes y dos filtros permanentes, sin voces de golpe, paneos ni filtros espaciales pendientes. Los contadores de nodos conectados no son una medición de memoria.
+
+### Reanudación · verificación de recursos y memoria · base 701b8df
+
+701b8df confirmado en la rama y PR #2. CI 489 aprobó 56 Node y 46 Chromium, puntuación 510 → 510, nueve reinicios programados y nueve intervalos posteriores. La frecuencia del filtro de puerta pasó de 1150 a 16428 Hz. Visual 104 cancelado, 105 y Standalone 56 correctos. Continuous recovery 6 (52483599020) completó 54 ciclos en 123,44 s con 18 derrumbes, 9 interrumpidos y 9 completos. Tras restaurar, 794 colisionadores, 0 voces, 0 paneos, 2 ambientes y 2 filtros. Se observaron 73 VAO vivos en cinco controles. El heap creció de 16 757 060 a 17 817 584 bytes. Se añade comparación de recuentos por clase en el runner de Chromium para investigar la tendencia. No se guardan volcados. La máquina local anterior ya no está accesible. Se trabaja con el conector GitHub y Actions. Guardadas ocho capturas reales de Visual 101 y 103.

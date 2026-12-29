@@ -13,6 +13,31 @@ const save=()=>writeFile('soak/recovery.json',JSON.stringify(result,null,2));
 try{
   const page=await browser.newPage({viewport:{width:520,height:320}});
   const session=await page.context().newCDPSession(page);
+  // Compare JS object counts without keeping remote handles or storing a
+  // heap snapshot on disk. A snapshot pauses execution, so take it only
+  // at the first and last checkpoints, outside the cadence measurements.
+  async function census(){
+    const chunks=[];
+    const collect=({chunk})=>chunks.push(chunk);
+    session.on('HeapProfiler.addHeapSnapshotChunk',collect);
+    try{await session.send('HeapProfiler.takeHeapSnapshot',{reportProgress:false});}
+    finally{session.off('HeapProfiler.addHeapSnapshotChunk',collect);}
+    const {snapshot,nodes,strings}=JSON.parse(chunks.join(''));
+    const {node_fields:fields,node_types:types}=snapshot.meta;
+    const t=fields.indexOf('type'),size=fields.indexOf('self_size'),n=fields.indexOf('name');
+    const counts=new Map();
+    for(let i=0;i<nodes.length;i+=fields.length){
+      const type=types[t][nodes[i+t]];
+      // Only class names, never strings or object contents.
+      const key=['object','native'].includes(type)?type+' '+strings[nodes[i+n]].slice(0,90):type;
+      let row=counts.get(key);
+      if(!row){row={count:0,bytes:0};counts.set(key,row);}
+      row.count++;
+      row.bytes+=nodes[i+size];
+    }
+    return counts;
+  }
+  let early;
   page.on('pageerror',e=>errors.push(e.message));
   page.on('crash',()=>errors.push('page crash'));
   // Count handles without retaining objects or requesting synchronous GPU reads.
@@ -119,6 +144,8 @@ try{
     if(checkpoint){
       await session.send('HeapProfiler.collectGarbage');
       restored.liveArrays=await page.evaluate(()=>window.sampleArrays());
+      restored.dom=await session.send('Memory.getDOMCounters');
+      if(i===5)early=await census();
     }
     const heap=await session.send('Runtime.getHeapUsage');
     samples.push({i,t,collapse,hit,restored,checkpoint,heap});
@@ -149,6 +176,16 @@ try{
     first:samples[5]?.restored.gl,last:samples.at(-1).restored.gl,
     liveArrays:samples.filter(x=>x.checkpoint).map(x=>x.restored.liveArrays),
     heap:samples.filter(x=>x.checkpoint).map(x=>x.heap.usedSize)};
+  if(early){
+    const late=await census();
+    const diff=[...new Set([...early.keys(),...late.keys()])].map(type=>{
+      const a=early.get(type)??{count:0,bytes:0},b=late.get(type)??{count:0,bytes:0};
+      return {type,start:a.count,end:b.count,count:b.count-a.count,bytes:b.bytes-a.bytes};
+    });
+    result.heapDifference=diff.sort((a,b)=>b.bytes-a.bytes);
+    console.log('HEAP_DELTA',JSON.stringify(diff.filter(x=>x.bytes>0).slice(0,12)));
+    console.log('HEAP_COUNTS',JSON.stringify([...diff].sort((a,b)=>b.count-a.count).slice(0,10)));
+  }
   console.log('SOAK_COMPLETE',result.elapsedSeconds,JSON.stringify(result.summary));
 }finally{
   await save();
