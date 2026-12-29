@@ -723,6 +723,56 @@ function depot(b,p,x,y,z){
   }
 }
 
+// Fixed port cranes. Lattice strips face the entire playable half-space.
+// Keep solid silhouettes on the tower legs, cab, moving block and chords.
+function crane(b,p,x,z){
+  const paint=p.color,steel='#304654',sun='#ffb242',pale='#ffeec6';
+  const arm=p.x<0?1:-1;
+  const deck=p.x<0?19:16;
+  const block=p.x<0?11:7;
+  const box=(u,v,w,a,h,d,c,t=0)=>appendBox(b,x+arm*u,v,z+w,a,h,d,c,t,false,32);
+  function web(u,v,a,h,width,c,w=1){
+    const dx=(a-u)*arm,dy=h-v,k=width*.5/Math.hypot(dx,dy);
+    const pt=(s,t)=>[x+arm*u+dx*s-dy*k*t,v+dy*s+dx*k*t,z+w];
+    patch(b,[pt(0,-1),pt(1,-1),pt(1,1),pt(0,1)],c);
+  }
+  // Splayed gantry at the base, with markings inside the portal.
+  for(const side of [-1,1]){
+    box(side*3,.79,0,1.28,1.58,2.62,steel);
+    box(side*3,1.44,1.32,1.26,.75,.08,sun,13);
+    for(const depth of [-.87,.87])web(side*3,1.5,side*1.14,7.9,.64,paint,depth);
+    box(side*1.14,(deck+7.6)/2,0,.38,deck-7.6,1.8,paint);
+    web(side*1.14,deck,-.5,deck+6,.31,paint);
+  }
+  for(let i=0;i<5;i++){
+    const h=(deck-8)/5,u=i%2?-1.13:1.13;
+    web(u,8+i*h,-u,8+(i+1)*h,.22,sun);
+  }
+  box(0,7.86,0,4.44,.66,2.3,steel);
+  box(0,deck-.6,0,5.8,.81,2.9,steel);
+  box(-.5,deck+6,0,.66,.52,.75,steel);
+  box(-.5,deck+6.41,0,.33,.33,.45,'#ff6438',27);
+  for(const end of [-9,7,15])web(-.5,deck+6,end,deck+1.48,.13,steel,.41);
+  for(const y of [deck,deck+1.48])box(3,y,0,24.32,.28,1.45,paint);
+  for(let i=0;i<12;i++){
+    const h=i%2?1.48:0;
+    web(-9+i*2,deck+h,-7+i*2,deck+1.48-h,.2,sun,.66);
+  }
+  box(-6.96,deck-1.13,0,4.1,2.16,2.28,steel,6);
+  box(-6.96,deck-.42,1.18,4,.48,.09,sun,13);
+  box(2.04,deck-.94,.97,2.43,2.12,1.89,pale);
+  box(2.04,deck-.85,1.95,2.14,1.27,.1,'#5a9bad',2);
+  box(2.04,deck-.85,2.014,.14,1.38,.1,steel);
+  box(2.04,deck+.15,.77,2.77,.22,2.54,paint);
+  box(2.04,deck-1.83,2.02,1.81,.15,.13,white,26);
+  box(10,deck-.34,0,2.38,.7,1.63,steel);
+  for(const side of [-1,1]){
+    web(10+side*.88,deck-.58,10+side*.63,block,.092,ink,.36);
+    box(10+side*.91,block-.31,0,.28,1.19,1.46,steel);
+  }
+  box(10,block,0,2.98,.74,1.22,sun,13);
+}
+
 function appendPart(b,p,origin){
   const x=p.x-(origin?.x??0),y=p.y-(origin?.y??0),z=p.z-(origin?.z??0);
   if(p.finish==='skyline'){
@@ -740,6 +790,7 @@ function appendPart(b,p,origin){
     }
     return;
   }
+  if(p.finish==='crane')return crane(b,p,x,z);
   if(p.finish==='depot')return depot(b,p,x,y,z);
   if(p.kind==='cargo')return cargoBox(b,x,y,z,p.color);
   if(p.kind==='tyre'){

@@ -8,7 +8,7 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 
 | Sección V3 | Avance | Evidencia y pendiente |
 |---|---:|---|
-| 1. Misión | 92 % | Alpha 34 en revisión |
+| 1. Misión | 92 % | Alpha 36 en revisión |
 | 2. Experiencia Xiaomi | 72 % | Formulario comprobado en Chromium móvil emulado. Falta propietario |
 | 3. Referencia física | 92 % | Ocho registros de V2 disponibles en el banco. Sin JSON originales |
 | 4. Retirada | 100 % | Fuera del producto y recuperación documentada |
@@ -22,7 +22,7 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 | 12. Iluminación | 89 % | Ventanas nocturnas alineadas con los nuevos paños del fondo |
 | 13. Sonido | 94 % | CI 464 confirmó la voz de agua. Pendiente escucha física |
 | 14. Pulso 25 | 92 % | Visual 68 confirma pulso en vuelo con lupa y reutilización |
-| 15. Escenarios | 93 % | Puerto y cruces confirmados en Visual 78 |
+| 15. Escenarios | 93 % | Grúas de la terminal en validación visual |
 | 16. Jugabilidad | 89 % | Corte aéreo en cuatro pulsos táctiles confirmado en Visual 65 |
 | 17. Controles | 94 % | CI 463 y 464 validaron la transición entre dedos |
 | 18. Perfiles | 90 % | CI 456 y Standalone 27 verifican personalización |
@@ -71,7 +71,7 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 
 ## Fase actual y siguiente tarea
 
-Comparar hoist y hoistDusk con la grúa renovada. Comprobar contactos y CI 467–468.
+Comparar Visual 88 y 89 con la misma cámara en ambas luces. Confirmar CI 467 y 468, medir coste y revisar barreras de la costa.
 
 ### Superficies de la terminal · registro inicial 55920a4
 
@@ -488,3 +488,7 @@ ce79852 comprobado en rama y PR. Standalone 38 verde. Visual 84 muestra la espum
 ### Puerto · secuencia conservada y referencia de grúas · base 5755de6
 
 5755de6 verificado en rama y PR. CI 465 y 466 correctos, 46 Node y 43 Chromium en 466. Visual 86 guardó 68 imágenes. Se conservan doce capturas de las comparaciones 75, 83, 84 y 86. La foto intermedia del derrumbe se disparaba en la separación. Se pasa a esperar desplazamiento vertical o contacto y se fija una cámara para comparar grúas de día y al anochecer.
+
+### Alpha 36 · grúas del Puerto · base 8d46afb
+
+8d46afb verificado en rama y PR. Las dos grúas de fondo reciben celosías de frente, pórtico, cabina, balizas al anochecer y carros a distinta altura, en las mismas celdas y atlas. V8 comprobó 572 triángulos entre ambas, índices, normales, UV y límite exterior z < −59,9. Son decorativas, sin cambios de colisión. Standalone 39 verde.

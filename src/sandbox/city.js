@@ -283,10 +283,7 @@ export function buildCity(add,scenario='port'){
         horizontal?11:34,.01,horizontal?34:11,'#455463',[],null,0,'outlet');
     }
   }
-  for(const x of [-29,30]){
-    box('decor',x,11,-62,1.6,22,1.6,orange,[
-      [3,10,0,24,1,1.2,orange],[-7,9,0,4,2,2,ink],[1,9,0,2,2,2,sand],
-      [10,6.5,0,.1,6,.12,ink],[10,3.5,0,.65,.7,.7,ink],[0,11.8,0,.4,1.6,.4,orange]
-    ]);
-  }
+  // Crane rigs stay behind the map edge. They belong to the skyline,
+  // never to the collider or damage lists.
+  for(const x of [-29,30])box('decor',x,11,-62,1.6,22,1.6,orange,[],null,0,'crane');
 }
