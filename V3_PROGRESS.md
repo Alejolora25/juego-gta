@@ -71,7 +71,7 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 
 ## Fase actual y siguiente tarea
 
-Confirmar regresiones 472 a 475, distribución y recuperación. Guardar comparativa del puerto. Preparar validación del dispositivo sin publicar.
+Comprobar FIELD_RESUME y FIELD_TIMES, regresión 472–476, evidencias y ZIP recientes. Falta dispositivo físico.
 
 ### Superficies de la terminal · registro inicial 55920a4
 
@@ -512,3 +512,7 @@ ce79852 comprobado en rama y PR. Standalone 38 verde. Visual 84 muestra la espum
 ### Alpha 41 · medidas de CPU y temporizador GPU · base 788b0c9
 
 788b0c9 verificado en rama y PR. CI 471 confirmó un siseo, enfriamiento y vapor en canal, sin nuevas voces ni enfriamiento en el puente. Visual 92 confirmó continuidad del canal. En diagnóstico, el coste de actualización, sincronización y efectos queda separado de la medida GPU. Las consultas guardan su fila de origen y se descartan al pausar o detectar discontinuidad. V8 pasó 17 pruebas de diagnóstico incluyendo consultas retrasadas y una lectura válida de cero. Faltan navegador y dispositivo físico.
+
+### Matriz portátil · prueba de recuperación · base 9e181f3
+
+9e181f3 verificado en rama y PR. Se añade una interrupción automática tras la primera exploración y recarga del HTML sin red. La prueba exige un resumen sin cuadros y ocho ensayos nuevos con cronometraje. Este recorrido comprueba recuperación y no se usa como prueba térmica.
