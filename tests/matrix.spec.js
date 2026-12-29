@@ -43,6 +43,10 @@ test('mobile matrix completes two runs and exports verified data',async({browser
           }
           expect(rows.every(r=>r.dusk)).toBe(true);
           expect(summary.measuredSteps).toBe(600);
+          expect(summary.renderSamples).toBe(rows.length);
+          expect(rows.every(r=>r.draws>0&&r.triangles>1000&&Number.isFinite(r.renderCpuMs))).toBe(true);
+          expect(summary.peakTriangles).toBe(Math.max(...rows.map(r=>r.triangles)));
+          expect(summary.peakDraws).toBe(Math.max(...rows.map(r=>r.draws)));
           expect(summary.gpuSamples).toBe(rows.filter(r=>r.gpuMs!==null).length);
           expect(summary.peakUpdateCpuMs).toBe(Math.max(...rows.map(r=>r.updateCpuMs)));
           expect(rows.every(r=>r.updateCpuMs+.0001>=r.effectsCpuMs+r.syncCpuMs+r.physicsMs+r.playerMs)).toBe(true);

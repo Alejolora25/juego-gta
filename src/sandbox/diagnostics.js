@@ -163,6 +163,14 @@ export function pollTimer(gl,ext,queue){
   if(Number.isFinite(ns)&&ns>=0)row.gpuMs=ns/1e6;
 }
 
+// Counts describe submitted primitives, not the number that survive
+// culling, clipping or depth tests. Count every instance in one draw.
+export function submittedTriangles(gl,mode,count,instances){
+  if(mode===gl.TRIANGLES)return Math.floor(count/3)*instances;
+  if(mode===gl.TRIANGLE_STRIP||mode===gl.TRIANGLE_FAN)return Math.max(count-2,0)*instances;
+  return 0;
+}
+
 export function measuredPeak(rows,key,onlyReset=false){
   let peak=null;
   for(const row of rows){
@@ -302,15 +310,17 @@ export function diagnostics(app,options,seed,dispose){
   const device=app.graphicsDevice,gl=device.gl;
   // The release build omits profiler counters. Observe triangle submissions on
   // this diagnostic context only, including the shadow pass, without GPU readback.
-  let submitted=0;
+  let rendering=null,renderStart=0;
   if(gl&&!inventoryOnly){
     for(const name of ['drawElements','drawArrays','drawElementsInstanced','drawArraysInstanced']){
       const original=gl[name].bind(gl);
       gl[name]=(...args)=>{
-        const count=args[name.startsWith('drawElements')?1:2];
-        const instances=name.endsWith('Instanced')?args.at(-1):1;
-        if(args[0]===gl.TRIANGLES)submitted+=Math.floor(count/3)*instances;
-        if(args[0]===gl.TRIANGLE_STRIP||args[0]===gl.TRIANGLE_FAN)submitted+=Math.max(count-2,0)*instances;
+        if(rendering){
+          const count=args[name.startsWith('drawElements')?1:2];
+          const instances=name.endsWith('Instanced')?args.at(-1):1;
+          rendering.draws++;
+          rendering.triangles+=submittedTriangles(gl,args[0],count,instances);
+        }
         return original(...args);
       };
     }
@@ -325,11 +335,14 @@ export function diagnostics(app,options,seed,dispose){
   const extTimer=!inventoryOnly&&gl?.getExtension('EXT_disjoint_timer_query_webgl2');
   const queue=[];
   let current=null,pendingRow=null;
-  if(extTimer){
+  if(!inventoryOnly){
     app.on('prerender',()=>{
-      const row=pendingRow;
+      const row=rendering=pendingRow;
       pendingRow=null;
-      if(!row||lostContext||done||queue.length>=6||gl.getQuery(extTimer.TIME_ELAPSED_EXT,gl.CURRENT_QUERY))return;
+      if(!row)return;
+      renderStart=performance.now();
+      if(gl)row.draws=row.triangles=0;
+      if(!extTimer||lostContext||queue.length>=6||gl.getQuery(extTimer.TIME_ELAPSED_EXT,gl.CURRENT_QUERY))return;
       const query=gl.createQuery();
       if(query){
         current={query,row};
@@ -337,10 +350,29 @@ export function diagnostics(app,options,seed,dispose){
       }
     });
     app.on('postrender',()=>{
-      if(!current)return;
-      gl.endQuery(extTimer.TIME_ELAPSED_EXT);
-      queue.push(current);
-      current=null;
+      if(!rendering)return;
+      if(current){
+        gl.endQuery(extTimer.TIME_ELAPSED_EXT);
+        queue.push(current);
+        current=null;
+      }
+      // Main-thread elapsed time, including any driver wait. This does
+      // not estimate GPU duration or the time to present on screen.
+      rendering.renderCpuMs=performance.now()-renderStart;
+      rendering=null;
+      if(continuous&&ticks>=limit){
+        elapsedMs+=rows.reduce((n,r)=>n+r.ms,0);
+        const result=report();
+        delete result.rows;
+        completed.push({...result,done:true});
+        if(completed.length>8)completed.shift();
+        recordedTicks=ticks=resets=rows.length=0;
+        cycle++;
+        clearQueries();
+      }else if(rows.length>=12000||label!=='manual'&&ticks>=limit){
+        done=true;
+        clearQueries();
+      }
     });
   }
   const warmup=Math.min(600,Math.max(0,Math.floor(+options.get('warmup')||0)));
@@ -405,6 +437,8 @@ export function diagnostics(app,options,seed,dispose){
       endHeap:last?.heapBytes??null,endColliders:last?.colliders,endBatches:last?.batches,
       peakBatches:peak('batches'),totalElapsedMs:elapsedMs});
     const complete=label!=='manual'&&ticks===limit&&recordedTicks===limit;
+    stats.renderTiming='prerender-postrender';
+    stats.renderSamples=rows.filter(r=>Number.isFinite(r.renderCpuMs)).length;
     const status=lostContext||interrupted?'interrupted':label==='manual'?'manual':
       complete?'complete':done?'incomplete':'running';
     const valid=exercised==null?null:status==='complete'&&exercised&&stableSettings&&stats.stableResolution;
@@ -455,13 +489,13 @@ export function diagnostics(app,options,seed,dispose){
     graphicsLost(){
       // Old query handles and timer extensions are invalid after restoration.
       lostContext=true;
-      current=pendingRow=previous=null;
-      queue.length=submitted=0;
+      rendering=current=pendingRow=previous=null;
+      queue.length=0;
     },
     pause(){
       if(ticks&&!done&&label!=='manual')interrupted=true;
       previous=null;
-      submitted=0;
+      rendering=null;
       clearQueries();
     },
     reset(ms){resets++;resetMs=ms;resetEvent=true;},
@@ -481,8 +515,6 @@ export function diagnostics(app,options,seed,dispose){
       if(inventoryOnly&&initial)return;
       if(panel.hidden)panel.hidden=false;
       const now=performance.now(),last=previous;
-      const triangles=gl?submitted:null;
-      submitted=0;
       previous=now;
       if(first){
         app.once('postrender',()=>{firstPlayMs=performance.now();});
@@ -501,7 +533,6 @@ export function diagnostics(app,options,seed,dispose){
       scene.world.bodies.forEach(b=>{
         if(b.isDynamic())b.isSleeping()?sleeping++:awake++;
       });
-      const frame=app.stats.frame;
       const pos=scene.player.body.translation();
       // Account for measured ticks only, even when warm-up ends mid-frame.
       // CPU costs and elapsed wall time still cover the complete frame.
@@ -511,7 +542,7 @@ export function diagnostics(app,options,seed,dispose){
         updateCpuMs,syncCpuMs,effectsCpuMs,gpuMs:null,effective:settings.effective,simMs:steps*stepMs,physicsMs,playerMs,meshMs:scene.stats.meshMs??0,
         width:device.width,height:device.height,shadows:settings.shadows&&!settings.low,
         profile:settings.profile,low:settings.low,scenario:settings.scenario,
-        draws:app.stats.drawCalls.total??null,triangles,renderCpuMs:frame.renderTime??null,
+        draws:null,triangles:null,renderCpuMs:null,
         awake,sleeping,particles:effects.activeParticles(),particleSkips:effects.activeParticles()-effects.submittedParticles(),
         resets,resetMs,resetEvent,repaired:resetEvent?scene.stats.repaired??0:0,
         dirtyCells:resetEvent?scene.stats.dirtyCells??0:0,reactivationMs:resetEvent?scene.stats.reactivationMs??0:0,
@@ -527,27 +558,13 @@ export function diagnostics(app,options,seed,dispose){
         heapBytes:performance.memory?.usedJSHeapSize??null};
       if(continuous)row.batches=scene.batchCount();
       rows.push(row);
-      if(extTimer)pendingRow=row;
+      pendingRow=row;
       resetEvent=false;
       resetMs=0;
-      if(continuous&&ticks>=limit){
-        elapsedMs+=rows.reduce((n,r)=>n+r.ms,0);
-        const result=report();
-        delete result.rows;
-        completed.push({...result,done:true});
-        if(completed.length>8)completed.shift();
-        recordedTicks=ticks=resets=rows.length=0;
-        cycle++;
-        clearQueries();
-        return;
-      }
-      if(rows.length>=12000||label!=='manual'&&ticks>=limit){
-        done=true;
-        clearQueries();
-      }
-      if(!options.has('matrix')&&(done||rows.length%10===1)){
+      const finish=!continuous&&(rows.length>=12000||label!=='manual'&&ticks>=limit);
+      if(!options.has('matrix')&&(finish||rows.length%10===1)){
         const s=summary(rows.slice(-60));
-        labelNode.textContent=label+' '+device.width+'×'+device.height+' · '+s.fps.toFixed(1)+' FPS · p95 '+Math.round(s.p95)+' ms'+(done?' · FIN':'');
+        labelNode.textContent=label+' '+device.width+'×'+device.height+' · '+s.fps.toFixed(1)+' FPS · p95 '+Math.round(s.p95)+' ms'+(finish?' · FIN':'');
       }
     }
   };

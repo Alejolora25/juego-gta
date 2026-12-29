@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {presetPrefix,measuredPeak,pollTimer,fieldCheckpoint,fieldSummary,fieldProfiles,fieldCases,sameWorkload,gpuTiming,framePacing,drift,resetTiming,generator,summary,script} from '../src/sandbox/diagnostics.js';
+import {submittedTriangles,presetPrefix,measuredPeak,pollTimer,fieldCheckpoint,fieldSummary,fieldProfiles,fieldCases,sameWorkload,gpuTiming,framePacing,drift,resetTiming,generator,summary,script} from '../src/sandbox/diagnostics.js';
 
 test('sampling reports elapsed time, percentiles and deterministic random streams',()=>{
   const a=generator(25),b=generator(25);
@@ -259,4 +259,13 @@ test('peaks preserve missing observations and distinguish a measured zero',()=>{
   assert.equal(measuredPeak([{v:0}],'v',true),null);
   assert.equal(measuredPeak([{v:9},{v:0,resetEvent:true}],'v',true),0);
   assert.equal(measuredPeak([{v:9},{v:1}],'v'),9);
+});
+
+test('draw counters use primitive topology and instance count',()=>{
+  const gl={TRIANGLES:4,TRIANGLE_STRIP:5,TRIANGLE_FAN:6};
+  assert.equal(submittedTriangles(gl,4,11,4),12);
+  assert.equal(submittedTriangles(gl,5,6,2),8);
+  assert.equal(submittedTriangles(gl,6,2,1),0);
+  assert.equal(submittedTriangles(gl,6,9,1),7);
+  assert.equal(submittedTriangles(gl,1,30,3),0);
 });

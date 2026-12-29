@@ -26,7 +26,7 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 | 16. Jugabilidad | 90 % | Salto con margen en validación |
 | 17. Controles | 95 % | CI 472 y 476 confirmaron la corrección fina y la rotación en emulación |
 | 18. Perfiles | 90 % | CI 456 y Standalone 27 verifican personalización |
-| 19. Optimización | 86 % | Tiempos de CPU separados y asociación GPU comprobada con consultas simuladas. Sin GPU física |
+| 19. Optimización | 87 % | Contadores del dibujo actual en revisión. GPU física pendiente |
 | 20. Benchmarks | 98 % | Matriz 2 reanudada sin duplicados en Chromium sin conexión |
 | 21. Metas de rendimiento | 35 % | Objetivos por comprobar en teléfono y ordenador |
 | 22. Web | 95 % | CI 452 valida la pérdida de contexto y el retorno al juego |
@@ -71,7 +71,7 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 
 ## Fase actual y siguiente tarea
 
-Inspeccionar Visual de alpha 46, salto real en CI 480, recuperación de CI 479. Verificar también la separación de la caja con el vehículo dañado.
+Revisar las pruebas de los cuadros completos, los reinicios, el salto y Visual 99. Validar las exportaciones portátiles con las nuevas etiquetas.
 
 ### Superficies de la terminal · registro inicial 55920a4
 
@@ -540,3 +540,7 @@ d236cc5 verificado en la rama y en el PR #2. La misma validación de orden, carg
 ### Alpha 46 · paneles y caja de carga · base d7e811c
 
 d7e811c verificado en la rama y en el PR. Paneles de puerta de carga, reflectantes, escalones, paso de rueda interior, suelo acanalado y portón de la camioneta. La baliza del camión sigue al techo hundido. Se reutilizan los lotes y los cuerpos actuales. Comprobación V8 de índices, atributos y valores finitos en los cinco vehículos intactos y destrozados. Diferencia total de 158 triángulos en la flota intacta del Puerto antes del descarte de cámara. Pendiente contraste visual. Standalone 49 pasó el salto integrado en la compilación, sin validar por sí solo la mecánica.
+
+### Alpha 47 · contadores por cuadro · base 8d530bf
+
+8d530bf verificado en rama y PR. Se detectó un desfase de un cuadro en triángulos y llamadas, independiente de las consultas GPU ya asociadas. El diagnóstico cuenta primitivas e instancias en la presentación actual y termina los ciclos después de postrender. Los intervalos del hilo principal y la cobertura GPU se informan por separado. Ver PERFORMANCE. V8 aprobó 19 pruebas de diagnóstico. Pendiente validación en Chromium.

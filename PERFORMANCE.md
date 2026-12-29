@@ -163,3 +163,9 @@ Derrumbe de 270 pasos. 111 piezas, dos fragmentaciones secundarias con dos conta
 | Brotli | 1301389 | 98483 |
 
 Estos datos son del servidor de pruebas. No estiman la latencia de un CDN ni el rendimiento físico. En los archivos nuevos, status corresponde al ensayo y seriesStatus al conjunto. Los resúmenes recuperados conservan sus tiempos agregados, pero carecen de rows. No rellenar cuadros ni promediar intervalos separados por una recarga.
+
+## Alcance de los contadores desde alpha 47
+
+Cada fila se vincula a la actualización actual antes de renderizar. Entre prerender y postrender se cuentan llamadas WebGL y triángulos enviados, incluidas instancias y pasadas de sombras. El último cuadro de un ciclo se cierra después del dibujo. Antes de esta revisión los contadores podían reflejar el cuadro anterior.
+
+renderCpuMs mide tiempo transcurrido en el hilo principal durante ese tramo, incluida la posible espera del controlador gráfico. No equivale a tiempo activo del procesador ni latencia de presentación. physicsMs forma parte de updateCpuMs. ms sigue siendo el intervalo entre dos actualizaciones, que puede incluir la presentación anterior. gpuMs solo se completa si la consulta asíncrona del propio cuadro se pudo leer sin disyunción. Al cerrar un ciclo se descartan las consultas pendientes sin esperar una respuesta. Consultar gpuSamples y renderSamples antes de comparar agregados. No comparar directamente los picos de renderCpuMs con compilaciones anteriores.
