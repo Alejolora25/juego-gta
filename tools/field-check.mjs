@@ -86,6 +86,7 @@ try{
     assert.equal(fields.length,columns.length);
     assert.equal(fields[columns.indexOf('seriesIndex')],String(i+1));
     assert.equal(fields[columns.indexOf('seriesStatus')],'complete');
+    assert.equal(fields[columns.indexOf('resetScheduleValid')],data[i].case==='resets'?'true':'');
     if(!data[i].summary.gpuSamples)assert.equal(fields[columns.indexOf('gpuMeanMs')],'');
   }
   console.log('FIELD_PRESERVED',first.build,first.rows.length,first.summary.fps,first.summary.p95,first.summary.p99);
@@ -96,6 +97,12 @@ try{
     assert.equal(report.resumed,true);
     assert.equal(report.referenceRun,false);
     const {summary:s,rows}=report;
+    if(report.case==='resets'){
+      assert.equal(s.resetScheduleValid,true);
+      assert.equal(s.scheduledResets,9);
+      assert.deepEqual(rows.filter(r=>r.resetEvent).map(r=>r.resetAfterStep),
+        [61,121,181,241,301,361,421,481,541]);
+    }
     assert.equal(s.gpuSamples,rows.filter(r=>Number.isFinite(r.gpuMs)).length);
     assert.equal(s.peakUpdateCpuMs,Math.max(...rows.map(r=>r.updateCpuMs)));
     console.log('FIELD_TIMES',report.initial.profile,report.case,s.fps.toFixed(2),

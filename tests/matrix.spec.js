@@ -60,6 +60,7 @@ test('mobile matrix completes two runs and exports verified data',async({browser
         expect(reports[0].summary.v2Fps).toBeNull();
         expect(reports[1].summary.resets).toBe(9);
         expect(reports[1].summary.scheduledResets).toBe(9);
+        expect(reports[1].summary.resetScheduleValid).toBe(true);
         const boundaries=[];
         let steps=0;
         for(const row of reports[1].rows){
@@ -134,6 +135,7 @@ test('one mobile session repairs two breaches and a collapse without reloading',
       expect(r.summary.peakTraces).toBeGreaterThan(0);
       expect(r.summary.resets).toBe(1);
       expect(r.summary.scheduledResets).toBe(1);
+      expect(r.summary.resetScheduleValid).toBe(true);
       if(i===2)expect(r.summary.contactLandings).toBeGreaterThan(0);
       expect(r.summary.endColliders).toBe(794);
       expect(r.summary.endBatches).toBe(r.initial.batches);
@@ -172,7 +174,7 @@ test('reference summary survives recovery and flags a missing reset sample',asyn
       adapter:{renderer:'SwiftShader',api:'WebGL 2.0',acceleration:'software'},
       initial:{profile:'low',effective:'low',scenario:'port',shadows:false},
       summary:{stableResolution:true,stableSettings:true,width:557,height:213,
-        resets:9,postResetSamples:9,fps:55,p95:25,p99:26+i}
+        resets:9,postResetSamples:9,scheduledResets:9,resetScheduleValid:true,fps:55,p95:25,p99:26+i}
     })));
   });
   await page.reload();
@@ -302,7 +304,7 @@ test('restored profile comparison runs only the missing trial and rejects a chan
       adapter:{renderer:'fixture',api:'WebGL 2.0',acceleration:'software'},
       initial:{scenario:'port',profile,effective:profile,dusk:false},
       summary:{width:500+i*100,height:220+i*60,stableResolution:true,stableSettings:true,
-        measuredSteps:600,resets:9,postResetSamples:9,fps:40,p95:25,p99:36}
+        measuredSteps:600,resets:9,postResetSamples:9,scheduledResets:9,resetScheduleValid:true,fps:40,p95:25,p99:36}
     })));
     const last=reports.pop();
     sessionStorage.setItem('synthetic-last',JSON.stringify(last));

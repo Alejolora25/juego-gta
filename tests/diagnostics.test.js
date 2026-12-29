@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {submittedTriangles,presetPrefix,measuredPeak,pollTimer,fieldCheckpoint,fieldSummary,fieldProfiles,fieldCases,sameWorkload,gpuTiming,framePacing,drift,resetTiming,generator,summary,script} from '../src/sandbox/diagnostics.js';
+import {resetSchedule,submittedTriangles,presetPrefix,measuredPeak,pollTimer,fieldCheckpoint,fieldSummary,fieldProfiles,fieldCases,sameWorkload,gpuTiming,framePacing,drift,resetTiming,generator,summary,script} from '../src/sandbox/diagnostics.js';
 
 test('sampling reports elapsed time, percentiles and deterministic random streams',()=>{
   const a=generator(25),b=generator(25);
@@ -145,7 +145,7 @@ test('reference series rejects incomplete runs and separates software from phone
     adapter:{renderer:'ANGLE (Qualcomm, Adreno (TM) 840, OpenGL ES)',api:'WebGL 2.0',acceleration:'unknown'},
     browser:'Android Chrome/159',dpr:3,initial:{profile:'low',effective:'low',scenario:'port',shadows:false},
     summary:{stableSettings:true,stableResolution:true,width:557,height:213,
-      fps:55,p95:20,p99:name==='resets'?70:26,resets:9,postResetSamples:9}
+      fps:55,p95:20,p99:name==='resets'?70:26,resets:9,postResetSamples:9,scheduledResets:9,resetScheduleValid:true}
   }));
   const partial=sample().slice(0,3).map(r=>({...r,referenceRun:true}));
   const identity={build:'test',browser:'Android Chrome/159',dpr:3};
@@ -185,7 +185,7 @@ test('profile comparison requires nine consistent trials and keeps different pix
     valid:true,ticks:600,limit:600,warmup:60,
     initial:{scenario:'port',profile,effective:profile,dusk:false},
     summary:{width:550+i*100,height:210+i*40,stableResolution:true,stableSettings:true,
-      measuredSteps:600,resets:9,postResetSamples:9,fps:42+j,p95:24,p99:31+j}
+      measuredSteps:600,resets:9,postResetSamples:9,scheduledResets:9,resetScheduleValid:true,fps:42+j,p95:24,p99:31+j}
   })));
   const identity={build:'fixture',browser:'test',dpr:3};
   assert.equal(fieldCheckpoint(reports,identity),false);
@@ -213,6 +213,10 @@ test('profile comparison requires nine consistent trials and keeps different pix
     assert.equal(fieldSummary(copy),null);
     assert.equal(fieldCheckpoint(copy,identity),false);
   }
+  reports[2].summary.resetScheduleValid=false;
+  assert.equal(fieldCheckpoint(reports,identity),false);
+  assert.equal(fieldSummary(reports),null);
+  reports[2].summary.resetScheduleValid=true;
   reports[2].summary.postResetSamples--;
   assert.equal(fieldSummary(reports),null);
 });
@@ -268,4 +272,19 @@ test('draw counters use primitive topology and instance count',()=>{
   assert.equal(submittedTriangles(gl,6,2,1),0);
   assert.equal(submittedTriangles(gl,6,9,1),7);
   assert.equal(submittedTriangles(gl,1,30,3),0);
+});
+
+test('verify the clock before each reset even with multi-step frames',()=>{
+  const rows=[{steps:61},...Array.from({length:9},(_,i)=>({
+    steps:i===8?59:60,resetEvent:true,resetAfterStep:61+60*i
+  }))];
+  assert.equal(resetSchedule(rows,'resets',600),true);
+  assert.equal(resetSchedule(rows,'repair',600),true);
+  assert.equal(resetSchedule(rows,'idle',600),null);
+  assert.equal(resetSchedule([{steps:301},{resetEvent:true,resetAfterStep:301,steps:59}],'endurance',360),true);
+  rows[2].steps+=2;
+  rows[3].steps-=2;
+  assert.equal(resetSchedule(rows,'resets',600),false);
+  rows[3].resetAfterStep+=2;
+  assert.equal(resetSchedule(rows,'resets',600),false);
 });

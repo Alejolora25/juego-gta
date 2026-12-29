@@ -26,14 +26,14 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 | 16. Jugabilidad | 91 % | CI 480 confirma una segunda pulsación anticipada al caer |
 | 17. Controles | 95 % | CI 472 y 476 confirmaron la corrección fina y la rotación en emulación |
 | 18. Perfiles | 90 % | CI 456 y Standalone 27 verifican personalización |
-| 19. Optimización | 88 % | 54 ciclos estables en recursos contados. Investigar evolución del heap |
-| 20. Benchmarks | 99 % | CI 489 verifica nueve pasos programados. Matriz 3 recuperó 135 fotogramas como resumen y completó 8 pruebas |
+| 19. Optimización | 90 % | Censo de 64 ciclos en Chromium, falta sesión larga en GPU física |
+| 20. Benchmarks | 99 % | Se comprueba el paso de cada restauración. Pendiente matriz sin conexión con la validación nueva |
 | 21. Metas de rendimiento | 35 % | Objetivos por comprobar en teléfono y ordenador |
 | 22. Web | 95 % | CI 452 valida la pérdida de contexto y el retorno al juego |
 | 23. Dependencias | 94 % | Standalone 26 valida motores locales, tres codificaciones y visita con caché |
 | 24. QA | 97 % | CI 489 pasó 56 Node y 46 Chromium |
 | 25. Evidencias | 98 % | Capturas de impactos y corte guardadas en README |
-| 26. GitHub | 97 % | fd9fb34 confirmado en rama y PR. Sin publicar |
+| 26. GitHub | 97 % | 8ae6ead confirmado en la rama y PR. V2 intacta |
 | 27. Documentación | 97 % | Comparaciones guardadas en README y registro actualizado |
 | 28. Fases | 82 % | En validación y distribución, quedan pruebas físicas y de alojamiento |
 | 29. Continuidad | 90 % | Commits incrementales y registro de recuperación |
@@ -71,7 +71,7 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 
 ## Fase actual y siguiente tarea
 
-Comprobar Continuous recovery 7, inspeccionar breach y trace de la terminal en Visual y revisar CI y la salida portátil.
+Verificar Visual 106 y CI 491, luego Mobile profile matrix, CI y Standalone de alpha 54. Inspeccionar gestión de recursos durante las partidas prolongadas.
 
 ### Superficies de la terminal · registro inicial 55920a4
 
@@ -576,3 +576,7 @@ e64b4b1 verificado en GitHub y PR. CI 484 de 72ff025 aprobado con 56 Node y 45 C
 ### Alpha 53 · cantos de los forjados tras un impacto · base fd9fb34
 
 fd9fb34 confirmado en la rama y PR. Los paneles vecinos conservan una máscara de cantos, incluso si pasan a una sección móvil. El reinicio limpia la máscara y recupera la malla original. Ensayo en V8 del impacto de la terminal en (0, 1.4, 0) con radio de juego 3,65. Cinco bordes expuestos añadieron 290 triángulos al lote, sin luces, cuerpos ni entidades adicionales. Pasaron las tres pruebas específicas de oclusión. Falta inspección de la captura en Chromium y contrastar el censo de memoria.
+
+### Alpha 54 · integridad de los reinicios en exportaciones · base 8ae6ead
+
+8ae6ead confirmado en GitHub y PR, Standalone 57 correcto. Continuous recovery 7 de fd9fb34 (52580437958) completó 64 ciclos en 121,08 s de Chromium, 21 derrumbes, 11 interrumpidos y 10 completos. Controles tras GC con 73 VAO vivos en los seis puntos, 238 buffers, 15 texturas y 8 programas al inicio y al final. Tras restaurar, 0 efectos, 0 paneos, 2 bucles y 2 filtros. Heap de 16 840 760 a 17 890 756 bytes. Mayor incremento por clase en el censo de V8, code +1 011 528 bytes superficiales. El número de bloques JSArrayBufferData se mantuvo en 316 con 196 608 bytes más. Son medidas distintas, no se pueden restar para descartar fugas. La validación de paso y orden de reinicio pasa del test al comparador y al informe. 20 pruebas de diagnóstico superadas en el entorno V8. Se amplía Mobile profile matrix para comprobar las tres secuencias y el CSV después de recargar.

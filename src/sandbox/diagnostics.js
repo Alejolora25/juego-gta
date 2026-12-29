@@ -9,6 +9,30 @@ const baseline={
 export const fieldProfiles=['low','medium','high'];
 export const fieldCases=['walk','collapse','resets'];
 
+// The row recording a reset begins AFTER the last step of the old world.
+// Verify step accounting independently from the scheduled count. A delayed
+// reset must not pass by merely arriving before the end of the trial.
+export function resetSchedule(rows,label,limit){
+  if(!['endurance','resets','repair'].includes(label))return null;
+  const every=label==='endurance'?300:60;
+  let count=0,steps=0;
+  for(const row of rows){
+    if(row.resetEvent){
+      count++;
+      if(row.resetAfterStep!==steps||steps!==every*count+1)return false;
+    }else if(row.resetAfterStep!=null)return false;
+    if(!Number.isInteger(row.steps)||row.steps<0)return false;
+    steps+=row.steps;
+  }
+  return steps===limit&&count===Math.floor((limit-1)/every);
+}
+
+function validResets(report){
+  const s=report.summary;
+  return s.resets===9&&s.postResetSamples===9&&s.scheduledResets===9&&
+    s.resetScheduleValid===true&&(!report.rows||resetSchedule(report.rows,'resets',600));
+}
+
 // Shared checks for a complete matrix and for its saved prefix. Each
 // profile has a different framebuffer but must stay consistent internally.
 function fieldValid(reports){
@@ -27,7 +51,7 @@ function fieldValid(reports){
         !s?.stableResolution||!s.stableSettings||s.measuredSteps!==600||
         !(s.width>0&&s.height>0)||s.width!==ref.summary.width||s.height!==ref.summary.height||
         ![s.fps,s.p95,s.p99].every(v=>Number.isFinite(v)&&v>0)||s.p99<s.p95||
-        (r.case==='resets'&&(s.resets!==9||s.postResetSamples!==9)))return false;
+        (r.case==='resets'&&!validResets(r)))return false;
   }
   return true;
 }
@@ -90,7 +114,7 @@ function referenceBatch(reports){
     baselineFps+=ref.v2Fps;
     if(!worst||s.p99>worst.p99)worst={name:r.case,p99:s.p99};
     if(r.case==='resets'){
-      if(s.resets!==9||s.postResetSamples!==9)return null;
+      if(!validResets(r))return null;
       resetDelta=s.p99-ref.v2P99;
     }
   }
@@ -442,7 +466,9 @@ export function diagnostics(app,options,seed,dispose){
     stats.renderSamples=rows.filter(r=>Number.isFinite(r.renderCpuMs)).length;
     const status=lostContext||interrupted?'interrupted':label==='manual'?'manual':
       complete?'complete':done?'incomplete':'running';
-    const valid=exercised==null?null:status==='complete'&&exercised&&stableSettings&&stats.stableResolution;
+    stats.resetScheduleValid=complete?resetSchedule(rows,label,limit):null;
+    const valid=exercised==null?null:status==='complete'&&exercised&&stableSettings&&
+      stats.stableResolution&&stats.resetScheduleValid!==false;
     return {version:3,build,case:label,exercised,seed,ticks,limit,warmup,done,menuMs,adapter,valid,lostContext,status,
       synthetic:continuous||['partial','collapse','debris','repair'].includes(label),isolated:window.crossOriginIsolated,
       browser:navigator.userAgent,dpr:devicePixelRatio,initial,summary:stats,rows};
