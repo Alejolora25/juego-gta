@@ -23,7 +23,7 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 | 13. Sonido | 95 % | CI 471 confirmó el siseo del vehículo. Falta escucha física |
 | 14. Pulso 25 | 92 % | Visual 68 confirma pulso en vuelo con lupa y reutilización |
 | 15. Escenarios | 95 % | Visual 92 confirma grúas, esclusas y canal en Chromium |
-| 16. Jugabilidad | 89 % | Corte aéreo en cuatro pulsos táctiles confirmado en Visual 65 |
+| 16. Jugabilidad | 90 % | Salto con margen en validación |
 | 17. Controles | 95 % | CI 472 y 476 confirmaron la corrección fina y la rotación en emulación |
 | 18. Perfiles | 90 % | CI 456 y Standalone 27 verifican personalización |
 | 19. Optimización | 86 % | Tiempos de CPU separados y asociación GPU comprobada con consultas simuladas. Sin GPU física |
@@ -39,7 +39,7 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 | 29. Continuidad | 90 % | Commits incrementales y registro de recuperación |
 | 30. Aceptación | 62 % | Validación del propietario y rendimiento pendientes |
 | 31. Informe | 92 % | Alpha 19 comprobada en software. Faltan datos físicos |
-| 32. Alojamiento | 92 % | Corregida la aserción de precarga de Standalone 46. Pendiente repetir |
+| 32. Alojamiento | 93 % | Standalone 47 comprueba precarga, compresión y caché en localhost. Faltan proveedores |
 
 ## Fases del Prompt Maestro V3
 
@@ -71,7 +71,7 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 
 ## Fase actual y siguiente tarea
 
-Comprobar CI, precarga y exportación. Mejorar el salto al aterrizar y guardar la comparación de la terminal.
+Revisar BUFFERED_JUMP y exportaciones en CI. Conservar las capturas recuperadas y comprobar el coste por perfil.
 
 ### Superficies de la terminal · registro inicial 55920a4
 
@@ -528,3 +528,7 @@ c4293a4 verificado en rama y PR. Standalone 46 aprobó el HTML portátil pero fa
 ### Alpha 44 · preservar la última medición compatible · base d236cc5
 
 d236cc5 verificado en la rama y en el PR #2. La misma validación de orden, carga, ventana y fotogramas protege los dos preajustes desde el primer ensayo, incluso antes de recargar. Una incompatibilidad deja intactos los resultados válidos. La exportación distingue el estado del conjunto y de cada ensayo, su posición, el objetivo, el número de registros y si incluye muestras. Las copias antiguas sin estado quedan como unknown. V8 aprobó las 18 pruebas de diagnóstico. Se añadieron comprobaciones en Chromium para descargar antes y después de reanudar.
+
+### Alpha 45 · salto al aterrizar y al salir del borde · base 2eee007
+
+2eee007 verificado en la rama y el PR. Ventanas de 120 y 80 ms con el reloj fijo de Rapier. V8 aprobó tres casos de consumo y caducidad. Prueba nueva con dos pulsaciones y caída en cámara lenta pendiente de Chromium. Standalone 47 verificó la precarga de los dos motores antes de main.js, la segunda visita sin transferencia de módulos y el archivo sin conexión.

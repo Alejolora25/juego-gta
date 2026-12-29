@@ -58,3 +58,7 @@ El primer impacto suelta el par de ruedas más cercano y deja una carrocería m�
 ## Acabado de superficies
 
 Personalizado permite elegir el filtro de las superficies en perspectiva (1×, 2×, 4× u 8×) y mapas de sombras de 512, 1024 o 2048. El filtrado afecta el atlas de superficies. Las luces del atardecer conservan su propio atlas. La lectura en opciones indica el filtro disponible y si el contexto concedió suavizado. El banco permite variar el suavizado entre partidas.
+
+## Salto en primera persona
+
+Teclado y pantalla táctil comparten la misma ventana de entrada. Una pulsación hasta 120 ms de simulación antes de aterrizar se consume al recuperar contacto. Al salir caminando de un borde hay 80 ms de margen. Cada impulso consume ambos márgenes. Pausar, volar y reiniciar los cancelan. La cámara lenta conserva el mismo número de pasos físicos.

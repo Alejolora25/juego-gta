@@ -169,7 +169,7 @@ async function boot(){
       frames=0;
       start=performance.now();
       effects.pause(paused);
-      if(paused){input.fire=false;gun.cancel();meter?.pause();}
+      if(paused){input.fire=false;scene.player.cancelJump();gun.cancel();meter?.pause();}
     }
     if(adaptive&&!paused){
       const next=governor.observe(dt);

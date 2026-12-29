@@ -1,4 +1,5 @@
 import * as pc from 'playcanvas';
+import {jumpWindow} from './jump.js';
 import {tuning} from './config.js';
 
 export function createPlayer(world,R,camera){
@@ -10,6 +11,7 @@ export function createPlayer(world,R,camera){
   controller.enableAutostep(.28,.18,false);
   controller.setApplyImpulsesToDynamicBodies(true);
   const drone=new pc.Vec3();
+  const jump=jumpWindow();
   let landing=0;
   let moving=false,yaw=0,pitch=0,vy=0,flight=false,short=false,eye=.72;
   const bound=v=>pc.math.clamp(v,-tuning.bounds,tuning.bounds);
@@ -37,6 +39,7 @@ export function createPlayer(world,R,camera){
       drone.x=bound(drone.x+(input.x*Math.cos(a)-forward*Math.sin(a))*flightSpeed);
       drone.z=bound(drone.z-(forward*Math.cos(a)+input.x*Math.sin(a))*flightSpeed);
       drone.y=pc.math.clamp(drone.y+vertical*flightSpeed,.4,55);
+      jump.clear();
       input.jump=false;
       return;
     }
@@ -53,7 +56,7 @@ export function createPlayer(world,R,camera){
       }
     }
     eye+=((short?.36:.72)-eye)*.32;
-    if(input.jump&&controller.computedGrounded()) vy=7;
+    if(jump.step(input.jump,controller.computedGrounded(),vy>0,dt)) vy=7;
     input.jump=false;
     vy-=gravity*dt;
     controller.computeColliderMovement(collider,{x:bound(p.x+dx)-p.x,y:vy*dt,z:bound(p.z+dz)-p.z});
@@ -70,6 +73,7 @@ export function createPlayer(world,R,camera){
   position();
   camera.setEulerAngles(0,0,0);
   function reset(){
+    jump.clear();
     landing=yaw=pitch=vy=0;
     flight=short=moving=false;
     eye=.72;
@@ -82,5 +86,5 @@ export function createPlayer(world,R,camera){
   }
   // Consume once after all fixed steps in the render frame.
   function landed(){const speed=landing;landing=0;return speed;}
-  return {body,collider,look,tick,position,reset,landed,get moving(){return moving;}};
+  return {body,collider,look,tick,position,reset,landed,cancelJump:jump.clear,get moving(){return moving;}};
 }
