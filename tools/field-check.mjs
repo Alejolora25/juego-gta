@@ -2,7 +2,7 @@
 // rendering affordable. These measurements are never hardware certification.
 import {chromium} from '@playwright/test';
 import assert from 'node:assert/strict';
-import {readFile,writeFile,mkdir} from 'node:fs/promises';
+import {readFile,mkdir} from 'node:fs/promises';
 import {pathToFileURL} from 'node:url';
 import {fieldSummary} from '../src/sandbox/diagnostics.js';
 
@@ -22,11 +22,30 @@ try{
     document.querySelector('#running').hidden,null,{timeout:180000});
   await page.evaluate(()=>document.querySelector('#stop').click());
   assert.equal(await page.locator('tbody tr').count(),1);
+  async function download(name){
+    const event=page.waitForEvent('download');
+    await page.tap('#json');
+    const path='field-results/'+name+'.json';
+    await (await event).saveAs(path);
+    return JSON.parse(await readFile(path,'utf8'));
+  }
+  const before=await download('interrupted');
+  assert.equal(before.length,1);
+  const first=before[0];
+  assert.equal(first.seriesStatus,'interrupted');
+  assert.equal(first.seriesIndex,1);
+  assert.equal(first.seriesTarget,9);
+  assert.equal(first.status,'complete');
+  assert.ok(!first.resumed&&!first.summaryOnly&&first.rows.length);
   await page.reload();
   await page.tap('#recover');
   const remaining=await page.textContent('#remaining');
   console.log('FIELD_RESUME',remaining);
   assert.ok(remaining.includes('2 de 9'));
+  const [saved]=await download('recovered');
+  assert.ok(saved.summaryOnly&&!saved.rows);
+  assert.equal(saved.seriesStatus,'interrupted');
+  assert.deepEqual(saved.summary,first.summary);
   await page.tap('#continue');
   await page.waitForFunction(()=>document.querySelector('#running').hidden,null,{timeout:720000});
   const status=await page.textContent('#message');
@@ -40,6 +59,36 @@ try{
   const data=JSON.parse(await readFile('field-results/series.json','utf8'));
   for(const r of data)console.log('FIELD_CASE',r.initial.profile,r.case,r.valid,
     r.summary.width,r.summary.height,r.summary.measuredSteps,r.summary.postResetSamples);
+  assert.deepEqual(data[0].summary,first.summary);
+  assert.equal(data[0].resumed,false);
+  assert.deepEqual(data.map(r=>r.initial.profile+'-'+r.case),
+    ['low','medium','high'].flatMap(p=>['walk','collapse','resets'].map(c=>p+'-'+c)));
+  for(const [i,r] of data.entries()){
+    assert.equal(r.seriesStatus,'complete');
+    assert.equal(r.seriesTarget,9);
+    assert.equal(r.seriesCount,9);
+    assert.equal(r.seriesIndex,i+1);
+    assert.equal(r.status,'complete');
+    assert.ok(r.done&&r.valid&&r.exercised);
+    const rows=i?r.rows:first.rows;
+    assert.equal(r.summary.renderSamples,rows.length);
+    assert.equal(r.summary.peakDraws,Math.max(...rows.map(row=>row.draws)));
+    assert.equal(r.summary.peakTriangles,Math.max(...rows.map(row=>row.triangles)));
+    assert.ok(rows.every(row=>row.draws>0&&row.triangles>1000&&Number.isFinite(row.renderCpuMs)));
+    if(!r.summary.gpuSamples)assert.equal(r.summary.gpuMeanMs,null);
+  }
+  const csv=(await readFile('field-results/series.csv','utf8')).trim().split(/\r?\n/);
+  assert.equal(csv.length,10);
+  const columns=csv.shift().split(',');
+  // The adapter and user agent may themselves contain commas.
+  for(const [i,line] of csv.entries()){
+    const fields=Array.from(line.matchAll(/"((?:""|[^"])*)"(?:,|$)/g),m=>m[1]);
+    assert.equal(fields.length,columns.length);
+    assert.equal(fields[columns.indexOf('seriesIndex')],String(i+1));
+    assert.equal(fields[columns.indexOf('seriesStatus')],'complete');
+    if(!data[i].summary.gpuSamples)assert.equal(fields[columns.indexOf('gpuMeanMs')],'');
+  }
+  console.log('FIELD_PRESERVED',first.build,first.rows.length,first.summary.fps,first.summary.p95,first.summary.p99);
   assert.equal(data[0].summaryOnly,true);
   assert.ok(!data[0].rows);
   assert.equal(data.length,9);

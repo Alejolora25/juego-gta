@@ -122,3 +122,11 @@ gpuTimerAvailable indica disponibilidad de la extensión WebGL. Comprueba gpuSam
 ### Estado de cada medición
 
 En JSON y CSV, status distingue manual, running, interrupted, incomplete y complete. Solo compara ensayos automáticos completos con valid y exercised verdaderos. Una pausa durante los pasos medidos invalida la continuidad. El temporizador GPU distingue unavailable (sin extensión), no-samples (sin consultas resueltas), sampled y context-lost. Las métricas sin observaciones son null en JSON y celdas vacías en CSV. Cero muestras válidas no equivale a cero milisegundos. El estado de aceleración unknown requiere verificar el dispositivo. El renderizado por software se indica por separado en acceleration.
+
+### Comprobar una recuperación
+
+El JSON contiene un arreglo de ensayos. seriesStatus describe el conjunto y status cada ensayo. seriesIndex comienza en 1. seriesCount indica cuántos resultados contiene la descarga. seriesTarget es el número planificado o null para duración abierta. Una ejecución detenida puede contener ensayos válidos ya terminados. El intento en curso no se guarda como terminado. En copias antiguas sin marcador, unknown evita atribuirles un final que no consta.
+
+En la comparación por perfiles y la referencia Xiaomi, una ventana incompatible o un ensayo inválido detienen la secuencia antes de añadirlo. Vuelve a la misma pestaña, tamaño y orientación. Si acabas de recargar, pulsa recuperar y después continuar. Los registros summaryOnly carecen de muestras individuales. resumed distingue los ensayos nuevos tras reanudar. Descarga el JSON antes de cerrar la pestaña. No uses una sesión reanudada para medir degradación térmica.
+
+La prueba Mobile profile matrix conserva interrupted.json, recovered.json, series.json, series.csv y summary.png. Verifica en Chromium sin conexión que el primer resumen no cambie, que el orden sea exacto y que las mediciones GPU ausentes sigan vacías. renderSamples cuenta los intervalos del hilo principal medidos entre prerender y postrender.

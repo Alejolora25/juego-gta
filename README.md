@@ -18,6 +18,15 @@ python3 tools/serve-site.py
 
 Abrir [el juego](http://127.0.0.1:4173/juego-gta/) o [las series automáticas](http://127.0.0.1:4173/juego-gta/bench.html). Consulta [las instrucciones del Xiaomi](BENCHMARKS.md). No hay servicio de cuentas ni subida automática de resultados.
 
+## Vehículos del Puerto
+
+| Antes · Visual 94 | Después · [Visual 99](https://github.com/Alejolora25/juego-gta/actions/runs/52481399997) |
+|---|---|
+| ![Caja anterior](docs/compare/alpha41cars-pickup.jpg) | ![Camioneta con portón y piso acanalado](docs/compare/alpha46-pickup.jpg) |
+| ![Camión anterior](docs/compare/alpha41cars-freight.jpg) | ![Nuevos cierres y reflectantes](docs/compare/alpha46-freight.jpg) |
+
+[Carga y ruedas desprendidas durante el impacto en Chromium](docs/compare/alpha46-cargo.jpg)
+
 ## Puerto · desde el muelle hasta la terminal
 
 | [Visual 88](https://github.com/Alejolora25/juego-gta/actions/runs/52423564211) | [Visual 94](https://github.com/Alejolora25/juego-gta/actions/runs/52425348622) |

@@ -32,8 +32,8 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 | 22. Web | 95 % | CI 452 valida la pérdida de contexto y el retorno al juego |
 | 23. Dependencias | 94 % | Standalone 26 valida motores locales, tres codificaciones y visita con caché |
 | 24. QA | 96 % | CI 478 pasó 51 Node y 44 Chromium. Se esperan validaciones posteriores |
-| 25. Evidencias | 98 % | Nueve capturas adicionales de terminal, vehículo y tacto en el repositorio |
-| 26. GitHub | 97 % | Rama y PR coinciden en d236cc5. Sin publicar |
+| 25. Evidencias | 98 % | Comparaciones en el repositorio, incluidos vehículos de Visual 99 |
+| 26. GitHub | 97 % | Rama y PR verificados en 72ff025. Sin publicar |
 | 27. Documentación | 97 % | Comparaciones guardadas en README y registro actualizado |
 | 28. Fases | 82 % | En validación y distribución, quedan pruebas físicas y de alojamiento |
 | 29. Continuidad | 90 % | Commits incrementales y registro de recuperación |
@@ -71,7 +71,7 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 
 ## Fase actual y siguiente tarea
 
-Comprobar CI del corte y de la suelta de ruedas, las capturas y el reinicio. Validar el banco sin conexión bajo los contadores revisados.
+Verificar FIELD_PRESERVED en Mobile profile matrix, CI de salto, WebGL y Rapier. Comprobar los archivos descargables.
 
 ### Superficies de la terminal · registro inicial 55920a4
 
@@ -548,3 +548,7 @@ d7e811c verificado en la rama y en el PR. Paneles de puerta de carga, reflectant
 ### Alpha 48 · movimiento de secciones y ruedas separadas · base 4c6d0ce
 
 4c6d0ce verificado en rama y PR. Standalone 51 verde. CI 478 de d236cc5 pasó 51 Node y 44 Chromium. Visual 99 confirmó paneles, caja y separación de carga. El corte aéreo ahora conserva la velocidad local de cada grupo y fragmento, incluida la rotación del bloque previo. Mismo criterio para la parte superior del derrumbe y el segundo eje. Se conserva el pivote visual. 14 pruebas de destrucción en V8, incluida una rotación que da resultados opuestos en ambos extremos. Falta integración Rapier en Chromium.
+
+### Verificación de exportaciones sin conexión · base 72ff025
+
+72ff025 comprobado en GitHub y el PR. CI 479 pasó 51 Node y 44 Chromium, incluidos el rechazo por cambio de ventana y las exportaciones. Se guardan cinco nuevas capturas de los vehículos de Visual 94 y 99. El flujo Mobile profile matrix ahora conserva el JSON anterior a la recarga y el recuperado para verificar igualdad, las nueve posiciones, las muestras de renderizado y la ausencia de tiempos GPU sustituidos en CSV.
