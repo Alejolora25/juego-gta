@@ -171,3 +171,35 @@ test('one deck contact starts a local release even with eight surviving wall pan
   assert.equal(building.filter(t=>!t.dead).length,7);
   assert.equal(clock.size,0);
 });
+
+test('last surviving deck tile releases the upper island after both warnings',()=>{
+  const parts=[];
+  buildCity(p=>parts.push(p),'port');
+  const groups=structureIndex(parts),clock=integrityClock(groups);
+  const terminal=groups.get('terminal');
+  const path=[[1,3,-1],[3,4,-4],[-4,3,-3],[-5,0,-5],[-1,3,-4]];
+  const hit=([x,y,z])=>{
+    const result=damage(terminal,groups,{x,y,z},3.65);
+    assert.equal(result.collapses.length,0);
+    for(const p of result.broken)p.dead=true;
+    clock.inspect('terminal');
+  };
+  path.slice(0,4).forEach(hit);
+  assert.equal(clock.size,0);
+  hit(path.at(-1));
+  assert.equal(terminal.filter(p=>!p.dead&&p.level===0&&p.kind==='floor').length,1);
+  assert.equal(clock.size,1);
+  const warnings=[];
+  const warn=(p,i)=>warnings.push(i);
+  clock.advance(.25,()=>assert.fail('early release'),warn);
+  clock.advance(.35,()=>assert.fail('early release'),warn);
+  assert.deepEqual(warnings,[0,1]);
+  let size=0;
+  clock.advance(.05,tiles=>{
+    assert.equal(tiles.length,1);
+    const result=damage(tiles,groups,tiles[0],Infinity);
+    assert.equal(result.collapses.length,1);
+    size=result.collapses[0].pieces.length;
+  });
+  assert.equal(size,62);
+});

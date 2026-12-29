@@ -135,8 +135,21 @@ export function integrityClock(groups){
           }
           if(multiple)break;
         }
-        if(joint&&!multiple&&building.filter(p=>!p.dead&&p.level===level&&p.kind===joint.kind).length>=5)
-          hinge={level,contacts};
+        if(joint&&!multiple){
+          // A lone surviving deck tile can carry a whole upper island in
+          // the game graph. Count only live tiles reachable from this joint.
+          const seen=new Set([joint]),queue=[joint];
+          for(let i=0;i<queue.length&&queue.length<5;i++){
+            for(const next of queue[i].links){
+              if(next.dead||seen.has(next))continue;
+              if(next.level>level||next.level===level&&next.kind===joint.kind){
+                seen.add(next);
+                queue.push(next);
+              }
+            }
+          }
+          if(queue.length>=5)hinge={level,contacts};
+        }
       }
       const fraction=left/tiles.length;
       if(fraction<weakest&&building.some(p=>!p.dead&&p.level>=level&&

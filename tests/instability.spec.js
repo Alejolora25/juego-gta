@@ -160,6 +160,18 @@ test('a single roof joint releases the hanging terminal and resets intact',async
   expect(after.warningPuffs).toBe(4);
   await page.keyboard.press('r');
   await page.waitForFunction(()=>window.inspectRange().destroyed===0);
+  const lastDeck=await page.evaluate(()=>{
+    for(const hit of [[1,3,-1],[3,4,-4],[-4,3,-3],[-5,0,-5],[-1,3,-4]])window.qaHit(...hit);
+    return window.inspectRange();
+  });
+  expect(lastDeck).toMatchObject({unstable:1,groups:0,shots:0});
+  await page.waitForFunction(()=>window.inspectRange().secondary>0);
+  const landing=await page.evaluate(()=>window.inspectRange());
+  console.log('LAST_DECK',landing.cascades,landing.maxCompound,landing.contactLandings);
+  expect(landing.maxCompound).toBe(62);
+  expect(landing.contactLandings).toBeGreaterThan(0);
+  await page.keyboard.press('r');
+  await page.waitForFunction(()=>window.inspectRange().destroyed===0);
   expect(await page.evaluate(()=>window.inspectRange())).toMatchObject({colliders:794,groups:0,unstable:0,warningPuffs:0});
 });
 

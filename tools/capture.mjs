@@ -174,6 +174,17 @@ try{
     await view('jointFall',[12,4,10],[0,4,-4]);
     await page.waitForFunction(()=>window.inspectRange().groups===0);
     await view('jointRest',[12,4,10],[0,4,-4]);
+    await page.keyboard.press('r');
+    await page.waitForFunction(()=>window.inspectRange().destroyed===0);
+    await page.evaluate(()=>{
+      for(const hit of [[1,3,-1],[3,4,-4],[-4,3,-3],[-5,0,-5],[-1,3,-4]])window.qaHit(...hit);
+    });
+    const angle=[-11,3.1,10],center=[0,4,-4];
+    await view('lastDeck',angle,center);
+    await page.waitForFunction(()=>window.inspectRange().maxCompound===62);
+    await view('lastDrop',angle,center);
+    await page.waitForFunction(()=>window.inspectRange().secondary>0&&!window.inspectRange().groups);
+    await view('lastRest',angle,center);
     // Trigger a real projectile from above the released Patio roof and
     // sample from the same elevated camera before and after the cut.
     await page.keyboard.press('p');

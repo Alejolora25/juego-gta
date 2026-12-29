@@ -39,3 +39,8 @@ El polvo de llegada se ubica en el contacto del solver. Los restos consultan las
 ## Alpha 6
 
 La prueba de chasis 39ddabc separa la destrucción inicial del coche de la colisión secundaria. Tras el primer impacto, QA posiciona el chasis en movimiento hacia la farola. El juego consulta el punto de contacto de Rapier y registra vehicleHits cuando se rompe el objeto ligero. La prueba no determina la frecuencia de esa trayectoria en juego libre.
+
+
+## Alpha 34 · último enlace
+
+Una sola losa puede seguir conectada a un grupo grande en altura. El umbral lúdico de cinco piezas se comprueba desde el enlace por conectividad, incluyendo piezas superiores. El caso de la terminal del Puerto con cinco impactos sintéticos comprueba una sección de 62 piezas. Se mantiene el aviso de 0,65 s y el control de grupos pequeños.

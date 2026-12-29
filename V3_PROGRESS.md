@@ -8,14 +8,14 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 
 | Sección V3 | Avance | Evidencia y pendiente |
 |---|---:|---|
-| 1. Misión | 92 % | Alpha 33 en pruebas |
+| 1. Misión | 92 % | Alpha 34 en revisión |
 | 2. Experiencia Xiaomi | 72 % | Formulario comprobado en Chromium móvil emulado. Falta propietario |
 | 3. Referencia física | 92 % | Ocho registros de V2 disponibles en el banco. Sin JSON originales |
 | 4. Retirada | 100 % | Fuera del producto y recuperación documentada |
 | 5. Elección tecnológica | 90 % | Conservar PlayCanvas y Rapier según ADR 0003 |
 | 6. Reutilización | 76 % | Licencias e investigación registradas, arte propio |
 | 7. Laboratorio | 81 % | Laboratorio 10 aprobado con tres motores y exportación. Falta GPU real |
-| 8. Destrucción | 96 % | Señales previas en la unión de juego, 67 piezas en prueba aislada |
+| 8. Destrucción | 97 % | Regresión de 62 piezas en Chromium pendiente |
 | 9. Edificios | 87 % | Cuatro acabados de horizonte en Visual 78 |
 | 10. Vehículos | 94 % | Chasis a 0,488 en CI 457 y dos bujes visibles en Visual 77 |
 | 11. Efectos | 94 % | Visual 79 muestra salpicadura y espuma. Pendiente chasis |
@@ -71,7 +71,7 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 
 ## Fase actual y siguiente tarea
 
-Confirmar Standalone con caché de módulos. Revisar las imágenes de Visual 84 y guardar las comparaciones. Verificar regresión del puente y el Xiaomi cuando esté disponible.
+Verificar LAST_DECK, capturas lastDeck/lastDrop/lastRest y artefactos. Revisar aterrizaje de grupos con presupuesto agotado. Sin publicar.
 
 ### Superficies de la terminal · registro inicial 55920a4
 
@@ -476,3 +476,7 @@ b6061e2 confirmado en rama y PR. Standalone 33 y Visual 81 correctos. En wetCar,
 ### Distribución · módulos con versión por contenido · base 5929fce
 
 5929fce verificado en rama y PR. En la variante web con motores locales se identifica el conjunto de módulos y estilos por el contenido. Se añaden reglas de caché y medidas de bytes independientes de los dos motores. V8 distingue cero y ausencia de datos. El ensayo de servidor cuenta peticiones HTTP y comprueba la navegación al banco para identidad, Gzip y Brotli, con visita adicional a Diagnóstico tras Brotli. No hay cambios de proveedor ni despliegue público.
+
+### Alpha 34 · una sola ficha restante · base 2556901
+
+2556901 verificado en rama y PR. Portátil 37 correcto. Cinco impactos sintéticos en la terminal del Puerto dejaban nueve paneles de planta baja, un único contacto y una sola losa debajo de la parte superior. El recuento anterior requería cinco losas de la misma planta e ignoraba el grupo superior. Se comprueba el mínimo de cinco por conectividad desde el enlace. V8 aprobó 13 casos, incluyendo los grupos de 62 y 67 piezas y la espera de 0,65 s. Falta contacto físico en Chromium.
