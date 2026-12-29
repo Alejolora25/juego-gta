@@ -14,13 +14,17 @@ const rules=(await readFile(root+'/_headers','utf8')).trim().split(/\n(?=\/)/).m
   return [path.slice(0,-1),Object.fromEntries(lines.map(line=>line.trim().split(': ')))];
 });
 const base='/juego-gta/';
-// Pre-encode both engines before timing navigation. Use isolated contexts
-// for each encoding so only the second load can reuse immutable responses.
-const engines=new Map();
-for(const name of (await readdir(root+'/vendor')).filter(s=>s.endsWith('.mjs'))){
-  const raw=await readFile(root+'/vendor/'+name);
-  engines.set('/vendor/'+name,{identity:raw,gzip:gzipSync(raw,{level:6}),
-    br:brotliCompressSync(raw,{params:{[constants.BROTLI_PARAM_QUALITY]:5}})});
+// Encode game modules and engines before timing navigation. Each codec
+// starts with an isolated context. Only the second pass can reuse responses.
+const engines=new Map(),modules=new Map();
+for(const [folder,set] of [['vendor',engines],['assets',modules]]){
+  for(const file of await readdir(root+'/'+folder,{recursive:true})){
+    if(!/\.(m?js|css)$/.test(file))continue;
+    const path='/'+folder+'/'+file.replaceAll('\\','/');
+    const raw=await readFile(root+path);
+    set.set(path,{identity:raw,gzip:gzipSync(raw,{level:6}),
+      br:brotliCompressSync(raw,{params:{[constants.BROTLI_PARAM_QUALITY]:5}})});
+  }
 }
 assert.equal(engines.size,2);
 let downloads=0,appRequests=0,encoding='identity';
@@ -32,12 +36,12 @@ const server=createServer(async(req,res)=>{
   if(!file.startsWith(root+sep)||!mime[extname(file)])return res.writeHead(404).end();
   try{
     if(local.startsWith('/assets/'))appRequests++;
-    const variants=engines.get(local);
+    const variants=engines.get(local)??modules.get(local);
     const bytes=variants?.[encoding]??await readFile(file);
     const headers={'Content-Type':mime[extname(file)],'Cache-Control':'no-cache'};
     for(const [path,fields] of rules)if(local.startsWith(path))Object.assign(headers,fields);
     if(variants){
-      downloads++;
+      if(engines.has(local))downloads++;
       headers.Vary='Accept-Encoding';
       if(encoding!=='identity'){
         const accepted=req.headers['accept-encoding']?.split(/,\s*/);
@@ -67,19 +71,24 @@ try{
       await page.tap('#start');
       await page.waitForFunction(()=>window.benchmarkDone?.());
       const {build,summary:s,isolated,valid,adapter}=await page.evaluate(()=>window.rangeReport());
-      const sizes=await page.evaluate(()=>performance.getEntriesByType('resource')
-        .filter(e=>e.name.includes('/vendor/')).map(e=>e.encodedBodySize));
+      const timeline=await page.evaluate(()=>performance.getEntriesByType('resource')
+        .filter(e=>e.name.includes('/vendor/')).map(e=>[e.encodedBodySize,e.initiatorType,e.startTime]));
+      const sizes=timeline.map(row=>row[0]);
+      console.log('ENGINE_PRELOAD',codec,pass,JSON.stringify(timeline));
       assert.equal(sizes.length,2);
       assert.equal(sizes[0]+sizes[1],bytes);
       if(pass==='cold'){
         firstRequests=appRequests;
         assert.ok(firstRequests>5&&s.appTransferBytes>0);
+        assert.ok(timeline.every(([,kind])=>kind==='link'));
+        if(codec==='identity')assert.equal(s.appEncodedBytes,s.appDecodedBytes);
+        else assert.ok(s.appEncodedBytes>0&&s.appEncodedBytes<s.appDecodedBytes);
       }else{
         assert.equal(appRequests,firstRequests);
         assert.equal(s.appTransferBytes,0);
       }
       assert.equal(s.appFiles,firstRequests);
-      console.log('APP_CACHE',codec,pass,s.appFiles,s.appTransferBytes,s.appDecodedBytes);
+      console.log('APP_CACHE',codec,pass,s.appFiles,s.appTransferBytes,s.appDecodedBytes,s.appEncodedBytes);
       console.log('SITE_TEST',pass,JSON.stringify({build,codec,bytesOnDisk:bytes,downloads,isolated,valid,adapter,ttfb:s.ttfbMs,
         bytes:s.engineTransferBytes,decoded:s.engineDecodedBytes,menu:await page.evaluate(()=>window.rangeReport().menuMs),
         ready:s.clickToPlayMs,p95:s.p95,p99:s.p99,fps:s.fps}));

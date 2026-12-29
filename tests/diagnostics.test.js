@@ -220,6 +220,8 @@ test('cached modules are distinct from unavailable API timings and engines',asyn
   const read=entries=>deliveryMetrics(null,entries,true);
   assert.equal(read([css,mod]).appTransferBytes,421);
   assert.equal(read([mod]).appTransferBytes,0);
+  assert.equal(read([mod]).appEncodedBytes,null);
+  assert.equal(read([{...mod,encodedBodySize:231}]).appEncodedBytes,231);
   assert.equal(read([mod,{...css,decodedBodySize:0}]).appTransferBytes,null);
   assert.equal(read([]).appTransferBytes,null);
   assert.equal(read([mod]).engineTransferBytes,null);

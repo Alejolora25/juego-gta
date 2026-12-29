@@ -272,7 +272,7 @@ export function deliveryMetrics(nav,resources,network){
     htmlTransferBytes:network&&nav?.decodedBodySize>0?nav.transferSize:null,
     htmlEncodedBytes:network&&nav?.decodedBodySize>0?nav.encodedBodySize:null,
     htmlDecodedBytes:network&&nav?.decodedBodySize>0?nav.decodedBodySize:null,
-    appFiles:appFiles.length,appTransferBytes:appBytes('transferSize'),appDecodedBytes:appBytes('decodedBodySize'),
+    appFiles:appFiles.length,appTransferBytes:appBytes('transferSize'),appEncodedBytes:appBytes('encodedBodySize'),appDecodedBytes:appBytes('decodedBodySize'),
     engineTransferBytes:bytes('transferSize'),engineDecodedBytes:bytes('decodedBodySize'),
     playcanvasFetchMs:duration('playcanvas@'),rapierFetchMs:duration('rapier3d-compat@')
   };

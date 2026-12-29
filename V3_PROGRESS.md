@@ -8,7 +8,7 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 
 | Sección V3 | Avance | Evidencia y pendiente |
 |---|---:|---|
-| 1. Misión | 92 % | Alpha 36 en revisión |
+| 1. Misión | 92 % | Alpha 42 en validación de carga |
 | 2. Experiencia Xiaomi | 72 % | Formulario comprobado en Chromium móvil emulado. Falta propietario |
 | 3. Referencia física | 92 % | Ocho registros de V2 disponibles en el banco. Sin JSON originales |
 | 4. Retirada | 100 % | Fuera del producto y recuperación documentada |
@@ -24,14 +24,14 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 | 14. Pulso 25 | 92 % | Visual 68 confirma pulso en vuelo con lupa y reutilización |
 | 15. Escenarios | 95 % | Visual 92 confirma grúas, esclusas y canal en Chromium |
 | 16. Jugabilidad | 89 % | Corte aéreo en cuatro pulsos táctiles confirmado en Visual 65 |
-| 17. Controles | 94 % | Inversión de giro y rotación de pantalla en validación |
+| 17. Controles | 95 % | CI 472 y 476 confirmaron la corrección fina y la rotación en emulación |
 | 18. Perfiles | 90 % | CI 456 y Standalone 27 verifican personalización |
 | 19. Optimización | 86 % | Temporización por etapa y consultas asíncronas en validación |
-| 20. Benchmarks | 98 % | Matriz real rápida en SwiftShader, recuperación en validación |
+| 20. Benchmarks | 98 % | Matriz 2 reanudada sin duplicados en Chromium sin conexión |
 | 21. Metas de rendimiento | 35 % | Objetivos por comprobar en teléfono y ordenador |
 | 22. Web | 95 % | CI 452 valida la pérdida de contexto y el retorno al juego |
 | 23. Dependencias | 94 % | Standalone 26 valida motores locales, tres codificaciones y visita con caché |
-| 24. QA | 96 % | CI 468 verificó contactos de grupos visuales. Pendiente audio y tacto |
+| 24. QA | 96 % | CI 476 verde con 50 Node y 44 Chromium |
 | 25. Evidencias | 98 % | README conserva comparaciones de terminal, puente, chasis y agua |
 | 26. GitHub | 97 % | Rama y PR comprobados en 17248ff. Sin publicar |
 | 27. Documentación | 97 % | Comparaciones guardadas en README y registro actualizado |
@@ -39,7 +39,7 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 | 29. Continuidad | 90 % | Commits incrementales y registro de recuperación |
 | 30. Aceptación | 62 % | Validación del propietario y rendimiento pendientes |
 | 31. Informe | 92 % | Alpha 19 comprobada en software. Faltan datos físicos |
-| 32. Alojamiento | 92 % | Standalone 37 confirmó caché de 28 archivos. Faltan proveedores externos |
+| 32. Alojamiento | 92 % | Precarga y compresión de módulos en validación local |
 
 ## Fases del Prompt Maestro V3
 
@@ -71,7 +71,7 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 
 ## Fase actual y siguiente tarea
 
-Comprobar FIELD_RESUME y FIELD_TIMES, regresión 472–476, evidencias y ZIP recientes. Falta dispositivo físico.
+Revisar Standalone 46, tiempos de carga, muestras ausentes y persistencia al recuperar resultados. Conservar capturas en GitHub.
 
 ### Superficies de la terminal · registro inicial 55920a4
 
@@ -516,3 +516,7 @@ ce79852 comprobado en rama y PR. Standalone 38 verde. Visual 84 muestra la espum
 ### Matriz portátil · prueba de recuperación · base 9e181f3
 
 9e181f3 verificado en rama y PR. Se añade una interrupción automática tras la primera exploración y recarga del HTML sin red. La prueba exige un resumen sin cuadros y ocho ensayos nuevos con cronometraje. Este recorrido comprueba recuperación y no se usa como prueba térmica.
+
+### Alpha 42 · recuperación confirmada y carga paralela · base a93d949
+
+GitHub y PR #2 coinciden en a93d949. CI 476 aprobó 50 Node y 44 Chromium, sin alertas npm. STEAM dio un siseo en el canal y ninguno adicional en el puente. AIM_CORRECTION dio 2,30°. Matriz 2 en Chromium sin conexión y SwiftShader recuperó un resumen y completó del 2 al 9, con 600 pasos por caso y nueve muestras tras reinicios por perfil. Cero muestras GPU en los ocho ensayos reanudados. No son tiempos de GPU. Artefacto 18103658457 en ejecución 52425478977. El disco anterior está eliminado. Se reconstruyó desde el historial la modificación pendiente de precarga de ambos motores para dist-local y medición de bytes codificados de módulos con tres codificaciones en localhost. V8 pasó 17 pruebas. Pendientes comprobación de precarga, dispositivo y proveedores.

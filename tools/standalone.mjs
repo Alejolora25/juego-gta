@@ -91,6 +91,11 @@ mkdirSync(root+'/vendor',{recursive:true});
 for(const [i,file] of names.entries())writeFileSync(root+'/vendor/'+file,Buffer.from(runtime[i],'base64'));
 writeFileSync(root+'/vendor/LICENSES.txt',notices);
 edit('index.html','https://cdn.jsdelivr.net/npm/'+pc[0]+'/build/playcanvas.mjs','./vendor/'+names[0]);
+// Start both engine requests from HTML rather than waiting for the
+// PlayCanvas graph to finish before the dynamic Rapier import.
+// The benchmark menu and redirect still load neither engine.
+const preload=names.map(name=>'<link rel="modulepreload" href="./vendor/'+name+'">').join('\n  ');
+edit('index.html','</head>','  '+preload+'\n</head>');
 writeFileSync(root+'/_headers',`/*
   Cross-Origin-Opener-Policy: same-origin
   Cross-Origin-Embedder-Policy: require-corp
