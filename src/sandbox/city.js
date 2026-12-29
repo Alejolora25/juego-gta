@@ -283,7 +283,17 @@ export function buildCity(add,scenario='port'){
         horizontal?11:34,.01,horizontal?34:11,'#455463',[],null,0,'outlet');
     }
   }
+  // Continue both banks up to the lock gates. Only distant scenery lives
+  // past z = ±60. Leave both the water and the three street outlets open.
+  for(const side of [-1,1]){
+    box('decor',-45,1.42,90.5*side,13,2.84,1,ink,[],null,0,'lock');
+    for(const x of [-51,-39])box('decor',x,.33,75*side,.41,.66,30,steel,[],null,0,'pier');
+    for(const [i,x] of [-56,-34,1,26,53].entries()){
+      for(let layer=0;layer<1+(i+(side>0?1:0))%3;layer++)
+        box('decor',x,1.3+layer*2.6,66*side,7.5,2.6,2.7,paint[(i+layer)%paint.length],[],null,layer,'stack');
+    }
+  }
   // Crane rigs stay behind the map edge. They belong to the skyline,
   // never to the collider or damage lists.
-  for(const x of [-29,30])box('decor',x,11,-62,1.6,22,1.6,orange,[],null,0,'crane');
+  for(const x of [-32.5,29])box('decor',x,13,-62.25,7.4,26,4.2,orange,[],null,0,'crane');
 }

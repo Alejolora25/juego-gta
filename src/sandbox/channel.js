@@ -48,14 +48,16 @@ export function channel(app){
   const mat=new pc.StandardMaterial();
   mat.diffuseMap=albedo;
   mat.normalMap=normals;
-  mat.normalMapTiling.set(2,18);
+  mat.normalMapTiling.set(2,27);
   mat.bumpiness=.78;
   mat.gloss=.69;
   mat.specular.set(.42,.55,.6);
   mat.update();
   const node=new pc.Entity('Tidal channel');
   node.setPosition(-45,.05,0);
-  node.setLocalScale(12,1,120);
+  // Continue to the locks beyond the playable quay. Keep the same ripple
+  // density, the same plane and the original bounds for gameplay contacts.
+  node.setLocalScale(12,1,180);
   node.addComponent('render',{type:'plane',material:mat,castShadows:false});
   app.root.addChild(node);
   let phase=0,elapsed=0,rings=null;

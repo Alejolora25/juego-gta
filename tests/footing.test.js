@@ -58,3 +58,19 @@ test('spray starts on both flanks with rotation and stays off the quay and bridg
     assert.equal(splashRim({x:-45,z:59.9},q,cargo,1,19),null);
   }
 });
+
+test('distant port scenery closes both ends without occupying the playable channel or roads',()=>{
+  for(const scenario of ['yard','port']){
+    const parts=[];
+    buildCity(p=>parts.push(p),scenario);
+    const scenery=parts.filter(p=>['stack','pier','lock','crane'].includes(p.finish));
+    const outlets=parts.filter(p=>p.finish==='outlet');
+    assert.equal(scenery.filter(p=>p.finish==='lock').length,2);
+    for(const p of scenery){
+      assert.equal(p.kind,'decor');
+      assert.ok(Math.abs(p.z)-p.d/2>=60);
+      assert.ok(p.finish==='lock'||Math.abs(p.x+45)>=6);
+      assert.ok(!outlets.some(t=>Math.abs(t.x-p.x)<(p.w+t.w)/2&&Math.abs(t.z-p.z)<(p.d+t.d)/2));
+    }
+  }
+});

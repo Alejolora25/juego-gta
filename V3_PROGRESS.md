@@ -18,11 +18,11 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 | 8. Destrucción | 97 % | CI 467 confirmó contacto en los casos de 62 y 67 piezas |
 | 9. Edificios | 87 % | Cuatro acabados de horizonte en Visual 78 |
 | 10. Vehículos | 94 % | Chasis a 0,488 en CI 457 y dos bujes visibles en Visual 77 |
-| 11. Efectos | 95 % | Visual 84 muestra espuma a ambos lados del chasis |
+| 11. Efectos | 95 % | Visual 90 distingue vapor y espuma de impacto |
 | 12. Iluminación | 89 % | Ventanas nocturnas alineadas con los nuevos paños del fondo |
 | 13. Sonido | 94 % | Siseo propio en validación. Falta escucha del propietario |
 | 14. Pulso 25 | 92 % | Visual 68 confirma pulso en vuelo con lupa y reutilización |
-| 15. Escenarios | 93 % | Grúas de la terminal en validación visual |
+| 15. Escenarios | 94 % | Grúas comprobadas en Visual 89. Extremos del canal pendientes de inspección |
 | 16. Jugabilidad | 89 % | Corte aéreo en cuatro pulsos táctiles confirmado en Visual 65 |
 | 17. Controles | 94 % | Inversión de giro y rotación de pantalla en validación |
 | 18. Perfiles | 90 % | CI 456 y Standalone 27 verifican personalización |
@@ -33,7 +33,7 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 | 23. Dependencias | 94 % | Standalone 26 valida motores locales, tres codificaciones y visita con caché |
 | 24. QA | 96 % | CI 468 verificó contactos de grupos visuales. Pendiente audio y tacto |
 | 25. Evidencias | 98 % | README conserva comparaciones de terminal, puente, chasis y agua |
-| 26. GitHub | 97 % | ZIP verificados de Standalone 35 y Visual 83 |
+| 26. GitHub | 97 % | Rama y PR comprobados en 17248ff. Sin publicar |
 | 27. Documentación | 97 % | Comparaciones guardadas en README y registro actualizado |
 | 28. Fases | 82 % | En validación y distribución, quedan pruebas físicas y de alojamiento |
 | 29. Continuidad | 90 % | Commits incrementales y registro de recuperación |
@@ -71,7 +71,7 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 
 ## Fase actual y siguiente tarea
 
-Verificar AIM_CORRECTION y rotación, comparar capturas de grúas, revisar STEAM y última compilación portátil. Sin certificación física.
+Revisar captura lock y hoist, resultados de 470–473 y preparar evidencia duradera con distribución comprobada. No publicar.
 
 ### Superficies de la terminal · registro inicial 55920a4
 
@@ -500,3 +500,7 @@ ce79852 comprobado en rama y PR. Standalone 38 verde. Visual 84 muestra la espum
 ### Alpha 38 · corrección táctil fina · base 9f1ece4
 
 9f1ece4 verificado en rama y PR. CI 468 verde, 48 Node y 43 Chromium con VISUAL_CONTACTS 2/2. El giro rápido opcional vuelve a sensibilidad precisa al invertir la dirección o alternar la lupa. V8 con 140 px y retroceso de 20 px dio 22,548° y 20,248°. Se sueltan los gestos en curso al rotar y se conservan las preferencias. Pruebas ampliadas con dos dedos.
+
+### Alpha 39 · extremos del canal · base 17248ff
+
+17248ff verificado en rama y PR. Standalone 42 correcto. Visual 88 y 89 muestran la sustitución de las grúas y el movimiento del techo. Visual 90 muestra vapor sobre el coche. El fondo terminaba en un corte recto del agua. Se prolonga el mismo plano hasta dos esclusas lejanas con contenedores, en lotes de horizonte. Se conservan el área jugable y las ondas. La prueba detectó un pie de grúa en una salida vial y se desplazó el pórtico. Las 5 pruebas de paso y 13 de destrucción pasan en V8. Al limitar el relieve frontal de contenedores a una sola cara pasamos de 1 440 a 840 triángulos adicionales. Pendiente inspección en Chromium.

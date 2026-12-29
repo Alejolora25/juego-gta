@@ -773,6 +773,37 @@ function crane(b,p,x,z){
   box(10,block,0,2.98,.74,1.22,sun,13);
 }
 
+// Distant port traffic uses only the two ends, roof and inward broadside.
+function outerQuay(b,p,x,y,z){
+  const back=z<0?32:16,mask=8|back;
+  const face=-Math.sign(z);
+  if(p.finish==='stack'){
+    appendBox(b,x,y,z,p.w,p.h,p.d,p.color,11,false,mask);
+    const broadside=63^(face>0?16:32);
+    for(const s of [-1,1]){
+      appendBox(b,x+s*3.62,y,z+1.37*face,.22,2.6,.08,ink,0,false,broadside);
+      appendBox(b,x,y+s*1.21,z+1.37*face,7.44,.14,.085,'#425562',0,false,broadside);
+    }
+    appendBox(b,x-1.4,y+.38,z+face*1.38,2.14,.81,.08,white,7,false,broadside);
+    return;
+  }
+  if(p.finish==='pier'){
+    appendBox(b,x,y,z,p.w,p.h,p.d,p.color,14,false,mask);
+    appendBox(b,x,.69,z,.48,.06,30,nickel,0,false,mask);
+    for(let i=-12;i<=12;i+=6){
+      appendBox(b,x,.65,z+i,.54,.68,.55,ink,0,false,mask);
+      appendBox(b,x,1,z+i,.54,.12,.55,'#ffa83a',26,false,mask);
+    }
+    return;
+  }
+  appendBox(b,x,y,z,p.w,p.h,p.d,p.color,6,false,mask);
+  appendBox(b,x,2.71,z,13.4,.43,1.14,'#ffb03c',13,false,mask);
+  for(const s of [-1,1]){
+    appendBox(b,x+s*6,2,z,1.63,4,1.86,'#7a8079',14,false,mask);
+    appendBox(b,x+s*6,4.16,z,.58,.34,.58,'#ff5732',27,false,mask);
+  }
+}
+
 function appendPart(b,p,origin){
   const x=p.x-(origin?.x??0),y=p.y-(origin?.y??0),z=p.z-(origin?.z??0);
   if(p.finish==='skyline'){
@@ -790,6 +821,7 @@ function appendPart(b,p,origin){
     }
     return;
   }
+  if(p.finish==='stack'||p.finish==='pier'||p.finish==='lock')return outerQuay(b,p,x,y,z);
   if(p.finish==='crane')return crane(b,p,x,z);
   if(p.finish==='depot')return depot(b,p,x,y,z);
   if(p.kind==='cargo')return cargoBox(b,x,y,z,p.color);
@@ -866,7 +898,8 @@ export function createGeometry(app,parts) {
   for(const p of parts) {
     // Static skyline pieces share larger bins along the perimeter. Avoid
     // splitting batches by setback or mixing them with the playable cells.
-    const distant=p.finish==='outlet'||p.finish==='skyline';
+    const distant=p.finish==='outlet'||p.finish==='skyline'||
+      p.finish==='stack'||p.finish==='lock'||p.finish==='pier';
     const key=distant?['far',Math.floor(p.x/36),Math.floor(p.z/36)].join('/'):
       [Math.floor(p.x/18),Math.floor(p.z/18),p.kind==='decor'].join('/');
     if(!cells.has(key)) cells.set(key,{parts:[],entity:null});
