@@ -1,5 +1,5 @@
 import {reviewForm} from './review.js';
-import {cases,xiaomiReference,referenceSeries,validCheckpoint,drift,fieldCases,fieldProfiles,fieldSummary} from './diagnostics.js';
+import {cases,xiaomiReference,referenceSeries,validCheckpoint,drift,fieldCases,fieldProfiles,fieldSummary,fieldCheckpoint} from './diagnostics.js';
 const $=id=>document.getElementById(id);
 const names=['Reposo','Exploración','Disparo','Serie de disparos','Brecha','Derrumbe','Escombros','Reinicios'];
 const labels=['Automático','Bajo','Medio','Alto','Ultra','Personalizado'];
@@ -128,6 +128,8 @@ showBackup();
 const identity={build:document.querySelector('meta[name="zc-build"]')?.content,
   browser:navigator.userAgent,dpr:devicePixelRatio};
 function canResume(){
+  if(results[0]?.fieldRun)
+    return results.length<fieldCases.length*fieldProfiles.length&&fieldCheckpoint(results,identity);
   return results.length<cases.length&&validCheckpoint(results,identity);
 }
 function compareSeries(){
@@ -150,7 +152,7 @@ function compareSeries(){
 }
 function compareField(){
   const panel=$('fieldResult');
-  panel.hidden=!results.some(r=>r.fieldRun);
+  panel.hidden=!results.some(r=>r.fieldRun)||!!(results[0]?.fieldRun&&canResume());
   if(panel.hidden)return;
   const groups=fieldSummary(results);
   if(!groups){
@@ -159,6 +161,7 @@ function compareField(){
   }
   panel.textContent=results[0].adapter.acceleration==='software'?
     'Renderizado por software. Sin certificación física.':'Resultados de esta sesión. Repite tras enfriar el dispositivo.';
+  if(results.some(r=>r.resumed))panel.textContent+=' Serie reanudada. Revisa posibles cambios de temperatura.';
   const name=k=>names[cases.indexOf(k)];
   for(const row of groups){
     const line=document.createElement('div');
@@ -172,8 +175,14 @@ function finish(message){
   compareField();
   compareSeries();
   $('continuation').hidden=!canResume();
-  if(!$('continuation').hidden)$('remaining').textContent=
-    'Siguiente ensayo · '+names[results.length]+' ('+(results.length+1)+' de 8). Los resúmenes recuperados no incluyen cuadros.';
+  if(!$('continuation').hidden){
+    const field=results[0].fieldRun,i=results.length;
+    const profile=fieldProfiles[Math.floor(i/fieldCases.length)];
+    const trial=field?labels[modes.indexOf(profile)]+' · '+names[cases.indexOf(fieldCases[i%fieldCases.length])]:names[i];
+    $('continue').textContent=field?'Continuar comparación de perfiles':'Continuar referencia Xiaomi';
+    $('remaining').textContent='Siguiente ensayo · '+trial+' ('+(i+1)+' de '+(field?9:8)+
+      '). Los resúmenes recuperados no incluyen cuadros.'+(field?' Conserva el tamaño original de pantalla.':'');
+  }
   showBackup();
   active=false;
   releaseScreen();
@@ -291,7 +300,7 @@ $('form').onsubmit=e=>{
 };
 $('continue').onclick=()=>{
   if(active||!canResume())return;
-  $('xiaomi').click();
+  preset(!!results[0].fieldRun);
   run(true);
 };
 function run(resuming){
@@ -364,9 +373,11 @@ function run(resuming){
       const report=win.rangeReport();
       if(fieldMode)Object.assign(report,{fieldRun:true,viewportWidth:win.innerWidth,viewportHeight:win.innerHeight});
       if(resuming){
-        report.referenceRun=report.resumed=true;
-        if(!validCheckpoint([...results,report],identity))
-          return finish('El ensayo no coincide con los anteriores o no se completó. Se conserva la serie previa. Comprueba el perfil, la versión y el adaptador.');
+        report.resumed=true;
+        report.referenceRun=referenceMode;
+        const compatible=fieldMode?fieldCheckpoint:validCheckpoint;
+        if(!compatible([...results,report],identity))
+          return finish('El ensayo no coincide con los anteriores o no se completó. Se conserva la serie previa. Comprueba la orientación, el tamaño de pantalla, la versión y el adaptador.');
       }
       if(minutes)delete report.rows;
       // Copy into the parent realm so old frames and WebGL contexts can be collected.

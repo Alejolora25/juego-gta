@@ -257,3 +257,48 @@ test('quick comparison isolates normal resolutions from the Xiaomi V2 preset',as
   expect(await chosen('profiles')).toEqual(['low']);
   await expect(page.locator('#reference')).toBeVisible();
 });
+
+test('restored profile comparison runs only the missing trial and rejects a changed viewport',async({page})=>{
+  // Exercise the parent and real sessionStorage without measuring an imaginary GPU.
+  await page.setViewportSize({width:670,height:350});
+  await page.goto(site+'bench.html');
+  await page.evaluate(()=>{
+    const build=document.querySelector('meta[name="zc-build"]').content;
+    const prefix='zona-cero:series:1:';
+    const reports=['low','medium','high'].flatMap((profile,i)=>['walk','collapse','resets'].map(name=>({
+      summaryOnly:true,fieldRun:true,referenceRun:false,build,browser:navigator.userAgent,dpr:devicePixelRatio,
+      viewportWidth:innerWidth,viewportHeight:innerHeight,case:name,seed:25,elapsedMs:300,
+      warmup:60,ticks:600,limit:600,done:true,valid:true,exercised:true,
+      adapter:{renderer:'fixture',api:'WebGL 2.0',acceleration:'software'},
+      initial:{scenario:'port',profile,effective:profile,dusk:false},
+      summary:{width:500+i*100,height:220+i*60,stableResolution:true,stableSettings:true,
+        measuredSteps:600,resets:9,postResetSamples:9,fps:40,p95:25,p99:36}
+    })));
+    const last=reports.pop();
+    sessionStorage.setItem('synthetic-last',JSON.stringify(last));
+    sessionStorage.setItem(prefix+'count',String(reports.length));
+    reports.forEach((r,i)=>sessionStorage.setItem(prefix+i,JSON.stringify(r)));
+  });
+  await page.reload();
+  await page.click('#recover');
+  await expect(page.locator('#remaining')).toContainText('Alto · Reinicios (9 de 9)');
+  let runs=0;
+  await page.route('**/?matrix=1*',route=>{
+    const q=new URL(route.request().url()).searchParams;
+    expect([q.get('profile'),q.get('bench')]).toEqual(['high','resets']);
+    runs++;
+    return route.fulfill({contentType:'text/html',body:`<body data-state="menu"><button id="start"></button>
+      <script>window.benchmarkDone=()=>true;window.rangeReport=()=>JSON.parse(sessionStorage.getItem('synthetic-last'))</script>`});
+  });
+  await page.setViewportSize({width:350,height:670});
+  await page.click('#continue');
+  await expect(page.locator('#message')).toContainText('Se conserva la serie previa');
+  await expect(page.locator('tbody tr')).toHaveCount(8);
+  await page.setViewportSize({width:670,height:350});
+  await page.click('#continue');
+  await expect(page.locator('#fieldResult')).toContainText('Serie reanudada');
+  await expect(page.locator('#continuation')).toBeHidden();
+  expect(runs).toBe(2);
+  expect(await page.evaluate(()=>JSON.parse(sessionStorage.getItem('zona-cero:series:1:8'))))
+    .toMatchObject({fieldRun:true,resumed:true,referenceRun:false,case:'resets'});
+});

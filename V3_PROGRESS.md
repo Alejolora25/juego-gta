@@ -27,7 +27,7 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 | 17. Controles | 94 % | Inversión de giro y rotación de pantalla en validación |
 | 18. Perfiles | 90 % | CI 456 y Standalone 27 verifican personalización |
 | 19. Optimización | 85 % | Consulta espacial de pisos en ambos mapas, sin medición física |
-| 20. Benchmarks | 98 % | Matriz rápida completa en SwiftShader, 9 casos y JSON y CSV |
+| 20. Benchmarks | 98 % | Matriz real rápida en SwiftShader, recuperación en validación |
 | 21. Metas de rendimiento | 35 % | Objetivos por comprobar en teléfono y ordenador |
 | 22. Web | 95 % | CI 452 valida la pérdida de contexto y el retorno al juego |
 | 23. Dependencias | 94 % | Standalone 26 valida motores locales, tres codificaciones y visita con caché |
@@ -71,7 +71,7 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 
 ## Fase actual y siguiente tarea
 
-Revisar captura lock y hoist, resultados de 470–473 y preparar evidencia duradera con distribución comprobada. No publicar.
+Verificar CI 471–474, inspeccionar Visual 92 y conservar capturas, probar la compilación de perfil recuperable y revisar artefactos. Sin certificar tiempos físicos.
 
 ### Superficies de la terminal · registro inicial 55920a4
 
@@ -504,3 +504,7 @@ ce79852 comprobado en rama y PR. Standalone 38 verde. Visual 84 muestra la espum
 ### Alpha 39 · extremos del canal · base 17248ff
 
 17248ff verificado en rama y PR. Standalone 42 correcto. Visual 88 y 89 muestran la sustitución de las grúas y el movimiento del techo. Visual 90 muestra vapor sobre el coche. El fondo terminaba en un corte recto del agua. Se prolonga el mismo plano hasta dos esclusas lejanas con contenedores, en lotes de horizonte. Se conservan el área jugable y las ondas. La prueba detectó un pie de grúa en una salida vial y se desplazó el pórtico. Las 5 pruebas de paso y 13 de destrucción pasan en V8. Al limitar el relieve frontal de contenedores a una sola cara pasamos de 1 440 a 840 triángulos adicionales. Pendiente inspección en Chromium.
+
+### Alpha 40 · reanudación de la matriz de perfiles · base 804d4ce
+
+804d4ce verificado en rama y PR. CI 469 y 470, Visual 91 y Standalone 42 verdes. La comparación de nueve pruebas admite reanudación desde una secuencia válida de la misma compilación. Validación compartida para nueve ensayos completos y prefijos. V8 comprobó prefijos de 1–9, cambios de orden, versión, DPR y casos incompatibles. La nueva prueba Chromium usa datos sintéticos al recuperar ocho y rechaza el noveno al rotar. Falta confirmación de CI.

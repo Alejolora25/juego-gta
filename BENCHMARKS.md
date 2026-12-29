@@ -106,3 +106,9 @@ Si el navegador pierde el contexto WebGL, el banco detiene la serie. Guarda los 
 La distribución web de Standalone separa las páginas HTML de los módulos y estilos. Las rutas relativas de estos últimos incluyen una huella de su contenido. El servidor de ensayo aplica las reglas de `_headers` en la subruta. Un host que ignore ese archivo puede revalidar los recursos en cada visita. Para actualizar, subir primero las rutas versionadas y luego las páginas, conservar los directorios anteriores durante la transición y evitar una caché larga para HTML.
 
 En JSON y CSV, appFiles cuenta las entradas versionadas de PerformanceResourceTiming. appTransferBytes y appDecodedBytes son respectivamente los bytes transferidos y el tamaño descomprimido informado. Un valor nulo indica que la medición falta o es incompleta. La descarga de los motores se mide aparte. La prueba con servidor local también comprueba el contador de solicitudes, la carga de Diagnóstico y el funcionamiento de las rutas relativas con /juego-gta/. El HTML portátil mantiene sus módulos integrados.
+
+### Interrupción de la comparación de nueve ensayos
+
+En la misma pestaña de la compilación, toca **Recuperar resúmenes** tras recargar y **Continuar comparación de perfiles**. Si solo detuviste la serie, basta con el segundo botón. Se conserva cada ensayo válido y el siguiente empieza desde cero. El navegador debe permitir sessionStorage para recuperar después de recargar. Conserva la orientación y el tamaño de la ventana, incluido el estado de las barras del navegador.
+
+Si cambia la versión, el navegador, el DPR, el adaptador o la resolución de un mismo perfil, la serie no se combina. Descarga los datos que conserves antes de iniciar otra. Las filas recuperadas no tienen muestras individuales y los ensayos nuevos llevan resumed. Una sesión interrumpida no sirve para medir calentamiento continuo.

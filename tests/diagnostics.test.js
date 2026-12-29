@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {fieldSummary,fieldProfiles,fieldCases,sameWorkload,gpuTiming,framePacing,drift,resetTiming,generator,summary,script} from '../src/sandbox/diagnostics.js';
+import {fieldCheckpoint,fieldSummary,fieldProfiles,fieldCases,sameWorkload,gpuTiming,framePacing,drift,resetTiming,generator,summary,script} from '../src/sandbox/diagnostics.js';
 
 test('sampling reports elapsed time, percentiles and deterministic random streams',()=>{
   const a=generator(25),b=generator(25);
@@ -187,6 +187,15 @@ test('profile comparison requires nine consistent trials and keeps different pix
     summary:{width:550+i*100,height:210+i*40,stableResolution:true,stableSettings:true,
       measuredSteps:600,resets:9,postResetSamples:9,fps:42+j,p95:24,p99:31+j}
   })));
+  const identity={build:'fixture',browser:'test',dpr:3};
+  assert.equal(fieldCheckpoint(reports,identity),false);
+  for(const r of reports)Object.assign(r.adapter,{renderer:'SwiftShader',api:'WebGL 2'});
+  for(let i=1;i<=9;i++)assert.ok(fieldCheckpoint(reports.slice(0,i),identity));
+  assert.equal(fieldCheckpoint([],identity),false);
+  assert.equal(fieldCheckpoint(reports.slice(1),identity),false);
+  assert.equal(fieldCheckpoint(reports.slice(0,5).reverse(),identity),false);
+  assert.equal(fieldCheckpoint(reports,{...identity,dpr:2}),false);
+  assert.equal(fieldCheckpoint(reports,{...identity,build:'other'}),false);
   const result=fieldSummary(reports);
   assert.equal(result[2].width,750);
   assert.equal(result[1].worst,'resets');
@@ -197,6 +206,7 @@ test('profile comparison requires nine consistent trials and keeps different pix
     const copy=reports.slice();
     copy[7]={...copy[7],[key]:value};
     assert.equal(fieldSummary(copy),null);
+    assert.equal(fieldCheckpoint(copy,identity),false);
   }
   reports[2].summary.postResetSamples--;
   assert.equal(fieldSummary(reports),null);

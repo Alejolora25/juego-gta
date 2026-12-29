@@ -9,14 +9,42 @@ const baseline={
 export const fieldProfiles=['low','medium','high'];
 export const fieldCases=['walk','collapse','resets'];
 
+// Shared checks for a complete matrix and for its saved prefix. Each
+// profile has a different framebuffer but must stay consistent internally.
+function fieldValid(reports){
+  const key=r=>JSON.stringify([r.build,r.browser,r.dpr,r.adapter?.renderer,r.adapter?.api,
+    r.adapter?.acceleration,r.viewportWidth,r.viewportHeight]);
+  const first=reports[0];
+  if(!first?.build||!first.browser||!first.adapter||!first.viewportWidth||!first.viewportHeight)return false;
+  for(const r of reports){
+    const {summary:s,initial:i}=r??{};
+    const profile=i?.profile;
+    if(!fieldProfiles.includes(profile)||!fieldCases.includes(r.case))return false;
+    const ref=reports.find(row=>row?.initial?.profile===profile);
+    if(!r.fieldRun||r.referenceRun||r.lostContext||key(r)!==key(first)||
+        !r.valid||!r.exercised||!r.done||r.ticks!==600||r.limit!==600||r.seed!==25||r.warmup!==60||
+        i.effective!==profile||i.scenario!=='port'||i.dusk||!sameWorkload(ref.initial,i)||
+        !s?.stableResolution||!s.stableSettings||s.measuredSteps!==600||
+        !(s.width>0&&s.height>0)||s.width!==ref.summary.width||s.height!==ref.summary.height||
+        ![s.fps,s.p95,s.p99].every(v=>Number.isFinite(v)&&v>0)||s.p99<s.p95||
+        (r.case==='resets'&&(s.resets!==9||s.postResetSamples!==9)))return false;
+  }
+  return true;
+}
+
+export function fieldCheckpoint(reports,{build,browser,dpr}){
+  const first=reports[0];
+  return !!build&&build!=='source'&&first?.build===build&&first.browser===browser&&first.dpr===dpr&&
+    !!first.adapter?.renderer&&!!first.adapter.api&&reports.every((r,i)=>
+      r?.initial?.profile===fieldProfiles[Math.floor(i/fieldCases.length)]&&r.case===fieldCases[i%fieldCases.length])&&
+    fieldValid(reports);
+}
+
 // Each profile keeps its own framebuffer. Reject interrupted or mixed runs.
 // Report the slowest trial, never an average across unlike workloads.
 export function fieldSummary(reports){
   if(reports.length!==fieldProfiles.length*fieldCases.length)return null;
-  const key=r=>JSON.stringify([r.build,r.browser,r.dpr,r.adapter?.renderer,r.adapter?.api,
-    r.adapter?.acceleration,r.viewportWidth,r.viewportHeight]);
-  const first=reports[0];
-  if(!first?.build||!first.browser||!first.adapter||!first.viewportWidth||!first.viewportHeight)return null;
+  if(!fieldValid(reports))return null;
   const groups=[];
   for(const profile of fieldProfiles){
     const group=reports.filter(r=>r.initial?.profile===profile);
@@ -24,14 +52,7 @@ export function fieldSummary(reports){
     if(group.length!==fieldCases.length||!fieldCases.every(k=>group.some(r=>r.case===k)))return null;
     let worst=null,slowest=null;
     for(const r of group){
-      const {summary:s,initial:i}=r;
-      if(!r.fieldRun||r.referenceRun||r.lostContext||key(r)!==key(first)||
-        !r.valid||!r.exercised||!r.done||r.ticks!==600||r.limit!==600||r.seed!==25||r.warmup!==60||
-        i.effective!==profile||i.scenario!=='port'||i.dusk||!sameWorkload(ref.initial,i)||
-        !s?.stableResolution||!s.stableSettings||s.measuredSteps!==600||
-        !(s.width>0&&s.height>0)||s.width!==ref.summary.width||s.height!==ref.summary.height||
-        ![s.fps,s.p95,s.p99].every(v=>Number.isFinite(v)&&v>0)||s.p99<s.p95||
-        (r.case==='resets'&&(s.resets!==9||s.postResetSamples!==9)))return null;
+      const s=r.summary;
       if(!worst||worst.summary.p99<s.p99)worst=r;
       if(!slowest||slowest.summary.fps>s.fps)slowest=r;
     }
