@@ -24,16 +24,16 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 | 14. Pulso 25 | 92 % | Visual 68 confirma pulso en vuelo con lupa y reutilización |
 | 15. Escenarios | 95 % | Visual 92 confirma grúas, esclusas y canal en Chromium |
 | 16. Jugabilidad | 94 % | Firefox y WebKit Linux confirmaron el segundo impacto sin puntos duplicados |
-| 17. Controles | 95 % | CI 472 y 476 confirmaron la corrección fina y la rotación en emulación |
+| 17. Controles | 96 % | Vista estable y vibración opcional en validación. Falta dispositivo real |
 | 18. Perfiles | 90 % | CI 456 y Standalone 27 verifican personalización |
 | 19. Optimización | 91 % | 85 restauraciones, estado y recursos contados en software. Falta prueba térmica |
-| 20. Benchmarks | 99 % | Copia alternativa y recuperación de prefijos, pendiente Chromium y segunda recarga |
+| 20. Benchmarks | 99 % | Mobile profile matrix 5 recuperó nueve resúmenes completos y verificó la segunda recarga |
 | 21. Metas de rendimiento | 35 % | Objetivos por comprobar en teléfono y ordenador |
 | 22. Web | 96 % | Laboratorio 5 en Firefox y WebKit Linux. Pendientes Safari, Android y Edge reales |
 | 23. Dependencias | 94 % | Standalone 26 valida motores locales, tres codificaciones y visita con caché |
 | 24. QA | 96 % | CI 493 detectó interferencia entre dos ensayos. Corrección pendiente de validación |
 | 25. Evidencias | 98 % | README conserva la secuencia de cuatro tomas del segundo impacto y ambas vistas de la terminal |
-| 26. GitHub | 97 % | f8ab7ed verificado en la rama y PR de V3 |
+| 26. GitHub | 97 % | 45f946a confirmado en rama y PR sin publicar |
 | 27. Documentación | 97 % | Comparaciones guardadas en README y registro actualizado |
 | 28. Fases | 82 % | En validación y distribución, quedan pruebas físicas y de alojamiento |
 | 29. Continuidad | 90 % | Commits incrementales y registro de recuperación |
@@ -71,7 +71,7 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 
 ## Fase actual y siguiente tarea
 
-Verificar RUBBLE_RETURN, TRACE_BATCH y ECHO_RESET en CI del arreglo. Verificar Mobile profile matrix 5, Standalone 61 y conservación de la copia tras un error simulado de cuota.
+Revisar CI 495 a 498, especialmente RUBBLE_RETURN, el fallo de almacenamiento inducido y la solicitud de vibración rechazada. Revisar el HTML portátil de alpha 58 y los ajustes en pantalla pequeña.
 
 ### Superficies de la terminal · registro inicial 55920a4
 
@@ -600,3 +600,7 @@ b58ac29 confirmado en rama y PR. CI 492 aprobó 58 Node y 46 Chromium. Laborator
 ### Regresión aislada · impacto sobre escombros · base f8ab7ed
 
 f8ab7ed confirmado en GitHub y PR. En CI 493 de 231116b, 59 Node aprobadas y 45 de 46 Chromium. La comparación del Patio leyó 510 y 520. Reproducción en V8 con buildCity y damage de la rama. El derrumbe deja 510, las 18 sondas de marcas rompen un objeto en (-11, 22) y suman 10 antes del disparo. El segundo impacto al centro mantiene 520. Se mueve el ensayo de marcas después de validar el segundo impacto. Se exigen 510 puntos y la misma cuenta de piezas rotas. No se cambia la lógica de puntuación. Los CI intermedios anteriores contienen la misma secuencia de prueba.
+
+### Alpha 58 · comodidad en primera persona · base 45f946a
+
+45f946a confirmado en rama y PR. El laboratorio Mobile profile matrix 5 de f8ab7ed (52583861441, artefacto 18172685131) mantuvo el resumen original de 151 cuadros y terminó ocho ensayos, FIELD_RELOADED 9 9 tras segunda recarga. Standalone 61 aprobado. CI 494 confirmó ECHO_RESET [1,1] → [1,2] al cambiar de mapa en pausa. Conserva el fallo previo de marcas en el ensayo de restos. Se añade vista estable y vibración táctil opcional ante un disparo aceptado. La vibración queda desactivada en los benchmarks. 20 pruebas de diagnóstico pasaron en V8. Se añade prueba móvil que simula el rechazo de la API sin bloquear el disparo. La emulación no verifica vibración física.

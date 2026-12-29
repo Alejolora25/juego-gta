@@ -19,9 +19,14 @@ export function createUI() {
   // Restore ergonomics only for play. Lab runs always start from defaults.
   const options=new URLSearchParams(location.search);
   const fixed=['bench','matrix','diagnostic','qa'].some(k=>options.has(k));
+  // Keep automated runs reproducible. A saved play preference may override
+  // the system default. Vibration is always opt-in and never used in a bench.
+  const automated=options.has('bench')||options.has('matrix')||options.has('diagnostic');
+  byId('steadyView').defaultChecked=!fixed&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+  byId('pulseOption').hidden=automated||!touch||typeof navigator.vibrate!=='function';
   const prefKey='zona-cero:controls:1';
   const savedKeys=['volume','sfx','ambience','sensitivity','focusGain','fov','padSize','padInset',
-    'leftHand','holdFire','toggleCrouch','tapShot','autoRun','swipeTurn','showFps'];
+    'leftHand','holdFire','steadyView','pulseTouch','toggleCrouch','tapShot','autoRun','swipeTurn','showFps'];
   const note=byId('prefsNote');
   function saveControls(){
     if(fixed)return;
@@ -52,6 +57,7 @@ export function createUI() {
   for (const el of document.querySelectorAll('#options input')) {
     const sync = () => {
       settings[el.id] = el.type === 'checkbox' ? el.checked : +el.value;
+      if(el.id==='pulseTouch'&&byId('pulseOption').hidden)settings.pulseTouch=false;
       if(el.type==='range') byId(el.id+'Value').value=el.value;
       if(el.id==='padSize')byId('hud').style.setProperty('--requested',settings.padSize/100);
       if(el.id==='padInset')byId('hud').style.setProperty('--inset',settings.padInset+'px');

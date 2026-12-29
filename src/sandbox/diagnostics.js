@@ -224,7 +224,7 @@ export function generator(seed){
 // Measurements taken under different workloads must not be pooled, even
 // when the device clamps both presets to the same internal resolution.
 const workload=['scenario','profile','effective','shadows','dusk','exposure','far','effects',
-  'particleLimit','debrisLimit','gravity','scale','filterLevel','effectiveFilter','shadowSize','antialias','fov','challenge','goalMode','infinite'];
+  'particleLimit','debrisLimit','gravity','scale','filterLevel','effectiveFilter','shadowSize','antialias','fov','steadyView','pulseTouch','challenge','goalMode','infinite'];
 export function sameWorkload(a,b){
   for(const key of workload)if(a[key]!==b[key])return false;
   return true;

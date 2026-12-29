@@ -554,7 +554,7 @@ export function createWorld(app,camera,physics,settings,effects,random=Math.rand
       }
     }
     stats.wakes=tide.tick(dt,settings.low,settings.effects);
-    player.position(shake*.5*Math.cos(105*shake)*settings.effects);
+    player.position(settings.steadyView?0:shake*.5*Math.cos(105*shake)*settings.effects);
     shake=Math.max(0,shake-dt);
     listenIn-=dt;
     if(listenIn<=0){

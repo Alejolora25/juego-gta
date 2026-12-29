@@ -258,7 +258,7 @@ function save(format){
   const exported=results.map((report,i)=>({...report,seriesStatus,seriesTarget,
     seriesIndex:i+1,seriesCount:results.length,summaryOnly:!report.rows,resumed:!!report.resumed}));
   const values=exported.map(({summary,initial,adapter,rows,...rest})=>({
-    ...rest,filterLevel:initial.filterLevel,effectiveFilter:initial.effectiveFilter,antialias:initial.antialias,
+    ...rest,steadyView:initial.steadyView,pulseTouch:initial.pulseTouch,filterLevel:initial.filterLevel,effectiveFilter:initial.effectiveFilter,antialias:initial.antialias,
     shadows:initial.shadows,shadowSize:initial.shadowSize,exposure:initial.exposure,far:initial.far,
     particleLimit:initial.particleLimit,debrisLimit:initial.debrisLimit,effects:initial.effects,profile:initial.profile,effective:initial.effective,scale:initial.scale,map:initial.scenario,dusk:!!initial.dusk,...summary,...adapter
   }));

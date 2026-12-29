@@ -62,3 +62,9 @@ Personalizado permite elegir el filtro de las superficies en perspectiva (1×, 2
 ## Salto en primera persona
 
 Teclado y pantalla táctil comparten la misma ventana de entrada. Una pulsación hasta 120 ms de simulación antes de aterrizar se consume al recuperar contacto. Al salir caminando de un borde hay 80 ms de margen. Cada impulso consume ambos márgenes. Pausar, volar y reiniciar los cancelan. La cámara lenta conserva el mismo número de pasos físicos.
+
+## Comodidad en primera persona
+
+**Reducir movimiento de cámara y lanzador** elimina la sacudida del punto de vista, el vaivén y los giros de equipamiento, recarga y disparo. Conserva el movimiento de la celda, la mira, el zoom, la trayectoria y los efectos del entorno. Para juego normal se toma la preferencia de movimiento reducido del sistema salvo ajuste explícito del jugador.
+
+**Vibrar al disparar** es opcional y está apagado inicialmente. Solo aparece en pantallas táctiles con la API disponible. Un disparo aceptado solicita un pulso corto. El bloqueo de la API por el navegador no impide jugar. El banco automático usa una vista reproducible y desactiva la vibración.

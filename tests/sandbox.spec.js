@@ -94,7 +94,20 @@ test('touch controls can aim, launch and move a vehicle wreck',async({browser})=
   try{
     const errors=[];
     page.on('pageerror',error=>errors.push(error.message));
+    await page.addInitScript(()=>{
+      window.hapticRequests=[];
+      Object.defineProperty(navigator,'vibrate',{value:ms=>{
+        window.hapticRequests.push(ms);
+        // Browser permissions may deny a request. Gameplay must continue.
+        throw new DOMException('Unavailable','NotAllowedError');
+      }});
+    });
     await page.goto(site+'?qa');
+    await page.tap('#settingsButton');
+    await expect(page.locator('#pulseTouch')).not.toBeChecked();
+    await page.check('#pulseTouch');
+    await page.check('#steadyView');
+    await page.tap('#closeSettings');
     await page.tap('#start');
     await page.waitForFunction(()=>window.inspectRange().position[1]<2);
     const touch=await page.context().newCDPSession(page);
@@ -115,6 +128,9 @@ test('touch controls can aim, launch and move a vehicle wreck',async({browser})=
     const {wreckPosition:[x,,z],shots}=await page.evaluate(()=>window.inspectRange());
     expect(shots).toBe(1);
     console.log('COUPE_TRAVEL',Math.hypot(x+7,z-7));
+    const requests=await page.evaluate(()=>window.hapticRequests);
+    expect(requests).toEqual([22]);
+    expect(await page.evaluate(()=>window.inspectRange().settings.steadyView)).toBe(true);
     await page.tap('#pause');
     await expect(page.locator('#reset')).toBeVisible();
     expect(errors).toEqual([]);

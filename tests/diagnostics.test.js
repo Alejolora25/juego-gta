@@ -130,7 +130,7 @@ test('comparisons exclude different graphics, session builds and simulation sett
   const preset={effective:'medium',profile:'auto',scale:1,shadows:false,gravity:18,particleLimit:92};
   assert.ok(sameWorkload({...preset,batches:9},{...preset,volume:.3}));
   for(const change of [{shadows:true},{profile:'medium'},{gravity:7},{particleLimit:60},{dusk:true},
-    {effectiveFilter:4},{filterLevel:2},{antialias:false},{shadowSize:512}])
+    {effectiveFilter:4},{filterLevel:2},{antialias:false},{shadowSize:512},{steadyView:true},{pulseTouch:true}])
     assert.equal(sameWorkload(preset,{...preset,...change}),false);
   const row={build:'rev-a',valid:true,initial:preset,
     summary:{cycle:1,pattern:'breach',stableResolution:true,stableSettings:true,width:480,height:300}};
