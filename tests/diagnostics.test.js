@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {measuredPeak,pollTimer,fieldCheckpoint,fieldSummary,fieldProfiles,fieldCases,sameWorkload,gpuTiming,framePacing,drift,resetTiming,generator,summary,script} from '../src/sandbox/diagnostics.js';
+import {presetPrefix,measuredPeak,pollTimer,fieldCheckpoint,fieldSummary,fieldProfiles,fieldCases,sameWorkload,gpuTiming,framePacing,drift,resetTiming,generator,summary,script} from '../src/sandbox/diagnostics.js';
 
 test('sampling reports elapsed time, percentiles and deterministic random streams',()=>{
   const a=generator(25),b=generator(25);
@@ -189,6 +189,11 @@ test('profile comparison requires nine consistent trials and keeps different pix
   })));
   const identity={build:'fixture',browser:'test',dpr:3};
   assert.equal(fieldCheckpoint(reports,identity),false);
+  assert.equal(presetPrefix(reports,true),true);
+  const second=reports[1];
+  for(const changed of [{viewportHeight:800},{status:'interrupted'},{case:'walk'},{valid:false}]){
+    assert.equal(presetPrefix([reports[0],{...second,...changed}],true),false);
+  }
   for(const r of reports)Object.assign(r.adapter,{renderer:'SwiftShader',api:'WebGL 2'});
   for(let i=1;i<=9;i++)assert.ok(fieldCheckpoint(reports.slice(0,i),identity));
   assert.equal(fieldCheckpoint([],identity),false);

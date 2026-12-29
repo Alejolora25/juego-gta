@@ -8,7 +8,7 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 
 | Sección V3 | Avance | Evidencia y pendiente |
 |---|---:|---|
-| 1. Misión | 92 % | Alpha 42 en validación de carga |
+| 1. Misión | 92 % | Alpha 44 en validación de series y recuperación |
 | 2. Experiencia Xiaomi | 72 % | Formulario comprobado en Chromium móvil emulado. Falta propietario |
 | 3. Referencia física | 92 % | Ocho registros de V2 disponibles en el banco. Sin JSON originales |
 | 4. Retirada | 100 % | Fuera del producto y recuperación documentada |
@@ -33,7 +33,7 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 | 23. Dependencias | 94 % | Standalone 26 valida motores locales, tres codificaciones y visita con caché |
 | 24. QA | 96 % | CI 476 verde con 50 Node y 44 Chromium |
 | 25. Evidencias | 98 % | README conserva comparaciones de terminal, puente, chasis y agua |
-| 26. GitHub | 97 % | Rama y PR comprobados en 17248ff. Sin publicar |
+| 26. GitHub | 97 % | Rama y PR coinciden en d236cc5. Sin publicar |
 | 27. Documentación | 97 % | Comparaciones guardadas en README y registro actualizado |
 | 28. Fases | 82 % | En validación y distribución, quedan pruebas físicas y de alojamiento |
 | 29. Continuidad | 90 % | Commits incrementales y registro de recuperación |
@@ -71,7 +71,7 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 
 ## Fase actual y siguiente tarea
 
-Verificar Standalone 47 y CI, reforzar la recuperación de una serie incompleta y guardar capturas reales de la terminal.
+Comprobar CI, precarga y exportación. Mejorar el salto al aterrizar y guardar la comparación de la terminal.
 
 ### Superficies de la terminal · registro inicial 55920a4
 
@@ -524,3 +524,7 @@ GitHub y PR #2 coinciden en a93d949. CI 476 aprobó 50 Node y 44 Chromium, sin a
 ### Alpha 43 · distinguir muestras ausentes y sesiones interrumpidas · base c4293a4
 
 c4293a4 verificado en rama y PR. Standalone 46 aprobó el HTML portátil pero falló el ensayo web al exigir initiatorType link. Chromium indicó other para los dos motores. La nueva prueba retiene main.js en una página aparte y exige las dos respuestas antes de soltarlo. Los picos de medición sin datos dejan de sustituirse por cero. Se separan el estado del ensayo y la disponibilidad GPU en JSON y CSV. V8 aprobó 18 pruebas de diagnóstico.
+
+### Alpha 44 · preservar la última medición compatible · base d236cc5
+
+d236cc5 verificado en la rama y en el PR #2. La misma validación de orden, carga, ventana y fotogramas protege los dos preajustes desde el primer ensayo, incluso antes de recargar. Una incompatibilidad deja intactos los resultados válidos. La exportación distingue el estado del conjunto y de cada ensayo, su posición, el objetivo, el número de registros y si incluye muestras. Las copias antiguas sin estado quedan como unknown. V8 aprobó las 18 pruebas de diagnóstico. Se añadieron comprobaciones en Chromium para descargar antes y después de reanudar.

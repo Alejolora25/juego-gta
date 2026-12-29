@@ -35,9 +35,7 @@ function fieldValid(reports){
 export function fieldCheckpoint(reports,{build,browser,dpr}){
   const first=reports[0];
   return !!build&&build!=='source'&&first?.build===build&&first.browser===browser&&first.dpr===dpr&&
-    !!first.adapter?.renderer&&!!first.adapter.api&&reports.every((r,i)=>
-      r?.initial?.profile===fieldProfiles[Math.floor(i/fieldCases.length)]&&r.case===fieldCases[i%fieldCases.length])&&
-    fieldValid(reports);
+    !!first.adapter?.renderer&&!!first.adapter.api&&presetPrefix(reports,true);
 }
 
 // Each profile keeps its own framebuffer. Reject interrupted or mixed runs.
@@ -107,13 +105,21 @@ export function referenceSeries(reports){
   return reports.length===cases.length?referenceBatch(reports):null;
 }
 
+// While a page stays open the browser can legitimately mask the renderer.
+// Across reloads the stricter checkpoint checks must also pass.
+export function presetPrefix(reports,field){
+  if(field)return reports.length<=fieldProfiles.length*fieldCases.length&&reports.every((r,i)=>
+    r?.initial?.profile===fieldProfiles[Math.floor(i/fieldCases.length)]&&r.case===fieldCases[i%fieldCases.length])&&
+    fieldValid(reports);
+  return reports.every((r,i)=>r?.referenceRun===true&&!r.fieldRun&&r.case===cases[i])&&!!referenceBatch(reports);
+}
+
 // Only a prefix of independent reference trials can be continued. Never join
 // two endurance sessions, or treat restarting the browser as a thermal test.
 export function validCheckpoint(reports,{build,browser,dpr}){
   return !!build&&build!=='source'&&reports.length>0&&
-    reports.every((r,i)=>r.referenceRun===true&&r.case===cases[i]&&
-      r.build===build&&r.browser===browser&&r.dpr===dpr&&r.adapter?.renderer&&r.adapter.api)&&
-    !!referenceBatch(reports);
+    presetPrefix(reports,false)&&reports.every(r=>r.build===build&&r.browser===browser&&
+      r.dpr===dpr&&r.adapter?.renderer&&r.adapter.api);
 }
 
 // Continuous runs keep one world. Compare matching workloads rather than

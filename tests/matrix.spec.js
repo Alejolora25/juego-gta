@@ -28,6 +28,8 @@ test('mobile matrix completes two runs and exports verified data',async({browser
       if(format==='json'){
         const reports=JSON.parse(data);
         expect(reports.map(r=>r.case)).toEqual(['shot','resets']);
+        expect(reports.map(r=>r.seriesIndex)).toEqual([1,2]);
+        expect(reports.every(r=>r.seriesStatus==='complete'&&r.seriesCount===2&&r.seriesTarget===2&&!r.summaryOnly)).toBe(true);
         expect(reports.every(r=>r.initial.dusk&&r.valid&&r.done&&r.summary.width>0&&r.warmup===60)).toBeTruthy();
         expect(reports.every(r=>r.summary.firstPlayMs>=r.menuMs&&r.summary.clickToPlayMs>=0)).toBeTruthy();
         expect(reports[0].build).toMatch(/^3\.\d+\.\d+[^+]*\+(?:[a-f0-9]{12}|local)$/);
@@ -61,7 +63,7 @@ test('mobile matrix completes two runs and exports verified data',async({browser
         console.log('RESTART_COST',JSON.stringify(reports[1].summary));
       }else{
         expect(data.trim().split('\n')).toHaveLength(3);
-        for(const key of ['peakPostResetMs','build','longFrames','stalls','longestRun','worstMs','gpuP95Ms','contactLandings'])
+        for(const key of ['seriesStatus','seriesIndex','seriesTarget','seriesCount','peakPostResetMs','build','longFrames','stalls','longestRun','worstMs','gpuP95Ms','contactLandings'])
           expect(data.split('\n')[0]).toContain(key);
       }
     }
@@ -72,7 +74,7 @@ test('mobile matrix completes two runs and exports verified data',async({browser
     await page.tap('#json');
     const backup=JSON.parse(await readFile(await (await recovered).path(),'utf8'));
     expect(backup.map(r=>r.case)).toEqual(['shot','resets']);
-    expect(backup.every(r=>r.summaryOnly&&!r.rows)).toBe(true);
+    expect(backup.every(r=>r.summaryOnly&&!r.rows&&r.seriesStatus==='complete')).toBe(true);
     expect(backup[1].summary.resets).toBe(9);
     await page.tap('#discard');
     await expect(page.locator('#backup')).toBeHidden();
@@ -306,11 +308,20 @@ test('restored profile comparison runs only the missing trial and rejects a chan
   await page.click('#continue');
   await expect(page.locator('#message')).toContainText('Se conserva la serie previa');
   await expect(page.locator('tbody tr')).toHaveCount(8);
+  const partial=page.waitForEvent('download');
+  await page.click('#json');
+  const saved=JSON.parse(await readFile(await (await partial).path(),'utf8'));
+  expect(saved.at(-1)).toMatchObject({seriesStatus:'interrupted',seriesIndex:8,seriesTarget:9,seriesCount:8,summaryOnly:true});
   await page.setViewportSize({width:670,height:350});
   await page.click('#continue');
   await expect(page.locator('#fieldResult')).toContainText('Serie reanudada');
   await expect(page.locator('#continuation')).toBeHidden();
   expect(runs).toBe(2);
+  const done=page.waitForEvent('download');
+  await page.click('#json');
+  const final=JSON.parse(await readFile(await (await done).path(),'utf8'));
+  expect(final.slice(0,8).map(r=>r.summary)).toEqual(saved.map(r=>r.summary));
+  expect(final.at(-1)).toMatchObject({seriesStatus:'complete',seriesIndex:9,seriesCount:9,resumed:true});
   expect(await page.evaluate(()=>JSON.parse(sessionStorage.getItem('zona-cero:series:1:8'))))
     .toMatchObject({fieldRun:true,resumed:true,referenceRun:false,case:'resets'});
 });

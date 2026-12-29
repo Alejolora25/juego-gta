@@ -1,5 +1,5 @@
 import {reviewForm} from './review.js';
-import {cases,xiaomiReference,referenceSeries,validCheckpoint,drift,fieldCases,fieldProfiles,fieldSummary,fieldCheckpoint} from './diagnostics.js';
+import {presetPrefix,cases,xiaomiReference,referenceSeries,validCheckpoint,drift,fieldCases,fieldProfiles,fieldSummary,fieldCheckpoint} from './diagnostics.js';
 const $=id=>document.getElementById(id);
 const names=['Reposo','Exploración','Disparo','Serie de disparos','Brecha','Derrumbe','Escombros','Reinicios'];
 const labels=['Automático','Bajo','Medio','Alto','Ultra','Personalizado'];
@@ -76,7 +76,7 @@ function releaseScreen(){
 window.addEventListener('pagehide',releaseScreen);
 // One small record per completed trial, never the large frame arrays.
 const prefix='zona-cero:series:1:';
-let slot=0,canStore=true;
+let slot=0,canStore=true,seriesStatus='unknown',seriesTarget=null;
 function storedCount(){
   try{
     const n=Number(sessionStorage.getItem(prefix+'count'));
@@ -94,6 +94,7 @@ function showBackup(){
 }
 function clearBackup(){
   const count=storedCount();
+  sessionStorage.removeItem(prefix+'complete');
   sessionStorage.removeItem(prefix+'count');
   for(let i=0;i<count;i++)sessionStorage.removeItem(prefix+i);
 }
@@ -116,6 +117,9 @@ $('recover').onclick=()=>{
     const n=storedCount();
     const saved=Array.from({length:n},(_,i)=>JSON.parse(sessionStorage.getItem(prefix+i)));
     if(!n||saved.some(r=>!r?.summaryOnly||!r.summary||!r.initial||!r.adapter))throw Error();
+    seriesTarget=saved[0].seriesTarget??null;
+    seriesStatus=sessionStorage.getItem(prefix+'complete')===String(n)?'complete':
+      'seriesTarget' in saved[0]?'interrupted':'unknown';
     results=[];
     document.querySelector('tbody').replaceChildren();
     $('trends').hidden=true;
@@ -171,7 +175,14 @@ function compareField(){
     panel.append(line);
   }
 }
-function finish(message){
+function finish(message,complete=false){
+  if(active){
+    seriesStatus=complete?'complete':'interrupted';
+    if(complete&&canStore&&slot===results.length){
+      try{sessionStorage.setItem(prefix+'complete',String(slot));}
+      catch{canStore=false;}
+    }
+  }
   compareField();
   compareSeries();
   $('continuation').hidden=!canResume();
@@ -198,7 +209,9 @@ function finish(message){
   $('json').disabled=$('csv').disabled=!results.length;
 }
 function save(format){
-  const values=results.map(({summary,initial,adapter,rows,...rest})=>({
+  const exported=results.map((report,i)=>({...report,seriesStatus,seriesTarget,
+    seriesIndex:i+1,seriesCount:results.length,summaryOnly:!report.rows,resumed:!!report.resumed}));
+  const values=exported.map(({summary,initial,adapter,rows,...rest})=>({
     ...rest,filterLevel:initial.filterLevel,effectiveFilter:initial.effectiveFilter,antialias:initial.antialias,
     shadows:initial.shadows,shadowSize:initial.shadowSize,exposure:initial.exposure,far:initial.far,
     particleLimit:initial.particleLimit,debrisLimit:initial.debrisLimit,effects:initial.effects,profile:initial.profile,effective:initial.effective,scale:initial.scale,map:initial.scenario,dusk:!!initial.dusk,...summary,...adapter
@@ -207,7 +220,7 @@ function save(format){
   const columns=[...new Set(values.flatMap(v=>Object.keys(v)))];
   const csv=[columns.join(','),...values.map(v=>columns.map(k=>quote(v[k])).join(','))].join('\r\n');
   const a=document.createElement('a');
-  a.href=URL.createObjectURL(new Blob([format==='csv'?csv:JSON.stringify(results)],{type:format==='csv'?'text/csv':'application/json'}));
+  a.href=URL.createObjectURL(new Blob([format==='csv'?csv:JSON.stringify(exported)],{type:format==='csv'?'text/csv':'application/json'}));
   a.download='zona-cero-v3-'+Date.now()+'.'+format;
   a.click();
   setTimeout(()=>URL.revokeObjectURL(a.href),3000);
@@ -284,7 +297,7 @@ function append(report,elapsedMs,recovered=false){
   }
   if(!recovered)report.referenceRun=referenceMode;
   results.push(structuredClone({...report,elapsedMs}));
-  if(!recovered)checkpoint(results.at(-1));
+  if(!recovered)checkpoint({...results.at(-1),seriesTarget});
   for(const key of ['v2Fps','v2P95','v2P99'])cells.push(ref?.[key]?.toFixed(key==='v2Fps'?2:1)??'—');
   cells.push(summary.gpuMeanMs?.toFixed(2)??'—',summary.gpuP95Ms?.toFixed(2)??'—',summary.contactLandings);
   for(const value of cells)tr.insertCell().textContent=value;
@@ -317,6 +330,7 @@ function run(resuming){
   const start=performance.now(),end=start+minutes*60000;
   const elapsedBefore=results.at(-1)?.elapsedMs??0;
   const total=continuous?3:plan.length*Number($('repeat').value);
+  seriesTarget=minutes?null:total;
   if(!resuming)results=[];
   $('continuation').hidden=true;
   $('trends').hidden=true;
@@ -365,18 +379,19 @@ function run(resuming){
           append(report,elapsed);
           $('progress').textContent=results.length+' ciclos · '+Math.floor(elapsed/1000)+' s · '+profile;
           if(minutes?elapsed>=minutes*60000:results.length>=total)
-            return finish('Partida completa · '+results.length+' ciclos. Descarga los resultados antes de salir.');
+            return finish('Partida completa · '+results.length+' ciclos. Descarga los resultados antes de salir.',true);
         }
         return;
       }
       if(!started||!win.benchmarkDone?.())return;
       const report=win.rangeReport();
       if(fieldMode)Object.assign(report,{fieldRun:true,viewportWidth:win.innerWidth,viewportHeight:win.innerHeight});
-      if(resuming){
-        report.resumed=true;
+      if(fieldMode||referenceMode){
+        report.resumed=resuming;
         report.referenceRun=referenceMode;
         const compatible=fieldMode?fieldCheckpoint:validCheckpoint;
-        if(!compatible([...results,report],identity))
+        const trials=[...results,report];
+        if(resuming?!compatible(trials,identity):!presetPrefix(trials,fieldMode))
           return finish('El ensayo no coincide con los anteriores o no se completó. Se conserva la serie previa. Comprueba la orientación, el tamaño de pantalla, la versión y el adaptador.');
       }
       if(minutes)delete report.rows;
@@ -387,7 +402,7 @@ function run(resuming){
       frame.remove();
       frame=null;
       if(minutes?performance.now()>=end:results.length>=total)
-        finish('Serie terminada · '+results.length+' ensayos. Descarga los resultados antes de salir.');
+        finish('Serie terminada · '+results.length+' ensayos. Descarga los resultados antes de salir.',true);
       else next();
     },250);
   }
