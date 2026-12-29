@@ -24,14 +24,14 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 | 14. Pulso 25 | 92 % | Visual 68 confirma pulso en vuelo con lupa y reutilización |
 | 15. Escenarios | 93 % | Grúas de la terminal en validación visual |
 | 16. Jugabilidad | 89 % | Corte aéreo en cuatro pulsos táctiles confirmado en Visual 65 |
-| 17. Controles | 94 % | CI 463 y 464 validaron la transición entre dedos |
+| 17. Controles | 94 % | Inversión de giro y rotación de pantalla en validación |
 | 18. Perfiles | 90 % | CI 456 y Standalone 27 verifican personalización |
 | 19. Optimización | 85 % | Consulta espacial de pisos en ambos mapas, sin medición física |
 | 20. Benchmarks | 98 % | Matriz rápida completa en SwiftShader, 9 casos y JSON y CSV |
 | 21. Metas de rendimiento | 35 % | Objetivos por comprobar en teléfono y ordenador |
 | 22. Web | 95 % | CI 452 valida la pérdida de contexto y el retorno al juego |
 | 23. Dependencias | 94 % | Standalone 26 valida motores locales, tres codificaciones y visita con caché |
-| 24. QA | 96 % | CI 467 correcto, 47 Node y 43 Chromium |
+| 24. QA | 96 % | CI 468 verificó contactos de grupos visuales. Pendiente audio y tacto |
 | 25. Evidencias | 98 % | README conserva comparaciones de terminal, puente, chasis y agua |
 | 26. GitHub | 97 % | ZIP verificados de Standalone 35 y Visual 83 |
 | 27. Documentación | 97 % | Comparaciones guardadas en README y registro actualizado |
@@ -71,7 +71,7 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 
 ## Fase actual y siguiente tarea
 
-Revisar STEAM, VISUAL_CONTACTS, comparaciones de las grúas y del grupo de 62. Comprobar última compilación portátil y soporte del control táctil.
+Verificar AIM_CORRECTION y rotación, comparar capturas de grúas, revisar STEAM y última compilación portátil. Sin certificación física.
 
 ### Superficies de la terminal · registro inicial 55920a4
 
@@ -496,3 +496,7 @@ ce79852 comprobado en rama y PR. Standalone 38 verde. Visual 84 muestra la espum
 ### Alpha 37 · enfriamiento del chasis · base 45c3f0a
 
 45c3f0a verificado en rama y PR. CI 467 pasó 47 Node y 43 Chromium. SINGLE_TILE 67 y LAST_DECK 62 tuvieron contacto. El primer aterrizaje de una carrocería caliente en el canal detiene nuevas llamas y emite vapor decreciente durante 1,65 s. El siseo espacial reutiliza la ventana de 320 ms y el límite de voces. El puente, la carga y los chasis fríos quedan fuera. PCM propio de 39 120 muestras mono, RMS 0,186 y pico 1 en V8. Las otras 26 muestras conservaron su primer canal. Se añaden contadores y control de reinicio.
+
+### Alpha 38 · corrección táctil fina · base 9f1ece4
+
+9f1ece4 verificado en rama y PR. CI 468 verde, 48 Node y 43 Chromium con VISUAL_CONTACTS 2/2. El giro rápido opcional vuelve a sensibilidad precisa al invertir la dirección o alternar la lupa. V8 con 140 px y retroceso de 20 px dio 22,548° y 20,248°. Se sueltan los gestos en curso al rotar y se conservan las preferencias. Pruebas ampliadas con dos dedos.

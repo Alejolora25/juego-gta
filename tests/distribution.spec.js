@@ -85,8 +85,12 @@ test('three concurrent touch pointers drive, look and fire in a single gesture',
       const s=window.inspectRange();
       return s.running&&s.shots===2&&Math.abs(s.direction[0]-direction)>.05;
     },before.direction[0]);
-    await send('touchCancel');
+    // Rotating with two fingers still held must not leave a sprint latched.
+    await page.setViewportSize({width:360,height:740});
     await page.waitForFunction(()=>!window.inspectRange().running);
+    await expect(page.locator('#stick i')).toHaveCSS('transform','none');
+    await send('touchCancel');
+    await page.setViewportSize({width:740,height:360});
     await page.tap('#pause');
     await expect(page.locator('#reset')).toBeVisible();
   }finally{await page.close();}
@@ -262,7 +266,14 @@ test('a held trigger takes over aim without replaying hidden movement',async({br
     await send('touchMove',a,b);
     await page.waitForFunction(()=>window.inspectRange().shots===1&&window.inspectRange().direction[0]>.32);
     const x=()=>page.evaluate(()=>window.inspectRange().direction[0]);
+    const peak=await x();
+    a.x-=20;
+    await send('touchMove',a,b);
+    await page.waitForFunction(v=>window.inspectRange().direction[0]<v-.01,peak);
     const before=await x();
+    const correction=(Math.asin(peak)-Math.asin(before))*180/Math.PI;
+    console.log('AIM_CORRECTION',correction);
+    expect(correction).toBeCloseTo(2.3,1);
     // CDP ends all contacts together. Release the scene capture alone
     // and send one more move so the browser dispatches lostpointercapture.
     await page.evaluate(()=>document.querySelector('#game').releasePointerCapture(window.sceneFinger));

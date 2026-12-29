@@ -210,6 +210,10 @@ export function createUI() {
       byId('jump').textContent=next?'Subir':'Saltar';
       move();
     }
+    if(id==='focusAim'){
+      if(drag)drag.travel=0;
+      if(triggerDrag)triggerDrag.travel=0;
+    }
     byId(id).setAttribute('aria-pressed', String(next));
   }
   function reset() {
@@ -236,6 +240,14 @@ export function createUI() {
     if (!document.pointerLockElement) pause();
     else if (input.paused) document.exitPointerLock();
   });
+  // Rotation can leave captured pointers relative to the old joystick centre.
+  // Cancel only an active gesture, not a latched stance on an idle resize.
+  if(touch){
+    const orientation=matchMedia('(orientation: portrait)');
+    orientation.addEventListener('change',()=>{
+      if(stick||drag||triggerDrag||held.size)stop();
+    });
+  }
   window.addEventListener('blur', pause);
   document.addEventListener('visibilitychange', () => {if (document.hidden) pause();});
   window.addEventListener('keydown', e => {
@@ -289,9 +301,15 @@ export function createUI() {
     let turn=dx;
     if(e.pointerType==='touch'&&settings.swipeTurn&&!input.focusAim){
       // Integrate over horizontal travel, independent of event coalescing.
-      const old=source.travel??0;
-      source.travel=old+Math.abs(dx);
-      turn=Math.sign(dx)*(sweep(source.travel)-sweep(old));
+      // A reversal starts a precision correction. Never let a long swipe
+      // accelerate the first pixels back onto a target. Ignore vertical moves.
+      if(dx){
+        const sign=Math.sign(dx);
+        const old=sign===source.sign?source.travel:0;
+        source.sign=sign;
+        source.travel=old+Math.abs(dx);
+        turn=sign*(sweep(source.travel)-sweep(old));
+      }
     }else source.travel=0;
     input.lookX+=turn;
     input.lookY+=dy;
