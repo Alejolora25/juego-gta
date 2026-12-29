@@ -70,11 +70,34 @@ export function rubbleField(parts,geometry,stats){
     }
     count();
   }
+  // Lift nearby, already settled pieces in their existing batch. The vertical
+  // arc stays in the footprint that was checked for a surviving deck.
+  // Never advance the game RNG or charge a second hit to the same panel.
+  function lift(at,radius,limit){
+    let count=0;
+    for(let i=piles.length-1;i>=0;i--){
+      const pile=piles[i];
+      for(const chip of pile.chips){
+        if(count>=limit)return count;
+        if(chip.targetY!=null)continue;
+        const dx=chip.x-at.x,dz=chip.z-at.z,dy=chip.y-at.y;
+        const d2=dx*dx+2*dy*dy+dz*dz;
+        if(d2>=radius*radius)continue;
+        const strength=1-d2/(radius*radius);
+        chip.targetY=chip.y;
+        chip.speed=-(2.1+strength*(3.4+Math.sin(chip.turn)*1.2));
+        chip.lifted=true;
+        dropping.add(pile);
+        count++;
+      }
+    }
+    return count;
+  }
   function refresh(){
     for(const pile of piles)for(const chip of pile.chips){
       if(!chip.support?.dead)continue;
       // A second breach can move the target again before contact.
-      const {support,height}=deckBelow(chip,chip.y);
+      const {support,height}=deckBelow(chip,chip.targetY??chip.y);
       chip.support=support;
       chip.targetY=height+.008;
       chip.speed??=0;
@@ -87,13 +110,15 @@ export function rubbleField(parts,geometry,stats){
       let moving=false;
       for(const chip of pile.chips){
         if(chip.targetY==null)continue;
-        chip.speed+=Math.abs(gravity)*dt;
+        // A cosmetic hop must return even under zero-gravity settings.
+        chip.speed+=(chip.lifted?Math.max(10,Math.abs(gravity)):Math.abs(gravity))*dt;
         chip.y=Math.max(chip.targetY,chip.y-chip.speed*dt);
         if(chip.y>chip.targetY)moving=true;
         else{
           pile.landed=chip;
           chip.targetY=null;
           chip.speed=0;
+          chip.lifted=false;
         }
       }
       pile.dirty=true;
@@ -130,5 +155,16 @@ export function rubbleField(parts,geometry,stats){
       for(let i=0;i<chips.length;i+=stride)if(chips[i].targetY==null)visit(chips[i]);
     }
   }
-  return {add,refresh,tick,flush,clear,deckBelow,sheltered,eachFoot};
+  function restingPoint(){
+    // QA aims at an actual settled piece rather than assuming that a
+    // detached roof always comes to rest under its original centre.
+    let closest=null,distance=Infinity;
+    for(const pile of piles)for(const chip of pile.chips){
+      if(chip.targetY!=null||chip.support)continue;
+      const d=chip.x**2+(chip.z+4.5)**2;
+      if(d<distance){closest=chip;distance=d;}
+    }
+    return closest?[closest.x,closest.y,closest.z]:null;
+  }
+  return {restingPoint,add,lift,refresh,tick,flush,clear,deckBelow,sheltered,eachFoot};
 }

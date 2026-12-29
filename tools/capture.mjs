@@ -223,6 +223,22 @@ try{
     await view('roofCut',overhead,roof);
     await page.waitForFunction(()=>window.inspectRange().groups===0||window.inspectRange().sections.some(p=>p[1]<2.45));
     await view('roofFall',overhead,roof);
+    await page.waitForFunction(()=>{
+      const s=window.inspectRange();
+      return !s.groups&&s.piles>0&&!s.reload&&!s.particles;
+    },null,{timeout:45000});
+    const [hx,hy,hz]=await page.evaluate(()=>window.qaRubblePoint());
+    const heapAngle=[hx+4.8,hy+2.2,hz+6.8],heapAim=[hx,hy+.65,hz];
+    await view('heapStill',heapAngle,heapAim);
+    await page.evaluate(()=>{
+      const [x,y,z]=window.qaRubblePoint();
+      window.qaFireFrom([x,y+1.2,z],[x,y,z]);
+    });
+    await page.waitForFunction(()=>window.inspectRange().rubbleLifted>0);
+    await view('heapPulse',heapAngle,heapAim);
+    await view('heapArc',heapAngle,heapAim);
+    await page.waitForFunction(()=>window.inspectRange().droppingPiles===0);
+    await view('heapRest',heapAngle,heapAim);
     await page.keyboard.press('r');
     await page.waitForFunction(()=>!window.inspectRange().destroyed);
     await view('waterfront',[-42,3.6,1],[-45,.8,10]);

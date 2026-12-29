@@ -30,6 +30,16 @@ Capturas de Chromium en perfil bajo, Puerto y semilla 25. El disparo de inspecci
 
 En el Patio, [corte de la cubierta](docs/compare/alpha48-roofCut.jpg) y [descenso del borde que permanece conectado](docs/compare/alpha48-roofFall.jpg). El proyectil viaja por la escena tras la preparación sintética. La prueba de CI 489 registró 510 puntos antes y después del corte.
 
+## Terminal después del impacto
+
+La misma cámara en Chromium una vez que se dispersa el humo. Los cantos se generan solo donde falta la losa vecina. Al reiniciar se recupera la superficie intacta.
+
+| Antes · Visual 103 | Después · Visual 106 |
+|---|---|
+| ![Borde liso](docs/compare/before53-breach.jpg) | ![Cantos rotos](docs/compare/alpha53-breach.jpg) |
+
+[Vista desde arriba](docs/compare/alpha53-trace.jpg)
+
 ## Vehículos del Puerto
 
 | Antes · Visual 94 | Después · [Visual 99](https://github.com/Alejolora25/juego-gta/actions/runs/52481399997) |

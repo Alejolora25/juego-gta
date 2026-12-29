@@ -129,3 +129,36 @@ test('overflow keeps the low face of a rotated panel even after a flip',()=>{
     assert.deepEqual([out.x,out.y,out.z],expected);
   }
 });
+
+test('a second pulse lifts settled shards once, within budget and without rebuilding the batch',()=>{
+  let uploads=0,landings=0,builds=0;
+  const geometry={batch(){builds++;return {moveRubble(){uploads++;},destroy(){}};}};
+  const stats={};
+  const deck={kind:'floor',x:0,y:3.48,z:0,w:3,d:3,h:.24};
+  const field=rubbleField([deck],geometry,stats);
+  const chips=[0,.15,.25,8].map(x=>({x,y:4,z:0,turn:.4}));
+  const at={x:0,y:3.6,z:0};
+  field.add(chips);
+  const start=chips[0].y;
+  assert.deepEqual(field.restingPoint(),[8,.068,0]);
+  assert.equal(field.lift({...at,y:0},3.65,2),0);
+  assert.equal(field.lift(at,3.65,2),2);
+  assert.equal(field.lift(at,.2,2),0);
+  for(let i=0;i<14;i++)field.tick(1/60,0);
+  field.flush(()=>landings++);
+  assert.ok(chips[0].y>start+.5);
+  assert.equal(chips[2].y,start);
+  assert.equal(chips[3].speed,undefined);
+  assert.equal(uploads,1);
+  deck.dead=true;
+  field.refresh();
+  for(let i=0;i<180;i++)field.tick(1/60,15);
+  field.flush(()=>landings++);
+  assert.equal(landings,1);
+  assert.equal(stats.droppingPiles,0);
+  assert.equal(builds,1);
+  assert.ok(chips.every(p=>p.y<.1));
+  field.clear();
+  assert.equal(field.restingPoint(),null);
+  assert.equal(field.lift({...at,y:0},3.65,2),0);
+});

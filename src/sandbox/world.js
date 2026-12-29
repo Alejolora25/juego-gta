@@ -18,7 +18,7 @@ export function createWorld(app,camera,physics,settings,effects,random=Math.rand
   const {world,rapier:R}=physics;
   const parts=[], debris=[], marks=scorchField(app);
   const chips=createChips(app,120);
-  const stats={waterLandings:0,quenched:0,steamPuffs:0,heavyLandings:0,wakes:0,stripped:0,warningPuffs:0,lastPulse:null,droppingPiles:0,rubbleLandings:0,streetShade:0,movingShade:0,splashes:0,vehicleHits:0,lastVehicleHit:null,sheltered:false,contactLandings:0,lastLanding:null,feedback:null,traces:0,airHits:0,airPanels:0,targets:0,circuitResult:null,circuitShots:0,stagedDrops:0,retainedPanels:0,chipBatches:0,chipUploads:0,chipCount:0,movingDebris:0,coolWrecks:0,groups:0,visualGroups:0,visualSettled:0,visualContacts:0,groupsCreated:0,secondary:0,chains:0,maxCompound:0,destroyed:0,shots:0,collapses:0,debris:0,ammo:tuning.capacity,reload:0};
+  const stats={rubbleLifted:0,waterLandings:0,quenched:0,steamPuffs:0,heavyLandings:0,wakes:0,stripped:0,warningPuffs:0,lastPulse:null,droppingPiles:0,rubbleLandings:0,streetShade:0,movingShade:0,splashes:0,vehicleHits:0,lastVehicleHit:null,sheltered:false,contactLandings:0,lastLanding:null,feedback:null,traces:0,airHits:0,airPanels:0,targets:0,circuitResult:null,circuitShots:0,stagedDrops:0,retainedPanels:0,chipBatches:0,chipUploads:0,chipCount:0,movingDebris:0,coolWrecks:0,groups:0,visualGroups:0,visualSettled:0,visualContacts:0,groupsCreated:0,secondary:0,chains:0,maxCompound:0,destroyed:0,shots:0,collapses:0,debris:0,ammo:tuning.capacity,reload:0};
   const player=createPlayer(world,R,camera);
   physics.addFloor(420);
   parts.push({kind:'decor',x:0,y:-.12,z:0,w:400,h:.22,d:400,color:'#657477'});
@@ -300,6 +300,13 @@ export function createWorld(app,camera,physics,settings,effects,random=Math.rand
     stats.lastPulse={at:origin.toArray(),target:moving.length?'section':stripped?'chassis':target};
     if(moving.length||stripped)stats.meshMs=(stats.meshMs??0)+performance.now()-start;
     const before=stats.score,drops=stats.collapses;
+    // Only a projectile can stir old rubble. Automatic contacts and
+    // programmed collapses must never feed another pulse back into the pile.
+    const lifted=rubble.lift(origin,tuning.radius,settings.low?10:22);
+    if(lifted){
+      stats.rubbleLifted+=lifted;
+      shade.dirty();
+    }
     blast(origin,tuning.radius,null,false,moving);
     if(stripped){
       effects.shear(stripped);
@@ -307,6 +314,8 @@ export function createWorld(app,camera,physics,settings,effects,random=Math.rand
     }
     const delta=stats.score-before;
     // Count only actual projectile impacts, never proximity tests or elapsed timers.
+    if(lifted&&!delta&&!moving.length&&!stripped)
+      stats.feedback={kind:'hit',left:.75,label:'ESCOMBROS ×'+lifted};
     if(moving.length||delta){
       const cut=moving.length>0,drop=stats.collapses>drops;
       stats.feedback={kind:cut?'cut':drop?'drop':'hit',left:.85,
@@ -591,7 +600,7 @@ export function createWorld(app,camera,physics,settings,effects,random=Math.rand
     player.reset();
     physics.step(tuning.step);
   }
-  return {obstructed,attachedTyres:()=>debris.find(p=>p.car)?.supports?.length??0,wreckSource:()=>debris.find(p=>p.car)?.emitter.toArray(),wheelMasks:()=>debris.filter(p=>p.car).map(p=>p.car.missing),firstWreck:()=>debris.find(p=>p.large)?.body,lighting:geometry.lighting,batchCount:geometry.batchCount,budget:limit,activeDebris:()=>debris.length,cargo:()=>debris.filter(p=>p.cargo).map(p=>p.node.getPosition().toArray()),wheels:()=>debris.filter(p=>p.kind==='tyre').length,scenario,restore,wrecks,player,stats,sync,blast,impact,world,R,afterStep,positions:falling.positions,destroy(){
+  return {rubblePoint:rubble.restingPoint,obstructed,attachedTyres:()=>debris.find(p=>p.car)?.supports?.length??0,wreckSource:()=>debris.find(p=>p.car)?.emitter.toArray(),wheelMasks:()=>debris.filter(p=>p.car).map(p=>p.car.missing),firstWreck:()=>debris.find(p=>p.large)?.body,lighting:geometry.lighting,batchCount:geometry.batchCount,budget:limit,activeDebris:()=>debris.length,cargo:()=>debris.filter(p=>p.cargo).map(p=>p.node.getPosition().toArray()),wheels:()=>debris.filter(p=>p.kind==='tyre').length,scenario,restore,wrecks,player,stats,sync,blast,impact,world,R,afterStep,positions:falling.positions,destroy(){
     falling.destroy();
     chips.destroy();
     for(const p of debris) p.node?.destroy();

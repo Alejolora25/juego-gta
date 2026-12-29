@@ -48,3 +48,7 @@ Una sola losa puede seguir conectada a un grupo grande en altura. El umbral lúd
 ## Alpha 48 · separación en movimiento
 
 El corte de una sección, la segunda etapa de un derrumbe y la separación del eje de un vehículo guardan el movimiento del cuerpo antes de retirar sus colisionadores. Cada fragmento hereda la velocidad en su propia posición, incluida la rotación. El centro de la nueva pieza puede estar desplazado respecto al pivote de la malla. La puntuación, las conexiones y el número máximo de cuerpos no cambian.
+
+## Segunda interacción con escombros
+
+Al tocar el suelo, una sección deja fragmentos persistentes agrupados. Un impacto posterior de Pulso 25 puede levantar hasta 10 fragmentos cercanos en perfil bajo o 22 en los demás. El arco vertical se calcula en pasos fijos y aprovecha el mismo lote de vértices. El origen de la pieza y el piso que la sostiene se conservan. Si el piso desaparece en pleno salto, el objetivo de caída se vuelve a buscar desde la altura original. Es un efecto visual, sin colisionadores nuevos ni incremento de puntuación por levantar material ya contabilizado. En gravedad reducida, el retorno del efecto usa un mínimo de 10 unidades de juego por segundo al cuadrado. Los derrumbes automáticos no realimentan el efecto.

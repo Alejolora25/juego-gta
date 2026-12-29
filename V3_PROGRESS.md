@@ -8,7 +8,7 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 
 | Sección V3 | Avance | Evidencia y pendiente |
 |---|---:|---|
-| 1. Misión | 93 % | Alpha 52 verificada en Chromium y HTML portátil |
+| 1. Misión | 93 % | Alpha 54 portátil verificada, alpha 55 en validación |
 | 2. Experiencia Xiaomi | 72 % | Formulario comprobado en Chromium móvil emulado. Falta propietario |
 | 3. Referencia física | 92 % | Ocho registros de V2 disponibles en el banco. Sin JSON originales |
 | 4. Retirada | 100 % | Fuera del producto y recuperación documentada |
@@ -16,24 +16,24 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 | 6. Reutilización | 76 % | Licencias e investigación registradas, arte propio |
 | 7. Laboratorio | 81 % | Laboratorio 10 aprobado con tres motores y exportación. Falta GPU real |
 | 8. Destrucción | 98 % | CI 484 pasó el corte y los contactos reales. Queda revisión de calidad física por el usuario |
-| 9. Edificios | 88 % | Cantos de fractura en losas y cubiertas. Pendiente inspección en juego |
+| 9. Edificios | 90 % | Visual 106 confirma bordes rotos y huecos reales en la terminal |
 | 10. Vehículos | 95 % | Detalles de la caja y carga confirmados en Visual 99. Segundo eje en revisión |
-| 11. Efectos | 95 % | Núcleo, estelas y sombreado de humo en revisión |
+| 11. Efectos | 95 % | Destellos y humo comprobados. Nueva interacción con restos en validación |
 | 12. Iluminación | 89 % | Ventanas nocturnas alineadas con los nuevos paños del fondo |
 | 13. Sonido | 96 % | Filtro comprobado en Chromium. Sin escucha física |
 | 14. Pulso 25 | 92 % | Visual 68 confirma pulso en vuelo con lupa y reutilización |
 | 15. Escenarios | 95 % | Visual 92 confirma grúas, esclusas y canal en Chromium |
-| 16. Jugabilidad | 91 % | CI 480 confirma una segunda pulsación anticipada al caer |
+| 16. Jugabilidad | 92 % | Pulso 25 interactúa con escombros ya asentados, pendiente Chromium |
 | 17. Controles | 95 % | CI 472 y 476 confirmaron la corrección fina y la rotación en emulación |
 | 18. Perfiles | 90 % | CI 456 y Standalone 27 verifican personalización |
 | 19. Optimización | 90 % | Censo de 64 ciclos en Chromium, falta sesión larga en GPU física |
-| 20. Benchmarks | 99 % | Se comprueba el paso de cada restauración. Pendiente matriz sin conexión con la validación nueva |
+| 20. Benchmarks | 99 % | Mobile profile matrix 4 validó los nueve ensayos y el orden exacto de restauración en los tres perfiles |
 | 21. Metas de rendimiento | 35 % | Objetivos por comprobar en teléfono y ordenador |
 | 22. Web | 95 % | CI 452 valida la pérdida de contexto y el retorno al juego |
 | 23. Dependencias | 94 % | Standalone 26 valida motores locales, tres codificaciones y visita con caché |
-| 24. QA | 97 % | CI 489 pasó 56 Node y 46 Chromium |
+| 24. QA | 97 % | CI 491 pasó 57 Node y 46 Chromium |
 | 25. Evidencias | 98 % | Capturas de impactos y corte guardadas en README |
-| 26. GitHub | 97 % | 8ae6ead confirmado en la rama y PR. V2 intacta |
+| 26. GitHub | 97 % | eec0365 confirmado en rama y PR. V2 preservada |
 | 27. Documentación | 97 % | Comparaciones guardadas en README y registro actualizado |
 | 28. Fases | 82 % | En validación y distribución, quedan pruebas físicas y de alojamiento |
 | 29. Continuidad | 90 % | Commits incrementales y registro de recuperación |
@@ -71,7 +71,7 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 
 ## Fase actual y siguiente tarea
 
-Verificar Visual 106 y CI 491, luego Mobile profile matrix, CI y Standalone de alpha 54. Inspeccionar gestión de recursos durante las partidas prolongadas.
+Validar RUBBLE_RETURN y las cuatro capturas heap de alpha 55. Comprobar la devolución de recursos en ciclos con impactos secundarios y revisar la iluminación dinámica.
 
 ### Superficies de la terminal · registro inicial 55920a4
 
@@ -580,3 +580,7 @@ fd9fb34 confirmado en la rama y PR. Los paneles vecinos conservan una máscara d
 ### Alpha 54 · integridad de los reinicios en exportaciones · base 8ae6ead
 
 8ae6ead confirmado en GitHub y PR, Standalone 57 correcto. Continuous recovery 7 de fd9fb34 (52580437958) completó 64 ciclos en 121,08 s de Chromium, 21 derrumbes, 11 interrumpidos y 10 completos. Controles tras GC con 73 VAO vivos en los seis puntos, 238 buffers, 15 texturas y 8 programas al inicio y al final. Tras restaurar, 0 efectos, 0 paneos, 2 bucles y 2 filtros. Heap de 16 840 760 a 17 890 756 bytes. Mayor incremento por clase en el censo de V8, code +1 011 528 bytes superficiales. El número de bloques JSArrayBufferData se mantuvo en 316 con 196 608 bytes más. Son medidas distintas, no se pueden restar para descartar fugas. La validación de paso y orden de reinicio pasa del test al comparador y al informe. 20 pruebas de diagnóstico superadas en el entorno V8. Se amplía Mobile profile matrix para comprobar las tres secuencias y el CSV después de recargar.
+
+### Alpha 55 · interacción con restos asentados · base eec0365
+
+eec0365 sincronizado. CI 491 de 8ae6ead aprobó 57 Node y 46 Chromium con corte de techo 510 → 510. Visual 106 confirma los cantos desde la calle y en altura, comparativa en README. Standalone 58 y Mobile profile matrix 4 (52581398953) correctos para alpha 54. El primer resumen de 101 cuadros sobrevivió a la recarga del HTML. Se completaron los ocho restantes. Nueve ensayos de 600 pasos con 311 × 164, 432 × 228 y 604 × 319 en software. Las tres secuencias de nueve reinicios se validaron por paso, con celdas vacías donde faltaba GPU. El ensayo anterior de 135 cuadros corresponde a otra ejecución. En alpha 55 Pulso 25 puede volver a levantar restos asentados sin cuerpos nuevos ni otra recompensa. Seis pruebas de escombros aprobadas en V8, incluida la pérdida de suelo durante el salto. Se añade prueba de proyectil real en el Patio y cuatro tomas de la interacción.
