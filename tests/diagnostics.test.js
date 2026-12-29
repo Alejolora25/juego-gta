@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {fieldCheckpoint,fieldSummary,fieldProfiles,fieldCases,sameWorkload,gpuTiming,framePacing,drift,resetTiming,generator,summary,script} from '../src/sandbox/diagnostics.js';
+import {pollTimer,fieldCheckpoint,fieldSummary,fieldProfiles,fieldCases,sameWorkload,gpuTiming,framePacing,drift,resetTiming,generator,summary,script} from '../src/sandbox/diagnostics.js';
 
 test('sampling reports elapsed time, percentiles and deterministic random streams',()=>{
   const a=generator(25),b=generator(25);
@@ -223,4 +223,25 @@ test('cached modules are distinct from unavailable API timings and engines',asyn
   assert.equal(read([mod,{...css,decodedBodySize:0}]).appTransferBytes,null);
   assert.equal(read([]).appTransferBytes,null);
   assert.equal(read([mod]).engineTransferBytes,null);
+});
+
+test('delayed GPU readings return to the submitting frame and disjoint results are dropped',()=>{
+  const deleted=[],rows=[0,1,2,3].map(()=>({gpuMs:null}));
+  const queue=rows.map((row,i)=>({row,query:i}));
+  const ext={GPU_DISJOINT_EXT:3};
+  let ready=false,disjoint=false;
+  const gl={QUERY_RESULT_AVAILABLE:1,QUERY_RESULT:2,
+    getParameter:()=>disjoint,
+    getQueryParameter:(q,k)=>k===1?ready:q*1750000,
+    deleteQuery:q=>deleted.push(q)};
+  pollTimer(gl,ext,queue);
+  assert.equal(queue.length,4);
+  ready=true;
+  pollTimer(gl,ext,queue);
+  pollTimer(gl,ext,queue);
+  disjoint=true;
+  pollTimer(gl,ext,queue);
+  assert.deepEqual(rows.map(r=>r.gpuMs),[0,1.75,null,null]);
+  assert.deepEqual(deleted,[0,1,2,3]);
+  assert.equal(queue.length,0);
 });

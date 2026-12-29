@@ -2,7 +2,7 @@
 
 Rama feat/zona-cero-v3 · [PR #2 en borrador](https://github.com/Alejolora25/juego-gta/pull/2). V2 sigue publicada desde main en 21d64ec. No fusionar, desplegar ni contratar servicios. El historial detallado está en [ROADMAP.md](ROADMAP.md). Antes de reanudar, verificar la cabecera remota y las acciones de esa revisión. Los porcentajes son estimaciones de alcance, no notas de calidad ni tiempos restantes.
 
-## Estado global · 88 % estimado
+## Estado global · 89 % estimado
 
 Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cobertura. No mide calidad percibida, esfuerzo restante ni cumplimiento de los FPS. Las fases organizan el trabajo y se solapan con estas secciones.
 
@@ -20,13 +20,13 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 | 10. Vehículos | 94 % | Chasis a 0,488 en CI 457 y dos bujes visibles en Visual 77 |
 | 11. Efectos | 95 % | Visual 90 distingue vapor y espuma de impacto |
 | 12. Iluminación | 89 % | Ventanas nocturnas alineadas con los nuevos paños del fondo |
-| 13. Sonido | 94 % | Siseo propio en validación. Falta escucha del propietario |
+| 13. Sonido | 95 % | CI 471 confirmó el siseo del vehículo. Falta escucha física |
 | 14. Pulso 25 | 92 % | Visual 68 confirma pulso en vuelo con lupa y reutilización |
-| 15. Escenarios | 94 % | Grúas comprobadas en Visual 89. Extremos del canal pendientes de inspección |
+| 15. Escenarios | 95 % | Visual 92 confirma grúas, esclusas y canal en Chromium |
 | 16. Jugabilidad | 89 % | Corte aéreo en cuatro pulsos táctiles confirmado en Visual 65 |
 | 17. Controles | 94 % | Inversión de giro y rotación de pantalla en validación |
 | 18. Perfiles | 90 % | CI 456 y Standalone 27 verifican personalización |
-| 19. Optimización | 85 % | Consulta espacial de pisos en ambos mapas, sin medición física |
+| 19. Optimización | 86 % | Temporización por etapa y consultas asíncronas en validación |
 | 20. Benchmarks | 98 % | Matriz real rápida en SwiftShader, recuperación en validación |
 | 21. Metas de rendimiento | 35 % | Objetivos por comprobar en teléfono y ordenador |
 | 22. Web | 95 % | CI 452 valida la pérdida de contexto y el retorno al juego |
@@ -71,7 +71,7 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 
 ## Fase actual y siguiente tarea
 
-Verificar CI 471–474, inspeccionar Visual 92 y conservar capturas, probar la compilación de perfil recuperable y revisar artefactos. Sin certificar tiempos físicos.
+Confirmar regresiones 472 a 475, distribución y recuperación. Guardar comparativa del puerto. Preparar validación del dispositivo sin publicar.
 
 ### Superficies de la terminal · registro inicial 55920a4
 
@@ -508,3 +508,7 @@ ce79852 comprobado en rama y PR. Standalone 38 verde. Visual 84 muestra la espum
 ### Alpha 40 · reanudación de la matriz de perfiles · base 804d4ce
 
 804d4ce verificado en rama y PR. CI 469 y 470, Visual 91 y Standalone 42 verdes. La comparación de nueve pruebas admite reanudación desde una secuencia válida de la misma compilación. Validación compartida para nueve ensayos completos y prefijos. V8 comprobó prefijos de 1–9, cambios de orden, versión, DPR y casos incompatibles. La nueva prueba Chromium usa datos sintéticos al recuperar ocho y rechaza el noveno al rotar. Falta confirmación de CI.
+
+### Alpha 41 · medidas de CPU y temporizador GPU · base 788b0c9
+
+788b0c9 verificado en rama y PR. CI 471 confirmó un siseo, enfriamiento y vapor en canal, sin nuevas voces ni enfriamiento en el puente. Visual 92 confirmó continuidad del canal. En diagnóstico, el coste de actualización, sincronización y efectos queda separado de la medida GPU. Las consultas guardan su fila de origen y se descartan al pausar o detectar discontinuidad. V8 pasó 17 pruebas de diagnóstico incluyendo consultas retrasadas y una lectura válida de cero. Faltan navegador y dispositivo físico.

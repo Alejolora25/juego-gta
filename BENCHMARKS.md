@@ -79,7 +79,7 @@ En la compilación, el campo build identifica la versión y los doce primeros d�
 
 En la misma pestaña, vuelve al banco después de recargar y pulsa **Recuperar resúmenes**. Exporta los ensayos completos antes de iniciar otra serie. El primer resultado nuevo reemplaza la copia anterior. La copia usa sessionStorage si el navegador lo permite, se marca con summaryOnly y omite las filas por fotograma. No recupera una partida física en curso. Para el detalle usa la descarga original antes de cerrar. Borrar copia local deja intacta la tabla actual.
 
-La columna Contactos cuenta fracturas secundarias con un punto de contacto informado por Rapier. Las columnas GPU muestran media y P95 de muestras asíncronas válidas. Un guion indica que no hubo muestras. El navegador puede entregar las consultas con varios cuadros de retraso. No se atribuyen a un fotograma concreto.
+La columna Contactos cuenta fracturas secundarias con un punto de contacto informado por Rapier. Las columnas GPU muestran media y P95 de muestras asíncronas válidas. Un guion indica que no hubo muestras. El navegador puede entregar las consultas con varios cuadros de retraso. Desde alpha 41 se registran en la fila que inició la consulta. Al pausar o cerrar, las consultas pendientes se descartan sin bloquear. Un resultado pendiente, inválido o ausente queda vacío. La última fila puede carecer de tiempo GPU.
 
 ### Comparabilidad y pantalla
 
@@ -112,3 +112,9 @@ En JSON y CSV, appFiles cuenta las entradas versionadas de PerformanceResourceTi
 En la misma pestaña de la compilación, toca **Recuperar resúmenes** tras recargar y **Continuar comparación de perfiles**. Si solo detuviste la serie, basta con el segundo botón. Se conserva cada ensayo válido y el siguiente empieza desde cero. El navegador debe permitir sessionStorage para recuperar después de recargar. Conserva la orientación y el tamaño de la ventana, incluido el estado de las barras del navegador.
 
 Si cambia la versión, el navegador, el DPR, el adaptador o la resolución de un mismo perfil, la serie no se combina. Descarga los datos que conserves antes de iniciar otra. Las filas recuperadas no tienen muestras individuales y los ensayos nuevos llevan resumed. Una sesión interrumpida no sirve para medir calentamiento continuo.
+
+### Tiempo de actualización de CPU
+
+Solo en diagnóstico, updateCpuMs mide desde el comienzo del bloque de pasos fijos hasta terminar los efectos. Incluye la simulación, el trabajo de los guiones sintéticos de prueba, syncCpuMs (sincronización de escena y posiciones) y effectsCpuMs (efectos y mezcla solicitada desde JavaScript). No suma la preparación anterior al bloque ni el dibujo posterior. No sumes campos que se solapan. Los máximos se exportan con el prefijo peak. La medida de reinicio sigue separada en resetMs y peakPostResetMs.
+
+gpuTimerAvailable indica disponibilidad de la extensión WebGL. Comprueba gpuSamples antes de interpretar la media. Los tiempos de consultas asíncronas se asignan al fotograma de envío. No se deriva el tiempo GPU a partir del tiempo de CPU o del intervalo entre cuadros.

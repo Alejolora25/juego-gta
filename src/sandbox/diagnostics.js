@@ -140,6 +140,23 @@ export function drift(reports,current){
     heap:change('endHeap'),reset:change('peakPostResetMs')};
 }
 
+// Associate each result with its originating row, even if the driver returns
+// it several frames later. Never wait for, or fabricate, an unavailable time.
+export function pollTimer(gl,ext,queue){
+  if(!queue.length)return;
+  const {query,row}=queue[0];
+  if(!gl.getQueryParameter(query,gl.QUERY_RESULT_AVAILABLE))return;
+  if(gl.getParameter(ext.GPU_DISJOINT_EXT)){
+    for(const item of queue)gl.deleteQuery(item.query);
+    queue.length=0;
+    return;
+  }
+  queue.shift();
+  const ns=gl.getQueryParameter(query,gl.QUERY_RESULT);
+  gl.deleteQuery(query);
+  if(Number.isFinite(ns)&&ns>=0)row.gpuMs=ns/1e6;
+}
+
 export function gpuTiming(rows){
   // Asynchronous timer samples can arrive frames later or be unavailable.
   const times=rows.map(r=>r.gpuMs).filter(t=>Number.isFinite(t)&&t>=0).sort((a,b)=>a-b);
@@ -291,12 +308,17 @@ export function diagnostics(app,options,seed,dispose){
   let lostContext=false;
   const extTimer=!inventoryOnly&&gl?.getExtension('EXT_disjoint_timer_query_webgl2');
   const queue=[];
-  let current=null;
+  let current=null,pendingRow=null;
   if(extTimer){
     app.on('prerender',()=>{
-      if(lostContext||done||warming||!ticks||queue.length>=6||gl.getQuery(extTimer.TIME_ELAPSED_EXT,gl.CURRENT_QUERY))return;
-      current=gl.createQuery();
-      if(current)gl.beginQuery(extTimer.TIME_ELAPSED_EXT,current);
+      const row=pendingRow;
+      pendingRow=null;
+      if(!row||lostContext||done||queue.length>=6||gl.getQuery(extTimer.TIME_ELAPSED_EXT,gl.CURRENT_QUERY))return;
+      const query=gl.createQuery();
+      if(query){
+        current={query,row};
+        gl.beginQuery(extTimer.TIME_ELAPSED_EXT,query);
+      }
     });
     app.on('postrender',()=>{
       if(!current)return;
@@ -304,19 +326,6 @@ export function diagnostics(app,options,seed,dispose){
       queue.push(current);
       current=null;
     });
-  }
-  function gpuMs(){
-    if(!queue.length)return null;
-    if(gl.getParameter(extTimer.GPU_DISJOINT_EXT)){
-      for(const q of queue)gl.deleteQuery(q);
-      queue.length=0;
-      return null;
-    }
-    if(!gl.getQueryParameter(queue[0],gl.QUERY_RESULT_AVAILABLE))return null;
-    const query=queue.shift();
-    const ms=gl.getQueryParameter(query,gl.QUERY_RESULT)/1e6;
-    gl.deleteQuery(query);
-    return ms;
   }
   const warmup=Math.min(600,Math.max(0,Math.floor(+options.get('warmup')||0)));
   let warming=warmup;
@@ -369,7 +378,8 @@ export function diagnostics(app,options,seed,dispose){
       secondary:peak('secondary'),shots:peak('shots'),width:rows[0]?.width,height:rows[0]?.height,
       heavyLandings:peak('heavyLandings'),waterLandings:peak('waterLandings'),quenched:peak('quenched'),
       contactLandings:peak('contactLandings'),chains:peak('chains'),vehicleHits:peak('vehicleHits'),stripped:peak('stripped'),
-      ...framePacing(rows),...gpuTiming(rows)};
+      ...framePacing(rows),...gpuTiming(rows),gpuTimerAvailable:!!extTimer,
+      peakUpdateCpuMs:peak('updateCpuMs'),peakSyncCpuMs:peak('syncCpuMs'),peakEffectsCpuMs:peak('effectsCpuMs')};
     if(continuous)Object.assign(stats,{cycle:cycle+1,pattern:cycle%3===2?'collapse':'breach',
       endHeap:last?.heapBytes??null,endColliders:last?.colliders,endBatches:last?.batches,
       peakBatches:peak('batches'),totalElapsedMs:elapsedMs});
@@ -401,7 +411,8 @@ export function diagnostics(app,options,seed,dispose){
   window.rangeReport=report;
   window.benchmarkDone=()=>done;
   function clearQueries(){
-    for(const q of queue)gl.deleteQuery(q);
+    pendingRow=null;
+    for(const {query} of queue)gl.deleteQuery(query);
     queue.length=0;
   }
   window.releaseBenchmark=()=>{
@@ -414,10 +425,10 @@ export function diagnostics(app,options,seed,dispose){
     graphicsLost(){
       // Old query handles and timer extensions are invalid after restoration.
       lostContext=true;
-      current=previous=null;
+      current=pendingRow=previous=null;
       queue.length=submitted=0;
     },
-    pause(){previous=null;submitted=0;},
+    pause(){previous=null;submitted=0;clearQueries();},
     reset(ms){resets++;resetMs=ms;resetEvent=true;},
     step(scene,gun,input){
       if(warming>0){warming--;return;}
@@ -431,7 +442,7 @@ export function diagnostics(app,options,seed,dispose){
       // fixed step. Unspent time stays in the simulation accumulator.
       return label!=='manual'&&ticks===limit;
     },
-    frame(scene,effects,settings,stepMs,physicsMs,playerMs){
+    frame(scene,effects,settings,stepMs,physicsMs,playerMs,updateCpuMs,syncCpuMs,effectsCpuMs){
       if(inventoryOnly&&initial)return;
       if(panel.hidden)panel.hidden=false;
       const now=performance.now(),last=previous;
@@ -449,7 +460,7 @@ export function diagnostics(app,options,seed,dispose){
         if(inventoryOnly)return;
       }
       if(!done&&stableSettings&&!sameWorkload(initial,settings))stableSettings=false;
-      const gpu=gpuMs();
+      pollTimer(gl,extTimer,queue);
       if(warming||ticks===0||done||last===null||now<=last)return;
       let awake=0,sleeping=0;
       scene.world.bodies.forEach(b=>{
@@ -462,7 +473,7 @@ export function diagnostics(app,options,seed,dispose){
       const steps=ticks-recordedTicks;
       recordedTicks=ticks;
       const row={ms:now-last,steps,dusk:!!settings.dusk,x:pos.x,z:pos.z,collapses:scene.stats.collapses,cascades:scene.stats.cascades,
-        gpuMs:gpu,effective:settings.effective,simMs:steps*stepMs,physicsMs,playerMs,meshMs:scene.stats.meshMs??0,
+        updateCpuMs,syncCpuMs,effectsCpuMs,gpuMs:null,effective:settings.effective,simMs:steps*stepMs,physicsMs,playerMs,meshMs:scene.stats.meshMs??0,
         width:device.width,height:device.height,shadows:settings.shadows&&!settings.low,
         profile:settings.profile,low:settings.low,scenario:settings.scenario,
         draws:app.stats.drawCalls.total??null,triangles,renderCpuMs:frame.renderTime??null,
@@ -481,6 +492,7 @@ export function diagnostics(app,options,seed,dispose){
         heapBytes:performance.memory?.usedJSHeapSize??null};
       if(continuous)row.batches=scene.batchCount();
       rows.push(row);
+      if(extTimer)pendingRow=row;
       resetEvent=false;
       resetMs=0;
       if(continuous&&ticks>=limit){

@@ -35,6 +35,10 @@ test('mobile matrix completes two runs and exports verified data',async({browser
           const {rows,summary}=report;
           expect(rows.every(r=>r.dusk)).toBe(true);
           expect(summary.measuredSteps).toBe(600);
+          expect(summary.gpuSamples).toBe(rows.filter(r=>r.gpuMs!==null).length);
+          expect(summary.peakUpdateCpuMs).toBe(Math.max(...rows.map(r=>r.updateCpuMs)));
+          expect(rows.every(r=>r.updateCpuMs+.0001>=r.effectsCpuMs+r.syncCpuMs+r.physicsMs+r.playerMs)).toBe(true);
+          if(!summary.gpuTimerAvailable)expect(summary.gpuSamples).toBe(0);
           expect(rows.reduce((n,row)=>n+row.steps,0)).toBe(600);
           expect(summary.simulatedMs).toBeCloseTo(10000,5);
           expect(report.exercised&&summary.stableSettings&&summary.stableResolution).toBe(true);
