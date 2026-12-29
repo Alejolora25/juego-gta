@@ -20,20 +20,20 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 | 10. Vehículos | 95 % | Chasis, pérdida de ejes y contacto canal/puente verificados en Chromium. Falta valoración física |
 | 11. Efectos | 95 % | Destellos y humo comprobados. Nueva interacción con restos en validación |
 | 12. Iluminación | 89 % | Ventanas nocturnas alineadas con los nuevos paños del fondo |
-| 13. Sonido | 96 % | Desconexión del eco al cambiar de escena y límite de filtros. Falta prueba de escucha |
+| 13. Sonido | 96 % | Retardo y filtros estables en 85 ciclos. Pendiente escucha física |
 | 14. Pulso 25 | 92 % | Visual 68 confirma pulso en vuelo con lupa y reutilización |
 | 15. Escenarios | 95 % | Visual 92 confirma grúas, esclusas y canal en Chromium |
-| 16. Jugabilidad | 93 % | Visual 108 muestra el segundo impacto y el regreso de fragmentos |
+| 16. Jugabilidad | 94 % | Firefox y WebKit Linux confirmaron el segundo impacto sin puntos duplicados |
 | 17. Controles | 95 % | CI 472 y 476 confirmaron la corrección fina y la rotación en emulación |
 | 18. Perfiles | 90 % | CI 456 y Standalone 27 verifican personalización |
-| 19. Optimización | 90 % | Censo de 64 ciclos en Chromium, falta sesión larga en GPU física |
-| 20. Benchmarks | 99 % | Mobile profile matrix 4 validó los nueve ensayos y el orden exacto de restauración en los tres perfiles |
+| 19. Optimización | 91 % | 85 restauraciones, estado y recursos contados en software. Falta prueba térmica |
+| 20. Benchmarks | 99 % | Copia alternativa y recuperación de prefijos, pendiente Chromium y segunda recarga |
 | 21. Metas de rendimiento | 35 % | Objetivos por comprobar en teléfono y ordenador |
-| 22. Web | 95 % | CI 452 valida la pérdida de contexto y el retorno al juego |
+| 22. Web | 96 % | Laboratorio 5 en Firefox y WebKit Linux. Pendientes Safari, Android y Edge reales |
 | 23. Dependencias | 94 % | Standalone 26 valida motores locales, tres codificaciones y visita con caché |
-| 24. QA | 97 % | CI 491 pasó 57 Node y 46 Chromium |
+| 24. QA | 97 % | CI 492 pasó 58 Node y 46 Chromium |
 | 25. Evidencias | 98 % | README conserva la secuencia de cuatro tomas del segundo impacto y ambas vistas de la terminal |
-| 26. GitHub | 97 % | 13af467 confirmado en rama y PR. Sin publicar |
+| 26. GitHub | 97 % | b58ac29 verificado en rama y PR, sin publicar |
 | 27. Documentación | 97 % | Comparaciones guardadas en README y registro actualizado |
 | 28. Fases | 82 % | En validación y distribución, quedan pruebas físicas y de alojamiento |
 | 29. Continuidad | 90 % | Commits incrementales y registro de recuperación |
@@ -71,7 +71,7 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 
 ## Fase actual y siguiente tarea
 
-Comprobar Continuous recovery 8, los registros RUBBLE_RETURN y ECHO_RESET de CI, y RUBBLE_CHECK del laboratorio. Quedan escucha en Xiaomi, rendimiento físico y alojamiento HTTPS de prueba independiente.
+Verificar CI 493 a 496 y Mobile profile matrix 5, incluido FIELD_RELOADED. Revisar si quedan problemas con la copia anterior al interrumpir. Faltan pruebas físicas y comparación de alojamiento remoto.
 
 ### Superficies de la terminal · registro inicial 55920a4
 
@@ -592,3 +592,7 @@ eec0365 sincronizado. CI 491 de 8ae6ead aprobó 57 Node y 46 Chromium con corte 
 ### Compatibilidad del segundo impacto · base 13af467
 
 GitHub confirmó 13af467 en la referencia y en el PR, padre 231116b. La primera lectura devolvió la cabecera anterior. Se volvió a consultar sin repetir la escritura. Visual 108 produjo 76 tomas. Las cuatro del Patio muestran el fragmento frente al humo y el polvo al volver. En README se incluyen las imágenes de 231116b. Standalone 60 de 13af467 pasó sin errores de carga, HTML portátil de prueba en el artefacto 18171021286 y distribución web en 18171615374. El laboratorio incorpora la misma interacción de escombros y la limpieza tras reiniciar en Firefox y WebKit, ambos en Linux con Mesa.
+
+### Alpha 57 · recuperar la copia anterior si no cabe la nueva · base b58ac29
+
+b58ac29 confirmado en rama y PR. CI 492 aprobó 58 Node y 46 Chromium. Laboratorio de navegadores 5 (52583224346) aprobado en Firefox y WebKit Linux con Mesa. Ambos levantaron 10 piezas con el segundo disparo del ensayo de restos y mantuvieron 510 puntos. Tras reinicio, 89 colisionadores, cero puntos, montones y partículas. Continuous recovery 8 (52582830645) en 13af467 completó 85 ciclos en 121,16 s, 28 derrumbes y 14 impactos sobre restos. 73 VAO vivos en ocho comprobaciones, 106 escuchas DOM y 240 buffers al inicio y al cierre. Tras cada reinicio, 0 voces, 0 paneos, 2 ambientes, 2 filtros y 1 retardo. Memoria JS tras GC de 16 865 268 a 18 060 404 bytes con máximo observado de 18 109 516. Se amplía la recuperación de sessionStorage con escritura alterna y confirmación antes de retirar la copia anterior. En V8 se simularon fallos de escritura de datos, contador y clave activa. Se añade prueba de Chromium y segunda recarga del HTML tras nueve ensayos.

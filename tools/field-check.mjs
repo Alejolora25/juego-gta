@@ -113,5 +113,19 @@ try{
   assert.ok(result[0].width<result[1].width&&result[1].width<result[2].width);
   assert.equal(await page.locator('#fieldResult div').count(),3);
   assert.equal(await page.isHidden('#comparison'),true);
+  // Prove that the portable build can read the committed bank after a
+  // second reload, including the last row and completion marker.
+  await page.reload();
+  await page.tap('#recover');
+  const final=await download('complete-backup');
+  assert.equal(final.length,data.length);
+  for(const [i,record] of final.entries()){
+    assert.equal(record.seriesStatus,'complete');
+    assert.equal(record.seriesIndex,i+1);
+    assert.ok(record.summaryOnly&&!record.rows);
+    assert.deepEqual(record.summary,data[i].summary);
+  }
+  assert.equal(await page.isHidden('#continuation'),true);
+  console.log('FIELD_RELOADED',final.length,final.at(-1).summary.scheduledResets);
   assert.deepEqual(errors,[]);
 }finally{await browser.close();}

@@ -75,8 +75,12 @@ function releaseScreen(){
 }
 window.addEventListener('pagehide',releaseScreen);
 // One small record per completed trial, never the large frame arrays.
-const prefix='zona-cero:series:1:';
+const baseKey='zona-cero:series:1:';
+const alternate=baseKey+'next:';
+let prefix=baseKey;
 let slot=0,canStore=true,seriesStatus='unknown',seriesTarget=null;
+try{if(sessionStorage.getItem(baseKey+'active')==='next')prefix=alternate;}
+catch{canStore=false;}
 function storedCount(){
   try{
     const n=Number(sessionStorage.getItem(prefix+'count'));
@@ -92,18 +96,49 @@ function showBackup(){
   $('backupNote').textContent=!canStore?'Copia local no disponible. Descarga los resultados antes de salir.':
     n+' resúmenes en esta pestaña. El primer resultado de una nueva serie sustituye la copia.';
 }
-function clearBackup(){
-  const count=storedCount();
-  sessionStorage.removeItem(prefix+'complete');
-  sessionStorage.removeItem(prefix+'count');
-  for(let i=0;i<count;i++)sessionStorage.removeItem(prefix+i);
+function removeSeries(key,count){
+  sessionStorage.removeItem(key+'complete');
+  sessionStorage.removeItem(key+'count');
+  for(let i=0;i<count;i++)sessionStorage.removeItem(key+i);
 }
-function checkpoint({rows,...report}){
-  if(!canStore||slot>=4096)return;
+function clearBackup(){
+  removeSeries(prefix,storedCount());
+}
+function encodeSummary({rows,...report}){
+  return JSON.stringify({...report,seriesTarget,summaryOnly:true});
+}
+function checkpoint(report){
+  if(!canStore)return;
+  if(slot>=4096){canStore=false;return;}
   try{
-    if(!slot)clearBackup();
-    sessionStorage.setItem(prefix+slot,JSON.stringify({...report,summaryOnly:true}));
-    sessionStorage.setItem(prefix+'count',String(++slot));
+    const n=storedCount();
+    if(!canStore)return;
+    if(!slot||n!==slot){
+      // Commit a replacement only after every required prefix row fits.
+      // The previous bank stays readable even if storage rejects a write.
+      const old=prefix,next=old===baseKey?alternate:baseKey;
+      let written=0;
+      try{
+        sessionStorage.removeItem(next+'complete');
+        for(const row of results){
+          sessionStorage.setItem(next+written,encodeSummary(row));
+          written++;
+        }
+        sessionStorage.setItem(next+'count',String(written));
+        sessionStorage.setItem(baseKey+'active',next===alternate?'next':'base');
+      }catch(error){
+        removeSeries(next,written);
+        throw error;
+      }
+      prefix=next;
+      slot=written;
+      removeSeries(old,n);
+    }else{
+      sessionStorage.setItem(prefix+slot,encodeSummary(report));
+      try{sessionStorage.setItem(prefix+'count',String(slot+1));}
+      catch(error){sessionStorage.removeItem(prefix+slot);throw error;}
+      slot++;
+    }
   }catch{canStore=false;}
 }
 $('discard').onclick=()=>{
@@ -115,17 +150,28 @@ $('recover').onclick=()=>{
   if(active)return;
   try{
     const n=storedCount();
-    const saved=Array.from({length:n},(_,i)=>JSON.parse(sessionStorage.getItem(prefix+i)));
-    if(!n||saved.some(r=>!r?.summaryOnly||!r.summary||!r.initial||!r.adapter))throw Error();
+    // A truncated tail must not hide preceding valid summaries. Never
+    // skip a gap or splice rows from a different tab or previous workload.
+    const saved=[];
+    for(let i=0;i<n;i++){
+      let r;
+      try{r=JSON.parse(sessionStorage.getItem(prefix+i));}catch{break;}
+      if(!r?.summaryOnly||!r.initial||!r.adapter||r.rows||
+        ![r.summary?.fps,r.summary?.p95,r.summary?.p99].every(Number.isFinite))break;
+      saved.push(r);
+    }
+    if(!saved.length)throw Error();
+    const truncated=saved.length!==n;
     seriesTarget=saved[0].seriesTarget??null;
-    seriesStatus=sessionStorage.getItem(prefix+'complete')===String(n)?'complete':
+    seriesStatus=truncated?'interrupted':sessionStorage.getItem(prefix+'complete')===String(n)?'complete':
       'seriesTarget' in saved[0]?'interrupted':'unknown';
     results=[];
     document.querySelector('tbody').replaceChildren();
     $('trends').hidden=true;
     $('breach').textContent=$('collapse').textContent='';
     for(const report of saved)append(report,report.elapsedMs,true);
-    finish('Resúmenes recuperados · '+n+'. Sin muestras individuales. Puedes exportar JSON o CSV.');
+    finish('Resúmenes recuperados · '+saved.length+(truncated?' de '+n+'. Copia incompleta':'')+
+      '. Sin muestras individuales. Puedes exportar JSON o CSV.');
   }catch{ $('message').textContent='No se pudo leer la copia de esta pestaña.'; }
 };
 showBackup();
@@ -297,7 +343,7 @@ function append(report,elapsedMs,recovered=false){
   }
   if(!recovered)report.referenceRun=referenceMode;
   results.push(structuredClone({...report,elapsedMs}));
-  if(!recovered)checkpoint({...results.at(-1),seriesTarget});
+  if(!recovered)checkpoint(results.at(-1));
   for(const key of ['v2Fps','v2P95','v2P99'])cells.push(ref?.[key]?.toFixed(key==='v2Fps'?2:1)??'—');
   cells.push(summary.gpuMeanMs?.toFixed(2)??'—',summary.gpuP95Ms?.toFixed(2)??'—',summary.contactLandings);
   for(const value of cells)tr.insertCell().textContent=value;

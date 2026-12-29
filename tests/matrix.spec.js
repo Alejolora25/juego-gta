@@ -343,3 +343,45 @@ test('restored profile comparison runs only the missing trial and rejects a chan
   expect(await page.evaluate(()=>JSON.parse(sessionStorage.getItem('zona-cero:series:1:8'))))
     .toMatchObject({fieldRun:true,resumed:true,referenceRun:false,case:'resets'});
 });
+
+test('a failed first write preserves the previous series and recovery stops at a gap',async({page})=>{
+  // Synthetic storage fixture. No synthetic timing is used as device evidence.
+  await page.goto(site+'bench.html');
+  await page.evaluate(()=>{
+    const prefix='zona-cero:series:1:';
+    const old={case:'shot',summaryOnly:true,seriesTarget:3,initial:{profile:'low',effective:'low'},
+      summary:{fps:41,p95:31,p99:38,width:310,height:164},valid:true,adapter:{}};
+    sessionStorage.setItem(prefix+'count','3');
+    sessionStorage.setItem(prefix+'complete','3');
+    sessionStorage.setItem(prefix+0,JSON.stringify(old));
+    sessionStorage.setItem(prefix+1,'{');
+    sessionStorage.setItem(prefix+2,JSON.stringify({...old,case:'walk'}));
+    const set=Storage.prototype.setItem;
+    Storage.prototype.setItem=function(k,v){
+      if(k===prefix+'active')throw new DOMException('full','QuotaExceededError');
+      return set.call(this,k,v);
+    };
+    for(const el of document.querySelectorAll('#profiles input'))el.checked=el.value==='low';
+    for(const el of document.querySelectorAll('#cases input'))el.checked=el.value==='shot';
+  });
+  await page.route('**/?matrix=1*',route=>route.fulfill({contentType:'text/html',
+    body:`<body data-state="menu"><button id="start"></button><script>
+    window.benchmarkDone=()=>true;
+    window.rangeReport=()=>({case:'shot',valid:true,initial:{profile:'low',effective:'low'},
+      summary:{fps:60,p95:17,p99:19,width:310,height:164},adapter:{},rows:[]});
+    </script>`}));
+  await page.click('#go');
+  await expect(page.locator('tbody tr')).toHaveCount(1);
+  await expect(page.locator('#backupNote')).toContainText('no disponible');
+  await expect(page.locator('tbody tr')).toContainText('60.0');
+  await page.reload();
+  await page.click('#recover');
+  await expect(page.locator('#message')).toContainText('1 de 3. Copia incompleta');
+  await expect(page.locator('tbody tr')).toHaveCount(1);
+  await expect(page.locator('tbody tr')).toContainText('41.0');
+  const download=page.waitForEvent('download');
+  await page.click('#json');
+  const saved=JSON.parse(await readFile(await (await download).path(),'utf8'));
+  expect(saved).toHaveLength(1);
+  expect(saved[0]).toMatchObject({case:'shot',summaryOnly:true,seriesStatus:'interrupted',seriesCount:1});
+});
