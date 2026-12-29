@@ -59,6 +59,17 @@ test('mobile matrix completes two runs and exports verified data',async({browser
         }
         expect(reports[0].summary.v2Fps).toBeNull();
         expect(reports[1].summary.resets).toBe(9);
+        expect(reports[1].summary.scheduledResets).toBe(9);
+        const boundaries=[];
+        let steps=0;
+        for(const row of reports[1].rows){
+          if(row.resetEvent){
+            expect(row.resetAfterStep).toBe(steps);
+            boundaries.push(steps);
+          }else expect(row.resetAfterStep).toBeNull();
+          steps+=row.steps;
+        }
+        expect(boundaries).toEqual([61,121,181,241,301,361,421,481,541]);
         expect(reports[0].summary.peakPostResetMs).toBeNull();
         expect(reports[0].summary.peakResetMs).toBeNull();
         expect(reports[1].summary.peakResetMs).toBeGreaterThanOrEqual(0);
@@ -122,6 +133,7 @@ test('one mobile session repairs two breaches and a collapse without reloading',
       expect(r.summary.deltaFps).toBeNull();
       expect(r.summary.peakTraces).toBeGreaterThan(0);
       expect(r.summary.resets).toBe(1);
+      expect(r.summary.scheduledResets).toBe(1);
       if(i===2)expect(r.summary.contactLandings).toBeGreaterThan(0);
       expect(r.summary.endColliders).toBe(794);
       expect(r.summary.endBatches).toBe(r.initial.batches);

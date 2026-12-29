@@ -394,7 +394,7 @@ export function diagnostics(app,options,seed,dispose){
     clicked=performance.now();
   },{once:true,capture:true});
   let previous=null, ticks=0, recordedTicks=0, done=false, first=true, initial;
-  let resets=0,resetMs=0,resetEvent=false;
+  let resets=0,resetMs=0,resetEvent=false,scheduled=false,resetAfterStep=null;
   const panel=document.createElement('aside');
   panel.style.cssText='position:fixed;z-index:80;bottom:6px;left:50%;transform:translateX(-50%);background:#071c21ed;color:white;padding:6px 10px;border-radius:8px;font:12px monospace;white-space:nowrap';
   const labelNode=document.createElement('span');
@@ -421,6 +421,7 @@ export function diagnostics(app,options,seed,dispose){
       peakBodies:peak('awake'),peakHeap:measuredPeak(rows,'heapBytes'),peakResetMs:measuredPeak(rows,'resetMs',true),
       peakRestoreMeshMs:measuredPeak(rows,'reactivationMs',true),maxRepaired:peak('repaired'),
       peakResetFrameMs:measuredPeak(rows,'ms',true),resets,
+      scheduledResets:rows.filter(r=>r.resetAfterStep!=null).length,
       peakTraces:peak('traces'),airHits:peak('airHits'),airPanels:peak('airPanels'),
       stagedDrops:peak('stagedDrops'),retainedPanels:peak('retainedPanels'),
       stableResolution:rows.length>0&&rows.every(r=>r.width===rows[0].width&&r.height===rows[0].height),
@@ -498,7 +499,15 @@ export function diagnostics(app,options,seed,dispose){
       rendering=null;
       clearQueries();
     },
-    reset(ms){resets++;resetMs=ms;resetEvent=true;},
+    get scheduledReset(){return scheduled;},
+    reset(ms){
+      if(label!=='manual'&&!scheduled&&ticks&&!done)interrupted=true;
+      resets++;
+      resetAfterStep=scheduled?ticks:null;
+      scheduled=false;
+      resetMs=ms;
+      resetEvent=true;
+    },
     step(scene,gun,input){
       if(warming>0){warming--;return;}
       if(done||label!=='manual'&&ticks>=limit){
@@ -507,9 +516,10 @@ export function diagnostics(app,options,seed,dispose){
       }
       if(label!=='manual')script(label,continuous?cycle*limit+ticks:ticks,scene,gun,input);
       ticks++;
-      // At the end of a trial, sample the world before taking the next
-      // fixed step. Unspent time stays in the simulation accumulator.
-      return label!=='manual'&&ticks===limit;
+      // Render the last damaged frame before the scheduled reset. Do not
+      // run extra steps on the old scene when a slow frame has time left.
+      scheduled=label!=='manual'&&input.reset===true;
+      return scheduled||label!=='manual'&&ticks===limit;
     },
     frame(scene,effects,settings,stepMs,physicsMs,playerMs,updateCpuMs,syncCpuMs,effectsCpuMs){
       if(inventoryOnly&&initial)return;
@@ -544,7 +554,7 @@ export function diagnostics(app,options,seed,dispose){
         profile:settings.profile,low:settings.low,scenario:settings.scenario,
         draws:null,triangles:null,renderCpuMs:null,
         awake,sleeping,particles:effects.activeParticles(),particleSkips:effects.activeParticles()-effects.submittedParticles(),
-        resets,resetMs,resetEvent,repaired:resetEvent?scene.stats.repaired??0:0,
+        resets,resetMs,resetEvent,resetAfterStep:resetEvent?resetAfterStep:null,repaired:resetEvent?scene.stats.repaired??0:0,
         dirtyCells:resetEvent?scene.stats.dirtyCells??0:0,reactivationMs:resetEvent?scene.stats.reactivationMs??0:0,
         colliders:scene.world.colliders.len(),shots:scene.stats.shots,secondary:scene.stats.secondary,
         heavyLandings:scene.stats.heavyLandings,waterLandings:scene.stats.waterLandings,quenched:scene.stats.quenched,

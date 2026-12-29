@@ -150,8 +150,12 @@ async function boot(){
     if(input.reset){
       governor.suspend();
       focus=0;
+      // User resets discard pending movement. Scripted ones interrupt the
+      // fixed-step loop on purpose, so carry their unspent interval over.
+      const remainder=meter?.scheduledReset?accumulator:0;
       const t=performance.now();
       reset();
+      accumulator=remainder;
       meter?.reset(performance.now()-t);
       app.renderNextFrame=true;
     }

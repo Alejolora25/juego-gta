@@ -27,11 +27,11 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 | 17. Controles | 95 % | CI 472 y 476 confirmaron la corrección fina y la rotación en emulación |
 | 18. Perfiles | 90 % | CI 456 y Standalone 27 verifican personalización |
 | 19. Optimización | 87 % | Contadores del dibujo actual en revisión. GPU física pendiente |
-| 20. Benchmarks | 99 % | Matriz 3 confirma 1 + 8 tras recarga, resumen idéntico, orden y campos CSV. Falta hardware |
+| 20. Benchmarks | 99 % | Matriz 3 sin duplicados. Pendiente validar los pasos exactos de reinicio |
 | 21. Metas de rendimiento | 35 % | Objetivos por comprobar en teléfono y ordenador |
 | 22. Web | 95 % | CI 452 valida la pérdida de contexto y el retorno al juego |
 | 23. Dependencias | 94 % | Standalone 26 valida motores locales, tres codificaciones y visita con caché |
-| 24. QA | 96 % | CI 480 pasó 54 Node y 45 Chromium. En espera de controles posteriores |
+| 24. QA | 96 % | CI 483 verificó los contadores con 55 Node y 45 Chromium |
 | 25. Evidencias | 98 % | Comparaciones en el repositorio, incluidos vehículos de Visual 99 |
 | 26. GitHub | 97 % | Rama y PR verificados en 77112a0. Sin publicar |
 | 27. Documentación | 97 % | Comparaciones guardadas en README y registro actualizado |
@@ -71,7 +71,7 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 
 ## Fase actual y siguiente tarea
 
-Comparar flash, humo, residuo y caída en Visual 101 y alpha 50. Verificar audio de puerta y cortes en CI.
+Validar los pasos exactos y el filtro de audio en CI. Revisar las capturas de calor y humo. Conservar las pruebas del banco para el propietario.
 
 ### Superficies de la terminal · registro inicial 55920a4
 
@@ -560,3 +560,7 @@ d7e811c verificado en la rama y en el PR. Paneles de puerta de carga, reflectant
 ### Alpha 50 · iluminación y movimiento de las explosiones · base 77112a0
 
 77112a0 verificado en rama y PR. Matriz 3 en 16ace93, ejecución 52482258345, artefacto 18128068952. La descarga inicial de 135 cuadros conservó el mismo resumen al recargar y terminar. Nueve ensayos de 600 pasos, orden y CSV correctos. La comprobación cubrió también llamadas y triángulos del último cuadro. Visual 101 muestra el hueco y el perímetro durante la caída. En las explosiones se ajusta el núcleo del atlas, la longitud de las estelas y la iluminación vertical del humo durante el giro. Se reutilizan la misma malla y el mismo número de partículas. Sintaxis V8 correcta, comparación de imagen pendiente.
+
+### Alpha 51 · reinicio del banco en un paso reproducible · base 2509648
+
+2509648 verificado en GitHub y el PR. CI 483 pasó 55 Node y 45 Chromium. La petición de reinicio diferido podía dejar que el fotograma ejecutara pasos adicionales del mundo anterior y perder la fracción de tiempo acumulada. La ruta automática ahora corta después del paso solicitado y guarda el remanente. Se añaden resetAfterStep, scheduledResets y una aserción sobre las nueve fronteras en Chromium. Las 19 pruebas de diagnóstico pasaron en V8. Sin cambios en el reinicio manual de juego.

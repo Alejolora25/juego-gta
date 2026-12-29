@@ -130,3 +130,7 @@ El JSON contiene un arreglo de ensayos. seriesStatus describe el conjunto y stat
 En la comparación por perfiles y la referencia Xiaomi, una ventana incompatible o un ensayo inválido detienen la secuencia antes de añadirlo. Vuelve a la misma pestaña, tamaño y orientación. Si acabas de recargar, pulsa recuperar y después continuar. Los registros summaryOnly carecen de muestras individuales. resumed distingue los ensayos nuevos tras reanudar. Descarga el JSON antes de cerrar la pestaña. No uses una sesión reanudada para medir degradación térmica.
 
 La prueba Mobile profile matrix conserva interrupted.json, recovered.json, series.json, series.csv y summary.png. Verifica en Chromium sin conexión que el primer resumen no cambie, que el orden sea exacto y que las mediciones GPU ausentes sigan vacías. renderSamples cuenta los intervalos del hilo principal medidos entre prerender y postrender.
+
+### Límite de los reinicios desde alpha 51
+
+En Reinicios y Reparación las solicitudes usan los índices 60, 120 y así hasta 540, contados desde cero. Se dibuja el estado al terminar el paso correspondiente. El siguiente cuadro restaura el mundo antes de avanzar, conservando el tiempo pendiente del bucle fijo. resetAfterStep registra los pasos ya medidos en ese momento (61 a 541). Partida continua reinicia después del paso 301 de cada ciclo. Un reinicio manual durante un ensayo medido interrumpe la medición. No confundir resetMs con la duración del intervalo posterior. Al comparar con versiones previas hay que tener en cuenta el cambio del límite de paso.
