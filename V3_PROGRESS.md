@@ -32,13 +32,13 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 | 22. Web | 95 % | CI 452 valida la pérdida de contexto y el retorno al juego |
 | 23. Dependencias | 94 % | Standalone 26 valida motores locales, tres codificaciones y visita con caché |
 | 24. QA | 96 % | CI 476 verde con 50 Node y 44 Chromium |
-| 25. Evidencias | 98 % | README conserva comparaciones de terminal, puente, chasis y agua |
+| 25. Evidencias | 98 % | Nueve capturas adicionales de terminal, vehículo y tacto en el repositorio |
 | 26. GitHub | 97 % | Rama y PR coinciden en d236cc5. Sin publicar |
 | 27. Documentación | 97 % | Comparaciones guardadas en README y registro actualizado |
 | 28. Fases | 82 % | En validación y distribución, quedan pruebas físicas y de alojamiento |
 | 29. Continuidad | 90 % | Commits incrementales y registro de recuperación |
 | 30. Aceptación | 62 % | Validación del propietario y rendimiento pendientes |
-| 31. Informe | 92 % | Alpha 19 comprobada en software. Faltan datos físicos |
+| 31. Informe | 93 % | Mediciones en software y distribución actualizadas. Faltan datos físicos |
 | 32. Alojamiento | 93 % | Standalone 47 comprueba precarga, compresión y caché en localhost. Faltan proveedores |
 
 ## Fases del Prompt Maestro V3
@@ -71,7 +71,7 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 
 ## Fase actual y siguiente tarea
 
-Revisar BUFFERED_JUMP y exportaciones en CI. Conservar las capturas recuperadas y comprobar el coste por perfil.
+Comprobar CI 479 y 480. Revisar las carrocerías y su lectura de cerca durante la partida.
 
 ### Superficies de la terminal · registro inicial 55920a4
 
@@ -532,3 +532,7 @@ d236cc5 verificado en la rama y en el PR #2. La misma validación de orden, carg
 ### Alpha 45 · salto al aterrizar y al salir del borde · base 2eee007
 
 2eee007 verificado en la rama y el PR. Ventanas de 120 y 80 ms con el reloj fijo de Rapier. V8 aprobó tres casos de consumo y caducidad. Prueba nueva con dos pulsaciones y caída en cámara lenta pendiente de Chromium. Standalone 47 verificó la precarga de los dos motores antes de main.js, la segunda visita sin transferencia de módulos y el archivo sin conexión.
+
+### Evidencia persistente del Puerto y tiempos de recuperación · base 5ec84a6
+
+5ec84a6 verificado en rama y PR. CI 477 aprobó 50 pruebas Node y 44 Chromium. Standalone 48 aprobó alpha 44. Guardados nueve JPEG de Visual 88 y 94 en docs/compare, enlazados desde README. PERFORMANCE registra las ocho mediciones nuevas de la Matriz 2, con el primer resumen separado, y los bytes de Standalone 47. Se conserva la referencia V2 por separado.

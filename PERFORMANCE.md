@@ -138,3 +138,28 @@ En el ensayo sintético PORT_COLLAPSE de CI 435, 45 cuadros en SwiftShader diero
 | Reinicios | 360 × 223 | 10158,7 / 10000 | 22,44 | 44,4 / 48,6 / 51,4 | 52 / 19534 |
 
 Derrumbe de 270 pasos. 111 piezas, dos fragmentaciones secundarias con dos contactos, máximos de 38 escombros y 52 partículas. Física acumulada de CPU de 73,6 ms sobre 45 cuadros. Cero muestras de GPU. Los nueve reinicios sobre 600 pasos alcanzaron 1,2 ms de restauración y un máximo de 48 ms en los cuadros de reinicio. El P99 global incluye otros cuadros. CI 450 registró 88,4 ms de P99 global en el mismo ensayo de reinicios. No se atribuye esa diferencia al cambio de chasis ni se extrapola al Xiaomi.
+
+## Recuperación de perfiles y coste de distribución
+
+[Matriz 2](https://github.com/Alejolora25/juego-gta/actions/runs/52425478977) · a93d949 · Chromium con SwiftShader sin red, 432 × 228 CSS, DPR 1,5, Puerto, día, semilla 25. Tras recargar el HTML se conservó el primer resumen de exploración en bajo. Las ocho filas con muestras nuevas son las siguientes. Cada caso tuvo 600 pasos. CPU es el pico de actualización de la lógica, incluye físicas y excluye el trabajo asíncrono de GPU. Sin muestras de GPU. Cada perfil completó nueve reinicios con nueve intervalos posteriores.
+
+| Perfil | Ensayo | FPS | P95 ms | P99 ms | Pico CPU ms | Máx. llamadas | Máx. triángulos |
+|---|---|---:|---:|---:|---:|---:|---:|
+| Bajo 311 × 164 | Derrumbe | 20.34 | 54.8 | 60.0 | 9.70 | 62 | 49166 |
+| Bajo 311 × 164 | Reinicios | 18.45 | 58.4 | 60.1 | 1.30 | 54 | 49166 |
+| Medio 432 × 228 | Exploración | 11.67 | 96.3 | 100.6 | 1.50 | 55 | 49182 |
+| Medio 432 × 228 | Derrumbe | 12.34 | 92.5 | 98.0 | 10.80 | 62 | 49166 |
+| Medio 432 × 228 | Reinicios | 10.64 | 98.6 | 102.6 | 1.50 | 54 | 49166 |
+| Alto 604 × 319 | Exploración | 5.36 | 205.1 | 214.6 | 4.80 | 150 | 111090 |
+| Alto 604 × 319 | Derrumbe | 5.65 | 195.1 | 202.7 | 13.20 | 160 | 108444 |
+| Alto 604 × 319 | Reinicios | 6.12 | 170.1 | 178.3 | 1.60 | 150 | 111090 |
+
+[Standalone 47](https://github.com/Alejolora25/juego-gta/actions/runs/52480313265) · d236cc5 · Chromium, localhost bajo /juego-gta/. Con main.js bloqueado en una página de control se recibieron ambos motores. Las visitas normales transfirieron los 28 recursos de aplicación una vez y reutilizaron la caché en la visita caliente. Tamaños codificados en bytes sin cabeceras.
+
+| Compresión | Motores | Módulos y estilos |
+|---|---:|---:|
+| Sin compresión | 4789591 | 271124 |
+| Gzip | 1490071 | 102326 |
+| Brotli | 1301389 | 98483 |
+
+Estos datos son del servidor de pruebas. No estiman la latencia de un CDN ni el rendimiento físico. En los archivos nuevos, status corresponde al ensayo y seriesStatus al conjunto. Los resúmenes recuperados conservan sus tiempos agregados, pero carecen de rows. No rellenar cuadros ni promediar intervalos separados por una recarga.

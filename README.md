@@ -18,6 +18,18 @@ python3 tools/serve-site.py
 
 Abrir [el juego](http://127.0.0.1:4173/juego-gta/) o [las series automáticas](http://127.0.0.1:4173/juego-gta/bench.html). Consulta [las instrucciones del Xiaomi](BENCHMARKS.md). No hay servicio de cuentas ni subida automática de resultados.
 
+## Puerto · desde el muelle hasta la terminal
+
+| [Visual 88](https://github.com/Alejolora25/juego-gta/actions/runs/52423564211) | [Visual 94](https://github.com/Alejolora25/juego-gta/actions/runs/52425348622) |
+|---|---|
+| ![Grúa anterior](docs/compare/ref88-hoist.jpg) | ![Grúa con celosía y carga](docs/compare/alpha41-hoist.jpg) |
+| ![Atardecer anterior](docs/compare/ref88-hoistDusk.jpg) | ![Grúa con luz baja](docs/compare/alpha41-hoistDusk.jpg) |
+| ![Entrada del coche al canal](docs/compare/alpha41-wetCar.jpg) | ![Vapor y ondas tras el contacto](docs/compare/alpha41-steam.jpg) |
+
+La última fila muestra dos momentos del mismo ensayo de Visual 94. En CI 476 el chasis caliente produjo un siseo al tocar el agua y ninguno sobre la calzada del puente. Falta escucharlo en el Xiaomi.
+
+[Esclusa](docs/compare/alpha41-lock.jpg) · [Controles en Chromium táctil emulado](docs/compare/alpha41-mobile.jpg) · [Techo en caída durante la prueba de la última losa en Visual 88](docs/compare/ref88-lastDrop.jpg)
+
 ## Puerto · pruebas de contacto y derrumbe
 
 Cámaras de inspección de Chromium con SwiftShader, perfil bajo y semilla 25. Las miniaturas están guardadas aquí aunque caduquen los artefactos de Actions. No miden rendimiento físico.

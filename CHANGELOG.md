@@ -1,6 +1,22 @@
 # Cambios de Zona Cero
 
-## 3.0.0-alpha.23 · Desarrollo
+## 3.0.0-alpha.42 a 45 · Desarrollo
+
+- Precarga de los motores locales y validación de caché con Brotli y gzip.
+- Estados de serie y ensayo separados. Al cambiar la pantalla se conserva la serie válida. Los tiempos ausentes se exportan vacíos en CSV y como null en JSON.
+- El salto acepta una pulsación anticipada y un margen al dejar un borde.
+
+## 3.0.0-alpha.34 a 41
+
+- Última losa, contacto de grupos visuales y grúas detalladas. Vapor al enfriarse el chasis en el agua.
+- Ajuste táctil de precisión, extremos del canal, recuperación de la comparativa de perfiles y mediciones GPU ligadas a su fotograma.
+
+## 3.0.0-alpha.24 a 33
+
+- Accesos al puente, horizonte, ondas, salpicaduras en ambos costados y sonido del vehículo al entrar en el canal.
+- Continuidad táctil y serie automática de nueve pruebas bajo, medio y alto.
+
+## 3.0.0-alpha.23
 
 - Perfil Personalizado configurable en la serie automática y exportación de ajustes efectivos. En partida se puede ajustar el filtrado y el tamaño del mapa de sombras.
 
