@@ -37,3 +37,29 @@ export function embeddedFaces(p,x,y,z,w,h,d){
   }
   return mask;
 }
+
+// Damage crosses batch seams. Only a matching horizontal neighbour can
+// expose an edge. Keep the bit on its owner, including when it falls later.
+export function exposeEdges(removed,dirty){
+  for(const gap of removed){
+    if(gap.kind!=='floor'&&gap.kind!=='roof')continue;
+    for(const p of gap.links){
+      if(p.dead||p.kind!==gap.kind||p.y!==gap.y||p.group!==gap.group)continue;
+      const dx=gap.x-p.x,dz=gap.z-p.z;
+      let edge=0;
+      if(!dz&&Math.abs(dx)*2===gap.w+p.w)edge=dx>0?1:2;
+      if(!dx&&Math.abs(dz)*2===gap.d+p.d)edge=dz>0?16:32;
+      if(edge&&!(p.fracture&edge)){
+        p.fracture=(p.fracture||0)|edge;
+        dirty.add(p.cell);
+      }
+    }
+  }
+}
+
+export function restoreEdges(p,dirty){
+  if(p.fracture){
+    p.fracture=0;
+    dirty.add(p.cell);
+  }
+}

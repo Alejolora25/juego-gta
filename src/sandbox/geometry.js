@@ -587,6 +587,34 @@ function balcony(b,p,x,y,z,box){
   }
 }
 
+// Jagged aggregate along an exposed slab. All vertices travel with the panel,
+// and the damaged edge is part of its existing draw, never a separate body.
+function fractureRim(b,p,x,y,z){
+  for(const [bit,nx,nz] of [[1,1,0],[2,-1,0],[16,0,1],[32,0,-1]]){
+    if(!(p.fracture&bit))continue;
+    const half=(nx?p.w:p.d)/2,width=nx?p.d:p.w,h=p.h/2;
+    const point=(u,v,d)=>[x+nz*u+nx*(half+d),y+v,z-nx*u+nz*(half+d)];
+    let seed=(p.x*113+p.z*227+p.y*601+bit*37)|0;
+    const noise=()=>((seed=Math.imul(seed,1664525)+1013904223|0)>>>0)/4294967296;
+    let u=-width/2,lower=point(u,-h,.009),upper=point(u,h,.009);
+    for(let i=1;i<=11;i++){
+      const v=width*((i===11?11:i+noise()*.56-.28)/11-.5);
+      const tip=point(v,-h-(i===11?0:.025+noise()**2*.28),i===11?.009:.012+noise()*.15);
+      const crest=point(v,h,i===11?.009:.012+noise()*.08);
+      patch(b,[lower,tip,crest,upper],i%3?'#ac9680':'#75655b',14,1,.56);
+      patch(b,[upper,crest,point(v,h,-.002),point(u,h,-.002)],'#dbc3a1',14);
+      const inset=point((u+v)/2,-h-.01,-.08-noise()*.37);
+      patch(b,[inset,tip,lower],'#64554d',14);
+      if(i%4===2){
+        const a=(u+v)/2;
+        patch(b,[point(a,-h-.013,-.8),point(a+.12,-h-.013,-.16),
+          point(a+.063,-h-.013,-.16)],'#3c3129');
+      }
+      lower=tip;upper=crest;u=v;
+    }
+  }
+}
+
 function facade(b,p,x,y,z,moving){
   const box=(u,v,w,width,height,depth,color,tile=0)=>appendBox(
     b,x+u,y+v,z+w,width,height,depth,color,tile,false,
@@ -602,6 +630,7 @@ function facade(b,p,x,y,z,moving){
     door?'#61737b':wall&&group==='terminal'?'#c2b39b':p.color;
   const finish=panelFinish(p,industrial,bay);
   appendBox(b,x,y,z,p.w,p.h,p.d,face,tile,false,moving?0:coveredFaces(p),finish);
+  if(p.fracture)fractureRim(b,p,x,y,z);
   for(const [u,v,w,width,height,depth,c] of p.details??[]){
     // Replace flat reflection strips with the reflected skyline in the atlas.
     if(glass&&!bay&&width>2.5&&depth<=.1&&w<.12)continue;
@@ -966,7 +995,7 @@ export function createGeometry(app,parts) {
   function flush(){
     for(const cell of dirty){
       if(cell.entity!==cell.original)cell.entity?.destroy();
-      const pristine=!cell.parts.some(p=>p.dead);
+      const pristine=!cell.parts.some(p=>p.dead||p.fracture);
       if(cell.original)cell.original.enabled=pristine;
       if(pristine){
         cell.original??=batch(cell.parts);

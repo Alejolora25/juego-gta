@@ -1,3 +1,4 @@
+import {exposeEdges,restoreEdges} from './occlusion.js';
 import {contactShade} from './contactShade.js';
 import {channel} from './channel.js';
 import {firstContact} from './contact.js';
@@ -339,6 +340,7 @@ export function createWorld(app,camera,physics,settings,effects,random=Math.rand
     stats.unstable=integrity.size;
     stats.score+=removed.length*10+collapses.length*250+broken.filter(p=>p.kind==='car').length*50;
     const start=performance.now();
+    exposeEdges(removed,geometry.dirty);
     geometry.flush();
     if(removed.length)shade.dirty();
     if(removed.some(p=>p.kind==='floor'||p.kind==='roof')){
@@ -562,6 +564,7 @@ export function createWorld(app,camera,physics,settings,effects,random=Math.rand
     marks.clear();
     let repaired=0;
     for(const p of parts){
+      restoreEdges(p,geometry.dirty);
       if(!p.dead)continue;
       p.dead=false;
       p.state='fixed';

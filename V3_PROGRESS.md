@@ -16,7 +16,7 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 | 6. Reutilización | 76 % | Licencias e investigación registradas, arte propio |
 | 7. Laboratorio | 81 % | Laboratorio 10 aprobado con tres motores y exportación. Falta GPU real |
 | 8. Destrucción | 98 % | CI 484 pasó el corte y los contactos reales. Queda revisión de calidad física por el usuario |
-| 9. Edificios | 87 % | Cuatro acabados de horizonte en Visual 78 |
+| 9. Edificios | 88 % | Cantos de fractura en losas y cubiertas. Pendiente inspección en juego |
 | 10. Vehículos | 95 % | Detalles de la caja y carga confirmados en Visual 99. Segundo eje en revisión |
 | 11. Efectos | 95 % | Núcleo, estelas y sombreado de humo en revisión |
 | 12. Iluminación | 89 % | Ventanas nocturnas alineadas con los nuevos paños del fondo |
@@ -33,7 +33,7 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 | 23. Dependencias | 94 % | Standalone 26 valida motores locales, tres codificaciones y visita con caché |
 | 24. QA | 97 % | CI 489 pasó 56 Node y 46 Chromium |
 | 25. Evidencias | 98 % | Capturas de impactos y corte guardadas en README |
-| 26. GitHub | 97 % | 701b8df confirmado en rama y PR. Sin publicar |
+| 26. GitHub | 97 % | fd9fb34 confirmado en rama y PR. Sin publicar |
 | 27. Documentación | 97 % | Comparaciones guardadas en README y registro actualizado |
 | 28. Fases | 82 % | En validación y distribución, quedan pruebas físicas y de alojamiento |
 | 29. Continuidad | 90 % | Commits incrementales y registro de recuperación |
@@ -71,7 +71,7 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 
 ## Fase actual y siguiente tarea
 
-Contrastar HEAP_DELTA y HEAP_COUNTS en la siguiente prueba de recuperación. Mejorar los bordes de las brechas de la terminal y revisar su restauración.
+Comprobar Continuous recovery 7, inspeccionar breach y trace de la terminal en Visual y revisar CI y la salida portátil.
 
 ### Superficies de la terminal · registro inicial 55920a4
 
@@ -572,3 +572,7 @@ e64b4b1 verificado en GitHub y PR. CI 484 de 72ff025 aprobado con 56 Node y 45 C
 ### Reanudación · verificación de recursos y memoria · base 701b8df
 
 701b8df confirmado en la rama y PR #2. CI 489 aprobó 56 Node y 46 Chromium, puntuación 510 → 510, nueve reinicios programados y nueve intervalos posteriores. La frecuencia del filtro de puerta pasó de 1150 a 16428 Hz. Visual 104 cancelado, 105 y Standalone 56 correctos. Continuous recovery 6 (52483599020) completó 54 ciclos en 123,44 s con 18 derrumbes, 9 interrumpidos y 9 completos. Tras restaurar, 794 colisionadores, 0 voces, 0 paneos, 2 ambientes y 2 filtros. Se observaron 73 VAO vivos en cinco controles. El heap creció de 16 757 060 a 17 817 584 bytes. Se añade comparación de recuentos por clase en el runner de Chromium para investigar la tendencia. No se guardan volcados. La máquina local anterior ya no está accesible. Se trabaja con el conector GitHub y Actions. Guardadas ocho capturas reales de Visual 101 y 103.
+
+### Alpha 53 · cantos de los forjados tras un impacto · base fd9fb34
+
+fd9fb34 confirmado en la rama y PR. Los paneles vecinos conservan una máscara de cantos, incluso si pasan a una sección móvil. El reinicio limpia la máscara y recupera la malla original. Ensayo en V8 del impacto de la terminal en (0, 1.4, 0) con radio de juego 3,65. Cinco bordes expuestos añadieron 290 triángulos al lote, sin luces, cuerpos ni entidades adicionales. Pasaron las tres pruebas específicas de oclusión. Falta inspección de la captura en Chromium y contrastar el censo de memoria.
