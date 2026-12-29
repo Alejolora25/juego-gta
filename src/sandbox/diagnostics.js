@@ -343,6 +343,7 @@ export function diagnostics(app,options,seed,dispose){
       peakTraces:peak('traces'),airHits:peak('airHits'),airPanels:peak('airPanels'),
       stagedDrops:peak('stagedDrops'),retainedPanels:peak('retainedPanels'),
       stableResolution:rows.length>0&&rows.every(r=>r.width===rows[0].width&&r.height===rows[0].height),
+      peakVisualGroups:peak('visualGroups'),visualContacts:peak('visualContacts'),visualSettled:peak('visualSettled'),
       peakDroppingPiles:peak('droppingPiles'),rubbleLandings:peak('rubbleLandings'),
       secondary:peak('secondary'),shots:peak('shots'),width:rows[0]?.width,height:rows[0]?.height,
       contactLandings:peak('contactLandings'),chains:peak('chains'),vehicleHits:peak('vehicleHits'),stripped:peak('stripped'),
@@ -451,6 +452,7 @@ export function diagnostics(app,options,seed,dispose){
         traces:scene.stats.traces,airHits:scene.stats.airHits,airPanels:scene.stats.airPanels,
         stagedDrops:scene.stats.stagedDrops,retainedPanels:scene.stats.retainedPanels,
         chipUploads:scene.stats.chipUploads,chipBatches:scene.stats.chipBatches,chipCount:scene.stats.chipCount,
+        visualContacts:scene.stats.visualContacts??0,visualSettled:scene.stats.visualSettled??0,
         droppingPiles:scene.stats.droppingPiles,rubbleLandings:scene.stats.rubbleLandings,
         debris:scene.stats.debris,broken:scene.stats.destroyed,groups:scene.stats.groups??0,visualGroups:scene.stats.visualGroups??0,
         heapBytes:performance.memory?.usedJSHeapSize??null};

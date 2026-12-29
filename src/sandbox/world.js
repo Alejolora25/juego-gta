@@ -6,7 +6,7 @@ import {targetFlags} from './challenge.js';
 import {createChips} from './shards.js';
 import * as pc from 'playcanvas';
 import {buildCity,surfaceAt} from './city.js';
-import {rubbleField} from './rubble.js';
+import {lowCorner,rubbleField} from './rubble.js';
 import {sections} from './sections.js';
 import {damage,integrityClock,structureIndex,spatialIndex} from './destruction.js';
 import {createGeometry} from './geometry.js';
@@ -17,7 +17,7 @@ export function createWorld(app,camera,physics,settings,effects,random=Math.rand
   const {world,rapier:R}=physics;
   const parts=[], debris=[], marks=scorchField(app);
   const chips=createChips(app,120);
-  const stats={waterLandings:0,heavyLandings:0,wakes:0,stripped:0,warningPuffs:0,lastPulse:null,droppingPiles:0,rubbleLandings:0,streetShade:0,movingShade:0,splashes:0,vehicleHits:0,lastVehicleHit:null,sheltered:false,contactLandings:0,lastLanding:null,feedback:null,traces:0,airHits:0,airPanels:0,targets:0,circuitResult:null,circuitShots:0,stagedDrops:0,retainedPanels:0,chipBatches:0,chipUploads:0,chipCount:0,movingDebris:0,coolWrecks:0,groups:0,visualGroups:0,visualSettled:0,groupsCreated:0,secondary:0,chains:0,maxCompound:0,destroyed:0,shots:0,collapses:0,debris:0,ammo:tuning.capacity,reload:0};
+  const stats={waterLandings:0,heavyLandings:0,wakes:0,stripped:0,warningPuffs:0,lastPulse:null,droppingPiles:0,rubbleLandings:0,streetShade:0,movingShade:0,splashes:0,vehicleHits:0,lastVehicleHit:null,sheltered:false,contactLandings:0,lastLanding:null,feedback:null,traces:0,airHits:0,airPanels:0,targets:0,circuitResult:null,circuitShots:0,stagedDrops:0,retainedPanels:0,chipBatches:0,chipUploads:0,chipCount:0,movingDebris:0,coolWrecks:0,groups:0,visualGroups:0,visualSettled:0,visualContacts:0,groupsCreated:0,secondary:0,chains:0,maxCompound:0,destroyed:0,shots:0,collapses:0,debris:0,ammo:tuning.capacity,reload:0};
   const player=createPlayer(world,R,camera);
   physics.addFloor(420);
   parts.push({kind:'decor',x:0,y:-.12,z:0,w:400,h:.22,d:400,color:'#657477'});
@@ -228,14 +228,30 @@ export function createWorld(app,camera,physics,settings,effects,random=Math.rand
   }
   function clearance(parts,center,node){
     const point=new pc.Vec3(),rotation=node.getRotation(),at=node.getPosition();
-    let drop=Infinity;
-    for(const p of parts){
-      point.set(p.x,p.y,p.z).sub(center);
+    const target={drop:Infinity,point:new pc.Vec3(),kind:null};
+    function sample(p){
+      point.sub(center);
       rotation.transformVector(point,point).add(at);
-      const bottom=point.y-p.h*.5;
-      drop=Math.min(drop,bottom-rubble.deckBelow(point,bottom).height);
+      const {height}=rubble.deckBelow(point,point.y);
+      const drop=Math.max(0,point.y-height);
+      if(drop<target.drop){
+        target.drop=drop;
+        target.point.set(point.x,height+.06,point.z);
+        target.kind=p.kind;
+      }
     }
-    return Math.max(0,drop);
+    for(const p of parts){
+      lowCorner(p,rotation,point);
+      const edge=point.x!==p.x||point.z!==p.z;
+      const faceY=point.y;
+      sample(p);
+      if(edge){
+        // The corner may overhang a hole while the face still covers a floor.
+        point.set(p.x,faceY,p.z);
+        sample(p);
+      }
+    }
+    return target;
   }
   const falling=sections({world,R,geometry,effects,stats,settings,random:()=>random(),scatter,settle,clearance});
   shade.update(debris,falling);

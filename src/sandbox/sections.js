@@ -29,8 +29,12 @@ export function sections({world,R,geometry,effects,stats,settings,random,scatter
     while(active.length>cap){
       const s=smallest(active);
       const velocity=s.body.linvel();
-      s.speed=Math.max(0,-velocity.y);
-      s.drop=clearance(s.parts,s.center,s.node);
+      s.speed=-velocity.y;
+      // Budgeting can interrupt an update before the render transform is synced.
+      const pos=s.body.translation(),q=s.body.rotation();
+      s.node.setPosition(pos.x,pos.y,pos.z);
+      s.node.setRotation(q.x,q.y,q.z,q.w);
+      s.target=clearance(s.parts,s.center,s.node);
       world.removeRigidBody(s.body);
       s.body=null;
       active.splice(active.indexOf(s),1);
@@ -118,11 +122,16 @@ export function sections({world,R,geometry,effects,stats,settings,random,scatter
       const s=visual[i];
       s.age+=dt;
       s.speed+=Math.abs(settings.gravity)*dt;
-      const amount=Math.min(s.drop,s.speed*dt);
+      const target=s.target;
+      const amount=Math.min(target.drop,s.speed*dt);
       s.node.translate(0,-amount,0);
       s.emitter?.copy(s.node.getPosition());
-      s.drop-=amount;
-      if(s.drop<=.001||s.age>18)finishVisual(s,true);
+      target.drop-=amount;
+      if(target.drop<=.001&&s.speed>=0){
+        stats.visualContacts++;
+        if(s.speed>2.5)effects.collide(target.point,target.kind,s.speed);
+        finishVisual(s,true);
+      }else if(s.age>18)finishVisual(s,true);
     }
     for(const section of [...active]){
       if(!active.includes(section))continue;
@@ -196,7 +205,7 @@ export function sections({world,R,geometry,effects,stats,settings,random,scatter
     supportsChanged(){
       // These overflow groups no longer have colliders. Keep their velocity
       // and remaining travel in sync with holes opened beneath them.
-      for(const s of visual)s.drop=clearance(s.parts,s.center,s.node);
+      for(const s of visual)s.target=clearance(s.parts,s.center,s.node);
     },
     eachNode(visit){
       for(const s of active)visit(s.node);

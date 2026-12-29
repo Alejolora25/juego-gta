@@ -1,3 +1,14 @@
+export function lowCorner(part,q,out){
+  // Project world down into the local box. On nearly level faces choose
+  // their middle to avoid jumping between opposite corners due to jitter.
+  const {x,y,z,w}=q;
+  const half=(v,d)=>Math.abs(v)<.001?0:Math.sign(v)*d*.5;
+  out.x=part.x-half(2*(x*y+w*z),part.w);
+  out.y=part.y-half(1-2*(x*x+z*z),part.h);
+  out.z=part.z-half(2*(y*z-w*x),part.d);
+  return out;
+}
+
 // Visual rubble follows the highest surviving tile below each sample.
 // A pile owns one batch. Update moving piles once per rendered frame.
 export function rubbleField(parts,geometry,stats){

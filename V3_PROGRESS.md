@@ -18,7 +18,7 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 | 8. Destrucción | 97 % | Regresión de 62 piezas en Chromium pendiente |
 | 9. Edificios | 87 % | Cuatro acabados de horizonte en Visual 78 |
 | 10. Vehículos | 94 % | Chasis a 0,488 en CI 457 y dos bujes visibles en Visual 77 |
-| 11. Efectos | 94 % | Visual 79 muestra salpicadura y espuma. Pendiente chasis |
+| 11. Efectos | 95 % | Visual 84 muestra espuma a ambos lados del chasis |
 | 12. Iluminación | 89 % | Ventanas nocturnas alineadas con los nuevos paños del fondo |
 | 13. Sonido | 94 % | CI 464 confirmó la voz de agua. Pendiente escucha física |
 | 14. Pulso 25 | 92 % | Visual 68 confirma pulso en vuelo con lupa y reutilización |
@@ -39,7 +39,7 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 | 29. Continuidad | 90 % | Commits incrementales y registro de recuperación |
 | 30. Aceptación | 62 % | Validación del propietario y rendimiento pendientes |
 | 31. Informe | 92 % | Alpha 19 comprobada en software. Faltan datos físicos |
-| 32. Alojamiento | 91 % | Caché de módulos en validación, proveedores pendientes |
+| 32. Alojamiento | 92 % | Standalone 37 confirmó caché de 28 archivos. Faltan proveedores externos |
 
 ## Fases del Prompt Maestro V3
 
@@ -71,7 +71,7 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 
 ## Fase actual y siguiente tarea
 
-Verificar LAST_DECK, capturas lastDeck/lastDrop/lastRest y artefactos. Revisar aterrizaje de grupos con presupuesto agotado. Sin publicar.
+Revisar Visual 86 y pruebas LAST_DECK y VISUAL_CONTACTS, conservar las imágenes del canal y los derrumbes en el repositorio. No publicar.
 
 ### Superficies de la terminal · registro inicial 55920a4
 
@@ -480,3 +480,7 @@ b6061e2 confirmado en rama y PR. Standalone 33 y Visual 81 correctos. En wetCar,
 ### Alpha 34 · una sola ficha restante · base 2556901
 
 2556901 verificado en rama y PR. Portátil 37 correcto. Cinco impactos sintéticos en la terminal del Puerto dejaban nueve paneles de planta baja, un único contacto y una sola losa debajo de la parte superior. El recuento anterior requería cinco losas de la misma planta e ignoraba el grupo superior. Se comprueba el mínimo de cinco por conectividad desde el enlace. V8 aprobó 13 casos, incluyendo los grupos de 62 y 67 piezas y la espera de 0,65 s. Falta contacto físico en Chromium.
+
+### Alpha 35 · grupos visuales con contacto · base ce79852
+
+ce79852 comprobado en rama y PR. Standalone 38 verde. Visual 84 muestra la espuma en dos ángulos. Standalone 37 midió 28 módulos y estilos, 268 238 bytes de transferencia en frío y cero en la segunda visita con cada una de las tres codificaciones de los motores. En saturación los grupos que dejan Rapier heredan posición, giro y velocidad vertical actuales. Se consulta la esquina inferior rotada y el centro de cara. El golpe de material usa el presupuesto de efectos existente, sin iniciar cadenas. Los contactos visuales se exportan aparte de los contactos físicos. Sin integración angular ni colisiones mutuas tras el traspaso. Cinco pruebas de escombros correctas en V8. Falta prueba de navegador.

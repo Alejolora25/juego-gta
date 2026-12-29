@@ -1,7 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {buildCity} from '../src/sandbox/city.js';
-import {rubbleField} from '../src/sandbox/rubble.js';
+import {lowCorner,rubbleField} from '../src/sandbox/rubble.js';
 
 test('fragments settle on intact elevated tiles and follow later breaches',()=>{
   let builds=0,releases=0,uploads=0,arrivals=0;
@@ -114,5 +114,18 @@ test('eviction and reset cancel pending motion and landing cues',()=>{
     assert.equal(stats.droppingPiles,0);
     field.tick(1,12);
     assert.equal(field.flush(forbidden),false);
+  }
+});
+
+test('overflow keeps the low face of a rotated panel even after a flip',()=>{
+  const piece={x:3,y:6,z:9,w:4,h:.2,d:2};
+  const k=Math.SQRT1_2,out={};
+  for(const [x,y,z,w,expected] of [
+    [0,0,0,1,[3,5.9,9]], [0,0,k,k,[1,6,9]], [0,0,-k,k,[5,6,9]],
+    [k,0,0,k,[3,6,10]], [1,0,0,0,[3,6.1,9]],
+    [0,0,.00001,Math.sqrt(1-1e-10),[3,5.9,9]]
+  ]){
+    assert.equal(lowCorner(piece,{x,y,z,w},out),out);
+    assert.deepEqual([out.x,out.y,out.z],expected);
   }
 });
