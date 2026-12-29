@@ -18,7 +18,7 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 | 8. Destrucción | 97 % | Se conserva el movimiento local del grupo al cortar. Pendiente prueba de Rapier |
 | 9. Edificios | 87 % | Cuatro acabados de horizonte en Visual 78 |
 | 10. Vehículos | 95 % | Detalles de la caja y carga confirmados en Visual 99. Segundo eje en revisión |
-| 11. Efectos | 95 % | Visual 90 distingue vapor y espuma de impacto |
+| 11. Efectos | 95 % | Núcleo, estelas y sombreado de humo en revisión |
 | 12. Iluminación | 89 % | Ventanas nocturnas alineadas con los nuevos paños del fondo |
 | 13. Sonido | 95 % | Filtro espacial de paneles en validación. Falta escucha física |
 | 14. Pulso 25 | 92 % | Visual 68 confirma pulso en vuelo con lupa y reutilización |
@@ -27,13 +27,13 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 | 17. Controles | 95 % | CI 472 y 476 confirmaron la corrección fina y la rotación en emulación |
 | 18. Perfiles | 90 % | CI 456 y Standalone 27 verifican personalización |
 | 19. Optimización | 87 % | Contadores del dibujo actual en revisión. GPU física pendiente |
-| 20. Benchmarks | 98 % | Matriz 2 reanudada sin duplicados en Chromium sin conexión |
+| 20. Benchmarks | 99 % | Matriz 3 confirma 1 + 8 tras recarga, resumen idéntico, orden y campos CSV. Falta hardware |
 | 21. Metas de rendimiento | 35 % | Objetivos por comprobar en teléfono y ordenador |
 | 22. Web | 95 % | CI 452 valida la pérdida de contexto y el retorno al juego |
 | 23. Dependencias | 94 % | Standalone 26 valida motores locales, tres codificaciones y visita con caché |
 | 24. QA | 96 % | CI 480 pasó 54 Node y 45 Chromium. En espera de controles posteriores |
 | 25. Evidencias | 98 % | Comparaciones en el repositorio, incluidos vehículos de Visual 99 |
-| 26. GitHub | 97 % | Rama y PR verificados en 72ff025. Sin publicar |
+| 26. GitHub | 97 % | Rama y PR verificados en 77112a0. Sin publicar |
 | 27. Documentación | 97 % | Comparaciones guardadas en README y registro actualizado |
 | 28. Fases | 82 % | En validación y distribución, quedan pruebas físicas y de alojamiento |
 | 29. Continuidad | 90 % | Commits incrementales y registro de recuperación |
@@ -71,7 +71,7 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 
 ## Fase actual y siguiente tarea
 
-Comprobar DOOR_FILTER_HZ, corte y mediciones. Probar la restauración móvil con Matriz 3 y revisar los artefactos descargables.
+Comparar flash, humo, residuo y caída en Visual 101 y alpha 50. Verificar audio de puerta y cortes en CI.
 
 ### Superficies de la terminal · registro inicial 55920a4
 
@@ -556,3 +556,7 @@ d7e811c verificado en la rama y en el PR. Paneles de puerta de carga, reflectant
 ### Alpha 49 · sonido detrás de paneles destructibles · base 16ace93
 
 16ace93 verificado en rama y PR. CI 480 pasó 54 Node y 45 Chromium. En cámara lenta la segunda pulsación a 1,789 de altura se conservó hasta el aterrizaje y la cámara volvió a superar 2,4. El audio espacial consulta los paneles que sobreviven entre oyente y fuente. Filtro y nivel se actualizan por voz, como máximo tres voces en Bajo y seis en los demás, sin cambiar las acciones del jugador. Sin muestras sonoras externas. Verificación sintáctica V8. Nueva prueba de Web Audio y Rapier pendiente para la misma cola antes y después de abrir la puerta.
+
+### Alpha 50 · iluminación y movimiento de las explosiones · base 77112a0
+
+77112a0 verificado en rama y PR. Matriz 3 en 16ace93, ejecución 52482258345, artefacto 18128068952. La descarga inicial de 135 cuadros conservó el mismo resumen al recargar y terminar. Nueve ensayos de 600 pasos, orden y CSV correctos. La comprobación cubrió también llamadas y triángulos del último cuadro. Visual 101 muestra el hueco y el perímetro durante la caída. En las explosiones se ajusta el núcleo del atlas, la longitud de las estelas y la iluminación vertical del humo durante el giro. Se reutilizan la misma malla y el mismo número de partículas. Sintaxis V8 correcta, comparación de imagen pendiente.
