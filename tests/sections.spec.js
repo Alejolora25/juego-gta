@@ -37,16 +37,6 @@ test('the yard loses supports, drops one compound roof, fractures and resets',as
   expect(end.lastLanding.every(Number.isFinite)).toBe(true);
   expect(end.lastLanding[1]).toBeLessThan(release.sections[0][1]);
   expect(end.traces).toBe(6);
-  const trace=await page.evaluate(async()=>{
-    const pc=await import('playcanvas');
-    const node=pc.Application.getApplication().root.findByName('Impact traces');
-    const mesh=node.render.meshInstances[0].mesh;
-    for(let i=0;i<18;i++)window.qaHit(i-9,.08,25);
-    await new Promise(resolve=>pc.Application.getApplication().once('postrender',resolve));
-    return [window.inspectRange().traces,node.render.meshInstances.length,mesh.primitive[0].count];
-  });
-  console.log('TRACE_BATCH',...trace);
-  expect(trace).toEqual([20,1,120]);
   expect(end.debris).toBeLessThanOrEqual(38);
   // Fire above a settled piece of the cleared shed
   // with the normal in-flight ray, without calling the synthetic blast.
@@ -61,6 +51,20 @@ test('the yard loses supports, drops one compound roof, fractures and resets',as
   expect(again.rubbleLifted).toBeLessThanOrEqual(10);
   expect(again.rubbleLandings).toBeGreaterThan(end.rubbleLandings);
   expect(again.score).toBe(end.score);
+  expect(again.destroyed).toBe(end.destroyed);
+  expect(again.score).toBe(510);
+  // These 18 trace probes also break a roadside prop. Run them only after
+  // comparing the roof score so they cannot contaminate the pulse check.
+  const trace=await page.evaluate(async()=>{
+    const pc=await import('playcanvas');
+    const node=pc.Application.getApplication().root.findByName('Impact traces');
+    const mesh=node.render.meshInstances[0].mesh;
+    for(let i=0;i<18;i++)window.qaHit(i-9,.08,25);
+    await new Promise(resolve=>pc.Application.getApplication().once('postrender',resolve));
+    return [window.inspectRange().traces,node.render.meshInstances.length,mesh.primitive[0].count];
+  });
+  console.log('TRACE_BATCH',...trace);
+  expect(trace).toEqual([20,1,120]);
   await page.keyboard.press('r');
   await page.waitForFunction(()=>window.inspectRange().destroyed===0);
   expect(await page.evaluate(()=>window.inspectRange())).toMatchObject({colliders:89,traces:0,rubbleLifted:0,rubbleLandings:0,contactLandings:0,lastLanding:null,streetShade:originalShade,movingShade:0});

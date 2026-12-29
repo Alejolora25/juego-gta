@@ -31,9 +31,9 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 | 21. Metas de rendimiento | 35 % | Objetivos por comprobar en teléfono y ordenador |
 | 22. Web | 96 % | Laboratorio 5 en Firefox y WebKit Linux. Pendientes Safari, Android y Edge reales |
 | 23. Dependencias | 94 % | Standalone 26 valida motores locales, tres codificaciones y visita con caché |
-| 24. QA | 97 % | CI 492 pasó 58 Node y 46 Chromium |
+| 24. QA | 96 % | CI 493 detectó interferencia entre dos ensayos. Corrección pendiente de validación |
 | 25. Evidencias | 98 % | README conserva la secuencia de cuatro tomas del segundo impacto y ambas vistas de la terminal |
-| 26. GitHub | 97 % | b58ac29 verificado en rama y PR, sin publicar |
+| 26. GitHub | 97 % | f8ab7ed verificado en la rama y PR de V3 |
 | 27. Documentación | 97 % | Comparaciones guardadas en README y registro actualizado |
 | 28. Fases | 82 % | En validación y distribución, quedan pruebas físicas y de alojamiento |
 | 29. Continuidad | 90 % | Commits incrementales y registro de recuperación |
@@ -71,7 +71,7 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 
 ## Fase actual y siguiente tarea
 
-Verificar CI 493 a 496 y Mobile profile matrix 5, incluido FIELD_RELOADED. Revisar si quedan problemas con la copia anterior al interrumpir. Faltan pruebas físicas y comparación de alojamiento remoto.
+Verificar RUBBLE_RETURN, TRACE_BATCH y ECHO_RESET en CI del arreglo. Verificar Mobile profile matrix 5, Standalone 61 y conservación de la copia tras un error simulado de cuota.
 
 ### Superficies de la terminal · registro inicial 55920a4
 
@@ -596,3 +596,7 @@ GitHub confirmó 13af467 en la referencia y en el PR, padre 231116b. La primera 
 ### Alpha 57 · recuperar la copia anterior si no cabe la nueva · base b58ac29
 
 b58ac29 confirmado en rama y PR. CI 492 aprobó 58 Node y 46 Chromium. Laboratorio de navegadores 5 (52583224346) aprobado en Firefox y WebKit Linux con Mesa. Ambos levantaron 10 piezas con el segundo disparo del ensayo de restos y mantuvieron 510 puntos. Tras reinicio, 89 colisionadores, cero puntos, montones y partículas. Continuous recovery 8 (52582830645) en 13af467 completó 85 ciclos en 121,16 s, 28 derrumbes y 14 impactos sobre restos. 73 VAO vivos en ocho comprobaciones, 106 escuchas DOM y 240 buffers al inicio y al cierre. Tras cada reinicio, 0 voces, 0 paneos, 2 ambientes, 2 filtros y 1 retardo. Memoria JS tras GC de 16 865 268 a 18 060 404 bytes con máximo observado de 18 109 516. Se amplía la recuperación de sessionStorage con escritura alterna y confirmación antes de retirar la copia anterior. En V8 se simularon fallos de escritura de datos, contador y clave activa. Se añade prueba de Chromium y segunda recarga del HTML tras nueve ensayos.
+
+### Regresión aislada · impacto sobre escombros · base f8ab7ed
+
+f8ab7ed confirmado en GitHub y PR. En CI 493 de 231116b, 59 Node aprobadas y 45 de 46 Chromium. La comparación del Patio leyó 510 y 520. Reproducción en V8 con buildCity y damage de la rama. El derrumbe deja 510, las 18 sondas de marcas rompen un objeto en (-11, 22) y suman 10 antes del disparo. El segundo impacto al centro mantiene 520. Se mueve el ensayo de marcas después de validar el segundo impacto. Se exigen 510 puntos y la misma cuenta de piezas rotas. No se cambia la lógica de puntuación. Los CI intermedios anteriores contienen la misma secuencia de prueba.
