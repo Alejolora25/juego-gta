@@ -8,7 +8,7 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 
 | Sección V3 | Avance | Evidencia y pendiente |
 |---|---:|---|
-| 1. Misión | 92 % | Alpha 44 en validación de series y recuperación |
+| 1. Misión | 93 % | Alpha 46 en desarrollo. V2 intacta |
 | 2. Experiencia Xiaomi | 72 % | Formulario comprobado en Chromium móvil emulado. Falta propietario |
 | 3. Referencia física | 92 % | Ocho registros de V2 disponibles en el banco. Sin JSON originales |
 | 4. Retirada | 100 % | Fuera del producto y recuperación documentada |
@@ -17,7 +17,7 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 | 7. Laboratorio | 81 % | Laboratorio 10 aprobado con tres motores y exportación. Falta GPU real |
 | 8. Destrucción | 97 % | CI 467 confirmó contacto en los casos de 62 y 67 piezas |
 | 9. Edificios | 87 % | Cuatro acabados de horizonte en Visual 78 |
-| 10. Vehículos | 94 % | Chasis a 0,488 en CI 457 y dos bujes visibles en Visual 77 |
+| 10. Vehículos | 94 % | Paneles y portón en revisión visual. La carrocería mantiene las colisiones existentes |
 | 11. Efectos | 95 % | Visual 90 distingue vapor y espuma de impacto |
 | 12. Iluminación | 89 % | Ventanas nocturnas alineadas con los nuevos paños del fondo |
 | 13. Sonido | 95 % | CI 471 confirmó el siseo del vehículo. Falta escucha física |
@@ -71,7 +71,7 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 
 ## Fase actual y siguiente tarea
 
-Comprobar CI 479 y 480. Revisar las carrocerías y su lectura de cerca durante la partida.
+Inspeccionar Visual de alpha 46, salto real en CI 480, recuperación de CI 479. Verificar también la separación de la caja con el vehículo dañado.
 
 ### Superficies de la terminal · registro inicial 55920a4
 
@@ -536,3 +536,7 @@ d236cc5 verificado en la rama y en el PR #2. La misma validación de orden, carg
 ### Evidencia persistente del Puerto y tiempos de recuperación · base 5ec84a6
 
 5ec84a6 verificado en rama y PR. CI 477 aprobó 50 pruebas Node y 44 Chromium. Standalone 48 aprobó alpha 44. Guardados nueve JPEG de Visual 88 y 94 en docs/compare, enlazados desde README. PERFORMANCE registra las ocho mediciones nuevas de la Matriz 2, con el primer resumen separado, y los bytes de Standalone 47. Se conserva la referencia V2 por separado.
+
+### Alpha 46 · paneles y caja de carga · base d7e811c
+
+d7e811c verificado en la rama y en el PR. Paneles de puerta de carga, reflectantes, escalones, paso de rueda interior, suelo acanalado y portón de la camioneta. La baliza del camión sigue al techo hundido. Se reutilizan los lotes y los cuerpos actuales. Comprobación V8 de índices, atributos y valores finitos en los cinco vehículos intactos y destrozados. Diferencia total de 158 triángulos en la flota intacta del Puerto antes del descarte de cámara. Pendiente contraste visual. Standalone 49 pasó el salto integrado en la compilación, sin validar por sí solo la mecánica.

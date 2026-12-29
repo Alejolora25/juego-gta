@@ -97,7 +97,14 @@ function cargoBox(b,x,y,z,paint){
   box(.69,1.99,0,2.68,.09,2.09,nickel);
   box(2,1.15,0,.08,1.7,.07,rubber);
   for(const s of [-1,1]){
-    box(2.024,1.15,.58*s,.05,1.51,.045,nickel,8);
+    // Rear doors are pressed panels. Only their outer face can be seen,
+    // including after the entire load separates from the chassis.
+    const back=(v,w,h,d,color,tile=0,at=2.01)=>box(at,v,s*w,.012,h,d,color,tile,false,62);
+    back(1.19,.5,1.41,.88,ink);
+    back(1.19,.5,1.33,.81,'#39848c',6,2.019);
+    for(const v of [.62,1.78])back(v,.5,.037,.78,nickel,8,2.028);
+    for(let i=0;i<4;i++)back(.44,.18+.2*i,.071,.185,i%2?'#ed4520':white,i%2?27:26,2.064);
+    box(2.047,1.15,.58*s,.05,1.51,.045,nickel,8);
     box(2.069,.92,.43*s,.06,.067,.37,ink);
     box(2.031,.44,.5*s,.06,.107,.9,paint);
     for(const h of [.65,1.69])box(2.02,h,.91*s,.048,.11,.19,ink);
@@ -130,7 +137,8 @@ function vehicle(b,p,x,y,z,wreck){
         patch(b,[upper[i],upper[i+1],upper[i+2],upper[(i+3)%8]],color,tile);
     }
   }
-  box(0,-.43,0,3.96,.12,1.77,rubber);
+  // The upper face sits entirely inside the sill.
+  box(0,-.43,0,3.96,.12,1.77,rubber,0,false,4);
   const [,base,belt,shoulder,hood,sill,cap]=p.shell;
   loft(base,belt,ink,coat);
   loft(belt,shoulder,paint,coat);
@@ -240,11 +248,11 @@ function vehicle(b,p,x,y,z,wreck){
       box(.89,.185,.985*sign,.19,.045,.04,nickel);
     }
     box(-2.084,.07,sign*.69,.055,.165,.49,rubber);
-    box(-2.117,.092,sign*.68,.04,.08,.46,wreck?ink:white,wreck?0:26);
-    box(-2.124,.092,sign*.92,.01,.084,.08,'#ff7f09');
+    box(-2.117,.092,sign*.68,.04,.08,.46,wreck?ink:white,wreck?0:26,false,1);
+    box(-2.124,.092,sign*.92,.01,.084,.08,'#ff7f09',0,false,1);
     box(2.035,.08,sign*.64,.07,.16,.59,wreck?ink:'#cc1408');
-    box(2.088,.09,sign*.65,.021,.052,.42,wreck?rubber:'#ff7354',wreck?0:27);
-    box(2.088,.036,sign*.765,.024,.029,.12,wreck?ink:white);
+    box(2.083,.09,sign*.65,.021,.052,.42,wreck?rubber:'#ff7354',wreck?0:27,false,2);
+    box(2.083,.036,sign*.765,.024,.029,.12,wreck?ink:white,0,false,2);
     if(!truck&&!pickup){
       box(2.067,-.206,sign*.592,.055,.07,.205,trim);
       box(2.1,-.206,sign*.592,.027,.048,.163,rubber);
@@ -307,11 +315,28 @@ function vehicle(b,p,x,y,z,wreck){
       for(const side of [-1,1])box(.75,.34,.6*side,2.35,.12,.08,ink);
       box(.7,.35,0,1.18,.14,.84,rubber,6);
     }
-    box(-1.18,1.46,0,.38,.09,1.28,'#fa790a');
+    box(-1.18,roof+.11,0,.38,.09,1.28,wreck?ink:'#fa790a',wreck?0:26);
+    if(!wreck)for(const side of [-1,1]){
+      box(-1.36,1.467,.46*side,.064,.086,.25,'#ff731a',27,false,1);
+      box(-.664,-.22,side*1.016,.31,.071,.2,nickel,8,false,8);
+    }
   }else if(pickup){
     box(1.16,.323,0,1.45,.018,1.59,rubber,6);
     box(1.88,.44,0,.14,.31,1.64,paint,coat);
-    box(1.96,.5,0,.04,.06,.35,ink);
+    // A recessed tailgate with a liner, grab handle and split step.
+    box(1.955,.437,0,.016,.235,1.43,ink,0,false,2);
+    box(1.968,.427,0,.012,.15,1.32,paint,coat,false,2);
+    box(1.99,.5,0,.04,.065,.35,ink);
+    if(!wreck){
+      for(let i=-4;i<=4;i++)box(1.14,.344,i*.151,1.28,.01,.052,'#42606e',6,true);
+      for(const s of [-1,1]){
+        box(1.3,.375,s*.69,.76,.128,.19,ink,6,false,8);
+        box(2.081,-.155,s*.636,.174,.104,.58,ink,0,false,2);
+        box(2.165,-.141,s*.636,.032,.051,.46,nickel,8,false,62);
+        box(1.99,.347,.544*s,.048,.048,.19,nickel,8,false,2);
+      }
+      box(.53,1.09,0,.14,.058,.52,'#ff3c17',27,false,62);
+    }
     for(const s of [-1,1])box(.53,.7,.71*s,.12,.78,.1,nickel,8);
     box(.53,1.1,0,.12,.09,1.54,nickel,8);
   }else if(sport&&!wreck){
