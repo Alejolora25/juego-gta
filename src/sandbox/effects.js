@@ -385,6 +385,12 @@ function plume(app,camera,settings,random) {
       spawn(p,0x2effee,.13,.055,.14,0,.12,0,0,.7,1,3);
       spawn(p,0xf8ffdf,.064,.04,.1,0,0,0,0,1,1,2);
     },
+    steam(p,tail){
+      if(!settings.effects||active>=cap()*.96)return false;
+      spawn(p,0xd7f5ff,.46,1.42,rnd(.91,1.43),rnd(-.43,.43),rnd(1.32,2.14),
+        rnd(-.4,.4),0,.64*tail);
+      return true;
+    },
     smoulder(p){
       if(!settings.effects||active>=cap()*.8)return;
       spawn(p,0x35323a,.34,1.37,rnd(1.8,2.9),rnd(-.6,.6),rnd(1.5,3),rnd(-.6,.6),0,.69);
@@ -696,6 +702,7 @@ export function createEffects(app,camera,settings,random=Math.random){
       return {start,node:weapon.acquirePulse()};
     },
     trail:fx.trail,
+    steam:fx.steam,
     smoulder:fx.smoulder,
     airCue:audio.airCue,
     strain:audio.strain,
@@ -726,9 +733,9 @@ export function createEffects(app,camera,settings,random=Math.random){
       fx.contact(p,wood?'wood':'metal');
       audio.crush(p,wood);
     },
-    drench(p,speed,body,cargo){
+    drench(p,speed,body,cargo,hot){
       if(settings.effects)fx.drench(speed,body.translation(),body.rotation(),cargo);
-      audio.drench(p,speed);
+      audio.drench(p,speed,hot);
     },
     collide(p,kind='wall',speed){fx.contact(p,kind);audio.collide(p,kind,speed);}
   };

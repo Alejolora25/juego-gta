@@ -196,6 +196,14 @@ function bake(ctx){
       g(t+.008,.26,a*.59,712+noise()*85,58,.28,.76);
     }
   });
+  // Short hiss and droplets on hot metal. Appended so the seeded sounds
+  // above retain their original waveforms.
+  sample('quench',1.63,g=>{
+    g(0,1.32,.94,240,90,1,.89);
+    g(.06,1.55,.53,420,120,1,.46);
+    for(let i=0;i<16;i++)
+      g(.15+i*.078+.023*noise(),.082,.28,1275+480*noise(),-390,.67,.99);
+  });
   return bank;
 }
 
@@ -402,11 +410,12 @@ export function soundscape(camera,settings){
       sound('crush',.79,p,0,true);
       sound(wood?'wood':'steel',.47,p,.075);
     },
-    drench(p,speed){
+    drench(p,speed,hot){
       if(!ctx||ctx.currentTime<nextSoak)return;
       nextSoak=ctx.currentTime+.32;
       sound('splash',Math.min(.92,.38+.067*speed),p,0,true);
       sound('steel',.24,p,.065);
+      if(hot)sound('quench',.31,p,.12,true);
     },
     collide(p,kind,speed=6){
       if(!ctx||ctx.currentTime<nextImpact)return;

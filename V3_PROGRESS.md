@@ -15,12 +15,12 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 | 5. Elección tecnológica | 90 % | Conservar PlayCanvas y Rapier según ADR 0003 |
 | 6. Reutilización | 76 % | Licencias e investigación registradas, arte propio |
 | 7. Laboratorio | 81 % | Laboratorio 10 aprobado con tres motores y exportación. Falta GPU real |
-| 8. Destrucción | 97 % | Regresión de 62 piezas en Chromium pendiente |
+| 8. Destrucción | 97 % | CI 467 confirmó contacto en los casos de 62 y 67 piezas |
 | 9. Edificios | 87 % | Cuatro acabados de horizonte en Visual 78 |
 | 10. Vehículos | 94 % | Chasis a 0,488 en CI 457 y dos bujes visibles en Visual 77 |
 | 11. Efectos | 95 % | Visual 84 muestra espuma a ambos lados del chasis |
 | 12. Iluminación | 89 % | Ventanas nocturnas alineadas con los nuevos paños del fondo |
-| 13. Sonido | 94 % | CI 464 confirmó la voz de agua. Pendiente escucha física |
+| 13. Sonido | 94 % | Siseo propio en validación. Falta escucha del propietario |
 | 14. Pulso 25 | 92 % | Visual 68 confirma pulso en vuelo con lupa y reutilización |
 | 15. Escenarios | 93 % | Grúas de la terminal en validación visual |
 | 16. Jugabilidad | 89 % | Corte aéreo en cuatro pulsos táctiles confirmado en Visual 65 |
@@ -31,7 +31,7 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 | 21. Metas de rendimiento | 35 % | Objetivos por comprobar en teléfono y ordenador |
 | 22. Web | 95 % | CI 452 valida la pérdida de contexto y el retorno al juego |
 | 23. Dependencias | 94 % | Standalone 26 valida motores locales, tres codificaciones y visita con caché |
-| 24. QA | 96 % | CI 466 con 46 Node y 43 Chromium. Pendiente contacto visual |
+| 24. QA | 96 % | CI 467 correcto, 47 Node y 43 Chromium |
 | 25. Evidencias | 98 % | README conserva comparaciones de terminal, puente, chasis y agua |
 | 26. GitHub | 97 % | ZIP verificados de Standalone 35 y Visual 83 |
 | 27. Documentación | 97 % | Comparaciones guardadas en README y registro actualizado |
@@ -71,7 +71,7 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 
 ## Fase actual y siguiente tarea
 
-Comparar Visual 88 y 89 con la misma cámara en ambas luces. Confirmar CI 467 y 468, medir coste y revisar barreras de la costa.
+Revisar STEAM, VISUAL_CONTACTS, comparaciones de las grúas y del grupo de 62. Comprobar última compilación portátil y soporte del control táctil.
 
 ### Superficies de la terminal · registro inicial 55920a4
 
@@ -492,3 +492,7 @@ ce79852 comprobado en rama y PR. Standalone 38 verde. Visual 84 muestra la espum
 ### Alpha 36 · grúas del Puerto · base 8d46afb
 
 8d46afb verificado en rama y PR. Las dos grúas de fondo reciben celosías de frente, pórtico, cabina, balizas al anochecer y carros a distinta altura, en las mismas celdas y atlas. V8 comprobó 572 triángulos entre ambas, índices, normales, UV y límite exterior z < −59,9. Son decorativas, sin cambios de colisión. Standalone 39 verde.
+
+### Alpha 37 · enfriamiento del chasis · base 45c3f0a
+
+45c3f0a verificado en rama y PR. CI 467 pasó 47 Node y 43 Chromium. SINGLE_TILE 67 y LAST_DECK 62 tuvieron contacto. El primer aterrizaje de una carrocería caliente en el canal detiene nuevas llamas y emite vapor decreciente durante 1,65 s. El siseo espacial reutiliza la ventana de 320 ms y el límite de voces. El puente, la carga y los chasis fríos quedan fuera. PCM propio de 39 120 muestras mono, RMS 0,186 y pico 1 en V8. Las otras 26 muestras conservaron su primer canal. Se añaden contadores y control de reinicio.

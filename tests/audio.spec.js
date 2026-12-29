@@ -192,9 +192,10 @@ test('heavy contacts use the canal or the deck without spending a shot',async({p
   test.setTimeout(70000);
   await page.addInitScript(()=>{
     const start=AudioBufferSourceNode.prototype.start;
-    window.soaks=0;
+    window.soaks=window.hisses=0;
     AudioBufferSourceNode.prototype.start=function(...args){
       if(Math.round(this.buffer.duration*1000)===1480)window.soaks++;
+      if(Math.round(this.buffer.duration*1000)===1630)window.hisses++;
       return start.apply(this,args);
     };
   });
@@ -209,12 +210,19 @@ test('heavy contacts use the canal or the deck without spending a shot',async({p
     await page.waitForFunction(()=>window.inspectRange().heavyLandings>0);
     const state=await page.evaluate(()=>window.inspectRange());
     expect(state.waterLandings>0).toBe(z===0);
+    expect(state.quenched).toBe(z===0?1:0);
+    if(z===0)await page.waitForFunction(()=>window.inspectRange().steamPuffs>0);
+    const after=await page.evaluate(()=>[window.hisses,window.inspectRange().coolWrecks,window.inspectRange().steamPuffs]);
+    console.log('STEAM',z,state.quenched,after);
+    expect(after[0]).toBe(1);
+    expect(after[1]).toBe(z===0?1:0);
+    if(z===10)expect(after[2]).toBe(0);
     expect(await page.evaluate(()=>window.soaks)).toBe(1);
     expect(state.wakes>0).toBe(z===0);
     expect(state.splashes).toBe(0);
     expect(state.shots).toBe(0);
     await page.keyboard.press('r');
     await page.waitForFunction(()=>window.inspectRange().destroyed===0);
-    expect(await page.evaluate(()=>window.inspectRange())).toMatchObject({heavyLandings:0,waterLandings:0,wakes:0});
+    expect(await page.evaluate(()=>window.inspectRange())).toMatchObject({heavyLandings:0,waterLandings:0,wakes:0,quenched:0,steamPuffs:0});
   }
 });

@@ -17,7 +17,7 @@ export function createWorld(app,camera,physics,settings,effects,random=Math.rand
   const {world,rapier:R}=physics;
   const parts=[], debris=[], marks=scorchField(app);
   const chips=createChips(app,120);
-  const stats={waterLandings:0,heavyLandings:0,wakes:0,stripped:0,warningPuffs:0,lastPulse:null,droppingPiles:0,rubbleLandings:0,streetShade:0,movingShade:0,splashes:0,vehicleHits:0,lastVehicleHit:null,sheltered:false,contactLandings:0,lastLanding:null,feedback:null,traces:0,airHits:0,airPanels:0,targets:0,circuitResult:null,circuitShots:0,stagedDrops:0,retainedPanels:0,chipBatches:0,chipUploads:0,chipCount:0,movingDebris:0,coolWrecks:0,groups:0,visualGroups:0,visualSettled:0,visualContacts:0,groupsCreated:0,secondary:0,chains:0,maxCompound:0,destroyed:0,shots:0,collapses:0,debris:0,ammo:tuning.capacity,reload:0};
+  const stats={waterLandings:0,quenched:0,steamPuffs:0,heavyLandings:0,wakes:0,stripped:0,warningPuffs:0,lastPulse:null,droppingPiles:0,rubbleLandings:0,streetShade:0,movingShade:0,splashes:0,vehicleHits:0,lastVehicleHit:null,sheltered:false,contactLandings:0,lastLanding:null,feedback:null,traces:0,airHits:0,airPanels:0,targets:0,circuitResult:null,circuitShots:0,stagedDrops:0,retainedPanels:0,chipBatches:0,chipUploads:0,chipCount:0,movingDebris:0,coolWrecks:0,groups:0,visualGroups:0,visualSettled:0,visualContacts:0,groupsCreated:0,secondary:0,chains:0,maxCompound:0,destroyed:0,shots:0,collapses:0,debris:0,ammo:tuning.capacity,reload:0};
   const player=createPlayer(world,R,camera);
   physics.addFloor(420);
   parts.push({kind:'decor',x:0,y:-.12,z:0,w:400,h:.22,d:400,color:'#657477'});
@@ -272,7 +272,7 @@ export function createWorld(app,camera,physics,settings,effects,random=Math.rand
     piece.node=next;
     trackDamage(piece);
     piece.smoke=0;
-    piece.time=Math.max(piece.time,3);
+    if(!piece.quenched)piece.time=Math.max(piece.time,3);
     for(const support of piece.supports)world.removeCollider(support,true);
     piece.supports=null;
     for(const side of [-1,1])looseWheel(car,side,rear,body);
@@ -399,8 +399,17 @@ export function createWorld(app,camera,physics,settings,effects,random=Math.rand
             stats.waterLandings++;
             if(settings.effects)tide.ripple(point);
           }
-          if(wet)effects.drench(point,piece.fallSpeed,piece.body,piece.cargo);
-          else effects.collide(point,'metal',piece.fallSpeed);
+          if(wet){
+            const hot=piece.large&&piece.time>0;
+            if(hot){
+              piece.time=0;
+              piece.quenched=true;
+              piece.steam=1.65;
+              piece.smoke=0;
+              stats.quenched++;
+            }
+            effects.drench(point,piece.fallSpeed,piece.body,piece.cargo,hot);
+          }else effects.collide(point,'metal',piece.fallSpeed);
           piece.fallSpeed=0;
           lastSound=.11;
         }else piece.fallSpeed=0;
@@ -476,11 +485,17 @@ export function createWorld(app,camera,physics,settings,effects,random=Math.rand
           const t=p.body.translation(),r=p.body.rotation();
           p.node.setPosition(t.x,t.y,t.z);
           p.node.setRotation(r.x,r.y,r.z,r.w);
-          if(p.emitter&&p.time>0)trackDamage(p);
+          if(p.emitter&&(p.time>0||p.steam>0))trackDamage(p);
         }
         if(p.large){
           if(p.time<=0)cooled++;
-          else if((p.smoke-=dt)<=0){
+          if(p.steam>0){
+            if((p.smoke-=dt)<=0){
+              if(effects.steam(p.emitter,p.steam/1.65))stats.steamPuffs++;
+              p.smoke=settings.low?.28:.15;
+            }
+            p.steam-=dt;
+          }else if(p.time>0&&(p.smoke-=dt)<=0){
             effects.smoulder(p.emitter);
             p.smoke=settings.low?.36:.2;
           }
