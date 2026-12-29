@@ -383,7 +383,7 @@ export function createWorld(app,camera,physics,settings,effects,random=Math.rand
             stats.waterLandings++;
             if(settings.effects)tide.ripple(point);
           }
-          if(wet)effects.drench(point,piece.fallSpeed);
+          if(wet)effects.drench(point,piece.fallSpeed,piece.body,piece.cargo);
           else effects.collide(point,'metal',piece.fallSpeed);
           piece.fallSpeed=0;
           lastSound=.11;

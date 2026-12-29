@@ -1,4 +1,4 @@
-import {surfaceAt} from './city.js';
+import {surfaceAt,splashRim} from './city.js';
 import {soundscape} from './audio.js';
 import * as pc from 'playcanvas';
 
@@ -430,21 +430,18 @@ function plume(app,camera,settings,random) {
         if(glass)spray(edge,'glass',1);
       }
     },
-    drench(p,speed){
+    drench(speed,center,q,cargo){
       if(!settings.effects)return;
-      // The tyre contact is under the vehicle. Throw short fans beyond the
-      // body outline, reserving a bounded share of the existing sprite pool.
       const n=Math.ceil(Math.min(24,cap()*.36)*settings.effects);
       const force=Math.min(1,.35+speed*.08);
       for(let i=0;i<n;i++){
-        const angle=i*2.4;
-        const dx=Math.cos(angle),dz=Math.sin(angle);
-        const rim={x:p.x+dx*.52,y:.11,z:p.z+dz*.52};
-        if(surfaceAt(rim)!=='water')continue;
-        const drift=force*rnd(3.7,7.5);
-        if(i%4===0)spawn(rim,0xb7eaff,.35,.65,.83,dx*drift,rnd(2,6)*force,dz*drift,0,.76);
-        else spawn(rim,i%2?0xebffff:0x64d2fb,.17,-.075,.74,
-          dx*drift,rnd(5,9)*force,dz*drift,-19,.97,2.32,2);
+        const rim=splashRim(center,q,cargo,i,n);
+        if(!rim)continue;
+        const drift=force*rnd(1.55,4.25);
+        const vx=rim.dx*drift,vz=rim.dz*drift;
+        if(i%3===0)spawn(rim,0xb7eaff,.51,.68,.89,vx,rnd(3,6)*force,vz,0,.83);
+        else spawn(rim,i%2?0xebffff:0x64d2fb,.21,-.09,.77,
+          vx,rnd(5,9)*force,vz,-19,.97,2.32,2);
       }
     },
     contact(p,kind){
@@ -729,7 +726,10 @@ export function createEffects(app,camera,settings,random=Math.random){
       fx.contact(p,wood?'wood':'metal');
       audio.crush(p,wood);
     },
-    drench(p,speed){fx.drench(p,speed);audio.drench(p,speed);},
+    drench(p,speed,body,cargo){
+      if(settings.effects)fx.drench(speed,body.translation(),body.rotation(),cargo);
+      audio.drench(p,speed);
+    },
     collide(p,kind='wall',speed){fx.contact(p,kind);audio.collide(p,kind,speed);}
   };
 }

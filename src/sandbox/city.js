@@ -16,6 +16,21 @@ export function surfaceAt({x,y,z}){
   return 'step';
 }
 
+// Project the vehicle's local long axis into the channel plane. The paired
+// banks of spray follow its heading even when the first tyre is on the far side.
+export function splashRim(center,q,cargo,index,count){
+  const ax=1-2*(q.y*q.y+q.z*q.z),az=2*(q.x*q.z-q.w*q.y);
+  const norm=Math.hypot(ax,az);
+  const x=norm>.05?ax/norm:1,z=norm>.05?az/norm:0;
+  const side=index%2?1:-1;
+  const along=2*((index*.61803398875+.5/count)%1)-1;
+  const u=(cargo?1.25:1.91)*along;
+  const v=side*(cargo?1.14:1.21);
+  const rim={x:center.x+x*u-z*v,y:.12,z:center.z+z*u+x*v};
+  if(Math.abs(rim.z)>=60||surfaceAt(rim)!=='water')return null;
+  return {...rim,dx:x*along*.46-z*side,dz:z*along*.46+x*side};
+}
+
 export function buildCity(add,scenario='port'){
   const port=scenario==='port';
   const box=(kind,x,y,z,w,h,d,color,details=[],group,level,finish)=>

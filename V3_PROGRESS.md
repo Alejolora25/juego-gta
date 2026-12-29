@@ -8,7 +8,7 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 
 | Sección V3 | Avance | Evidencia y pendiente |
 |---|---:|---|
-| 1. Misión | 92 % | Alpha 32 en validación |
+| 1. Misión | 92 % | Alpha 33 en pruebas |
 | 2. Experiencia Xiaomi | 72 % | Formulario comprobado en Chromium móvil emulado. Falta propietario |
 | 3. Referencia física | 92 % | Ocho registros de V2 disponibles en el banco. Sin JSON originales |
 | 4. Retirada | 100 % | Fuera del producto y recuperación documentada |
@@ -20,20 +20,20 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 | 10. Vehículos | 94 % | Chasis a 0,488 en CI 457 y dos bujes visibles en Visual 77 |
 | 11. Efectos | 94 % | Visual 79 muestra salpicadura y espuma. Pendiente chasis |
 | 12. Iluminación | 89 % | Ventanas nocturnas alineadas con los nuevos paños del fondo |
-| 13. Sonido | 94 % | Chapa y agua en prueba de contacto. Falta escucha en Xiaomi |
+| 13. Sonido | 94 % | CI 464 confirmó la voz de agua. Pendiente escucha física |
 | 14. Pulso 25 | 92 % | Visual 68 confirma pulso en vuelo con lupa y reutilización |
 | 15. Escenarios | 93 % | Puerto y cruces confirmados en Visual 78 |
 | 16. Jugabilidad | 89 % | Corte aéreo en cuatro pulsos táctiles confirmado en Visual 65 |
-| 17. Controles | 93 % | Cambio de dedo y giro rápido opcional en prueba |
+| 17. Controles | 94 % | CI 463 y 464 validaron la transición entre dedos |
 | 18. Perfiles | 90 % | CI 456 y Standalone 27 verifican personalización |
 | 19. Optimización | 85 % | Consulta espacial de pisos en ambos mapas, sin medición física |
 | 20. Benchmarks | 98 % | Matriz rápida completa en SwiftShader, 9 casos y JSON y CSV |
 | 21. Metas de rendimiento | 35 % | Objetivos por comprobar en teléfono y ordenador |
 | 22. Web | 95 % | CI 452 valida la pérdida de contexto y el retorno al juego |
 | 23. Dependencias | 94 % | Standalone 26 valida motores locales, tres codificaciones y visita con caché |
-| 24. QA | 96 % | CI 459 pasó 43 Node y 40 Chromium |
+| 24. QA | 96 % | CI 464 con 44 Node y 43 Chromium |
 | 25. Evidencias | 98 % | Comparación V2/alpha 19 en Visual 70 y daño de vehículos en Visual 71 |
-| 26. GitHub | 96 % | PR sincronizado hasta 7a7d6af y artefacto de matriz 1 disponible |
+| 26. GitHub | 97 % | ZIP verificados de Standalone 35 y Visual 83 |
 | 27. Documentación | 97 % | Comparaciones guardadas en README y registro actualizado |
 | 28. Fases | 82 % | En validación y distribución, quedan pruebas físicas y de alojamiento |
 | 29. Continuidad | 90 % | Commits incrementales y registro de recuperación |
@@ -71,7 +71,7 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 
 ## Fase actual y siguiente tarea
 
-Verificar imágenes de caída, resultados de los controles, CI y paquetes. Incorporar vistas comparativas y pruebas para el Xiaomi. Sin modificar main.
+Comparar wetCar y wetSide de Visual 83 y 84. Guardar las capturas recuperadas. Evaluar transferencia de módulos en la segunda visita y validar la nueva compilación.
 
 ### Superficies de la terminal · registro inicial 55920a4
 
@@ -468,3 +468,7 @@ Rama y PR verificados en 7a7d6af. CI 460 aprobó 43 Node y 40 Chromium. La matri
 ### Alpha 32 · salpicadura lateral y sonido de carrocería · base b6061e2
 
 b6061e2 confirmado en rama y PR. Standalone 33 y Visual 81 correctos. En wetCar, la carrocería ocultaba el primer contacto. La salpicadura de vehículos ahora sale del borde del contacto y cuenta con sonido de agua y chapa. Reutiliza el banco PCM propio, un intervalo de 320 ms entre golpes de agua y el límite de partículas. Se añade una segunda cámara y el control de una sola voz de agua para las caídas consecutivas sobre el canal y sobre la calzada. Pendiente Chromium.
+
+### Alpha 33 · espuma visible por ambos costados · base 5cecdd1
+
+5cecdd1 está en la rama y el PR. CI 464 aprobó 44 Node y 43 Chromium, incluidas la transición de dedos y una voz de agua entre dos caídas. La recuperación de ambos ZIP, capturas 83 y HTML sin conexión 35, fue satisfactoria. Se inspeccionaron wetCar y wetSide. La primera vista ocultaba todavía la espuma por nacer en el neumático opuesto. Se conserva el punto de Rapier para audio y ondas y se distribuyen las gotas según el giro de la carrocería o la carga, sin más partículas. V8 pasó cuatro pruebas de superficie y giro. El entorno anterior sigue eliminado, no se pudo inspeccionar su disco.

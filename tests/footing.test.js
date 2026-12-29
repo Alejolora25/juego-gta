@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {buildCity,surfaceAt,roads,avenues} from '../src/sandbox/city.js';
+import {buildCity,surfaceAt,splashRim,roads,avenues} from '../src/sandbox/city.js';
 
 test('footsteps distinguish the bridge, apron, roads and elevated deck',()=>{
   const at=(x,z,y=1.6)=>surfaceAt({x,y,z});
@@ -41,5 +41,20 @@ test('perimeter scenery stays beyond the limits and streets end clear of towers'
   for(const p of outlets){
     assert.equal(towers.some(t=>Math.abs(t.x-p.x)<(p.w+t.w)/2&&
       Math.abs(t.z-p.z)<(p.d+t.d)/2),false);
+  }
+});
+
+test('spray starts on both flanks with rotation and stays off the quay and bridge',()=>{
+  const center={x:-45,z:0};
+  const q={x:0,y:0,z:0,w:1};
+  for(const cargo of [false,true]){
+    const a=splashRim(center,q,cargo,0,19),b=splashRim(center,q,cargo,1,19);
+    assert.ok(a.z< -1&&b.z>1&&a.dz<0&&b.dz>0);
+    const turn={...q,y:Math.SQRT1_2,w:Math.SQRT1_2};
+    const r=splashRim(center,turn,cargo,0,19);
+    assert.ok(r.x< -46&&r.dx<0);
+    assert.equal(splashRim({x:-50.9,z:0},turn,cargo,0,19),null);
+    assert.equal(splashRim({x:-45,z:4.8},q,cargo,1,19),null);
+    assert.equal(splashRim({x:-45,z:59.9},q,cargo,1,19),null);
   }
 });
