@@ -31,8 +31,8 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 | 21. Metas de rendimiento | 35 % | Objetivos por comprobar en teléfono y ordenador |
 | 22. Web | 95 % | CI 452 valida la pérdida de contexto y el retorno al juego |
 | 23. Dependencias | 94 % | Standalone 26 valida motores locales, tres codificaciones y visita con caché |
-| 24. QA | 96 % | CI 464 con 44 Node y 43 Chromium |
-| 25. Evidencias | 98 % | Comparación V2/alpha 19 en Visual 70 y daño de vehículos en Visual 71 |
+| 24. QA | 96 % | CI 466 con 46 Node y 43 Chromium. Pendiente contacto visual |
+| 25. Evidencias | 98 % | README conserva comparaciones de terminal, puente, chasis y agua |
 | 26. GitHub | 97 % | ZIP verificados de Standalone 35 y Visual 83 |
 | 27. Documentación | 97 % | Comparaciones guardadas en README y registro actualizado |
 | 28. Fases | 82 % | En validación y distribución, quedan pruebas físicas y de alojamiento |
@@ -71,7 +71,7 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 
 ## Fase actual y siguiente tarea
 
-Revisar Visual 86 y pruebas LAST_DECK y VISUAL_CONTACTS, conservar las imágenes del canal y los derrumbes en el repositorio. No publicar.
+Comparar hoist y hoistDusk con la grúa renovada. Comprobar contactos y CI 467–468.
 
 ### Superficies de la terminal · registro inicial 55920a4
 
@@ -484,3 +484,7 @@ b6061e2 confirmado en rama y PR. Standalone 33 y Visual 81 correctos. En wetCar,
 ### Alpha 35 · grupos visuales con contacto · base ce79852
 
 ce79852 comprobado en rama y PR. Standalone 38 verde. Visual 84 muestra la espuma en dos ángulos. Standalone 37 midió 28 módulos y estilos, 268 238 bytes de transferencia en frío y cero en la segunda visita con cada una de las tres codificaciones de los motores. En saturación los grupos que dejan Rapier heredan posición, giro y velocidad vertical actuales. Se consulta la esquina inferior rotada y el centro de cara. El golpe de material usa el presupuesto de efectos existente, sin iniciar cadenas. Los contactos visuales se exportan aparte de los contactos físicos. Sin integración angular ni colisiones mutuas tras el traspaso. Cinco pruebas de escombros correctas en V8. Falta prueba de navegador.
+
+### Puerto · secuencia conservada y referencia de grúas · base 5755de6
+
+5755de6 verificado en rama y PR. CI 465 y 466 correctos, 46 Node y 43 Chromium en 466. Visual 86 guardó 68 imágenes. Se conservan doce capturas de las comparaciones 75, 83, 84 y 86. La foto intermedia del derrumbe se disparaba en la separación. Se pasa a esperar desplazamiento vertical o contacto y se fija una cámara para comparar grúas de día y al anochecer.

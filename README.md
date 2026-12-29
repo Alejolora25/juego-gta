@@ -18,6 +18,24 @@ python3 tools/serve-site.py
 
 Abrir [el juego](http://127.0.0.1:4173/juego-gta/) o [las series automáticas](http://127.0.0.1:4173/juego-gta/bench.html). Consulta [las instrucciones del Xiaomi](BENCHMARKS.md). No hay servicio de cuentas ni subida automática de resultados.
 
+## Puerto · pruebas de contacto y derrumbe
+
+Cámaras de inspección de Chromium con SwiftShader, perfil bajo y semilla 25. Las miniaturas están guardadas aquí aunque caduquen los artefactos de Actions. No miden rendimiento físico.
+
+| Antes | Después |
+|---|---|
+| ![Canal en alpha 24](docs/compare/alpha24-waterfront.jpg) | ![Calzada y depósito en alpha 33](docs/compare/alpha33-waterfront.jpg) |
+| ![Agua oculta al otro lado del coche en alpha 32](docs/compare/alpha32-wetCar.jpg) | ![Espuma de contacto visible en alpha 33](docs/compare/alpha33-wetCar.jpg) |
+| ![Horizonte de alpha 24](docs/compare/alpha24-duskQuay.jpg) | ![Horizonte de alpha 33](docs/compare/alpha33-duskQuay.jpg) |
+
+[Segundo ángulo del coche](docs/compare/alpha33-wetSide.jpg) · [Baranda tras el disparo](docs/compare/alpha33-railBreak.jpg) · [Chasis sin ruedas](docs/compare/alpha33-grounded.jpg) · [Ejecución 84](https://github.com/Alejolora25/juego-gta/actions/runs/52421963413)
+
+En la [ejecución 86](https://github.com/Alejolora25/juego-gta/actions/runs/52422759991) se aplican cinco impactos sintéticos en la terminal. La segunda foto captura la liberación del grupo de 62 piezas, todavía cerca de su altura inicial.
+
+| Última losa | Liberación | Tras el contacto |
+|---|---|---|
+| ![Aviso](docs/compare/alpha34-lastDeck.jpg) | ![Inicio de caída](docs/compare/alpha34-lastDrop.jpg) | ![Escombros](docs/compare/alpha34-lastRest.jpg) |
+
 ## Comparación V2 y V3 en Chromium
 
 [Captura 70](https://github.com/Alejolora25/juego-gta/actions/runs/52202003152) · V2 y V3 alpha 19 · vista de 800 × 420, semilla 25, perfil bajo. La cámara de pruebas aísla los impactos mediante QA. Los tiempos de captura de las partículas y las caídas pueden diferir. El tacto es emulado. Para comparar fluidez usa el [banco](BENCHMARKS.md).

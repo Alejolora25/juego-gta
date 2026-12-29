@@ -78,6 +78,8 @@ try{
   };
   await view('vehicle',[11,2.3,17],[7,.8,13]);
   if(version==='v3'){
+    const dockside=[-36,3.6,-35],hoist=[-27,13,-62];
+    await view('hoist',dockside,hoist);
     await view('hotel',[15,10,12],[26,9,-5]);
     await view('terrace',[21,6.7,1.8],[25.3,6.3,-4]);
     await view('trees',[-6,3.7,9],[-12,2.75,3]);
@@ -94,6 +96,7 @@ try{
     },checked);
     await view('dayQuay',[11,2.3,17],[3,3,3]);
     await evening(true);
+    await view('hoistDusk',dockside,hoist);
     await view('duskQuay',[11,2.3,17],[3,3,3]);
     await view('duskHotel',[15,10,12],[26,9,-5]);
     await view('lamps',[1,4,20],[5,1,11]);
@@ -182,6 +185,12 @@ try{
     const angle=[-11,3.1,10],center=[0,4,-4];
     await view('lastDeck',angle,center);
     await page.waitForFunction(()=>window.inspectRange().maxCompound===62);
+    // Compound pivot starts at 8.13. Wait for actual travel rather than
+    // capturing a second frame at the moment the connection breaks.
+    await page.waitForFunction(()=>{
+      const s=window.inspectRange();
+      return s.secondary>0||s.sections.some(p=>p[1]<6.6);
+    });
     await view('lastDrop',angle,center);
     await page.waitForFunction(()=>window.inspectRange().secondary>0&&!window.inspectRange().groups);
     await view('lastRest',angle,center);
