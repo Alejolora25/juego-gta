@@ -17,6 +17,23 @@ try{
   page.on('crash',()=>errors.push('page crash'));
   // Count handles without retaining objects or requesting synchronous GPU reads.
   await page.addInitScript(()=>{
+    // Count connected nodes, not JS references or bytes of audio memory.
+    const connected=new WeakSet();
+    const audio={effects:0,loops:0,filters:0,pan:0};
+    const key=node=>node instanceof AudioBufferSourceNode?(node.loop?'loops':'effects'):
+      node instanceof BiquadFilterNode?'filters':node instanceof StereoPannerNode?'pan':null;
+    const proto=AudioNode.prototype,connect=proto.connect,disconnect=proto.disconnect;
+    proto.connect=function(...args){
+      const out=connect.apply(this,args),k=key(this);
+      if(k&&!connected.has(this)){audio[k]++;connected.add(this);}
+      return out;
+    };
+    proto.disconnect=function(...args){
+      const out=disconnect.apply(this,args);
+      if(!args.length&&connected.delete(this))audio[key(this)]--;
+      return out;
+    };
+    window.connectedAudio=audio;
     const gl=WebGL2RenderingContext.prototype;
     // Explicit deletes alone miss single-buffer VAOs reclaimed by Chromium.
     // WeakRefs are sampled only across separate CDP tasks after forced GC.
@@ -62,7 +79,7 @@ try{
     window.sampleWorld=()=>{
       const state=window.inspectRange();
       const blocks=app.root.find(n=>n.name==='Block'&&n.render);
-      return {cells:blocks.length,hidden:blocks.filter(n=>!n.enabled).length,
+      return {audio:{...window.connectedAudio},cells:blocks.length,hidden:blocks.filter(n=>!n.enabled).length,
         sections:app.root.find(n=>n.name==='Section'&&n.render).length,
         chips:state.chipCount,chipBatches:state.chipBatches,
         visibleChips:app.root.find(n=>n.name.startsWith('Chips ')&&n.enabled).length,
@@ -72,7 +89,7 @@ try{
         lost:!!window.contextLost,same:app===Application.getApplication(),gl:{...window.glCounts}};
     };
     const r=window.rangeReport();
-    return {adapter:r.adapter,width:app.graphicsDevice.width,height:app.graphicsDevice.height,initial:window.sampleWorld()};
+    return {build:r.build,adapter:r.adapter,width:app.graphicsDevice.width,height:app.graphicsDevice.height,initial:window.sampleWorld()};
   });
   const wait=async()=>page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve(true)))));
   const begin=performance.now();
@@ -109,6 +126,8 @@ try{
       await save();
       console.log('CHECKPOINT',i,Math.round(t),heap.usedSize,JSON.stringify(restored));
     }
+    assert.deepEqual(restored.audio,{loops:2,filters:2,pan:0,effects:0});
+    assert.ok(hit.audio.effects<=12&&hit.audio.filters<=5&&hit.audio.pan<=12);
     assert.equal(restored.cells,result.setup.initial.cells);
     assert.equal(restored.colliders,result.setup.initial.colliders);
     assert.equal(restored.hidden+restored.debris+restored.groups+restored.sections+restored.piles,0);
@@ -121,7 +140,10 @@ try{
   result.frameRows=await page.evaluate(()=>window.rangeReport().rows.length);
   assert.equal(result.frameRows,0);
   result.elapsedSeconds=(performance.now()-begin)/1000;
-  result.summary={cycles:i,frameRows:result.frameRows,collapses:samples.filter(x=>x.collapse).length,
+  result.summary={cycles:i,
+    peakSampledVoices:Math.max(...samples.map(s=>s.hit.audio.effects)),
+    peakSampledFilters:Math.max(...samples.map(s=>s.hit.audio.filters)),
+    restoredAudio:samples.at(-1).restored.audio,frameRows:result.frameRows,collapses:samples.filter(x=>x.collapse).length,
     interrupted:samples.filter(x=>x.collapse&&x.hit.groups>0).length,
     landed:samples.filter(x=>x.collapse&&x.hit.groups===0&&x.hit.secondary>=2).length,
     first:samples[5]?.restored.gl,last:samples.at(-1).restored.gl,

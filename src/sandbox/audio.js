@@ -313,14 +313,24 @@ export function soundscape(camera,settings,obstructed){
       v.gain.gain.setTargetAtTime(v.level*(v.blocked ? .57 : 1)/(1+.036*distance),ctx.currentTime,.008);
     }
   }
+  // Do not wait for a queued onended callback to detach a cancelled voice.
+  // The audio timeline may be suspended when switching maps or resetting.
+  function freeVoice(v,cancel=false){
+    if(!voices.delete(v))return;
+    v.source.onended=null;
+    if(cancel)v.source.stop();
+    v.source.disconnect();
+    v.gain.disconnect();
+    v.pan?.disconnect();
+    v.filter?.disconnect();
+  }
   function sound(name,level,point=null,delay=0,important=false){
     if(!ctx||paused||!settings.volume||settings.sfx===0)return;
     const limit=settings.low?12:24;
     if(voices.size>=limit-3&&!important)return;
     if(voices.size>=limit){
       const oldest=[...voices].find(v=>!v.important)??voices.values().next().value;
-      oldest.source.stop();
-      voices.delete(oldest);
+      freeVoice(oldest,true);
     }
     const source=ctx.createBufferSource(),gain=ctx.createGain();
     const v={source,gain,level,point,important};
@@ -353,13 +363,7 @@ export function soundscape(camera,settings,obstructed){
       spatial(v);
     }else gain.connect(fx);
     voices.add(v);
-    source.onended=()=>{
-      voices.delete(v);
-      source.disconnect();
-      gain.disconnect();
-      v.pan?.disconnect();
-      v.filter?.disconnect();
-    };
+    source.onended=()=>freeVoice(v);
     source.start(ctx.currentTime+delay);
   }
   const material=kind=>({
@@ -377,8 +381,7 @@ export function soundscape(camera,settings,obstructed){
       clearTimeout(suspension);
       paused=true;
       for(const slot of loops.keys())loop(slot,null);
-      for(const v of voices)v.source.stop();
-      voices.clear();
+      for(const v of voices)freeVoice(v,true);
       ctx.close().catch(()=>{});
     },
     pause(on){
@@ -397,8 +400,7 @@ export function soundscape(camera,settings,obstructed){
       nextLanding=nextImpact=waterfront=nextSoak=0;
       checks=filteredLimit();
       if(ctx){district();loop('water',null);}
-      for(const v of voices)v.source.stop();
-      voices.clear();
+      for(const v of voices)freeVoice(v,true);
     },
     update(inside){
       if(ctx&&inside!==sheltered){

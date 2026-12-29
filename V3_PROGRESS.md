@@ -15,7 +15,7 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 | 5. Elección tecnológica | 90 % | Conservar PlayCanvas y Rapier según ADR 0003 |
 | 6. Reutilización | 76 % | Licencias e investigación registradas, arte propio |
 | 7. Laboratorio | 81 % | Laboratorio 10 aprobado con tres motores y exportación. Falta GPU real |
-| 8. Destrucción | 97 % | Se conserva el movimiento local del grupo al cortar. Pendiente prueba de Rapier |
+| 8. Destrucción | 98 % | CI 484 pasó el corte y los contactos reales. Queda revisión de calidad física por el usuario |
 | 9. Edificios | 87 % | Cuatro acabados de horizonte en Visual 78 |
 | 10. Vehículos | 95 % | Detalles de la caja y carga confirmados en Visual 99. Segundo eje en revisión |
 | 11. Efectos | 95 % | Núcleo, estelas y sombreado de humo en revisión |
@@ -31,7 +31,7 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 | 21. Metas de rendimiento | 35 % | Objetivos por comprobar en teléfono y ordenador |
 | 22. Web | 95 % | CI 452 valida la pérdida de contexto y el retorno al juego |
 | 23. Dependencias | 94 % | Standalone 26 valida motores locales, tres codificaciones y visita con caché |
-| 24. QA | 96 % | CI 483 verificó los contadores con 55 Node y 45 Chromium |
+| 24. QA | 96 % | CI 484 verificó 56 Node y 45 Chromium. Nueva prueba de ciclo de audio |
 | 25. Evidencias | 98 % | Comparaciones en el repositorio, incluidos vehículos de Visual 99 |
 | 26. GitHub | 97 % | Rama y PR verificados en 77112a0. Sin publicar |
 | 27. Documentación | 97 % | Comparaciones guardadas en README y registro actualizado |
@@ -71,7 +71,7 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 
 ## Fase actual y siguiente tarea
 
-Validar los pasos exactos y el filtro de audio en CI. Revisar las capturas de calor y humo. Conservar las pruebas del banco para el propietario.
+Consultar SOAK_COMPLETE, DOOR_FILTER_HZ y CI 488. Revisar la captura del núcleo del pulso y los datos de distribución de la rama.
 
 ### Superficies de la terminal · registro inicial 55920a4
 
@@ -564,3 +564,7 @@ d7e811c verificado en la rama y en el PR. Paneles de puerta de carga, reflectant
 ### Alpha 51 · reinicio del banco en un paso reproducible · base 2509648
 
 2509648 verificado en GitHub y el PR. CI 483 pasó 55 Node y 45 Chromium. La petición de reinicio diferido podía dejar que el fotograma ejecutara pasos adicionales del mundo anterior y perder la fracción de tiempo acumulada. La ruta automática ahora corta después del paso solicitado y guarda el remanente. Se añaden resetAfterStep, scheduledResets y una aserción sobre las nueve fronteras en Chromium. Las 19 pruebas de diagnóstico pasaron en V8. Sin cambios en el reinicio manual de juego.
+
+### Alpha 52 · liberación de voces y recuperación continua · base e64b4b1
+
+e64b4b1 verificado en GitHub y PR. CI 484 de 72ff025 aprobado con 56 Node y 45 Chromium. Cortes, contactos y ruedas confirmados con Rapier. El mezclador desconecta las voces canceladas en la misma operación aunque el reloj de audio esté suspendido. Continuous recovery comprueba al reiniciar que se mantienen los dos ambientes y dos filtros permanentes, sin voces de golpe, paneos ni filtros espaciales pendientes. Los contadores de nodos conectados no son una medición de memoria.
