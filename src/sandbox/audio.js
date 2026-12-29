@@ -265,6 +265,23 @@ export function soundscape(camera,settings,obstructed){
     adjust(air,(settings.ambience??1)*(sheltered ? .54 : 1));
     adjust(echo,sheltered ? .29 : .15);
   }
+  let delay,echoFilter,echoUsed=false;
+  function detachEcho(){
+    fx.disconnect(delay);
+    delay.disconnect();
+    echoFilter.disconnect();
+  }
+  function freshEcho(){
+    // A stopped source can still have 167 ms of PCM inside the delay.
+    // Replace only that path. Ambient loops and the shared master stay live.
+    if(delay)detachEcho();
+    delay=ctx.createDelay(.25);
+    delay.delayTime.value=.167;
+    echoFilter=ctx.createBiquadFilter();
+    echoFilter.frequency.value=1430;
+    fx.connect(delay).connect(echoFilter).connect(echo);
+    echoUsed=false;
+  }
   function init(){
     ctx=new AudioContext();
     bank=bake(ctx);
@@ -278,13 +295,10 @@ export function soundscape(camera,settings,obstructed){
     airFilter.type='lowpass';
     airFilter.frequency.value=12000;
     air.connect(airFilter).connect(master);
-    const delay=ctx.createDelay();
-    delay.delayTime.value=.167;
-    const filter=ctx.createBiquadFilter();
-    filter.frequency.value=1430;
     echo=ctx.createGain();
     echo.gain.value=.21;
-    fx.connect(delay).connect(filter).connect(echo).connect(master);
+    echo.connect(master);
+    freshEcho();
     loop('wind','air',.51);
     district();
     mix();
@@ -363,6 +377,7 @@ export function soundscape(camera,settings,obstructed){
       spatial(v);
     }else gain.connect(fx);
     voices.add(v);
+    echoUsed=true;
     source.onended=()=>freeVoice(v);
     source.start(ctx.currentTime+delay);
   }
@@ -382,6 +397,12 @@ export function soundscape(camera,settings,obstructed){
       paused=true;
       for(const slot of loops.keys())loop(slot,null);
       for(const v of voices)freeVoice(v,true);
+      detachEcho();
+      echo.disconnect();
+      air.disconnect();
+      airFilter.disconnect();
+      fx.disconnect();
+      master.disconnect();
       ctx.close().catch(()=>{});
     },
     pause(on){
@@ -399,8 +420,17 @@ export function soundscape(camera,settings,obstructed){
     reset(){
       nextLanding=nextImpact=waterfront=nextSoak=0;
       checks=filteredLimit();
-      if(ctx){district();loop('water',null);}
       for(const v of voices)freeVoice(v,true);
+      if(!ctx)return;
+      if(echoUsed)freshEcho();
+      if(sheltered){
+        sheltered=false;
+        airFilter.frequency.cancelScheduledValues(ctx.currentTime);
+        airFilter.frequency.setValueAtTime(12000,ctx.currentTime);
+        mix();
+      }
+      district();
+      loop('water',null);
     },
     update(inside){
       if(ctx&&inside!==sheltered){

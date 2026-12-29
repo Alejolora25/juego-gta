@@ -44,9 +44,9 @@ try{
   await page.addInitScript(()=>{
     // Count connected nodes, not JS references or bytes of audio memory.
     const connected=new WeakSet();
-    const audio={effects:0,loops:0,filters:0,pan:0};
+    const audio={effects:0,loops:0,filters:0,pan:0,delays:0};
     const key=node=>node instanceof AudioBufferSourceNode?(node.loop?'loops':'effects'):
-      node instanceof BiquadFilterNode?'filters':node instanceof StereoPannerNode?'pan':null;
+      node instanceof DelayNode?'delays':node instanceof BiquadFilterNode?'filters':node instanceof StereoPannerNode?'pan':null;
     const proto=AudioNode.prototype,connect=proto.connect,disconnect=proto.disconnect;
     proto.connect=function(...args){
       const out=connect.apply(this,args),k=key(this);
@@ -104,7 +104,9 @@ try{
     window.sampleWorld=()=>{
       const state=window.inspectRange();
       const blocks=app.root.find(n=>n.name==='Block'&&n.render);
-      return {audio:{...window.connectedAudio},cells:blocks.length,hidden:blocks.filter(n=>!n.enabled).length,
+      return {particles:state.particles,submitted:state.submittedParticles,score:state.score,
+        traces:state.traces,rubbleLifted:state.rubbleLifted,rubbleLandings:state.rubbleLandings,
+        dropping:state.droppingPiles,audio:{...window.connectedAudio},cells:blocks.length,hidden:blocks.filter(n=>!n.enabled).length,
         sections:app.root.find(n=>n.name==='Section'&&n.render).length,
         chips:state.chipCount,chipBatches:state.chipBatches,
         visibleChips:app.root.find(n=>n.name.startsWith('Chips ')&&n.enabled).length,
@@ -134,6 +136,17 @@ try{
     const hit=await page.evaluate(()=>window.sampleWorld());
     assert.ok(hit.hidden>0);
     if(collapse)assert.ok(hit.retainedPanels>=8);
+    if(complete){
+      // Interrupt a second interaction while the batch is moving. A live
+      // projectile is fired at an existing fragment, never injected into it.
+      await page.evaluate(()=>{
+        const [x,y,z]=window.qaRubblePoint();
+        window.qaFireFrom([x,y+1.2,z],[x,y,z]);
+      });
+      await page.waitForFunction(()=>window.inspectRange().rubbleLifted>0);
+      hit.lifted=await page.evaluate(()=>window.inspectRange().rubbleLifted);
+      assert.ok(hit.lifted<=10);
+    }
     await page.keyboard.press('r');
     await page.waitForFunction(()=>window.inspectRange().destroyed===0);
     await wait();
@@ -153,8 +166,10 @@ try{
       await save();
       console.log('CHECKPOINT',i,Math.round(t),heap.usedSize,JSON.stringify(restored));
     }
-    assert.deepEqual(restored.audio,{loops:2,filters:2,pan:0,effects:0});
+    assert.deepEqual(restored.audio,{loops:2,filters:2,pan:0,effects:0,delays:1});
     assert.ok(hit.audio.effects<=12&&hit.audio.filters<=5&&hit.audio.pan<=12);
+    assert.equal(restored.score+restored.particles+restored.submitted+restored.traces+
+      restored.rubbleLifted+restored.rubbleLandings+restored.dropping,0);
     assert.equal(restored.cells,result.setup.initial.cells);
     assert.equal(restored.colliders,result.setup.initial.colliders);
     assert.equal(restored.hidden+restored.debris+restored.groups+restored.sections+restored.piles,0);
@@ -173,6 +188,7 @@ try{
     restoredAudio:samples.at(-1).restored.audio,frameRows:result.frameRows,collapses:samples.filter(x=>x.collapse).length,
     interrupted:samples.filter(x=>x.collapse&&x.hit.groups>0).length,
     landed:samples.filter(x=>x.collapse&&x.hit.groups===0&&x.hit.secondary>=2).length,
+    pulses:samples.filter(s=>s.hit.lifted>0).length,
     first:samples[5]?.restored.gl,last:samples.at(-1).restored.gl,
     liveArrays:samples.filter(x=>x.checkpoint).map(x=>x.restored.liveArrays),
     heap:samples.filter(x=>x.checkpoint).map(x=>x.heap.usedSize)};

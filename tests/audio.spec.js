@@ -5,6 +5,22 @@ test('Web Audio produces an impact, pauses its clock and resumes both buses',asy
   test.setTimeout(60000);
   await page.addInitScript(()=>{
     window.clips=[];
+    const delay=AudioContext.prototype.createDelay;
+    const disconnect=AudioNode.prototype.disconnect;
+    const pending=new Set();
+    window.echoPaths=()=>[pending.size,window.echoSerial];
+    window.echoSerial=0;
+    AudioContext.prototype.createDelay=function(...args){
+      const node=delay.apply(this,args);
+      pending.add(node);
+      window.echoSerial++;
+      return node;
+    };
+    AudioNode.prototype.disconnect=function(...args){
+      const value=disconnect.apply(this,args);
+      if(!args.length)pending.delete(this);
+      return value;
+    };
     const filter=AudioContext.prototype.createBiquadFilter;
     AudioContext.prototype.createBiquadFilter=function(){
       const node=filter.call(this);
@@ -86,6 +102,19 @@ test('Web Audio produces an impact, pauses its clock and resumes both buses',asy
   });
   await page.waitForFunction(()=>!window.inspectRange().sheltered&&window.outdoorFilter.frequency.value>10000);
   console.log('OPEN_SKY_HZ',await page.evaluate(()=>window.outdoorFilter.frequency.value));
+  await page.keyboard.press('p');
+  await page.waitForFunction(()=>window.mixer.ctx.state==='suspended');
+  const before=await page.evaluate(()=>window.echoPaths());
+  await page.selectOption('#scenario','yard');
+  await page.waitForFunction(()=>window.inspectRange().colliders===89);
+  const after=await page.evaluate(()=>window.echoPaths());
+  expect(before[0]).toBe(1);
+  expect(after).toEqual([1,before[1]+1]);
+  // No further voices while paused. A quiet reset reuses the empty delay.
+  await page.selectOption('#scenario','port');
+  await page.waitForFunction(()=>window.inspectRange().colliders===794);
+  expect(await page.evaluate(()=>window.echoPaths())).toEqual(after);
+  console.log('ECHO_RESET',before,after);
 });
 
 test('harbor ambience changes once per map and a live shot splashes only in the channel',async({page})=>{

@@ -20,7 +20,7 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 | 10. Vehículos | 95 % | Detalles de la caja y carga confirmados en Visual 99. Segundo eje en revisión |
 | 11. Efectos | 95 % | Destellos y humo comprobados. Nueva interacción con restos en validación |
 | 12. Iluminación | 89 % | Ventanas nocturnas alineadas con los nuevos paños del fondo |
-| 13. Sonido | 96 % | Filtro comprobado en Chromium. Sin escucha física |
+| 13. Sonido | 96 % | Desconexión del eco al cambiar de escena y límite de filtros. Falta prueba de escucha |
 | 14. Pulso 25 | 92 % | Visual 68 confirma pulso en vuelo con lupa y reutilización |
 | 15. Escenarios | 95 % | Visual 92 confirma grúas, esclusas y canal en Chromium |
 | 16. Jugabilidad | 92 % | Pulso 25 interactúa con escombros ya asentados, pendiente Chromium |
@@ -33,7 +33,7 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 | 23. Dependencias | 94 % | Standalone 26 valida motores locales, tres codificaciones y visita con caché |
 | 24. QA | 97 % | CI 491 pasó 57 Node y 46 Chromium |
 | 25. Evidencias | 98 % | Capturas de impactos y corte guardadas en README |
-| 26. GitHub | 97 % | eec0365 confirmado en rama y PR. V2 preservada |
+| 26. GitHub | 97 % | 231116b confirmado en GitHub y PR. Sin publicar |
 | 27. Documentación | 97 % | Comparaciones guardadas en README y registro actualizado |
 | 28. Fases | 82 % | En validación y distribución, quedan pruebas físicas y de alojamiento |
 | 29. Continuidad | 90 % | Commits incrementales y registro de recuperación |
@@ -71,7 +71,7 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 
 ## Fase actual y siguiente tarea
 
-Validar RUBBLE_RETURN y las cuatro capturas heap de alpha 55. Comprobar la devolución de recursos en ciclos con impactos secundarios y revisar la iluminación dinámica.
+Leer CI 492 a 494, Visual 108 y Continuous recovery 8. Corregir cualquier fallo, conservar las vistas del segundo impacto y revisar la compatibilidad de la compilación portátil.
 
 ### Superficies de la terminal · registro inicial 55920a4
 
@@ -584,3 +584,7 @@ fd9fb34 confirmado en la rama y PR. Los paneles vecinos conservan una máscara d
 ### Alpha 55 · interacción con restos asentados · base eec0365
 
 eec0365 sincronizado. CI 491 de 8ae6ead aprobó 57 Node y 46 Chromium con corte de techo 510 → 510. Visual 106 confirma los cantos desde la calle y en altura, comparativa en README. Standalone 58 y Mobile profile matrix 4 (52581398953) correctos para alpha 54. El primer resumen de 101 cuadros sobrevivió a la recarga del HTML. Se completaron los ocho restantes. Nueve ensayos de 600 pasos con 311 × 164, 432 × 228 y 604 × 319 en software. Las tres secuencias de nueve reinicios se validaron por paso, con celdas vacías donde faltaba GPU. El ensayo anterior de 135 cuadros corresponde a otra ejecución. En alpha 55 Pulso 25 puede volver a levantar restos asentados sin cuerpos nuevos ni otra recompensa. Seis pruebas de escombros aprobadas en V8, incluida la pérdida de suelo durante el salto. Se añade prueba de proyectil real en el Patio y cuatro tomas de la interacción.
+
+### Alpha 56 · reinicio del eco y de restos en movimiento · base 231116b
+
+231116b confirmado en la rama y PR #2. CI 490 terminó con 56 Node y 46 Chromium, sin vulnerabilidades. La desconexión de las voces no vaciaba las muestras ya recibidas por el retardo de 167 ms. Tras un efecto se retira la ruta de eco completa al restablecer y se conserva la de ambiente. El siguiente reinicio silencioso reutiliza el nuevo retardo. Prueba de conexiones con dobles de Web Audio en V8, 120 impactos y 240 reinicios. Se mantuvieron 2 fuentes, 1 retardo, 2 filtros y 0 paneos, y ninguno de esos nodos conectado después de destruir. La prueba real en Chromium verifica el cambio de mapa mientras el reloj está suspendido. Continuous recovery incluye un disparo tras cada derrumbe completado y comprueba al restaurar la ausencia de puntos, marcas, partículas y montones en vuelo. No equivale a escucha en el teléfono.
