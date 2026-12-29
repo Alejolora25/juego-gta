@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {cutIsland,splitOnLanding,damage,structureIndex,spatialIndex} from '../src/sandbox/destruction.js';
+import {detachedMotion,cutIsland,splitOnLanding,damage,structureIndex,spatialIndex} from '../src/sandbox/destruction.js';
 
 test('cutting the last bridge releases only its connected island, not a whole storey',()=>{
   const parts=[0,1,2].flatMap(level=>[-1,1].map(x=>({
@@ -202,4 +202,15 @@ test('last surviving deck tile releases the upper island after both warnings',()
     size=result.collapses[0].pieces.length;
   });
   assert.equal(size,62);
+});
+
+test('cut remnants on opposite sides of a spinning island retain different velocities',()=>{
+  const center={x:11,y:2,z:-5},v={x:1,y:-3,z:2};
+  const body={worldCom:()=>center,linvel:()=>v,angvel:()=>({x:0,y:0,z:2})};
+  const motion=detachedMotion(body);
+  body.worldCom=body.linvel=body.angvel=()=>assert.fail('removed parent');
+  assert.deepEqual(motion.at(center),v);
+  assert.deepEqual(motion.at({...center,x:10}),{x:1,y:-5,z:2});
+  assert.deepEqual(motion.at({...center,x:12}),{x:1,y:-1,z:2});
+  assert.deepEqual(motion.at({...center,y:3}),{x:-1,y:-3,z:2});
 });

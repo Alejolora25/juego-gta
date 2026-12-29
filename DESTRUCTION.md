@@ -44,3 +44,7 @@ La prueba de chasis 39ddabc separa la destrucción inicial del coche de la colis
 ## Alpha 34 · último enlace
 
 Una sola losa puede seguir conectada a un grupo grande en altura. El umbral lúdico de cinco piezas se comprueba desde el enlace por conectividad, incluyendo piezas superiores. El caso de la terminal del Puerto con cinco impactos sintéticos comprueba una sección de 62 piezas. Se mantiene el aviso de 0,65 s y el control de grupos pequeños.
+
+## Alpha 48 · separación en movimiento
+
+El corte de una sección, la segunda etapa de un derrumbe y la separación del eje de un vehículo guardan el movimiento del cuerpo antes de retirar sus colisionadores. Cada fragmento hereda la velocidad en su propia posición, incluida la rotación. El centro de la nueva pieza puede estar desplazado respecto al pivote de la malla. La puntuación, las conexiones y el número máximo de cuerpos no cambian.

@@ -15,9 +15,9 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 | 5. Elección tecnológica | 90 % | Conservar PlayCanvas y Rapier según ADR 0003 |
 | 6. Reutilización | 76 % | Licencias e investigación registradas, arte propio |
 | 7. Laboratorio | 81 % | Laboratorio 10 aprobado con tres motores y exportación. Falta GPU real |
-| 8. Destrucción | 97 % | CI 467 confirmó contacto en los casos de 62 y 67 piezas |
+| 8. Destrucción | 97 % | Se conserva el movimiento local del grupo al cortar. Pendiente prueba de Rapier |
 | 9. Edificios | 87 % | Cuatro acabados de horizonte en Visual 78 |
-| 10. Vehículos | 94 % | Paneles y portón en revisión visual. La carrocería mantiene las colisiones existentes |
+| 10. Vehículos | 95 % | Detalles de la caja y carga confirmados en Visual 99. Segundo eje en revisión |
 | 11. Efectos | 95 % | Visual 90 distingue vapor y espuma de impacto |
 | 12. Iluminación | 89 % | Ventanas nocturnas alineadas con los nuevos paños del fondo |
 | 13. Sonido | 95 % | CI 471 confirmó el siseo del vehículo. Falta escucha física |
@@ -31,7 +31,7 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 | 21. Metas de rendimiento | 35 % | Objetivos por comprobar en teléfono y ordenador |
 | 22. Web | 95 % | CI 452 valida la pérdida de contexto y el retorno al juego |
 | 23. Dependencias | 94 % | Standalone 26 valida motores locales, tres codificaciones y visita con caché |
-| 24. QA | 96 % | CI 476 verde con 50 Node y 44 Chromium |
+| 24. QA | 96 % | CI 478 pasó 51 Node y 44 Chromium. Se esperan validaciones posteriores |
 | 25. Evidencias | 98 % | Nueve capturas adicionales de terminal, vehículo y tacto en el repositorio |
 | 26. GitHub | 97 % | Rama y PR coinciden en d236cc5. Sin publicar |
 | 27. Documentación | 97 % | Comparaciones guardadas en README y registro actualizado |
@@ -71,7 +71,7 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 
 ## Fase actual y siguiente tarea
 
-Revisar las pruebas de los cuadros completos, los reinicios, el salto y Visual 99. Validar las exportaciones portátiles con las nuevas etiquetas.
+Comprobar CI del corte y de la suelta de ruedas, las capturas y el reinicio. Validar el banco sin conexión bajo los contadores revisados.
 
 ### Superficies de la terminal · registro inicial 55920a4
 
@@ -544,3 +544,7 @@ d7e811c verificado en la rama y en el PR. Paneles de puerta de carga, reflectant
 ### Alpha 47 · contadores por cuadro · base 8d530bf
 
 8d530bf verificado en rama y PR. Se detectó un desfase de un cuadro en triángulos y llamadas, independiente de las consultas GPU ya asociadas. El diagnóstico cuenta primitivas e instancias en la presentación actual y termina los ciclos después de postrender. Los intervalos del hilo principal y la cobertura GPU se informan por separado. Ver PERFORMANCE. V8 aprobó 19 pruebas de diagnóstico. Pendiente validación en Chromium.
+
+### Alpha 48 · movimiento de secciones y ruedas separadas · base 4c6d0ce
+
+4c6d0ce verificado en rama y PR. Standalone 51 verde. CI 478 de d236cc5 pasó 51 Node y 44 Chromium. Visual 99 confirmó paneles, caja y separación de carga. El corte aéreo ahora conserva la velocidad local de cada grupo y fragmento, incluida la rotación del bloque previo. Mismo criterio para la parte superior del derrumbe y el segundo eje. Se conserva el pivote visual. 14 pruebas de destrucción en V8, incluida una rotación que da resultados opuestos en ambos extremos. Falta integración Rapier en Chromium.

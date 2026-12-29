@@ -8,7 +8,7 @@ import * as pc from 'playcanvas';
 import {buildCity,surfaceAt} from './city.js';
 import {lowCorner,rubbleField} from './rubble.js';
 import {sections} from './sections.js';
-import {damage,integrityClock,structureIndex,spatialIndex} from './destruction.js';
+import {detachedMotion,damage,integrityClock,structureIndex,spatialIndex} from './destruction.js';
 import {createGeometry} from './geometry.js';
 import {createPlayer} from './player.js';
 import {tuning} from './config.js';
@@ -165,7 +165,7 @@ export function createWorld(app,camera,physics,settings,effects,random=Math.rand
     return R.ColliderDesc.cylinder(.14,.46)
       .setRotation({x:Math.SQRT1_2,y:0,z:0,w:Math.SQRT1_2}).setFriction(.84);
   }
-  function looseWheel(car,side,rear,parent=null){
+  function looseWheel(car,side,rear,parent=null,motion=null){
     if(debris.length>=limit()&&!makeRoom())return;
     // Second-hit wheels inherit the live pose, including a tipped chassis.
     const anchor=new pc.Vec3(rear?1.32:-1.33,-.25,side*1.27);
@@ -184,7 +184,7 @@ export function createWorld(app,camera,physics,settings,effects,random=Math.rand
     if(parent){
       body.setRotation(rot,true);
       node.setRotation(rot);
-      rot.transformVector(v,v).add(parent.linvel());
+      rot.transformVector(v,v).add(motion.at(anchor));
     }
     body.setLinvel(v,true);
     body.setAngvel({x:.9,y:side*.8,z:10},true);
@@ -273,9 +273,11 @@ export function createWorld(app,camera,physics,settings,effects,random=Math.rand
     trackDamage(piece);
     piece.smoke=0;
     if(!piece.quenched)piece.time=Math.max(piece.time,3);
+    const motion=detachedMotion(body);
     for(const support of piece.supports)world.removeCollider(support,true);
     piece.supports=null;
-    for(const side of [-1,1])looseWheel(car,side,rear,body);
+    body.setLinvel(motion.at(body.worldCom()),true);
+    for(const side of [-1,1])looseWheel(car,side,rear,body,motion);
     shade.dirty();
     stats.stripped++;
     return piece.emitter;

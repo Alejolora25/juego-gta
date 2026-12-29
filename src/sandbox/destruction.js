@@ -240,3 +240,14 @@ export function cutIsland(parts,hit,localPoint,reach){
   }
   return {cut,islands};
 }
+
+// Snapshot the old body's motion before Rapier removes any collider.
+// Each daughter keeps the motion at its own centre, including the spin
+// of the parent. No extra impulse is introduced by the split.
+export function detachedMotion(body){
+  const center=body.worldCom(),v=body.linvel(),spin=body.angvel();
+  return {spin,at(point){
+    const x=point.x-center.x,y=point.y-center.y,z=point.z-center.z;
+    return {x:v.x+spin.y*z-spin.z*y,y:v.y+spin.z*x-spin.x*z,z:v.z+spin.x*y-spin.y*x};
+  }};
+}

@@ -1,5 +1,5 @@
 import {firstContact} from './contact.js';
-import {cutIsland,splitOnLanding} from './destruction.js';
+import {detachedMotion,cutIsland,splitOnLanding} from './destruction.js';
 import * as pc from 'playcanvas';
 
 // A detached island uses one rigid body and one visual batch. Local boxes retain
@@ -73,8 +73,8 @@ export function sections({world,R,geometry,effects,stats,settings,random,scatter
         .setTranslation(p.x-center.x,p.y-center.y,p.z-center.z)
         .setDensity(.65).setFriction(.8),body));
     }
-    if(motion)body.setLinvel(motion.velocity,true);
-    body.setAngvel(motion?.spin??{x:random()-.5,y:.12,z:random()-.5},true);
+    if(motion)body.setLinvel(motion.inherited.at(body.worldCom()),true);
+    body.setAngvel(motion?.inherited.spin??{x:random()-.5,y:.12,z:random()-.5},true);
     // A tear voice follows the first falling batch. Never change the
     // immutable mesh pivot or replay that voice on a mid-air cut.
     const emitter=motion?null:center.clone();
@@ -100,14 +100,14 @@ export function sections({world,R,geometry,effects,stats,settings,random,scatter
     const q=body.rotation(),rotation=new pc.Quat(q.x,q.y,q.z,q.w);
     const local=rotation.clone().invert().transformVector(point.clone().sub(pos)).add(center);
     const {cut,islands}=cutIsland(s.parts,target,local,reach);
-    const velocity=body.linvel(),spin=body.angvel();
+    const inherited=detachedMotion(body);
     retire(s,false);
-    for(const pieces of islands)release(pieces,{center,pos,rotation,velocity,spin,peakFall,split});
+    for(const pieces of islands)release(pieces,{center,pos,rotation,inherited,peakFall,split});
     const n=Math.min(cut.length,settings.low?6:12);
     for(let i=0;i<n;i++){
       const tile=cut[Math.floor(i*cut.length/n)];
       const at=rotation.transformVector(new pc.Vec3(tile.x,tile.y,tile.z).sub(center)).add(pos);
-      scatter({...tile,x:at.x,y:at.y,z:at.z},point,velocity);
+      scatter({...tile,x:at.x,y:at.y,z:at.z},point,inherited.at(at));
     }
     stats.airHits++;
     stats.airPanels+=cut.length;
@@ -171,12 +171,14 @@ export function sections({world,R,geometry,effects,stats,settings,random,scatter
           if(split){
             // Keep the same body, pivot and transform. Removing lower hulls
             // lets the crest continue falling without adding another island.
+            const inherited=detachedMotion(body);
             settle(landed,center,node);
             for(const p of landed){
               world.removeCollider(section.hulls.get(p),true);
               section.hulls.delete(p);
               p.state='rubble';
             }
+            body.setLinvel(inherited.at(body.worldCom()),true);
             section.parts=split.retained;
             const next=geometry.batch(section.parts,center);
             next.setPosition(t.x,t.y,t.z);
