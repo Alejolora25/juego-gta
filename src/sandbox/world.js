@@ -32,6 +32,15 @@ export function createWorld(app,camera,physics,settings,effects,random=Math.rand
   stats.airBaseline=stats.airWindow=stats.airRecord=0;
   const pristine={...stats};
   const fixed=new Map();
+  // Audio uses the surviving architecture only. The listener, fragments
+  // and the wall at the actual impact point must not muffle that impact.
+  const soundBarrier=collider=>!!fixed.get(collider.handle)?.group;
+  function obstructed(from,to,distance){
+    if(distance<1.1)return false;
+    const direction={x:(to.x-from.x)/distance,y:(to.y-from.y)/distance,z:(to.z-from.z)/distance};
+    return !!world.castRay(new R.Ray(from,direction),distance-.45,false,
+      undefined,undefined,player.collider,undefined,soundBarrier);
+  }
   const scenario=settings.scenario;
   function hull(rings){
     const points=[];
@@ -579,7 +588,7 @@ export function createWorld(app,camera,physics,settings,effects,random=Math.rand
     player.reset();
     physics.step(tuning.step);
   }
-  return {attachedTyres:()=>debris.find(p=>p.car)?.supports?.length??0,wreckSource:()=>debris.find(p=>p.car)?.emitter.toArray(),wheelMasks:()=>debris.filter(p=>p.car).map(p=>p.car.missing),firstWreck:()=>debris.find(p=>p.large)?.body,lighting:geometry.lighting,batchCount:geometry.batchCount,budget:limit,activeDebris:()=>debris.length,cargo:()=>debris.filter(p=>p.cargo).map(p=>p.node.getPosition().toArray()),wheels:()=>debris.filter(p=>p.kind==='tyre').length,scenario,restore,wrecks,player,stats,sync,blast,impact,world,R,afterStep,positions:falling.positions,destroy(){
+  return {obstructed,attachedTyres:()=>debris.find(p=>p.car)?.supports?.length??0,wreckSource:()=>debris.find(p=>p.car)?.emitter.toArray(),wheelMasks:()=>debris.filter(p=>p.car).map(p=>p.car.missing),firstWreck:()=>debris.find(p=>p.large)?.body,lighting:geometry.lighting,batchCount:geometry.batchCount,budget:limit,activeDebris:()=>debris.length,cargo:()=>debris.filter(p=>p.cargo).map(p=>p.node.getPosition().toArray()),wheels:()=>debris.filter(p=>p.kind==='tyre').length,scenario,restore,wrecks,player,stats,sync,blast,impact,world,R,afterStep,positions:falling.positions,destroy(){
     falling.destroy();
     chips.destroy();
     for(const p of debris) p.node?.destroy();

@@ -207,10 +207,11 @@ function bake(ctx){
   return bank;
 }
 
-export function soundscape(camera,settings){
+export function soundscape(camera,settings,obstructed){
   let suspension,ctx,bank,master,fx,air,echo,airFilter,sheltered=false,paused=false,nextImpact=0,nextLanding=0;
   const voices=new Set(),loops=new Map();
-  let waterfront=0,nextSoak=0;
+  let waterfront=0,nextSoak=0,checks=0;
+  const filteredLimit=()=>settings.low?3:6;
   function loop(slot,name,level,pan=false){
     let state=loops.get(slot);
     if(state?.name===name)return state;
@@ -297,9 +298,19 @@ export function soundscape(camera,settings){
       v.side=side;
       v.pan?.pan.setTargetAtTime(side,ctx.currentTime,.02);
     }
+    if(v.filter&&checks>0&&ctx.currentTime>=v.nextCheck){
+      checks--;
+      v.nextCheck=ctx.currentTime+.12;
+      const blocked=obstructed(here,v.point,distance);
+      if(v.blocked!==blocked){
+        v.blocked=blocked;
+        v.filter.frequency.setTargetAtTime(blocked?1150:16500,ctx.currentTime,.026);
+        v.distance=undefined;
+      }
+    }
     if(v.distance===undefined||Math.abs(v.distance-distance)>.2){
       v.distance=distance;
-      v.gain.gain.setTargetAtTime(v.level/(1+.036*distance),ctx.currentTime,.008);
+      v.gain.gain.setTargetAtTime(v.level*(v.blocked ? .57 : 1)/(1+.036*distance),ctx.currentTime,.008);
     }
   }
   function sound(name,level,point=null,delay=0,important=false){
@@ -319,10 +330,26 @@ export function soundscape(camera,settings){
     source.connect(gain);
     if(point){
       gain.gain.value=0;
+      let out=gain;
       if(ctx.createStereoPanner){
         v.pan=ctx.createStereoPanner();
-        gain.connect(v.pan).connect(fx);
-      }else gain.connect(fx);
+        out=gain.connect(v.pan);
+      }
+      // Reserve filters for prominent spatial cues. Keep small impacts,
+      // first-person actions and the ambient bus off the query path.
+      if(important&&obstructed){
+        let used=0;
+        for(const other of voices)if(other.filter)used++;
+        if(used<filteredLimit()){
+          v.nextCheck=0;
+          v.filter=ctx.createBiquadFilter();
+          v.filter.type='lowpass';
+          v.filter.frequency.value=16500;
+          v.filter.Q.value=-3;
+          out=out.connect(v.filter);
+        }
+      }
+      out.connect(fx);
       spatial(v);
     }else gain.connect(fx);
     voices.add(v);
@@ -331,6 +358,7 @@ export function soundscape(camera,settings){
       source.disconnect();
       gain.disconnect();
       v.pan?.disconnect();
+      v.filter?.disconnect();
     };
     source.start(ctx.currentTime+delay);
   }
@@ -367,6 +395,7 @@ export function soundscape(camera,settings){
     },
     reset(){
       nextLanding=nextImpact=waterfront=nextSoak=0;
+      checks=filteredLimit();
       if(ctx){district();loop('water',null);}
       for(const v of voices)v.source.stop();
       voices.clear();
@@ -382,6 +411,7 @@ export function soundscape(camera,settings){
       }
       mix();
       for(const v of voices)if(v.point)spatial(v);
+      checks=filteredLimit();
     },
     strain(p){sound('strain',.59,p,0,true);},
     separate(p,count){sound('tear',Math.min(.87,.36+.012*count),p,0,count>=8);},

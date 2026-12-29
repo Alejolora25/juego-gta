@@ -226,3 +226,32 @@ test('heavy contacts use the canal or the deck without spending a shot',async({p
     expect(await page.evaluate(()=>window.inspectRange())).toMatchObject({heavyLandings:0,waterLandings:0,wakes:0,quenched:0,steamPuffs:0});
   }
 });
+
+test('a live blast loses its muffled tail when the terminal door opens',async({page})=>{
+  test.setTimeout(60000);
+  await page.addInitScript(()=>{
+    const links=new WeakMap(),connect=AudioNode.prototype.connect;
+    AudioNode.prototype.connect=function(dest,...args){
+      links.set(this,dest);
+      return connect.call(this,dest,...args);
+    };
+    const start=AudioBufferSourceNode.prototype.start;
+    AudioBufferSourceNode.prototype.start=function(...args){
+      if(!window.behindDoor&&Math.round(this.buffer.duration*1000)===1940){
+        const pan=links.get(links.get(this));
+        window.behindDoor=links.get(pan);
+      }
+      return start.apply(this,args);
+    };
+  });
+  await page.setViewportSize({width:480,height:300});
+  await page.goto(site+'?qa&matrix=1&map=port&profile=low&seed=25');
+  await page.click('#start');
+  await page.waitForFunction(()=>window.inspectRange().position[1]<1.64);
+  await page.evaluate(()=>window.qaHit(0,1.62,-4.5));
+  await page.waitForFunction(()=>window.behindDoor?.frequency?.value<1700,null,{timeout:5000});
+  const blocked=await page.evaluate(()=>window.behindDoor.frequency.value);
+  await page.evaluate(()=>window.qaHit(0,1.62,0));
+  await page.waitForFunction(()=>window.behindDoor.frequency.value>14000,null,{timeout:5000});
+  console.log('DOOR_FILTER_HZ',blocked,await page.evaluate(()=>window.behindDoor.frequency.value));
+});

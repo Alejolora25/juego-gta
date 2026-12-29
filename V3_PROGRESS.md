@@ -20,10 +20,10 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 | 10. Vehículos | 95 % | Detalles de la caja y carga confirmados en Visual 99. Segundo eje en revisión |
 | 11. Efectos | 95 % | Visual 90 distingue vapor y espuma de impacto |
 | 12. Iluminación | 89 % | Ventanas nocturnas alineadas con los nuevos paños del fondo |
-| 13. Sonido | 95 % | CI 471 confirmó el siseo del vehículo. Falta escucha física |
+| 13. Sonido | 95 % | Filtro espacial de paneles en validación. Falta escucha física |
 | 14. Pulso 25 | 92 % | Visual 68 confirma pulso en vuelo con lupa y reutilización |
 | 15. Escenarios | 95 % | Visual 92 confirma grúas, esclusas y canal en Chromium |
-| 16. Jugabilidad | 90 % | Salto con margen en validación |
+| 16. Jugabilidad | 91 % | CI 480 confirma una segunda pulsación anticipada al caer |
 | 17. Controles | 95 % | CI 472 y 476 confirmaron la corrección fina y la rotación en emulación |
 | 18. Perfiles | 90 % | CI 456 y Standalone 27 verifican personalización |
 | 19. Optimización | 87 % | Contadores del dibujo actual en revisión. GPU física pendiente |
@@ -31,7 +31,7 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 | 21. Metas de rendimiento | 35 % | Objetivos por comprobar en teléfono y ordenador |
 | 22. Web | 95 % | CI 452 valida la pérdida de contexto y el retorno al juego |
 | 23. Dependencias | 94 % | Standalone 26 valida motores locales, tres codificaciones y visita con caché |
-| 24. QA | 96 % | CI 478 pasó 51 Node y 44 Chromium. Se esperan validaciones posteriores |
+| 24. QA | 96 % | CI 480 pasó 54 Node y 45 Chromium. En espera de controles posteriores |
 | 25. Evidencias | 98 % | Comparaciones en el repositorio, incluidos vehículos de Visual 99 |
 | 26. GitHub | 97 % | Rama y PR verificados en 72ff025. Sin publicar |
 | 27. Documentación | 97 % | Comparaciones guardadas en README y registro actualizado |
@@ -71,7 +71,7 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 
 ## Fase actual y siguiente tarea
 
-Verificar FIELD_PRESERVED en Mobile profile matrix, CI de salto, WebGL y Rapier. Comprobar los archivos descargables.
+Comprobar DOOR_FILTER_HZ, corte y mediciones. Probar la restauración móvil con Matriz 3 y revisar los artefactos descargables.
 
 ### Superficies de la terminal · registro inicial 55920a4
 
@@ -552,3 +552,7 @@ d7e811c verificado en la rama y en el PR. Paneles de puerta de carga, reflectant
 ### Verificación de exportaciones sin conexión · base 72ff025
 
 72ff025 comprobado en GitHub y el PR. CI 479 pasó 51 Node y 44 Chromium, incluidos el rechazo por cambio de ventana y las exportaciones. Se guardan cinco nuevas capturas de los vehículos de Visual 94 y 99. El flujo Mobile profile matrix ahora conserva el JSON anterior a la recarga y el recuperado para verificar igualdad, las nueve posiciones, las muestras de renderizado y la ausencia de tiempos GPU sustituidos en CSV.
+
+### Alpha 49 · sonido detrás de paneles destructibles · base 16ace93
+
+16ace93 verificado en rama y PR. CI 480 pasó 54 Node y 45 Chromium. En cámara lenta la segunda pulsación a 1,789 de altura se conservó hasta el aterrizaje y la cámara volvió a superar 2,4. El audio espacial consulta los paneles que sobreviven entre oyente y fuente. Filtro y nivel se actualizan por voz, como máximo tres voces en Bajo y seis en los demás, sin cambiar las acciones del jugador. Sin muestras sonoras externas. Verificación sintáctica V8. Nueva prueba de Web Audio y Rapier pendiente para la misma cola antes y después de abrir la puerta.

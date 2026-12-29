@@ -671,10 +671,10 @@ function plume(app,camera,settings,random) {
   };
 }
 
-export function createEffects(app,camera,settings,random=Math.random){
+export function createEffects(app,camera,settings,random=Math.random,obstructed){
   const weapon=instrument(app,camera);
   const fx=plume(app,camera,settings,random);
-  const audio=soundscape(camera,settings);
+  const audio=soundscape(camera,settings,obstructed);
   let previous=0,step=0;
   return {
     update(dt,{sheltered=false,landing=0,focus=0,reload,moving,run=false,crouch=false}){

@@ -81,7 +81,9 @@ async function boot(){
   resize();
   window.addEventListener('resize',resize);
   let visualRandom=diagnose?generator(seed+1):Math.random;
-  const effects=createEffects(app,camera,settings,()=>visualRandom());
+  let scene;
+  const effects=createEffects(app,camera,settings,()=>visualRandom(),
+    (from,to,distance)=>scene?.obstructed(from,to,distance)??false);
   document.getElementById('start').addEventListener('click',()=>effects.unlock());
   // Install after PlayCanvas so its own resource restoration runs first.
   let interrupted=false,missing=false,ready=false;
@@ -108,7 +110,7 @@ async function boot(){
   });
   const physics=await new PhysicsWorld().init();
   if(missing)throw Error('Se interrumpió la carga gráfica. Vuelve a intentar.');
-  let scene,gun,paused,accumulator=0,frames=0,fps=0,start=performance.now();
+  let gun,paused,accumulator=0,frames=0,fps=0,start=performance.now();
   function reset(){
     shadowDirty=true;
     gun?.destroy();
