@@ -100,3 +100,9 @@ El informe separa los pasos medidos (measuredSteps, steps por cuadro) del tiempo
 ## Interrupción gráfica
 
 Si el navegador pierde el contexto WebGL, el banco detiene la serie. Guarda los resultados anteriores o continúa la referencia Xiaomi desde el último resumen válido. El ensayo afectado debe repetirse. Los informes de diagnóstico manual indican lostContext si se perdió el contexto. Evita mezclar estos registros con mediciones continuas.
+
+## Caché del sitio con motores locales
+
+La distribución web de Standalone separa las páginas HTML de los módulos y estilos. Las rutas relativas de estos últimos incluyen una huella de su contenido. El servidor de ensayo aplica las reglas de `_headers` en la subruta. Un host que ignore ese archivo puede revalidar los recursos en cada visita. Para actualizar, subir primero las rutas versionadas y luego las páginas, conservar los directorios anteriores durante la transición y evitar una caché larga para HTML.
+
+En JSON y CSV, appFiles cuenta las entradas versionadas de PerformanceResourceTiming. appTransferBytes y appDecodedBytes son respectivamente los bytes transferidos y el tamaño descomprimido informado. Un valor nulo indica que la medición falta o es incompleta. La descarga de los motores se mide aparte. La prueba con servidor local también comprueba el contador de solicitudes, la carga de Diagnóstico y el funcionamiento de las rutas relativas con /juego-gta/. El HTML portátil mantiene sus módulos integrados.

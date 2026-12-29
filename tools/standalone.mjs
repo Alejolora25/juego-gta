@@ -1,7 +1,7 @@
 // Keep the two audited releases outside the application dependency graph.
 import {execFileSync} from 'node:child_process';
 import {createHash} from 'node:crypto';
-import {cpSync,mkdtempSync,readFileSync,rmSync,mkdirSync,writeFileSync} from 'node:fs';
+import {cpSync,readdirSync,mkdtempSync,readFileSync,rmSync,mkdirSync,writeFileSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 const engines=[
@@ -57,18 +57,47 @@ const edit=(file,find,replace)=>{
     .replace('Revisa la conexión a jsDelivr.','Comprueba los módulos locales.')
     .replace('el acceso a los módulos de jsDelivr','el acceso a los módulos locales'));
 };
-for(const path of ['index.html','sandbox.html','bench.html','styles','src'])
-  cpSync('dist/'+path,root+'/'+path,{recursive:true});
+// One content-addressed tree keeps relative imports intact, including the
+// diagnostic page. Hash the actual served bytes, including the local import.
+const files=new Map();
+const digest=createHash('sha256');
+for(const folder of ['src','styles']){
+  for(const name of readdirSync('dist/'+folder,{recursive:true}).sort()){
+    if(!/\.(?:css|js)$/.test(name))continue;
+    const path=folder+'/'+name.replaceAll('\\','/');
+    let data=readFileSync('dist/'+path,'utf8');
+    if(path===physics){
+      const remote='https://cdn.jsdelivr.net/npm/'+rapier[0]+'/+esm';
+      if(!data.includes(remote))throw Error('Unexpected Rapier import');
+      data=data.replace(remote,'../../../../../vendor/'+names[1])
+        .replaceAll('Revisa la conexión a jsDelivr.','Comprueba los módulos locales.');
+    }
+    files.set(path,data);
+    digest.update(path+'\0'+data+'\0');
+  }
+}
+const bundle='assets/'+digest.digest('hex').slice(0,24)+'/';
+console.log('APP_ASSETS',bundle,files.size);
+for(const [path,data] of files){
+  const dest=root+'/'+bundle+path;
+  mkdirSync(dest.slice(0,dest.lastIndexOf('/')),{recursive:true});
+  writeFileSync(dest,data);
+}
+for(const path of ['index.html','sandbox.html','bench.html'])
+  cpSync('dist/'+path,root+'/'+path);
+for(const [page,source] of [['index.html','styles/sandbox.css'],['index.html','src/sandbox/main.js'],['bench.html','src/sandbox/matrix.js']])
+  edit(page,'./'+source,'./'+bundle+source);
 mkdirSync(root+'/vendor',{recursive:true});
 for(const [i,file] of names.entries())writeFileSync(root+'/vendor/'+file,Buffer.from(runtime[i],'base64'));
 writeFileSync(root+'/vendor/LICENSES.txt',notices);
 edit('index.html','https://cdn.jsdelivr.net/npm/'+pc[0]+'/build/playcanvas.mjs','./vendor/'+names[0]);
-edit(physics,'https://cdn.jsdelivr.net/npm/'+rapier[0]+'/+esm','../../../vendor/'+names[1]);
 writeFileSync(root+'/_headers',`/*
   Cross-Origin-Opener-Policy: same-origin
   Cross-Origin-Embedder-Policy: require-corp
   Cross-Origin-Resource-Policy: same-origin
   X-Content-Type-Options: nosniff
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable
 /vendor/*
   Cache-Control: public, max-age=31536000, immutable
 `);

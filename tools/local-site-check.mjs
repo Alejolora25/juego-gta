@@ -23,7 +23,7 @@ for(const name of (await readdir(root+'/vendor')).filter(s=>s.endsWith('.mjs')))
     br:brotliCompressSync(raw,{params:{[constants.BROTLI_PARAM_QUALITY]:5}})});
 }
 assert.equal(engines.size,2);
-let downloads=0,encoding='identity';
+let downloads=0,appRequests=0,encoding='identity';
 const server=createServer(async(req,res)=>{
   const path=new URL(req.url,'http://localhost').pathname;
   if(!path.startsWith(base))return res.writeHead(404).end();
@@ -31,6 +31,7 @@ const server=createServer(async(req,res)=>{
   const file=resolve(root,local.slice(1)||'index.html');
   if(!file.startsWith(root+sep)||!mime[extname(file)])return res.writeHead(404).end();
   try{
+    if(local.startsWith('/assets/'))appRequests++;
     const variants=engines.get(local);
     const bytes=variants?.[encoding]??await readFile(file);
     const headers={'Content-Type':mime[extname(file)],'Cache-Control':'no-cache'};
@@ -53,7 +54,8 @@ try{
   const origin='http://127.0.0.1:'+server.address().port;
   for(const codec of ['identity','gzip','br']){
     encoding=codec;
-    downloads=0;
+    downloads=appRequests=0;
+    let firstRequests;
     const bytes=Array.from(engines.values()).reduce((sum,set)=>sum+set[codec].length,0);
     const page=await browser.newPage({viewport:{width:540,height:320},isMobile:true,hasTouch:true});
     const issues=[];
@@ -69,6 +71,15 @@ try{
         .filter(e=>e.name.includes('/vendor/')).map(e=>e.encodedBodySize));
       assert.equal(sizes.length,2);
       assert.equal(sizes[0]+sizes[1],bytes);
+      if(pass==='cold'){
+        firstRequests=appRequests;
+        assert.ok(firstRequests>5&&s.appTransferBytes>0);
+      }else{
+        assert.equal(appRequests,firstRequests);
+        assert.equal(s.appTransferBytes,0);
+      }
+      assert.equal(s.appFiles,firstRequests);
+      console.log('APP_CACHE',codec,pass,s.appFiles,s.appTransferBytes,s.appDecodedBytes);
       console.log('SITE_TEST',pass,JSON.stringify({build,codec,bytesOnDisk:bytes,downloads,isolated,valid,adapter,ttfb:s.ttfbMs,
         bytes:s.engineTransferBytes,decoded:s.engineDecodedBytes,menu:await page.evaluate(()=>window.rangeReport().menuMs),
         ready:s.clickToPlayMs,p95:s.p95,p99:s.p99,fps:s.fps}));
@@ -78,6 +89,12 @@ try{
       assert.equal(downloads,2);
       if(pass==='warm')assert.equal(s.engineTransferBytes,0);
       await page.evaluate(()=>window.releaseBenchmark());
+    }
+    if(codec==='br'){
+      await page.goto(origin+base+'bench.html');
+      await page.click('#field');
+      assert.equal(await page.locator('#profiles input:checked').count(),3);
+      assert.equal(await page.locator('#cases input:checked').count(),3);
     }
     assert.deepEqual(issues,[]);
     await page.close();

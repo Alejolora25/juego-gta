@@ -221,6 +221,9 @@ const events={
 // byte counts to resources the browser exposes and never export visited URLs.
 export function deliveryMetrics(nav,resources,network){
   const engines=resources.filter(r=>/playcanvas@|rapier3d-compat@/.test(r.name));
+  const appFiles=network?resources.filter(r=>/\/assets\/[0-9a-f]{24}\/(src|styles)\//.test(r.name)):[];
+  const appBytes=key=>appFiles.length&&appFiles.every(r=>r.decodedBodySize>0&&Number.isFinite(r[key]))
+    ?appFiles.reduce((sum,r)=>sum+r[key],0):null;
   const visible=engines.filter(r=>r.decodedBodySize>0);
   const bytes=key=>engines.length===2&&visible.length===2
     ?visible.reduce((sum,r)=>sum+r[key],0):null;
@@ -231,6 +234,7 @@ export function deliveryMetrics(nav,resources,network){
     htmlTransferBytes:network&&nav?.decodedBodySize>0?nav.transferSize:null,
     htmlEncodedBytes:network&&nav?.decodedBodySize>0?nav.encodedBodySize:null,
     htmlDecodedBytes:network&&nav?.decodedBodySize>0?nav.decodedBodySize:null,
+    appFiles:appFiles.length,appTransferBytes:appBytes('transferSize'),appDecodedBytes:appBytes('decodedBodySize'),
     engineTransferBytes:bytes('transferSize'),engineDecodedBytes:bytes('decodedBodySize'),
     playcanvasFetchMs:duration('playcanvas@'),rapierFetchMs:duration('rapier3d-compat@')
   };

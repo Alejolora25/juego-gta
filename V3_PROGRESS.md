@@ -39,7 +39,7 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 | 29. Continuidad | 90 % | Commits incrementales y registro de recuperación |
 | 30. Aceptación | 62 % | Validación del propietario y rendimiento pendientes |
 | 31. Informe | 92 % | Alpha 19 comprobada en software. Faltan datos físicos |
-| 32. Alojamiento | 91 % | WebGL 2 en Worker verificado localmente. WebGPU sin adaptador. Faltan proveedores |
+| 32. Alojamiento | 91 % | Caché de módulos en validación, proveedores pendientes |
 
 ## Fases del Prompt Maestro V3
 
@@ -71,7 +71,7 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 
 ## Fase actual y siguiente tarea
 
-Comparar wetCar y wetSide de Visual 83 y 84. Guardar las capturas recuperadas. Evaluar transferencia de módulos en la segunda visita y validar la nueva compilación.
+Confirmar Standalone con caché de módulos. Revisar las imágenes de Visual 84 y guardar las comparaciones. Verificar regresión del puente y el Xiaomi cuando esté disponible.
 
 ### Superficies de la terminal · registro inicial 55920a4
 
@@ -472,3 +472,7 @@ b6061e2 confirmado en rama y PR. Standalone 33 y Visual 81 correctos. En wetCar,
 ### Alpha 33 · espuma visible por ambos costados · base 5cecdd1
 
 5cecdd1 está en la rama y el PR. CI 464 aprobó 44 Node y 43 Chromium, incluidas la transición de dedos y una voz de agua entre dos caídas. La recuperación de ambos ZIP, capturas 83 y HTML sin conexión 35, fue satisfactoria. Se inspeccionaron wetCar y wetSide. La primera vista ocultaba todavía la espuma por nacer en el neumático opuesto. Se conserva el punto de Rapier para audio y ondas y se distribuyen las gotas según el giro de la carrocería o la carga, sin más partículas. V8 pasó cuatro pruebas de superficie y giro. El entorno anterior sigue eliminado, no se pudo inspeccionar su disco.
+
+### Distribución · módulos con versión por contenido · base 5929fce
+
+5929fce verificado en rama y PR. En la variante web con motores locales se identifica el conjunto de módulos y estilos por el contenido. Se añaden reglas de caché y medidas de bytes independientes de los dos motores. V8 distingue cero y ausencia de datos. El ensayo de servidor cuenta peticiones HTTP y comprueba la navegación al banco para identidad, Gzip y Brotli, con visita adicional a Diagnóstico tras Brotli. No hay cambios de proveedor ni despliegue público.

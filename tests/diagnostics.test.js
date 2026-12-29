@@ -201,3 +201,16 @@ test('profile comparison requires nine consistent trials and keeps different pix
   reports[2].summary.postResetSamples--;
   assert.equal(fieldSummary(reports),null);
 });
+
+test('cached modules are distinct from unavailable API timings and engines',async()=>{
+  const {deliveryMetrics}=await import('../src/sandbox/diagnostics.js');
+  const mod={name:'https://example.org/sub/assets/'+'a'.repeat(24)+'/src/main.js',
+    decodedBodySize:9200,transferSize:0};
+  const css={...mod,name:mod.name.replace('src/main.js','styles/base.css'),transferSize:421};
+  const read=entries=>deliveryMetrics(null,entries,true);
+  assert.equal(read([css,mod]).appTransferBytes,421);
+  assert.equal(read([mod]).appTransferBytes,0);
+  assert.equal(read([mod,{...css,decodedBodySize:0}]).appTransferBytes,null);
+  assert.equal(read([]).appTransferBytes,null);
+  assert.equal(read([mod]).engineTransferBytes,null);
+});
