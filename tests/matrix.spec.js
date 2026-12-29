@@ -33,6 +33,12 @@ test('mobile matrix completes two runs and exports verified data',async({browser
         expect(reports[0].build).toMatch(/^3\.\d+\.\d+[^+]*\+(?:[a-f0-9]{12}|local)$/);
         for(const report of reports){
           const {rows,summary}=report;
+          expect(report.status).toBe('complete');
+          expect(summary.gpuStatus).toBe(!summary.gpuTimerAvailable?'unavailable':summary.gpuSamples?'sampled':'no-samples');
+          if(!summary.gpuSamples){
+            expect(summary.gpuMeanMs).toBeNull();
+            expect(summary.gpuP95Ms).toBeNull();
+          }
           expect(rows.every(r=>r.dusk)).toBe(true);
           expect(summary.measuredSteps).toBe(600);
           expect(summary.gpuSamples).toBe(rows.filter(r=>r.gpuMs!==null).length);
@@ -48,6 +54,8 @@ test('mobile matrix completes two runs and exports verified data',async({browser
         expect(reports[0].summary.v2Fps).toBeNull();
         expect(reports[1].summary.resets).toBe(9);
         expect(reports[0].summary.peakPostResetMs).toBeNull();
+        expect(reports[0].summary.peakResetMs).toBeNull();
+        expect(reports[1].summary.peakResetMs).toBeGreaterThanOrEqual(0);
         expect(reports[1].summary.postResetSamples).toBe(9);
         expect(reports[1].summary.peakPostResetMs).toBeGreaterThan(0);
         console.log('RESTART_COST',JSON.stringify(reports[1].summary));

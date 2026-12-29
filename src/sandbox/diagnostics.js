@@ -21,7 +21,7 @@ function fieldValid(reports){
     const profile=i?.profile;
     if(!fieldProfiles.includes(profile)||!fieldCases.includes(r.case))return false;
     const ref=reports.find(row=>row?.initial?.profile===profile);
-    if(!r.fieldRun||r.referenceRun||r.lostContext||key(r)!==key(first)||
+    if(!r.fieldRun||r.referenceRun||r.lostContext||r.status&&r.status!=='complete'||key(r)!==key(first)||
         !r.valid||!r.exercised||!r.done||r.ticks!==600||r.limit!==600||r.seed!==25||r.warmup!==60||
         i.effective!==profile||i.scenario!=='port'||i.dusk||!sameWorkload(ref.initial,i)||
         !s?.stableResolution||!s.stableSettings||s.measuredSteps!==600||
@@ -83,7 +83,7 @@ function referenceBatch(reports){
   let fps=0,baselineFps=0,worst=null,resetDelta=null;
   for(const r of reports){
     const s=r.summary;
-    if(!s||!r.initial||(s.measuredSteps!=null&&s.measuredSteps!==600)||!sameWorkload(first.initial,r.initial)||identity(r)!==key||r.ticks!==600||r.warmup!==60||r.exercised!==true||
+    if(!s||!r.initial||r.lostContext||r.status&&r.status!=='complete'||(s.measuredSteps!=null&&s.measuredSteps!==600)||!sameWorkload(first.initial,r.initial)||identity(r)!==key||r.ticks!==600||r.warmup!==60||r.exercised!==true||
       r.initial.profile!=='low'||s.stableSettings!==true||!s.stableResolution||
       ![s.fps,s.p95,s.p99].every(v=>Number.isFinite(v)&&v>0)||s.p95>s.p99)return null;
     const ref=xiaomiReference(r);
@@ -155,6 +155,16 @@ export function pollTimer(gl,ext,queue){
   const ns=gl.getQueryParameter(query,gl.QUERY_RESULT);
   gl.deleteQuery(query);
   if(Number.isFinite(ns)&&ns>=0)row.gpuMs=ns/1e6;
+}
+
+export function measuredPeak(rows,key,onlyReset=false){
+  let peak=null;
+  for(const row of rows){
+    if(onlyReset&&!row.resetEvent)continue;
+    const value=row[key];
+    if(Number.isFinite(value)&&value>=0&&(peak===null||value>peak))peak=value;
+  }
+  return peak;
 }
 
 export function gpuTiming(rows){
@@ -351,6 +361,7 @@ export function diagnostics(app,options,seed,dispose){
   panel.style.cssText='position:fixed;z-index:80;bottom:6px;left:50%;transform:translateX(-50%);background:#071c21ed;color:white;padding:6px 10px;border-radius:8px;font:12px monospace;white-space:nowrap';
   const labelNode=document.createElement('span');
   panel.append(labelNode);
+  let interrupted=false;
   function report(){
     const peak=k=>rows.reduce((v,r)=>Math.max(v,r[k]??0),0);
     const moved=rows.some(r=>Math.abs(r.z-16)>.1||Math.abs(r.x)>.1);
@@ -368,8 +379,10 @@ export function diagnostics(app,options,seed,dispose){
       clickToPlayMs:firstPlayMs==null||clicked==null?null:firstPlayMs-clicked,...resetTiming(rows),peakDebris:peak('debris'),peakBroken:peak('broken'),
       peakParticles:peak('particles'),particleSkips:rows.reduce((n,r)=>n+r.particleSkips,0),chipUploads:rows.reduce((n,r)=>n+r.chipUploads,0),
       unchangedBatches:rows.reduce((n,r)=>n+r.chipBatches-r.chipUploads,0),
-      peakChipBatches:peak('chipBatches'),peakChips:peak('chipCount'),peakDraws:peak('draws'),peakTriangles:peak('triangles'),
-      peakBodies:peak('awake'),peakHeap:peak('heapBytes')||null,peakResetMs:peak('resetMs'),peakRestoreMeshMs:peak('reactivationMs'),maxRepaired:peak('repaired'),peakResetFrameMs:rows.reduce((v,r)=>r.resetEvent?Math.max(v,r.ms):v,0),resets,
+      peakChipBatches:peak('chipBatches'),peakChips:peak('chipCount'),peakDraws:measuredPeak(rows,'draws'),peakTriangles:measuredPeak(rows,'triangles'),
+      peakBodies:peak('awake'),peakHeap:measuredPeak(rows,'heapBytes'),peakResetMs:measuredPeak(rows,'resetMs',true),
+      peakRestoreMeshMs:measuredPeak(rows,'reactivationMs',true),maxRepaired:peak('repaired'),
+      peakResetFrameMs:measuredPeak(rows,'ms',true),resets,
       peakTraces:peak('traces'),airHits:peak('airHits'),airPanels:peak('airPanels'),
       stagedDrops:peak('stagedDrops'),retainedPanels:peak('retainedPanels'),
       stableResolution:rows.length>0&&rows.every(r=>r.width===rows[0].width&&r.height===rows[0].height),
@@ -379,18 +392,29 @@ export function diagnostics(app,options,seed,dispose){
       heavyLandings:peak('heavyLandings'),waterLandings:peak('waterLandings'),quenched:peak('quenched'),
       contactLandings:peak('contactLandings'),chains:peak('chains'),vehicleHits:peak('vehicleHits'),stripped:peak('stripped'),
       ...framePacing(rows),...gpuTiming(rows),gpuTimerAvailable:!!extTimer,
-      peakUpdateCpuMs:peak('updateCpuMs'),peakSyncCpuMs:peak('syncCpuMs'),peakEffectsCpuMs:peak('effectsCpuMs')};
+      peakUpdateCpuMs:measuredPeak(rows,'updateCpuMs'),peakSyncCpuMs:measuredPeak(rows,'syncCpuMs'),peakEffectsCpuMs:measuredPeak(rows,'effectsCpuMs')};
+    stats.peakRenderCpuMs=measuredPeak(rows,'renderCpuMs');
+    stats.gpuStatus=lostContext?'context-lost':!extTimer?'unavailable':stats.gpuSamples?'sampled':'no-samples';
     if(continuous)Object.assign(stats,{cycle:cycle+1,pattern:cycle%3===2?'collapse':'breach',
       endHeap:last?.heapBytes??null,endColliders:last?.colliders,endBatches:last?.batches,
       peakBatches:peak('batches'),totalElapsedMs:elapsedMs});
-    const valid=exercised==null?null:!lostContext&&exercised&&stableSettings&&stats.stableResolution;
-    return {version:3,build,case:label,exercised,seed,ticks,limit,warmup,done,menuMs,adapter,valid,lostContext,
+    const complete=label!=='manual'&&ticks===limit&&recordedTicks===limit;
+    const status=lostContext||interrupted?'interrupted':label==='manual'?'manual':
+      complete?'complete':done?'incomplete':'running';
+    const valid=exercised==null?null:status==='complete'&&exercised&&stableSettings&&stats.stableResolution;
+    return {version:3,build,case:label,exercised,seed,ticks,limit,warmup,done,menuMs,adapter,valid,lostContext,status,
       synthetic:continuous||['partial','collapse','debris','repair'].includes(label),isolated:window.crossOriginIsolated,
       browser:navigator.userAgent,dpr:devicePixelRatio,initial,summary:stats,rows};
   }
   function download(csv=false){
     const a=document.createElement('a');
-    a.href=URL.createObjectURL(new Blob([csv&&rows.length?[[...Object.keys(rows[0]),'build'],...rows.map(r=>[...Object.values(r),build])].map(line=>line.join(',')).join('\r\n'):JSON.stringify(report())],{type:csv?'text/csv':'application/json'}));
+    const data=report();
+    const columns=Object.keys(rows[0]??{});
+    const info={build,case:label,status:data.status,valid:data.valid,acceleration:adapter.acceleration,
+      gpuStatus:data.summary.gpuStatus,seed};
+    const body=csv?[[...columns,...Object.keys(info)],...rows.map(r=>[...columns.map(k=>r[k]),...Object.values(info)])]
+      .map(line=>line.join(',')).join('\r\n'):JSON.stringify(data);
+    a.href=URL.createObjectURL(new Blob([body],{type:csv?'text/csv':'application/json'}));
     a.download='zona-cero-'+label+'-'+seed+(csv?'.csv':'.json');
     a.click();
     setTimeout(()=>URL.revokeObjectURL(a.href),3000);
@@ -428,7 +452,12 @@ export function diagnostics(app,options,seed,dispose){
       current=pendingRow=previous=null;
       queue.length=submitted=0;
     },
-    pause(){previous=null;submitted=0;clearQueries();},
+    pause(){
+      if(ticks&&!done&&label!=='manual')interrupted=true;
+      previous=null;
+      submitted=0;
+      clearQueries();
+    },
     reset(ms){resets++;resetMs=ms;resetEvent=true;},
     step(scene,gun,input){
       if(warming>0){warming--;return;}

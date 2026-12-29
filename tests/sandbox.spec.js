@@ -393,6 +393,6 @@ test('WebGL loss keeps damage, releases movement and invalidates a running trial
   await open('bench=idle&ticks=600');
   await lose();
   await expect(page.locator('body')).toHaveAttribute('data-state','error');
-  expect(await page.evaluate(()=>window.rangeReport())).toMatchObject({lostContext:true,valid:false,done:false});
+  expect(await page.evaluate(()=>window.rangeReport())).toMatchObject({lostContext:true,valid:false,done:false,status:'interrupted',summary:{gpuStatus:'context-lost'}});
   expect(errors).toEqual([]);
 });

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {pollTimer,fieldCheckpoint,fieldSummary,fieldProfiles,fieldCases,sameWorkload,gpuTiming,framePacing,drift,resetTiming,generator,summary,script} from '../src/sandbox/diagnostics.js';
+import {measuredPeak,pollTimer,fieldCheckpoint,fieldSummary,fieldProfiles,fieldCases,sameWorkload,gpuTiming,framePacing,drift,resetTiming,generator,summary,script} from '../src/sandbox/diagnostics.js';
 
 test('sampling reports elapsed time, percentiles and deterministic random streams',()=>{
   const a=generator(25),b=generator(25);
@@ -246,4 +246,12 @@ test('delayed GPU readings return to the submitting frame and disjoint results a
   assert.deepEqual(rows.map(r=>r.gpuMs),[0,1.75,null,null]);
   assert.deepEqual(deleted,[0,1,2,3]);
   assert.equal(queue.length,0);
+});
+
+test('peaks preserve missing observations and distinguish a measured zero',()=>{
+  assert.equal(measuredPeak([{v:null},{},{v:NaN},{v:-1}],'v'),null);
+  assert.equal(measuredPeak([{v:0}],'v'),0);
+  assert.equal(measuredPeak([{v:0}],'v',true),null);
+  assert.equal(measuredPeak([{v:9},{v:0,resetEvent:true}],'v',true),0);
+  assert.equal(measuredPeak([{v:9},{v:1}],'v'),9);
 });

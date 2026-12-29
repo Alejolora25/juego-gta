@@ -118,3 +118,7 @@ Si cambia la versión, el navegador, el DPR, el adaptador o la resolución de un
 Solo en diagnóstico, updateCpuMs mide desde el comienzo del bloque de pasos fijos hasta terminar los efectos. Incluye la simulación, el trabajo de los guiones sintéticos de prueba, syncCpuMs (sincronización de escena y posiciones) y effectsCpuMs (efectos y mezcla solicitada desde JavaScript). No suma la preparación anterior al bloque ni el dibujo posterior. No sumes campos que se solapan. Los máximos se exportan con el prefijo peak. La medida de reinicio sigue separada en resetMs y peakPostResetMs.
 
 gpuTimerAvailable indica disponibilidad de la extensión WebGL. Comprueba gpuSamples antes de interpretar la media. Los tiempos de consultas asíncronas se asignan al fotograma de envío. No se deriva el tiempo GPU a partir del tiempo de CPU o del intervalo entre cuadros.
+
+### Estado de cada medición
+
+En JSON y CSV, status distingue manual, running, interrupted, incomplete y complete. Solo compara ensayos automáticos completos con valid y exercised verdaderos. Una pausa durante los pasos medidos invalida la continuidad. El temporizador GPU distingue unavailable (sin extensión), no-samples (sin consultas resueltas), sampled y context-lost. Las métricas sin observaciones son null en JSON y celdas vacías en CSV. Cero muestras válidas no equivale a cero milisegundos. El estado de aceleración unknown requiere verificar el dispositivo. El renderizado por software se indica por separado en acceleration.

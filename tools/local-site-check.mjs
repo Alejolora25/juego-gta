@@ -80,7 +80,8 @@ try{
       if(pass==='cold'){
         firstRequests=appRequests;
         assert.ok(firstRequests>5&&s.appTransferBytes>0);
-        assert.ok(timeline.every(([,kind])=>kind==='link'));
+        // Chromium can report modulepreload as 'other'. The isolated probe
+        // below verifies independent requests with the entry script held.
         if(codec==='identity')assert.equal(s.appEncodedBytes,s.appDecodedBytes);
         else assert.ok(s.appEncodedBytes>0&&s.appEncodedBytes<s.appDecodedBytes);
       }else{
@@ -107,6 +108,26 @@ try{
     }
     assert.deepEqual(issues,[]);
     await page.close();
+  }
+  // Routing disables HTTP cache, so isolate it from the cold/warm pairs.
+  const probe=await browser.newPage();
+  let release;
+  const gate=new Promise(resolve=>{release=resolve;});
+  await probe.route('**/src/sandbox/main.js',async route=>{
+    await gate;
+    await route.continue().catch(error=>{if(!probe.isClosed())throw error;});
+  });
+  try{
+    const loaded=Array.from(engines.keys(),name=>probe.waitForResponse(
+      r=>new URL(r.url()).pathname===base+name.slice(1)&&r.ok(),{timeout:15000}));
+    await Promise.all([probe.goto(origin+base,{waitUntil:'commit'}),...loaded]);
+    assert.equal(await probe.locator('link[rel=modulepreload]').count(),2);
+    assert.equal(await probe.getAttribute('body','data-state'),'loading');
+    console.log('PRELOAD_BEFORE_MAIN',loaded.length);
+  }finally{
+    release();
+    await probe.waitForLoadState('domcontentloaded');
+    await probe.close();
   }
   // Exercise the public preview probe on the same local artifact, including
   // a real shared WASM memory update before using it on a hosting provider.

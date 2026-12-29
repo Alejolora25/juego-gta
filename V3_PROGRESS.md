@@ -26,7 +26,7 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 | 16. Jugabilidad | 89 % | Corte aéreo en cuatro pulsos táctiles confirmado en Visual 65 |
 | 17. Controles | 95 % | CI 472 y 476 confirmaron la corrección fina y la rotación en emulación |
 | 18. Perfiles | 90 % | CI 456 y Standalone 27 verifican personalización |
-| 19. Optimización | 86 % | Temporización por etapa y consultas asíncronas en validación |
+| 19. Optimización | 86 % | Tiempos de CPU separados y asociación GPU comprobada con consultas simuladas. Sin GPU física |
 | 20. Benchmarks | 98 % | Matriz 2 reanudada sin duplicados en Chromium sin conexión |
 | 21. Metas de rendimiento | 35 % | Objetivos por comprobar en teléfono y ordenador |
 | 22. Web | 95 % | CI 452 valida la pérdida de contexto y el retorno al juego |
@@ -39,7 +39,7 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 | 29. Continuidad | 90 % | Commits incrementales y registro de recuperación |
 | 30. Aceptación | 62 % | Validación del propietario y rendimiento pendientes |
 | 31. Informe | 92 % | Alpha 19 comprobada en software. Faltan datos físicos |
-| 32. Alojamiento | 92 % | Precarga y compresión de módulos en validación local |
+| 32. Alojamiento | 92 % | Corregida la aserción de precarga de Standalone 46. Pendiente repetir |
 
 ## Fases del Prompt Maestro V3
 
@@ -71,7 +71,7 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 
 ## Fase actual y siguiente tarea
 
-Revisar Standalone 46, tiempos de carga, muestras ausentes y persistencia al recuperar resultados. Conservar capturas en GitHub.
+Verificar Standalone 47 y CI, reforzar la recuperación de una serie incompleta y guardar capturas reales de la terminal.
 
 ### Superficies de la terminal · registro inicial 55920a4
 
@@ -520,3 +520,7 @@ ce79852 comprobado en rama y PR. Standalone 38 verde. Visual 84 muestra la espum
 ### Alpha 42 · recuperación confirmada y carga paralela · base a93d949
 
 GitHub y PR #2 coinciden en a93d949. CI 476 aprobó 50 Node y 44 Chromium, sin alertas npm. STEAM dio un siseo en el canal y ninguno adicional en el puente. AIM_CORRECTION dio 2,30°. Matriz 2 en Chromium sin conexión y SwiftShader recuperó un resumen y completó del 2 al 9, con 600 pasos por caso y nueve muestras tras reinicios por perfil. Cero muestras GPU en los ocho ensayos reanudados. No son tiempos de GPU. Artefacto 18103658457 en ejecución 52425478977. El disco anterior está eliminado. Se reconstruyó desde el historial la modificación pendiente de precarga de ambos motores para dist-local y medición de bytes codificados de módulos con tres codificaciones en localhost. V8 pasó 17 pruebas. Pendientes comprobación de precarga, dispositivo y proveedores.
+
+### Alpha 43 · distinguir muestras ausentes y sesiones interrumpidas · base c4293a4
+
+c4293a4 verificado en rama y PR. Standalone 46 aprobó el HTML portátil pero falló el ensayo web al exigir initiatorType link. Chromium indicó other para los dos motores. La nueva prueba retiene main.js en una página aparte y exige las dos respuestas antes de soltarlo. Los picos de medición sin datos dejan de sustituirse por cero. Se separan el estado del ensayo y la disponibilidad GPU en JSON y CSV. V8 aprobó 18 pruebas de diagnóstico.
