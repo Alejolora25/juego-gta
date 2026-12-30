@@ -31,9 +31,9 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 | 21. Metas de rendimiento | 35 % | Objetivos por comprobar en teléfono y ordenador |
 | 22. Web | 96 % | Laboratorio 5 en Firefox y WebKit Linux. Pendientes Safari, Android y Edge reales |
 | 23. Dependencias | 94 % | Standalone 26 valida motores locales, tres codificaciones y visita con caché |
-| 24. QA | 96 % | CI 493 detectó interferencia entre dos ensayos. Corrección pendiente de validación |
+| 24. QA | 97 % | CI 498 aprobó las 59 pruebas Node y las 47 de Chromium. Pendiente nueva comparativa |
 | 25. Evidencias | 98 % | README conserva la secuencia de cuatro tomas del segundo impacto y ambas vistas de la terminal |
-| 26. GitHub | 97 % | 45f946a confirmado en rama y PR sin publicar |
+| 26. GitHub | 97 % | d7dd0e0 confirmado en rama y PR. V2 preservada |
 | 27. Documentación | 97 % | Comparaciones guardadas en README y registro actualizado |
 | 28. Fases | 82 % | En validación y distribución, quedan pruebas físicas y de alojamiento |
 | 29. Continuidad | 90 % | Commits incrementales y registro de recuperación |
@@ -71,7 +71,7 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 
 ## Fase actual y siguiente tarea
 
-Revisar CI 495 a 498, especialmente RUBBLE_RETURN, el fallo de almacenamiento inducido y la solicitud de vibración rechazada. Revisar el HTML portátil de alpha 58 y los ajustes en pantalla pequeña.
+Comprobar las dos comparativas actualizadas y la vista estable con vibración ausente, persistencia y almacenamiento bloqueado.
 
 ### Superficies de la terminal · registro inicial 55920a4
 
@@ -604,3 +604,7 @@ f8ab7ed confirmado en GitHub y PR. En CI 493 de 231116b, 59 Node aprobadas y 45 
 ### Alpha 58 · comodidad en primera persona · base 45f946a
 
 45f946a confirmado en rama y PR. El laboratorio Mobile profile matrix 5 de f8ab7ed (52583861441, artefacto 18172685131) mantuvo el resumen original de 151 cuadros y terminó ocho ensayos, FIELD_RELOADED 9 9 tras segunda recarga. Standalone 61 aprobado. CI 494 confirmó ECHO_RESET [1,1] → [1,2] al cambiar de mapa en pausa. Conserva el fallo previo de marcas en el ensayo de restos. Se añade vista estable y vibración táctil opcional ante un disparo aceptado. La vibración queda desactivada en los benchmarks. 20 pruebas de diagnóstico pasaron en V8. Se añade prueba móvil que simula el rechazo de la API sin bloquear el disparo. La emulación no verifica vibración física.
+
+### Reanudación · dos generaciones del Puerto · base d7dd0e0
+
+Rama y PR en borrador en d7dd0e0. CI 498 aprobó 59 Node y 47 Chromium, incluido rechazo de vibración y 510 → 510. Matriz 5 confirmó segunda recarga 9/9. Standalone 62 y Visual 111 correctos. Dos comparativas aún exigían 790 colisionadores a todas las versiones. Se conservan 790 en referencias históricas y se comprueban 794 en el Puerto actual, la restauración contra el inicio y el calendario V3. Tiempos de SwiftShader, sin atribuir cambios a una sola causa.

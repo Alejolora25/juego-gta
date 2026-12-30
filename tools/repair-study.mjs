@@ -14,6 +14,8 @@ try{
     await page.goto(base+'?qa&profile=low&map=port&seed=25');
     await page.click('#start');
     await page.waitForFunction(()=>window.inspectRange().position[1]<2);
+    const initial=await page.evaluate(()=>window.inspectRange().colliders);
+    assert.equal(initial,version==='before'?790:794);
     for(let i=0;i<4;i++){
       const hits=await page.evaluate(()=>{
         for(const [x,z] of [[0,.14],[0,-9],[-4,-8],[4,-8],[-4,-2]])window.qaHit(x,.45,z);
@@ -24,7 +26,7 @@ try{
       await page.keyboard.press('r');
       await page.waitForFunction(()=>window.inspectRange().destroyed===0);
       const restored=await page.evaluate(()=>window.inspectRange());
-      assert.equal(restored.colliders,790);
+      assert.equal(restored.colliders,initial);
       assert.equal(restored.piles,0);
       assert.ok(restored.repaired>74);
     }
@@ -43,7 +45,8 @@ try{
   const data=await page.evaluate(()=>window.rangeReport());
   console.log('REPAIR_SANITY',JSON.stringify(data.summary));
   assert.equal(data.valid,true);
-  assert.equal(data.rows.at(-1).colliders,790);
+  assert.equal(data.rows.at(-1).colliders,794);
+  assert.equal(data.summary.resetScheduleValid,true);
   await writeFile('timings/repair.json',JSON.stringify(data));
   await page.close();
 }finally{await browser.close();}
