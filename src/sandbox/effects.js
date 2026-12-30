@@ -513,7 +513,7 @@ function plume(app,camera,settings,random) {
       // dust and soot even on Low or a custom 30-particle device.
       const k=settings.effects*Math.min(1,cap()/(metal?158:132));
       // One transient point light. The low preset gets the textured bloom only.
-      if(!collapse&&!settings.low){
+      if(!collapse&&!settings.low&&!settings.softFlash){
         glow=.31;
         flash.setPosition(p.x,p.y+1,p.z);
         flash.enabled=true;
@@ -572,7 +572,7 @@ function plume(app,camera,settings,random) {
     update(dt){
       if(!settings.effects){reset();return;}
       glow=Math.max(0,glow-dt);
-      flash.enabled=glow>0&&!settings.low;
+      flash.enabled=glow>0&&!settings.low&&!settings.softFlash;
       if(flash.enabled)flash.light.intensity=glow*43*settings.effects;
       active=Math.min(active,cap());
       pulse.life=Math.max(0,pulse.life-dt);
@@ -648,7 +648,10 @@ function plume(app,camera,settings,random) {
         }
         // Soften very near puffs before their billboard crosses the eye.
         const eyeFade=cloud?clamp((p.depth-eyeDepth-lens.nearClip)/Math.max(.1,r*.37)):1;
-        const alpha=255*p.alpha*(cloud?t*clamp(age*(p.column?16:12))*eyeFade:
+        // Attenuate the muzzle, hot core and wave independently of debris,
+        // smoke and the flight path. Keep the same particle budget and RNG.
+        const intensity=settings.softFlash?(p.tile>=2?.14:fire?.55:1):1;
+        const alpha=255*intensity*p.alpha*(cloud?t*clamp(age*(p.column?16:12))*eyeFade:
           fire&&p.column?Math.sqrt(t)*clamp(t*2.8):Math.sqrt(t));
         const heat=clamp(1.16-age*1.41);
         const shaft=p.jet?1+1.4*t:p.stretch;
@@ -656,7 +659,7 @@ function plume(app,camera,settings,random) {
         // second real-time light is too expensive. The lit edge stays
         // oriented toward the hit as each sprite rolls.
         const dx=pulse.x-p.x,dy=pulse.y-p.y,dz=pulse.z-p.z;
-        const warm=cloud&&pulse.life>0?pulse.life*clamp(1-(dx*dx+dy*dy+dz*dz)/42):0;
+        const warm=cloud&&!settings.softFlash&&pulse.life>0?pulse.life*clamp(1-(dx*dx+dy*dy+dz*dz)/42):0;
         const red=fire?64+191*clamp(heat*2):p.color>>16;
         const green=fire?32+(p.color>>8&255)*heat**2+85*clamp((heat-.8)*5):p.color>>8&255;
         const blue=fire?14+177*heat**7:p.color&255;

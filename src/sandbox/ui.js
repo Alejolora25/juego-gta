@@ -26,7 +26,7 @@ export function createUI() {
   byId('pulseOption').hidden=automated||!touch||typeof navigator.vibrate!=='function';
   const prefKey='zona-cero:controls:1';
   const savedKeys=['volume','sfx','ambience','sensitivity','focusGain','fov','padSize','padInset',
-    'leftHand','holdFire','steadyView','pulseTouch','toggleCrouch','tapShot','autoRun','swipeTurn','showFps'];
+    'leftHand','holdFire','steadyView','softFlash','pulseTouch','toggleCrouch','tapShot','autoRun','swipeTurn','showFps'];
   const note=byId('prefsNote');
   function saveControls(){
     if(fixed)return;

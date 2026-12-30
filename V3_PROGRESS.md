@@ -8,7 +8,7 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 
 | Sección V3 | Avance | Evidencia y pendiente |
 |---|---:|---|
-| 1. Misión | 93 % | Alpha 54 portátil verificada, alpha 55 en validación |
+| 1. Misión | 93 % | Alpha 58 portátil validada. Alpha 59 en pruebas |
 | 2. Experiencia Xiaomi | 72 % | Formulario comprobado en Chromium móvil emulado. Falta propietario |
 | 3. Referencia física | 92 % | Ocho registros de V2 disponibles en el banco. Sin JSON originales |
 | 4. Retirada | 100 % | Fuera del producto y recuperación documentada |
@@ -24,7 +24,7 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 | 14. Pulso 25 | 92 % | Visual 68 confirma pulso en vuelo con lupa y reutilización |
 | 15. Escenarios | 95 % | Visual 92 confirma grúas, esclusas y canal en Chromium |
 | 16. Jugabilidad | 94 % | Firefox y WebKit Linux confirmaron el segundo impacto sin puntos duplicados |
-| 17. Controles | 96 % | Vista estable y vibración opcional en validación. Falta dispositivo real |
+| 17. Controles | 96 % | Vibración rechazada verificada en CI 498. Pendientes ausencia de API y revisión real |
 | 18. Perfiles | 90 % | CI 456 y Standalone 27 verifican personalización |
 | 19. Optimización | 91 % | 85 restauraciones, estado y recursos contados en software. Falta prueba térmica |
 | 20. Benchmarks | 99 % | Mobile profile matrix 5 recuperó nueve resúmenes completos y verificó la segunda recarga |
@@ -71,7 +71,7 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 
 ## Fase actual y siguiente tarea
 
-Comprobar las dos comparativas actualizadas y la vista estable con vibración ausente, persistencia y almacenamiento bloqueado.
+Revisar COMFORT y comparativas del Puerto, comprobar sombras de los fragmentos elevados y secuencia de reimpacto.
 
 ### Superficies de la terminal · registro inicial 55920a4
 
@@ -608,3 +608,7 @@ f8ab7ed confirmado en GitHub y PR. En CI 493 de 231116b, 59 Node aprobadas y 45 
 ### Reanudación · dos generaciones del Puerto · base d7dd0e0
 
 Rama y PR en borrador en d7dd0e0. CI 498 aprobó 59 Node y 47 Chromium, incluido rechazo de vibración y 510 → 510. Matriz 5 confirmó segunda recarga 9/9. Standalone 62 y Visual 111 correctos. Dos comparativas aún exigían 790 colisionadores a todas las versiones. Se conservan 790 en referencias históricas y se comprueban 794 en el Puerto actual, la restauración contra el inicio y el calendario V3. Tiempos de SwiftShader, sin atribuir cambios a una sola causa.
+
+### Alpha 59 · comodidad visual independiente · base e89bcce
+
+e89bcce confirmado. Nuevo ajuste de destellos. Atenúa fogonazo, onda y brillo, conserva el humo, los restos y el orden aleatorio, y apaga la luz local de impacto. Se comprueban preferencia del sistema, recarga, cuota agotada, ausencia de vibración y postura del lanzador durante un disparo en Chromium táctil. Prueba enviada a CI, pendiente de resultado.
