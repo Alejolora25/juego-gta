@@ -71,6 +71,13 @@ export function createUI() {
   }
   const round=byId('round'),mode=byId('goalMode');
   const playMode=byId('playMode');
+  // The menu is a preview. Switching back before confirming preserves the run.
+  let playingMode=null;
+  const freshAttempt=()=>started&&settings.challenge&&playMode.value!==playingMode;
+  function startLabel(){
+    byId('start').firstElementChild.textContent=!started?'Entrar al distrito':
+      freshAttempt()?'Iniciar nuevo reto':'Continuar';
+  }
   playMode.onchange=()=>{
     const enabled=playMode.value!=='free';
     byId('challenge').checked=settings.challenge=enabled;
@@ -87,6 +94,7 @@ export function createUI() {
     }[playMode.value];
     settings.goalMode=mode.value;
     round.hidden=!settings.challenge;
+    if(started)startLabel();
     byId('goalHelp').textContent=mode.value==='air'
       ?'Al desprender una sección, recuperas la carga y el tiempo se ralentiza. Acierta antes de que toque el suelo. Gana con el mínimo de pulsos.'
       :mode.value==='circuit'
@@ -170,7 +178,7 @@ export function createUI() {
     byId('stats').hidden = byId('reset').hidden = !started;
     byId('summary').hidden = started;
     byId('title').innerHTML = started ? 'Pausa' : 'ZONA <em>CERO</em>';
-    byId('start').firstElementChild.textContent = started ? 'Continuar' : 'Entrar al distrito';
+    startLabel();
   }
   function move() {
     if (!stick) {
@@ -202,6 +210,8 @@ export function createUI() {
     show('paused');
   }
   function begin() {
+    if(freshAttempt()&&!input.reset)reset();
+    playingMode=playMode.value;
     started = true;
     input.paused = false;
     show('playing');
@@ -439,7 +449,7 @@ export function createUI() {
       const map=settings.scenario+':'+settings.goalMode;
       const lower=air||circuit;
       const value=lower?(air?stats.airRecord:stats.circuitShots)||null:stats.result?stats.attemptScore:null;
-      const best=bestFor(map,value,lower);
+      const best=bestFor(map,freshAttempt()?null:value,lower);
       const text=(lower?'Menos pulsos en este mapa · ':'Mejor intento en este mapa · ')+(best??'—');
       if(record.textContent!==text)record.textContent=text;
     }

@@ -324,7 +324,19 @@ test('Trío completes using touch aim and real projectiles, and keeps a separate
       .map(id=>Number(document.getElementById(id).textContent)));
     expect(totals[0]+totals[1]+totals[2]).toBe(totals[3]);
     expect(await page.evaluate(()=>localStorage.getItem('zona-cero:best:1:port:circuit'))).toBeNull();
-    await page.tap('#reset');
+    await page.selectOption('#playMode','air');
+    await expect(page.locator('#start')).toContainText('Iniciar nuevo reto');
+    await page.selectOption('#playMode','circuit');
+    await expect(page.locator('#start')).toContainText('Continuar');
+    expect(await page.evaluate(()=>window.inspectRange().targets)).toBe(7);
+    // Resume free exploration of the ruins, then opt into a fresh challenge.
+    await page.selectOption('#playMode','free');
+    await page.tap('#start');
+    await page.tap('#pause');
+    await expect(page.locator('#shots')).toHaveText('2');
+    await page.selectOption('#playMode','circuit');
+    await expect(page.locator('#start')).toContainText('Iniciar nuevo reto');
+    await page.tap('#start');
     await page.waitForFunction(()=>window.inspectRange().shots===0);
     expect(await page.evaluate(()=>window.inspectRange().targets)).toBe(0);
     await page.tap('#pause');

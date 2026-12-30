@@ -23,7 +23,7 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 | 13. Sonido | 96 % | Mezcla de impactos y recuperación tras bloqueo en validación. Escucha física pendiente |
 | 14. Pulso 25 | 92 % | Visual 68 confirma pulso en vuelo con lupa y reutilización |
 | 15. Escenarios | 95 % | Visual 92 confirma grúas, esclusas y canal en Chromium |
-| 16. Jugabilidad | 95 % | Desglose en pausa y récord local en validación. Puntos 510 → 510 en CI 501 |
+| 16. Jugabilidad | 95 % | Confirmación de reto y aislamiento de récords en validación |
 | 17. Controles | 97 % | CI 500 pasó ausencia y rechazo de vibración, preferencias y vista estable. Sin pruebas físicas |
 | 18. Perfiles | 90 % | CI 456 y Standalone 27 verifican personalización |
 | 19. Optimización | 92 % | 1984 triángulos menos a distancia comprobados en Chromium. Falta GPU física |
@@ -33,7 +33,7 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 | 23. Dependencias | 94 % | Standalone 26 valida motores locales, tres codificaciones y visita con caché |
 | 24. QA | 97 % | CI 502 pasó 59 Node y 49 Chromium. En ensayo audio y puntuación |
 | 25. Evidencias | 98 % | README conserva la secuencia de cuatro tomas del segundo impacto y ambas vistas de la terminal |
-| 26. GitHub | 97 % | bf65ab2 verificado en PR #2. Sin publicación |
+| 26. GitHub | 97 % | 140e541 y PR #2 en borrador verificados |
 | 27. Documentación | 97 % | Comparaciones guardadas en README y registro actualizado |
 | 28. Fases | 82 % | En validación y distribución, quedan pruebas físicas y de alojamiento |
 | 29. Continuidad | 90 % | Commits incrementales y registro de recuperación |
@@ -71,7 +71,7 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 
 ## Fase actual y siguiente tarea
 
-Verificar las lentes y los radios en Visual, el récord de reto y la recuperación de audio en CI.
+Inspeccionar Visual 117/118, comprobar los CI de audio, puntos y cambio de reto y guardar las vistas comparables.
 
 ### Superficies de la terminal · registro inicial 55920a4
 
@@ -636,3 +636,7 @@ f1f4723 confirmado. Laboratorio 6 en Linux aprobado en Firefox y WebKit. CI 501 
 ### Llantas y ópticas por carrocería · alpha 65 · base bf65ab2
 
 Se sustituyen cilindros interiores y cajas de luz por aros biselados, radios y lentes sobre la carrocería. El recuento de geometría de los cinco vehículos intactos del Puerto antes de ocultación pasa de 7778 a 6222 triángulos y de 10916 a 11068 vértices. No equivale a medir FPS. CI 502 comprobó por WebGL el recorte de molduras lejanas de 50764 a 48780 triángulos y restauración en proximidad. Portátil 68 aprobado.
+
+### Intentos independientes · alpha 66 · base 140e541
+
+140e541 verificado en rama y borrador. Los contadores de Trío y 1500 avanzan también en modo libre. La selección en pausa ahora muestra el récord del modo sin atribuirle puntos previos. Elegir otro reto y confirmar crea un intento limpio. Volver a la opción original antes de confirmar conserva el intento. Libre deja explorar los daños. Se añade la ruta táctil a la prueba Trío.
