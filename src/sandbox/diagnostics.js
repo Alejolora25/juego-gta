@@ -439,6 +439,7 @@ export function diagnostics(app,options,seed,dispose){
       resets:resets>0&&resets===Math.floor((limit-1)/60)}[label]??null;
     const stats={...summary(rows),measuredSteps:recordedTicks,stableSettings,...delivery,firstPlayMs,
       clickToPlayMs:firstPlayMs==null||clicked==null?null:firstPlayMs-clicked,...resetTiming(rows),peakDebris:peak('debris'),peakBroken:peak('broken'),
+      peakScore:measuredPeak(rows,'score'),peakCarsBroken:measuredPeak(rows,'carsBroken'),
       peakParticles:peak('particles'),particleSkips:rows.reduce((n,r)=>n+r.particleSkips,0),chipUploads:rows.reduce((n,r)=>n+r.chipUploads,0),
       unchangedBatches:rows.reduce((n,r)=>n+r.chipBatches-r.chipUploads,0),
       peakChipBatches:peak('chipBatches'),peakChips:peak('chipCount'),peakDraws:measuredPeak(rows,'draws'),peakTriangles:measuredPeak(rows,'triangles'),
@@ -591,7 +592,8 @@ export function diagnostics(app,options,seed,dispose){
         chipUploads:scene.stats.chipUploads,chipBatches:scene.stats.chipBatches,chipCount:scene.stats.chipCount,
         visualContacts:scene.stats.visualContacts??0,visualSettled:scene.stats.visualSettled??0,
         droppingPiles:scene.stats.droppingPiles,rubbleLandings:scene.stats.rubbleLandings,
-        debris:scene.stats.debris,broken:scene.stats.destroyed,groups:scene.stats.groups??0,visualGroups:scene.stats.visualGroups??0,
+        debris:scene.stats.debris,broken:scene.stats.destroyed,
+        score:scene.stats.score,carsBroken:scene.stats.carsBroken,groups:scene.stats.groups??0,visualGroups:scene.stats.visualGroups??0,
         heapBytes:performance.memory?.usedJSHeapSize??null};
       if(continuous)row.batches=scene.batchCount();
       rows.push(row);

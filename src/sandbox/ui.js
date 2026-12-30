@@ -1,4 +1,4 @@
-import {objective,circuitText,airText} from './challenge.js';
+import {objective,circuitText,airText,points} from './challenge.js';
 const byId = id => document.getElementById(id);
 const touch = matchMedia('(any-pointer:coarse)').matches;
 
@@ -9,6 +9,7 @@ export function createUI() {
   const settings = {scenario:'port'};
   const keys = new Set();
   const records=new Map();
+  const recordKey='zona-cero:best:1:';
   let started = false;
   let lockTime = 0;
   let drag = null, triggerDrag = null;
@@ -376,7 +377,26 @@ export function createUI() {
   const feedback=byId('feedback');
   let lastHit=null;
   const readouts=['destroyed','shots','collapses','debris','score','ammo','fps'].map(byId);
+  // Practice runs and tests must never replace a player's personal best.
+  function bestFor(map,value,lower){
+    if(!records.has(map)){
+      let saved=null;
+      if(!fixed)try{
+        const raw=localStorage.getItem(recordKey+map);
+        if(raw!==null&&/^\d+$/.test(raw)&&Number.isSafeInteger(+raw)&&(!lower||+raw>0))saved=+raw;
+      }catch{ /* An in-memory record still works. */ }
+      records.set(map,saved);
+    }
+    const previous=records.get(map);
+    if(value==null||previous!=null&&(lower?value>=previous:value<=previous))return previous;
+    records.set(map,value);
+    if(!fixed)try{localStorage.setItem(recordKey+map,String(value));}
+    catch{ /* Keep the record for this session. */ }
+    return value;
+  }
+  let lastScore=-1;
   function update(stats,fps) {
+    if(!input.paused)lastScore=-1;
     if(lastHit!==stats.feedback){
       lastHit=stats.feedback;
       feedback.hidden=!lastHit;
@@ -400,18 +420,27 @@ export function createUI() {
     if(air&&stats.airWindow>0)goal.style.setProperty('--timer',(stats.airWindow/.75).toFixed(3));
     else if(goal.style.getPropertyValue('--timer'))goal.style.removeProperty('--timer');
     const hint=air?airText(stats):circuit?circuitText(stats):objective(stats,settings.challenge);
-    const won=!!settings.challenge&&(air?stats.airRecord:circuit?stats.circuitResult==='won':stats.won);
+    const won=!!settings.challenge&&(air?stats.airRecord>0:circuit?stats.circuitResult==='won':stats.won);
     if(goal.dataset.win!==String(won))goal.dataset.win=String(won);
     if(goal.hidden===!!hint)goal.hidden=!hint;
     if(goal.textContent!==hint)goal.textContent=hint;
+    if(input.paused&&started&&lastScore!==stats.score){
+      lastScore=stats.score;
+      const panel=byId('breakdown');
+      if(panel.hidden===!!stats.score)panel.hidden=!stats.score;
+      for(const [id,value] of [['piecePoints',stats.destroyed*points.piece],['dropPoints',stats.collapses*points.drop],['carPoints',stats.carsBroken*points.car]]){
+        const el=byId(id);
+        if(el.textContent!==String(value))el.textContent=value;
+      }
+    }
     const record=byId('record');
     if(record.hidden===!!settings.challenge)record.hidden=!settings.challenge;
     if(settings.challenge){
       const map=settings.scenario+':'+settings.goalMode;
-      const best=air?stats.airRecord:stats.circuitShots;
-      if((air||circuit)&&best>0&&best<(records.get(map)??Infinity))records.set(map,best);
-      if(!air&&!circuit&&stats.result&&stats.attemptScore>(records.get(map)??-1))records.set(map,stats.attemptScore);
-      const text=(air||circuit?'Menos pulsos en este mapa · ':'Mejor intento en este mapa · ')+(records.get(map)??'—');
+      const lower=air||circuit;
+      const value=lower?(air?stats.airRecord:stats.circuitShots)||null:stats.result?stats.attemptScore:null;
+      const best=bestFor(map,value,lower);
+      const text=(lower?'Menos pulsos en este mapa · ':'Mejor intento en este mapa · ')+(best??'—');
       if(record.textContent!==text)record.textContent=text;
     }
     if(byId('reload').value!==1-stats.reload) byId('reload').value=1-stats.reload;

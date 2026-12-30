@@ -92,3 +92,9 @@ export function airText(s){
   if(s.unstable)return 'APUNTA A LA SECCIÓN INESTABLE';
   return s.collapses?'Intenta otro derrumbe o reinicia':'Desprende una sección y acierta al caer';
 }
+
+// Each lifetime counter changes once per removed object or released section.
+export const points={piece:10,drop:250,car:50};
+export function totalScore(s){
+  return s.destroyed*points.piece+s.collapses*points.drop+s.carsBroken*points.car;
+}

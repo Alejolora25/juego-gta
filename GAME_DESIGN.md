@@ -19,7 +19,7 @@ Los chasis dañados permanecen en el mundo hasta reiniciar. Pueden volver a desp
 
 ## Reto de cinco pulsos
 
-El intento se cuenta desde el inicio del mapa. Activa el reto para ver el progreso. Alcanzar 1.500 puntos cierra el intento con victoria y fija la puntuación de ese instante. Si disparas el quinto pulso sin alcanzar el objetivo, el juego espera a que terminen los proyectiles, avisos de inestabilidad y grupos físicos que aún podrían sumar puntos. El sexto disparo cierra cualquier intento pendiente antes de sumar nuevos daños. Puedes seguir jugando libremente. En pausa se muestra la mejor puntuación final registrada en ese mapa durante la sesión. Reiniciar conserva el récord. Recargar la página lo borra.
+El intento se cuenta desde el inicio del mapa. Activa el reto para ver el progreso. Alcanzar 1.500 puntos cierra el intento con victoria y fija la puntuación de ese instante. Si disparas el quinto pulso sin alcanzar el objetivo, el juego espera a que terminen los proyectiles, avisos de inestabilidad y grupos físicos que aún podrían sumar puntos. El sexto disparo cierra cualquier intento pendiente antes de sumar nuevos daños. Puedes seguir jugando libremente. En pausa se desglosan los puntos de piezas, derrumbes y vehículos. Cada reto guarda su récord por mapa en este navegador. Si el almacenamiento está bloqueado, el récord dura la sesión. Los ensayos y las pruebas QA usan récords en memoria separados.
 
 ## Juego con dos pulgares
 

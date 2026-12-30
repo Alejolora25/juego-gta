@@ -177,7 +177,7 @@ test('a rear hit and a second direct pulse strip a chassis once, then reset clea
     },i);
     const state=await snapshot();
     console.log('CHASSIS',i,state.lastPulse,state.wheelMasks,state.stripped,state.wheels,state.score);
-    expect(state).toMatchObject({wheelMasks:[3],stripped:1,wheels:4,attachedTyres:0,wrecks:1,
+    expect(state).toMatchObject({wheelMasks:[3],stripped:1,wheels:4,attachedTyres:0,wrecks:1,carsBroken:1,
       score:first.score,destroyed:first.destroyed});
     expect(state.lastPulse.target).toBe(i===1?'chassis':'dynamic');
     expect(await page.evaluate(()=>window.shears)).toBe(1);
@@ -319,6 +319,11 @@ test('Trío completes using touch aim and real projectiles, and keeps a separate
     await expect(page.locator('#objective')).toContainText('TRÍO LOGRADO');
     await page.screenshot({path:info.outputPath('trio.jpg')});
     await page.tap('#pause');
+    await expect(page.locator('#carPoints')).toHaveText('50');
+    const totals=await page.evaluate(()=>['piecePoints','dropPoints','carPoints','score']
+      .map(id=>Number(document.getElementById(id).textContent)));
+    expect(totals[0]+totals[1]+totals[2]).toBe(totals[3]);
+    expect(await page.evaluate(()=>localStorage.getItem('zona-cero:best:1:port:circuit'))).toBeNull();
     await page.tap('#reset');
     await page.waitForFunction(()=>window.inspectRange().shots===0);
     expect(await page.evaluate(()=>window.inspectRange().targets)).toBe(0);
@@ -411,4 +416,34 @@ test('WebGL loss keeps damage, releases movement and invalidates a running trial
   await expect(page.locator('body')).toHaveAttribute('data-state','error');
   expect(await page.evaluate(()=>window.rangeReport())).toMatchObject({lostContext:true,valid:false,done:false,status:'interrupted',summary:{gpuStatus:'context-lost'}});
   expect(errors).toEqual([]);
+});
+
+test('scores in ordinary play survive reload and stay separate from another map',async({browser})=>{
+  test.setTimeout(100000);
+  const page=await browser.newPage({viewport:{width:660,height:350},hasTouch:true,isMobile:true});
+  try{
+    await page.goto(site+'?profile=low');
+    await page.waitForSelector('#start');
+    await page.selectOption('#playMode','points');
+    await page.tap('#start');
+    const ready=()=>page.waitForFunction(()=>document.querySelector('#reload').value===1);
+    for(let n=1;n<=5;n++){
+      await ready();
+      await page.tap('#fire');
+      await expect(page.locator('#shots')).toHaveText(String(n),{timeout:12000});
+    }
+    await page.waitForFunction(()=>localStorage.getItem('zona-cero:best:1:port:points')!==null);
+    const best=await page.evaluate(()=>Number(localStorage.getItem('zona-cero:best:1:port:points')));
+    expect(best).toBeGreaterThan(0);
+    await page.reload();
+    await page.waitForSelector('#start');
+    await page.selectOption('#playMode','points');
+    await page.tap('#start');
+    await ready();
+    await page.tap('#pause');
+    await expect(page.locator('#record')).toContainText('mapa · '+best);
+    await page.selectOption('#scenario','yard');
+    await expect(page.locator('#record')).toContainText('mapa · —');
+    await expect(page.locator('#breakdown')).toBeHidden();
+  }finally{await page.close();}
 });

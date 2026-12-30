@@ -23,17 +23,17 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 | 13. Sonido | 96 % | Mezcla de impactos y recuperación tras bloqueo en validación. Escucha física pendiente |
 | 14. Pulso 25 | 92 % | Visual 68 confirma pulso en vuelo con lupa y reutilización |
 | 15. Escenarios | 95 % | Visual 92 confirma grúas, esclusas y canal en Chromium |
-| 16. Jugabilidad | 94 % | Firefox y WebKit Linux confirmaron el segundo impacto sin puntos duplicados |
+| 16. Jugabilidad | 95 % | Desglose en pausa y récord local en validación. Puntos 510 → 510 en CI 501 |
 | 17. Controles | 97 % | CI 500 pasó ausencia y rechazo de vibración, preferencias y vista estable. Sin pruebas físicas |
 | 18. Perfiles | 90 % | CI 456 y Standalone 27 verifican personalización |
 | 19. Optimización | 91 % | Reparación de 108 piezas y reinicio sin daños comprobados. FPS inferior a V2 en SwiftShader |
-| 20. Benchmarks | 99 % | Matriz 5 aprobada. Se amplía detección de duplicados en copias, pendiente matriz actualizada |
+| 20. Benchmarks | 99 % | Matriz 6 con segunda recarga 9/9 e identificador de serie. Falta Xiaomi |
 | 21. Metas de rendimiento | 35 % | Objetivos por comprobar en teléfono y ordenador |
-| 22. Web | 96 % | Laboratorio 5 en Firefox y WebKit Linux. Pendientes Safari, Android y Edge reales |
+| 22. Web | 96 % | Laboratorio 6 aprobado Firefox y WebKit en Linux. Pendientes Safari, Android y Edge reales |
 | 23. Dependencias | 94 % | Standalone 26 valida motores locales, tres codificaciones y visita con caché |
 | 24. QA | 97 % | CI 500 pasó 59 Node y 48 Chromium. Nuevas pruebas de índices y geometría en curso |
 | 25. Evidencias | 98 % | README conserva la secuencia de cuatro tomas del segundo impacto y ambas vistas de la terminal |
-| 26. GitHub | 97 % | 03939b2 confirmado en rama y PR en borrador |
+| 26. GitHub | 97 % | f1f4723 confirmado en rama y PR sin publicar |
 | 27. Documentación | 97 % | Comparaciones guardadas en README y registro actualizado |
 | 28. Fases | 82 % | En validación y distribución, quedan pruebas físicas y de alojamiento |
 | 29. Continuidad | 90 % | Commits incrementales y registro de recuperación |
@@ -71,7 +71,7 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 
 ## Fase actual y siguiente tarea
 
-Revisar CI 501 a 504, matriz móvil 6, laboratorio de compatibilidad y capturas. Verificar la medición de triángulos y los canales de ganancia antes de distribuir.
+Comprobar CI 502–505 y las capturas de la pausa, revisar los datos del perfil de audio y exportar evidencias persistentes.
 
 ### Superficies de la terminal · registro inicial 55920a4
 
@@ -628,3 +628,7 @@ cb9b38c confirmado en rama y PR. Las comparaciones 52683954141 y 52683953985 de 
 ### Alpha 63 · mezcla de impactos y recuperación de audio · base 03939b2
 
 03939b2 confirmado. Visual 114 aprobado, revisadas las dos vistas del hotel. Se separan impactos fuertes y eco del nivel de pasos, ambiente y recarga. La recarga tiene prioridad en el límite de voces. Un fallo al crear AudioContext deja la partida operativa y permite reintentar desde Reiniciar o Reanudar. Se comprueban los tres ajustes en el laboratorio Firefox/WebKit y se simula un bloqueo inicial del contexto en Chromium. Pendiente escucha real.
+
+### Alpha 64 · desglose y mejores intentos · base f1f4723
+
+f1f4723 confirmado. Laboratorio 6 en Linux aprobado en Firefox y WebKit. CI 501 aprobó 59 Node y 48 Chromium, RUBBLE_SHADE 10 → 0, RUBBLE_RETURN 510 → 510. Mobile profile matrix 6 (52685684096, alpha 62) recuperó el primer resumen de 101 cuadros y los nueve ensayos tras la segunda recarga. Puntuación con los mismos valores por pieza, derrumbe y vehículo, visibles por separado en pausa. Se conserva el récord por mapa y reto en juego ordinario. Laboratorios en memoria. Pruebas de disparos, cambio de mapa y recarga en curso.

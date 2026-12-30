@@ -275,3 +275,11 @@ progress::-moz-progress-bar{background:var(--orange)}
   #options .slider{flex-wrap:wrap;padding:5px 0}
   #options .slider input{min-width:76px;flex:1 1 100px}
 }
+
+#breakdown{
+  display:flex;gap:8px 14px;flex-wrap:wrap;margin:5px 0 7px;
+  padding:5px 0;border-block:1px solid var(--edge);font:var(--mono);color:#bbd5d4
+}
+#breakdown b{font:inherit;color:#93f5d9}
+#record{font-size:13px;color:#93f5d9}
+@media(max-height:399px){#breakdown{gap:4px 9px;font-size:10px;margin:3px 0;padding:3px 0}}

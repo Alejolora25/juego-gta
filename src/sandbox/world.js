@@ -3,7 +3,7 @@ import {contactShade} from './contactShade.js';
 import {channel} from './channel.js';
 import {firstContact} from './contact.js';
 import {scorchField} from './scorch.js';
-import {targetFlags} from './challenge.js';
+import {targetFlags,totalScore} from './challenge.js';
 import {createChips} from './shards.js';
 import * as pc from 'playcanvas';
 import {buildCity,surfaceAt} from './city.js';
@@ -25,7 +25,7 @@ export function createWorld(app,camera,physics,settings,effects,random=Math.rand
   buildCity(part=>parts.push(part),settings.scenario);
   const groups=structureIndex(parts),near=spatialIndex(parts);
   let integrity=integrityClock(groups);
-  stats.unstable=stats.cascades=stats.score=0;
+  stats.unstable=stats.cascades=stats.score=stats.carsBroken=0;
   stats.won=stats.pending=false;
   stats.attemptScore=0;
   stats.result=null;
@@ -347,7 +347,10 @@ export function createWorld(app,camera,physics,settings,effects,random=Math.rand
       }
     }
     stats.unstable=integrity.size;
-    stats.score+=removed.length*10+collapses.length*250+broken.filter(p=>p.kind==='car').length*50;
+    for(const piece of broken)if(piece.kind==='car')stats.carsBroken++;
+    // A stripped chassis and a second cut on detached rubble never add
+    // another vehicle or panel. Use lifetime counters, not live debris.
+    stats.score=totalScore(stats);
     const start=performance.now();
     exposeEdges(removed,geometry.dirty);
     geometry.flush();

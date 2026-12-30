@@ -395,6 +395,9 @@ try{
       });
       assert.deepEqual(pulses,[false],'four sequential shots should reuse one pulse');
       assert.equal(result.airRecord,4,'the four-touch route must cut a moving group');
+      await pad.tap('#pause');
+      await pad.waitForSelector('#breakdown');
+      await snap(pad,'touchScore');
     }finally{await pad.close();}
   }
   await mobile.close();
