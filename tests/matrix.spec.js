@@ -79,7 +79,7 @@ test('mobile matrix completes two runs and exports verified data',async({browser
         console.log('RESTART_COST',JSON.stringify(reports[1].summary));
       }else{
         expect(data.trim().split('\n')).toHaveLength(3);
-        for(const key of ['seriesStatus','seriesIndex','seriesTarget','seriesCount','peakPostResetMs','build','longFrames','stalls','longestRun','worstMs','gpuP95Ms','contactLandings'])
+        for(const key of ['softFlash','steadyView','seriesStatus','seriesIndex','seriesTarget','seriesCount','peakPostResetMs','build','longFrames','stalls','longestRun','worstMs','gpuP95Ms','contactLandings'])
           expect(data.split('\n')[0]).toContain(key);
       }
     }
@@ -92,6 +92,18 @@ test('mobile matrix completes two runs and exports verified data',async({browser
     expect(backup.map(r=>r.case)).toEqual(['shot','resets']);
     expect(backup.every(r=>r.summaryOnly&&!r.rows&&r.seriesStatus==='complete')).toBe(true);
     expect(backup[1].summary.resets).toBe(9);
+    expect(backup[0].seriesId).toBeTruthy();
+    expect(backup[0].seriesId).toBe(backup[1].seriesId);
+    // A duplicate valid row must not count as a completed second trial.
+    await page.evaluate(()=>{
+      const base='zona-cero:series:1:';
+      const bank=sessionStorage.getItem(base+'active')==='next'?base+'next:':base;
+      sessionStorage.setItem(bank+1,sessionStorage.getItem(bank+0));
+    });
+    await page.reload();
+    await page.tap('#recover');
+    await expect(page.locator('tbody tr')).toHaveCount(1);
+    await expect(page.locator('#message')).toContainText('1 de 2. Copia incompleta');
     await page.tap('#discard');
     await expect(page.locator('#backup')).toBeHidden();
     expect(errors).toEqual([]);
@@ -340,8 +352,16 @@ test('restored profile comparison runs only the missing trial and rejects a chan
   const final=JSON.parse(await readFile(await (await done).path(),'utf8'));
   expect(final.slice(0,8).map(r=>r.summary)).toEqual(saved.map(r=>r.summary));
   expect(final.at(-1)).toMatchObject({seriesStatus:'complete',seriesIndex:9,seriesCount:9,resumed:true});
-  expect(await page.evaluate(()=>JSON.parse(sessionStorage.getItem('zona-cero:series:1:8'))))
-    .toMatchObject({fieldRun:true,resumed:true,referenceRun:false,case:'resets'});
+  // An unnumbered legacy prefix is migrated together into the other bank.
+  expect(await page.evaluate(()=>{
+    const base='zona-cero:series:1:';
+    const bank=sessionStorage.getItem(base+'active')==='next'?base+'next:':base;
+    return JSON.parse(sessionStorage.getItem(bank+8));
+  })).toMatchObject({fieldRun:true,resumed:true,referenceRun:false,case:'resets',seriesIndex:9});
+  await page.reload();
+  await page.click('#recover');
+  await expect(page.locator('tbody tr')).toHaveCount(9);
+  await expect(page.locator('#continuation')).toBeHidden();
 });
 
 test('a failed first write preserves the previous series and recovery stops at a gap',async({page})=>{

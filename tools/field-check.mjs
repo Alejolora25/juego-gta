@@ -84,6 +84,9 @@ try{
   for(const [i,line] of csv.entries()){
     const fields=Array.from(line.matchAll(/"((?:""|[^"])*)"(?:,|$)/g),m=>m[1]);
     assert.equal(fields.length,columns.length);
+    assert.ok(data[0].seriesId);
+    assert.equal(fields[columns.indexOf('seriesId')],data[0].seriesId);
+    assert.equal(fields[columns.indexOf('softFlash')],'false');
     assert.equal(fields[columns.indexOf('seriesIndex')],String(i+1));
     assert.equal(fields[columns.indexOf('seriesStatus')],'complete');
     assert.equal(fields[columns.indexOf('resetScheduleValid')],data[i].case==='resets'?'true':'');
@@ -121,6 +124,7 @@ try{
   assert.equal(final.length,data.length);
   for(const [i,record] of final.entries()){
     assert.equal(record.seriesStatus,'complete');
+    assert.equal(record.seriesId,data[0].seriesId);
     assert.equal(record.seriesIndex,i+1);
     assert.ok(record.summaryOnly&&!record.rows);
     assert.deepEqual(record.summary,data[i].summary);

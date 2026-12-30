@@ -77,7 +77,7 @@ window.addEventListener('pagehide',releaseScreen);
 // One small record per completed trial, never the large frame arrays.
 const baseKey='zona-cero:series:1:';
 const alternate=baseKey+'next:';
-let prefix=baseKey;
+let prefix=baseKey,seriesId;
 let slot=0,canStore=true,seriesStatus='unknown',seriesTarget=null;
 try{if(sessionStorage.getItem(baseKey+'active')==='next')prefix=alternate;}
 catch{canStore=false;}
@@ -104,8 +104,12 @@ function removeSeries(key,count){
 function clearBackup(){
   removeSeries(prefix,storedCount());
 }
-function encodeSummary({rows,...report}){
-  return JSON.stringify({...report,seriesTarget,summaryOnly:true});
+// This identifier groups one tab's summaries, never identifies a device.
+function newSeriesId(){
+  return Date.now().toString(36)+'-'+performance.now().toString(36);
+}
+function encodeSummary({rows,...report},index){
+  return JSON.stringify({...report,seriesTarget,summaryOnly:true,seriesId,seriesIndex:index+1});
 }
 function checkpoint(report){
   if(!canStore)return;
@@ -113,15 +117,16 @@ function checkpoint(report){
   try{
     const n=storedCount();
     if(!canStore)return;
-    if(!slot||n!==slot){
+    if(!slot||n!==slot||!seriesId){
       // Commit a replacement only after every required prefix row fits.
       // The previous bank stays readable even if storage rejects a write.
+      seriesId??=newSeriesId();
       const old=prefix,next=old===baseKey?alternate:baseKey;
       let written=0;
       try{
         sessionStorage.removeItem(next+'complete');
         for(const row of results){
-          sessionStorage.setItem(next+written,encodeSummary(row));
+          sessionStorage.setItem(next+written,encodeSummary(row,written));
           written++;
         }
         sessionStorage.setItem(next+'count',String(written));
@@ -134,7 +139,7 @@ function checkpoint(report){
       slot=written;
       removeSeries(old,n);
     }else{
-      sessionStorage.setItem(prefix+slot,encodeSummary(report));
+      sessionStorage.setItem(prefix+slot,encodeSummary(report,slot));
       try{sessionStorage.setItem(prefix+'count',String(slot+1));}
       catch(error){sessionStorage.removeItem(prefix+slot);throw error;}
       slot++;
@@ -158,12 +163,27 @@ $('recover').onclick=()=>{
       try{r=JSON.parse(sessionStorage.getItem(prefix+i));}catch{break;}
       if(!r?.summaryOnly||!r.initial||!r.adapter||r.rows||
         ![r.summary?.fps,r.summary?.p95,r.summary?.p99].every(Number.isFinite))break;
+      // A valid JSON row may still belong to a different series or index.
+      // Accept legacy unnumbered backups, including their original prefix.
+      if((r.seriesId!==undefined||r.seriesIndex!==undefined)&&
+          (r.seriesIndex!==i+1||typeof r.seriesId!=='string'||!r.seriesId))break;
+      if(i&&(r.seriesId!==saved[0].seriesId||r.seriesTarget!==saved[0].seriesTarget||
+          r.build!==saved[0].build||!!r.fieldRun!==!!saved[0].fieldRun||
+          !!r.referenceRun!==!!saved[0].referenceRun))break;
+      if(r.fieldRun||r.referenceRun){
+        // Older reports without matching measurement rules remain exportable.
+        // Only stop for a misplaced trial. canResume validates measurements.
+        const list=r.fieldRun?fieldCases:cases;
+        if(i>=list.length*(r.fieldRun?fieldProfiles.length:1)||r.case!==list[i%list.length]||
+            r.fieldRun&&r.initial.profile!==fieldProfiles[Math.floor(i/list.length)])break;
+      }
       saved.push(r);
     }
     if(!saved.length)throw Error();
     const truncated=saved.length!==n;
+    seriesId=saved[0].seriesId;
     seriesTarget=saved[0].seriesTarget??null;
-    seriesStatus=truncated?'interrupted':sessionStorage.getItem(prefix+'complete')===String(n)?'complete':
+    seriesStatus=(truncated||seriesTarget!=null&&seriesTarget!==n)?'interrupted':sessionStorage.getItem(prefix+'complete')===String(n)?'complete':
       'seriesTarget' in saved[0]?'interrupted':'unknown';
     results=[];
     document.querySelector('tbody').replaceChildren();
@@ -255,10 +275,11 @@ function finish(message,complete=false){
   $('json').disabled=$('csv').disabled=!results.length;
 }
 function save(format){
-  const exported=results.map((report,i)=>({...report,seriesStatus,seriesTarget,
+  const exported=results.map((report,i)=>({...report,seriesId,seriesStatus,seriesTarget,
     seriesIndex:i+1,seriesCount:results.length,summaryOnly:!report.rows,resumed:!!report.resumed}));
   const values=exported.map(({summary,initial,adapter,rows,...rest})=>({
-    ...rest,steadyView:initial.steadyView,pulseTouch:initial.pulseTouch,filterLevel:initial.filterLevel,effectiveFilter:initial.effectiveFilter,antialias:initial.antialias,
+    ...rest,steadyView:initial.steadyView,softFlash:initial.softFlash,pulseTouch:initial.pulseTouch,
+    filterLevel:initial.filterLevel,effectiveFilter:initial.effectiveFilter,antialias:initial.antialias,
     shadows:initial.shadows,shadowSize:initial.shadowSize,exposure:initial.exposure,far:initial.far,
     particleLimit:initial.particleLimit,debrisLimit:initial.debrisLimit,effects:initial.effects,profile:initial.profile,effective:initial.effective,scale:initial.scale,map:initial.scenario,dusk:!!initial.dusk,...summary,...adapter
   }));
@@ -377,7 +398,10 @@ function run(resuming){
   const elapsedBefore=results.at(-1)?.elapsedMs??0;
   const total=continuous?3:plan.length*Number($('repeat').value);
   seriesTarget=minutes?null:total;
-  if(!resuming)results=[];
+  if(!resuming){
+    results=[];
+    seriesId=newSeriesId();
+  }
   $('continuation').hidden=true;
   $('trends').hidden=true;
   $('breach').textContent=$('collapse').textContent='';

@@ -24,16 +24,16 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 | 14. Pulso 25 | 92 % | Visual 68 confirma pulso en vuelo con lupa y reutilización |
 | 15. Escenarios | 95 % | Visual 92 confirma grúas, esclusas y canal en Chromium |
 | 16. Jugabilidad | 94 % | Firefox y WebKit Linux confirmaron el segundo impacto sin puntos duplicados |
-| 17. Controles | 96 % | Vibración rechazada verificada en CI 498. Pendientes ausencia de API y revisión real |
+| 17. Controles | 97 % | CI 500 pasó ausencia y rechazo de vibración, preferencias y vista estable. Sin pruebas físicas |
 | 18. Perfiles | 90 % | CI 456 y Standalone 27 verifican personalización |
 | 19. Optimización | 91 % | Reparación de 108 piezas y reinicio sin daños comprobados. FPS inferior a V2 en SwiftShader |
-| 20. Benchmarks | 99 % | Mobile profile matrix 5 recuperó nueve resúmenes completos y verificó la segunda recarga |
+| 20. Benchmarks | 99 % | Matriz 5 aprobada. Se amplía detección de duplicados en copias, pendiente matriz actualizada |
 | 21. Metas de rendimiento | 35 % | Objetivos por comprobar en teléfono y ordenador |
 | 22. Web | 96 % | Laboratorio 5 en Firefox y WebKit Linux. Pendientes Safari, Android y Edge reales |
 | 23. Dependencias | 94 % | Standalone 26 valida motores locales, tres codificaciones y visita con caché |
-| 24. QA | 97 % | CI 498 aprobó las 59 pruebas Node y las 47 de Chromium. Pendiente nueva comparativa |
+| 24. QA | 97 % | CI 500 pasó 59 Node y 48 Chromium. Nuevas pruebas de índices y geometría en curso |
 | 25. Evidencias | 98 % | README conserva la secuencia de cuatro tomas del segundo impacto y ambas vistas de la terminal |
-| 26. GitHub | 97 % | 795015e confirmado en rama y PR. V2 sin cambios |
+| 26. GitHub | 97 % | 2d1a786 confirmado en rama y PR #2 |
 | 27. Documentación | 97 % | Comparaciones guardadas en README y registro actualizado |
 | 28. Fases | 82 % | En validación y distribución, quedan pruebas físicas y de alojamiento |
 | 29. Continuidad | 90 % | Commits incrementales y registro de recuperación |
@@ -71,7 +71,7 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 
 ## Fase actual y siguiente tarea
 
-Revisar TRIM_RANGE, COMFORT y RUBBLE_SHADE, mirar hotelFar y validar la restauración y el almacenamiento.
+Comprobar CI, la comparación móvil de nueve ensayos y la diferencia de triángulos enviados por WebGL. Revisar visualmente el hotel a distancia.
 
 ### Superficies de la terminal · registro inicial 55920a4
 
@@ -620,3 +620,7 @@ cb9b38c confirmado en rama y PR. Las comparaciones 52683954141 y 52683953985 de 
 ### Alpha 61 · detalle por distancia · base 795015e
 
 795015e confirmado en rama y PR. Standalone 64 y Visual 113 aprobados. Revisados heapArc y heapRest con la vista de Visual 111. En la geometría lógica del Puerto sin oclusión se contaron 21 696 triángulos de paredes y 12 896 de cristales. Ahora Bajo y Medio omiten únicamente los cantos delgados de adornos lejanos con un rango dentro del mismo buffer. Se mantienen ambas caras anchas, los cuerpos y las piezas desprendidas. El contador trimmedTriangles abarca todas las celdas, incluso fuera de cámara. La comparación real usa las llamadas WebGL del mismo encuadre. Pendiente CI.
+
+### Alpha 62 · orden de copias y exportación · base 2d1a786
+
+2d1a786 confirmado. CI 499 y 500 pasaron. En 500, 59 Node y 48 Chromium, COMFORT 13 0 false 91 1. Movimiento del lanzador nulo en los 13 cuadros observados, sin luz puntual, partículas visibles y un disparo. Se añade identificador de serie local e índice por resumen. Ante fila duplicada o ajena se recupera el prefijo íntegro. Las copias antiguas sin índices se migran en una segunda partición al continuar. CSV de cuadros y series incluyen softFlash. Pendiente repetir comparativa portátil tras el cambio de formato.

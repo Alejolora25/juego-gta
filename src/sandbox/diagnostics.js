@@ -478,7 +478,8 @@ export function diagnostics(app,options,seed,dispose){
     const data=report();
     const columns=Object.keys(rows[0]??{});
     const info={build,case:label,status:data.status,valid:data.valid,acceleration:adapter.acceleration,
-      gpuStatus:data.summary.gpuStatus,seed};
+      gpuStatus:data.summary.gpuStatus,seed,steadyView:data.initial?.steadyView,
+      softFlash:data.initial?.softFlash,pulseTouch:data.initial?.pulseTouch};
     const body=csv?[[...columns,...Object.keys(info)],...rows.map(r=>[...columns.map(k=>r[k]),...Object.values(info)])]
       .map(line=>line.join(',')).join('\r\n'):JSON.stringify(data);
     a.href=URL.createObjectURL(new Blob([body],{type:csv?'text/csv':'application/json'}));
