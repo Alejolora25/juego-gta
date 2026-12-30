@@ -89,6 +89,39 @@ function wheel(b,x,y,z,r,d,color,exposed=0){
   }
 }
 
+// The tyre already closes the dark well. Build only the outward annulus,
+// paired blades or steel slots and centre cap, with no buried cylinders.
+function rim(b,x,y,z,side,model,paint){
+  const sport=model==='coupe',utility=model==='freight'||model==='pickup';
+  const metal=utility?'#73838d':'#c0ced2',dark='#13212b';
+  const point=(r,a,h)=>[x+r*Math.cos(a),y+r*Math.sin(a),z+side*h];
+  const face=(points,color)=>patch(b,side>0?points:points.reverse(),color);
+  const sector=(a,d,r,t,h,k,color)=>face([
+    point(r,a,h),point(t,a,k),point(t,d,k),point(r,d,h)
+  ],color);
+  const count=sport?5:utility?8:7;
+  for(let i=0;i<count;i++){
+    const a=i*2*Math.PI/count,d=(i+1)*2*Math.PI/count,m=(a+d)/2;
+    for(const [u,v] of [[a,m],[m,d]]){
+      sector(u,v,utility?.204:.246,.279,1.105,1.078,i%2?metal:'#85959b');
+    }
+    if(sport){
+      for(const t of [-1,1]){
+        const u=a+t*.17;
+        face([point(.065,a-.14,1.114),point(.254,u-.067,1.101),
+          point(.254,u+.067,1.101),point(.065,a+.14,1.114)],t>0?metal:'#6d899e');
+      }
+    }else{
+      const width=utility?.266:.095;
+      face([point(.072,a-.35,1.116),point(.254,a-width,1.097),
+        point(.254,a+width,1.097),point(.072,a+.35,1.116)],metal);
+    }
+    sector(a,d,.045,.092,1.137,1.11,utility?dark:metal);
+    face([point(0,0,1.137),point(.045,a,1.137),point(.045,d,1.137)],utility?metal:paint);
+  }
+  if(sport)sector(2.65,3.63,.135,.217,1.074,1.074,'#ee3611');
+}
+
 // Share the freight shell between the stationary batch and its own body.
 function cargoBox(b,x,y,z,paint){
   const box=(u,v,w,...rest)=>appendBox(b,x+u-.69,y+v-1.14,z+w,...rest);
@@ -251,11 +284,29 @@ function vehicle(b,p,x,y,z,wreck){
       box(.89,.185,.985*sign,.19,.045,.04,nickel);
     }
     box(-2.084,.07,sign*.69,.055,.165,.49,rubber);
-    box(-2.117,.092,sign*.68,.04,.08,.46,wreck?ink:white,wreck?0:26,false,1);
-    box(-2.124,.092,sign*.92,.01,.084,.08,'#ff7f09',0,false,1);
-    box(2.035,.08,sign*.64,.07,.16,.59,wreck?ink:'#cc1408');
-    box(2.083,.09,sign*.65,.021,.052,.42,wreck?rubber:'#ff7354',wreck?0:27,false,2);
-    box(2.083,.036,sign*.765,.024,.029,.12,wreck?ink:white,0,false,2);
+    // Recessed daylight strips on the coupé, paired lenses on utility models.
+    const lamp=(u,v,a,d,h,color,tile)=>{
+      const pt=(k,j)=>[x+u,y+j,z+sign*k];
+      const lens=[pt(a,v),pt(d,v),pt(d,v+h),pt(a,v+h)];
+      patch(b,u*sign<0?lens:lens.reverse(),color,tile);
+    };
+    if(!wreck){
+      lamp(-2.121,.115,.469,.91,.025,white,26);
+      if(sport){
+        lamp(-2.122,.056,.547,.89,.023,white,26);
+        lamp(-2.123,.056,.884,.913,.068,white,26);
+      }else{
+        lamp(-2.122,.038,.474,.633,.06,white,26);
+        lamp(-2.122,.038,.665,.81,.06,white,26);
+      }
+      lamp(-2.122,.037,.851,.916,.06,'#ff8d0c',26);
+    }
+    box(2.035,.08,sign*.64,.07,.16,.59,wreck?ink:'#970f08');
+    if(!wreck){
+      lamp(2.074,.103,.39,.91,.036,'#ff6831',27);
+      lamp(2.075,.028,.795,.91,.078,'#ff5a35',27);
+      lamp(2.074,.031,.615,.757,.032,white,0);
+    }
     if(!truck&&!pickup){
       box(2.067,-.206,sign*.592,.055,.07,.205,trim);
       box(2.1,-.206,sign*.592,.027,.048,.163,rubber);
@@ -279,15 +330,7 @@ function vehicle(b,p,x,y,z,wreck){
         continue;
       }
       wheel(b,x+axle,y-.33,z+.934*sign,.462,.26,rubber);
-      wheel(b,x+axle,y-.33,z+1.073*sign,.272,.036,nickel,sign);
-      wheel(b,x+axle,y-.33,z+1.1*sign,.219,.037,ink,sign);
-      for(let i=0;i<6;i++){
-        const angle=i*Math.PI/3;
-        const pt=(r,a)=>[x+axle+r*Math.cos(a),y-.33+r*Math.sin(a),z+1.123*sign];
-        const face=[pt(.06,angle-.4),pt(.25,angle-.11),pt(.25,angle+.16),pt(.06,angle+.3)];
-        patch(b,sign>0?face:face.reverse(),nickel,8);
-      }
-      wheel(b,x+axle,y-.33,z+1.121*sign,.077,.04,paint,sign);
+      rim(b,x+axle,y-.33,z,sign,p.model,paint);
     }
   }
   if(!wreck){

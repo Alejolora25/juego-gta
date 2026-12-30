@@ -8,7 +8,7 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 
 | Sección V3 | Avance | Evidencia y pendiente |
 |---|---:|---|
-| 1. Misión | 93 % | Alpha 58 portátil validada. Alpha 59 en pruebas |
+| 1. Misión | 93 % | Portátil 68 verificado. Alpha 65 en pruebas |
 | 2. Experiencia Xiaomi | 72 % | Formulario comprobado en Chromium móvil emulado. Falta propietario |
 | 3. Referencia física | 92 % | Ocho registros de V2 disponibles en el banco. Sin JSON originales |
 | 4. Retirada | 100 % | Fuera del producto y recuperación documentada |
@@ -17,7 +17,7 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 | 7. Laboratorio | 81 % | Laboratorio 10 aprobado con tres motores y exportación. Falta GPU real |
 | 8. Destrucción | 98 % | CI 484 pasó el corte y los contactos reales. Queda revisión de calidad física por el usuario |
 | 9. Edificios | 90 % | Visual 106 confirma bordes rotos y huecos reales en la terminal |
-| 10. Vehículos | 95 % | Chasis, pérdida de ejes y contacto canal/puente verificados en Chromium. Falta valoración física |
+| 10. Vehículos | 95 % | Ruedas y faros diferenciados en validación. Chasis y canal verificados |
 | 11. Efectos | 96 % | Visual 113 muestra elevación y retorno. Pendiente validación física |
 | 12. Iluminación | 90 % | Contactos móviles en el mismo lote. Capturas de Visual 113 comprobadas |
 | 13. Sonido | 96 % | Mezcla de impactos y recuperación tras bloqueo en validación. Escucha física pendiente |
@@ -26,14 +26,14 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 | 16. Jugabilidad | 95 % | Desglose en pausa y récord local en validación. Puntos 510 → 510 en CI 501 |
 | 17. Controles | 97 % | CI 500 pasó ausencia y rechazo de vibración, preferencias y vista estable. Sin pruebas físicas |
 | 18. Perfiles | 90 % | CI 456 y Standalone 27 verifican personalización |
-| 19. Optimización | 91 % | Reparación de 108 piezas y reinicio sin daños comprobados. FPS inferior a V2 en SwiftShader |
+| 19. Optimización | 92 % | 1984 triángulos menos a distancia comprobados en Chromium. Falta GPU física |
 | 20. Benchmarks | 99 % | Matriz 6 con segunda recarga 9/9 e identificador de serie. Falta Xiaomi |
 | 21. Metas de rendimiento | 35 % | Objetivos por comprobar en teléfono y ordenador |
 | 22. Web | 96 % | Laboratorio 6 aprobado Firefox y WebKit en Linux. Pendientes Safari, Android y Edge reales |
 | 23. Dependencias | 94 % | Standalone 26 valida motores locales, tres codificaciones y visita con caché |
-| 24. QA | 97 % | CI 500 pasó 59 Node y 48 Chromium. Nuevas pruebas de índices y geometría en curso |
+| 24. QA | 97 % | CI 502 pasó 59 Node y 49 Chromium. En ensayo audio y puntuación |
 | 25. Evidencias | 98 % | README conserva la secuencia de cuatro tomas del segundo impacto y ambas vistas de la terminal |
-| 26. GitHub | 97 % | f1f4723 confirmado en rama y PR sin publicar |
+| 26. GitHub | 97 % | bf65ab2 verificado en PR #2. Sin publicación |
 | 27. Documentación | 97 % | Comparaciones guardadas en README y registro actualizado |
 | 28. Fases | 82 % | En validación y distribución, quedan pruebas físicas y de alojamiento |
 | 29. Continuidad | 90 % | Commits incrementales y registro de recuperación |
@@ -71,7 +71,7 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 
 ## Fase actual y siguiente tarea
 
-Comprobar CI 502–505 y las capturas de la pausa, revisar los datos del perfil de audio y exportar evidencias persistentes.
+Verificar las lentes y los radios en Visual, el récord de reto y la recuperación de audio en CI.
 
 ### Superficies de la terminal · registro inicial 55920a4
 
@@ -632,3 +632,7 @@ cb9b38c confirmado en rama y PR. Las comparaciones 52683954141 y 52683953985 de 
 ### Alpha 64 · desglose y mejores intentos · base f1f4723
 
 f1f4723 confirmado. Laboratorio 6 en Linux aprobado en Firefox y WebKit. CI 501 aprobó 59 Node y 48 Chromium, RUBBLE_SHADE 10 → 0, RUBBLE_RETURN 510 → 510. Mobile profile matrix 6 (52685684096, alpha 62) recuperó el primer resumen de 101 cuadros y los nueve ensayos tras la segunda recarga. Puntuación con los mismos valores por pieza, derrumbe y vehículo, visibles por separado en pausa. Se conserva el récord por mapa y reto en juego ordinario. Laboratorios en memoria. Pruebas de disparos, cambio de mapa y recarga en curso.
+
+### Llantas y ópticas por carrocería · alpha 65 · base bf65ab2
+
+Se sustituyen cilindros interiores y cajas de luz por aros biselados, radios y lentes sobre la carrocería. El recuento de geometría de los cinco vehículos intactos del Puerto antes de ocultación pasa de 7778 a 6222 triángulos y de 10916 a 11068 vértices. No equivale a medir FPS. CI 502 comprobó por WebGL el recorte de molduras lejanas de 50764 a 48780 triángulos y restauración en proximidad. Portátil 68 aprobado.
