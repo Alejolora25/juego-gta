@@ -224,7 +224,7 @@ export function generator(seed){
 // Measurements taken under different workloads must not be pooled, even
 // when the device clamps both presets to the same internal resolution.
 const workload=['scenario','profile','effective','shadows','dusk','exposure','far','effects',
-  'particleLimit','debrisLimit','gravity','scale','filterLevel','effectiveFilter','shadowSize','antialias','fov','steadyView','softFlash','pulseTouch','challenge','goalMode','infinite'];
+  'particleLimit','debrisLimit','gravity','scale','filterLevel','effectiveFilter','shadowSize','antialias','fov','steadyView','softFlash','softImpact','pulseTouch','challenge','goalMode','infinite'];
 export function sameWorkload(a,b){
   for(const key of workload)if(a[key]!==b[key])return false;
   return true;
@@ -479,7 +479,7 @@ export function diagnostics(app,options,seed,dispose){
     const columns=Object.keys(rows[0]??{});
     const info={build,case:label,status:data.status,valid:data.valid,acceleration:adapter.acceleration,
       gpuStatus:data.summary.gpuStatus,seed,steadyView:data.initial?.steadyView,
-      softFlash:data.initial?.softFlash,pulseTouch:data.initial?.pulseTouch};
+      softFlash:data.initial?.softFlash,softImpact:data.initial?.softImpact,pulseTouch:data.initial?.pulseTouch};
     const body=csv?[[...columns,...Object.keys(info)],...rows.map(r=>[...columns.map(k=>r[k]),...Object.values(info)])]
       .map(line=>line.join(',')).join('\r\n'):JSON.stringify(data);
     a.href=URL.createObjectURL(new Blob([body],{type:csv?'text/csv':'application/json'}));

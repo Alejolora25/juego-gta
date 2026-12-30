@@ -84,7 +84,9 @@ async function boot(){
   let scene;
   const effects=createEffects(app,camera,settings,()=>visualRandom(),
     (from,to,distance)=>scene?.obstructed(from,to,distance)??false);
-  document.getElementById('start').addEventListener('click',()=>effects.unlock());
+  const soundStatus=document.getElementById('soundStatus');
+  const unlock=async()=>{soundStatus.hidden=await effects.unlock();};
+  for(const id of ['start','reset'])document.getElementById(id).addEventListener('click',unlock);
   // Install after PlayCanvas so its own resource restoration runs first.
   let interrupted=false,missing=false,ready=false;
   canvas.addEventListener('webglcontextlost',event=>{

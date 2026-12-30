@@ -284,3 +284,57 @@ test('a live blast loses its muffled tail when the terminal door opens',async({p
   await page.waitForFunction(()=>window.behindDoor.frequency.value>14000,null,{timeout:5000});
   console.log('DOOR_FILTER_HZ',blocked,await page.evaluate(()=>window.behindDoor.frequency.value));
 });
+
+test('a denied mixer retries on reset and softens impacts without muting the game',async({page})=>{
+  test.setTimeout(70000);
+  const errors=[];
+  page.on('pageerror',e=>errors.push(e.message));
+  await page.setViewportSize({width:550,height:330});
+  await page.goto(site+'?qa&matrix=1&profile=low');
+  await page.waitForSelector('#start');
+  await page.evaluate(()=>{
+    const Context=window.AudioContext;
+    window.AudioContext=class extends Context{
+      constructor(){
+        if(!window.audioAllowed)throw new DOMException('Blocked','NotAllowedError');
+        super();
+        window.liveContext=this;
+      }
+    };
+    const connect=AudioNode.prototype.connect;
+    const links=new WeakMap();
+    AudioNode.prototype.connect=function(to,...args){
+      const result=connect.call(this,to,...args);
+      links.set(this,to);
+      return result;
+    };
+    const start=AudioBufferSourceNode.prototype.start;
+    AudioBufferSourceNode.prototype.start=function(...args){
+      const ms=Math.round(this.buffer.duration*1000);
+      if(ms===670)window.launchBus=links.get(links.get(this));
+      if(ms===400)window.cellBus=links.get(links.get(this));
+      return start.apply(this,args);
+    };
+  });
+  await page.click('#start');
+  await page.waitForFunction(()=>!document.getElementById('soundStatus').hidden);
+  await page.click('#game',{position:{x:250,y:170}});
+  await page.waitForFunction(()=>window.inspectRange().destroyed>0);
+  await page.keyboard.press('p');
+  await page.click('#settingsButton');
+  await expect(page.locator('#soundStatus')).toBeVisible();
+  await page.check('#softImpact');
+  await page.click('#closeSettings');
+  await page.evaluate(()=>{window.audioAllowed=true;});
+  await page.click('#reset');
+  await page.waitForFunction(()=>window.liveContext?.state==='running'&&window.inspectRange().shots===0);
+  await page.click('#game',{position:{x:250,y:170}});
+  await page.waitForFunction(()=>window.cellBus&&window.launchBus);
+  const result=await page.evaluate(()=>[window.launchBus.gain.value,window.cellBus.gain.value,
+    document.getElementById('soundStatus').hidden,window.inspectRange().shots]);
+  console.log('SOFT_IMPACT',result);
+  expect(result[0]).toBeCloseTo(.42,2);
+  expect(result[1]).toBeCloseTo(.9,2);
+  expect(result.slice(2)).toEqual([true,1]);
+  expect(errors).toEqual([]);
+});

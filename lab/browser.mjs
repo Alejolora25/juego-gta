@@ -25,6 +25,11 @@ try{
   assert.equal(state.status,'menu');
   assert.ok(state.wasm&&state.api);
   await capture('menu');
+  await page.click('#settingsButton');
+  await page.check('#steadyView');
+  await page.check('#softFlash');
+  await page.check('#softImpact');
+  await page.click('#closeSettings');
   await page.selectOption('#playMode','circuit');
   await page.click('#start');
   await page.waitForFunction(()=>window.inspectRange().position[1]<2);
@@ -37,9 +42,11 @@ try{
   const report=await page.evaluate(()=>{
     const {adapter,summary}=window.rangeReport();
     const {shots,destroyed,scenario,settings}=window.inspectRange();
-    return {adapter,summary,shots,destroyed,map:scenario??settings.scenario};
+    return {adapter,summary,shots,destroyed,map:scenario??settings.scenario,
+      comfort:[settings.steadyView,settings.softFlash,settings.softImpact,settings.pulseTouch]};
   });
   console.log('PLAY',JSON.stringify(report));
+  assert.deepEqual(report.comfort,[true,true,true,false]);
   assert.equal(report.shots,1);
   assert.equal(report.map,'port');
   await page.keyboard.press('r');

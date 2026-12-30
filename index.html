@@ -98,6 +98,8 @@
       <div class="slider"><label for="volume">Volumen</label><output for="volume" id="volumeValue"></output><input id="volume" type="range" min="0" max="1" step=".05" value=".5"></div>
       <div class="slider"><label for="sfx">Efectos sonoros</label><output for="sfx" id="sfxValue"></output><input id="sfx" type="range" min="0" max="1" step="0.05" value="0.9"></div>
       <div class="slider"><label for="ambience">Ambiente</label><output for="ambience" id="ambienceValue"></output><input id="ambience" type="range" min="0" max="1" step="0.05" value="0.55"></div>
+      <label>Suavizar impactos fuertes <input id="softImpact" type="checkbox"></label>
+      <p id="soundStatus" role="status" hidden>Audio bloqueado. Al reanudar se intentará activar de nuevo.</p>
       <div class="slider"><label for="padSize">Tamaño táctil</label><output for="padSize" id="padSizeValue"></output><input id="padSize" type="range" min="80" max="125" step="5" value="100"></div>
       <div class="slider touch-option"><label for="padInset">Margen lateral</label><output for="padInset" id="padInsetValue"></output><input id="padInset" type="range" min="0" max="60" step="5" value="0"></div>
       <label class="touch-option">Correr al extender la palanca <input id="autoRun" type="checkbox"></label>

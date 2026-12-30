@@ -20,7 +20,7 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 | 10. Vehículos | 95 % | Chasis, pérdida de ejes y contacto canal/puente verificados en Chromium. Falta valoración física |
 | 11. Efectos | 96 % | Visual 113 muestra elevación y retorno. Pendiente validación física |
 | 12. Iluminación | 90 % | Contactos móviles en el mismo lote. Capturas de Visual 113 comprobadas |
-| 13. Sonido | 96 % | Retardo y filtros estables en 85 ciclos. Pendiente escucha física |
+| 13. Sonido | 96 % | Mezcla de impactos y recuperación tras bloqueo en validación. Escucha física pendiente |
 | 14. Pulso 25 | 92 % | Visual 68 confirma pulso en vuelo con lupa y reutilización |
 | 15. Escenarios | 95 % | Visual 92 confirma grúas, esclusas y canal en Chromium |
 | 16. Jugabilidad | 94 % | Firefox y WebKit Linux confirmaron el segundo impacto sin puntos duplicados |
@@ -33,7 +33,7 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 | 23. Dependencias | 94 % | Standalone 26 valida motores locales, tres codificaciones y visita con caché |
 | 24. QA | 97 % | CI 500 pasó 59 Node y 48 Chromium. Nuevas pruebas de índices y geometría en curso |
 | 25. Evidencias | 98 % | README conserva la secuencia de cuatro tomas del segundo impacto y ambas vistas de la terminal |
-| 26. GitHub | 97 % | 2d1a786 confirmado en rama y PR #2 |
+| 26. GitHub | 97 % | 03939b2 confirmado en rama y PR en borrador |
 | 27. Documentación | 97 % | Comparaciones guardadas en README y registro actualizado |
 | 28. Fases | 82 % | En validación y distribución, quedan pruebas físicas y de alojamiento |
 | 29. Continuidad | 90 % | Commits incrementales y registro de recuperación |
@@ -71,7 +71,7 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 
 ## Fase actual y siguiente tarea
 
-Comprobar CI, la comparación móvil de nueve ensayos y la diferencia de triángulos enviados por WebGL. Revisar visualmente el hotel a distancia.
+Revisar CI 501 a 504, matriz móvil 6, laboratorio de compatibilidad y capturas. Verificar la medición de triángulos y los canales de ganancia antes de distribuir.
 
 ### Superficies de la terminal · registro inicial 55920a4
 
@@ -624,3 +624,7 @@ cb9b38c confirmado en rama y PR. Las comparaciones 52683954141 y 52683953985 de 
 ### Alpha 62 · orden de copias y exportación · base 2d1a786
 
 2d1a786 confirmado. CI 499 y 500 pasaron. En 500, 59 Node y 48 Chromium, COMFORT 13 0 false 91 1. Movimiento del lanzador nulo en los 13 cuadros observados, sin luz puntual, partículas visibles y un disparo. Se añade identificador de serie local e índice por resumen. Ante fila duplicada o ajena se recupera el prefijo íntegro. Las copias antiguas sin índices se migran en una segunda partición al continuar. CSV de cuadros y series incluyen softFlash. Pendiente repetir comparativa portátil tras el cambio de formato.
+
+### Alpha 63 · mezcla de impactos y recuperación de audio · base 03939b2
+
+03939b2 confirmado. Visual 114 aprobado, revisadas las dos vistas del hotel. Se separan impactos fuertes y eco del nivel de pasos, ambiente y recarga. La recarga tiene prioridad en el límite de voces. Un fallo al crear AudioContext deja la partida operativa y permite reintentar desde Reiniciar o Reanudar. Se comprueban los tres ajustes en el laboratorio Firefox/WebKit y se simula un bloqueo inicial del contexto en Chromium. Pendiente escucha real.

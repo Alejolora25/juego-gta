@@ -208,7 +208,7 @@ function bake(ctx){
 }
 
 export function soundscape(camera,settings,obstructed){
-  let suspension,ctx,bank,master,fx,air,echo,airFilter,sheltered=false,paused=false,nextImpact=0,nextLanding=0;
+  let suspension,ctx,bank,master,fx,air,echo,airFilter,impactBus,sheltered=false,paused=false,nextImpact=0,nextLanding=0;
   const voices=new Set(),loops=new Map();
   let waterfront=0,nextSoak=0,checks=0;
   const filteredLimit=()=>settings.low?3:6;
@@ -262,6 +262,9 @@ export function soundscape(camera,settings,obstructed){
     };
     adjust(master,paused?0:settings.volume);
     adjust(fx,settings.sfx??1);
+    // Reduce the direct sound and the echo of loud events together.
+    // Preserve the level of ambience, footsteps and reload cues.
+    adjust(impactBus,settings.softImpact?.42:1);
     adjust(air,(settings.ambience??1)*(sheltered ? .54 : 1));
     adjust(echo,sheltered ? .29 : .15);
   }
@@ -291,6 +294,9 @@ export function soundscape(camera,settings,obstructed){
     air=ctx.createGain();
     master.connect(ctx.createDynamicsCompressor()).connect(ctx.destination);
     fx.connect(master);
+    impactBus=ctx.createGain();
+    impactBus.gain.value=settings.softImpact?.42:1;
+    impactBus.connect(fx);
     airFilter=ctx.createBiquadFilter();
     airFilter.type='lowpass';
     airFilter.frequency.value=12000;
@@ -347,6 +353,7 @@ export function soundscape(camera,settings,obstructed){
       freeVoice(oldest,true);
     }
     const source=ctx.createBufferSource(),gain=ctx.createGain();
+    const bus=loud.has(name)?impactBus:fx;
     const v={source,gain,level,point,important};
     gain.gain.value=level;
     source.buffer=bank[name];
@@ -373,23 +380,37 @@ export function soundscape(camera,settings,obstructed){
           out=out.connect(v.filter);
         }
       }
-      out.connect(fx);
+      out.connect(bus);
       spatial(v);
-    }else gain.connect(fx);
+    }else gain.connect(bus);
     voices.add(v);
     echoUsed=true;
     source.onended=()=>freeVoice(v);
     source.start(ctx.currentTime+delay);
   }
+  const loud=new Set(['launch','blast','collapse','tear','crush','shear','wreck','splash','quench']);
   const material=kind=>({
     glass:'glass',car:'steel',prop:'steel',metal:'steel',door:'steel',
     wood:'wood',tree:'wood',tyre:'tyre',water:'water'
   })[kind]??'gravel';
   return {
-    unlock(){
-      if(!window.AudioContext)return;
-      if(!ctx)init();
-      if(ctx.state!=='running')ctx.resume().catch(()=>{});
+    async unlock(){
+      if(!window.AudioContext)return false;
+      // Some browsers expose Web Audio but deny context creation. Leave
+      // no partially initialized mixer for the next update or reset.
+      if(!ctx){
+        try{init();}
+        catch{
+          loops.clear();
+          if(ctx)ctx.close().catch(()=>{});
+          ctx=bank=delay=echoFilter=null;
+          return false;
+        }
+      }
+      try{
+        if(ctx.state!=='running')await ctx.resume();
+        return ctx.state==='running';
+      }catch{return false;}
     },
     destroy(){
       if(!ctx)return;
@@ -401,6 +422,7 @@ export function soundscape(camera,settings,obstructed){
       echo.disconnect();
       air.disconnect();
       airFilter.disconnect();
+      impactBus.disconnect();
       fx.disconnect();
       master.disconnect();
       ctx.close().catch(()=>{});
@@ -455,7 +477,7 @@ export function soundscape(camera,settings,obstructed){
       sound(surface,.29,null,.038);
     },
     fire(){sound('launch',.79,null,0,true);},
-    load(){sound('cell',.34);},
+    load(){sound('cell',.34,null,0,true);},
     airCue(cue){
       sound(cue==='cut'?'cleave':'detent',.51,null,.045,true);
     },

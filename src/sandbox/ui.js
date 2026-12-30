@@ -25,7 +25,7 @@ export function createUI() {
   byId('steadyView').defaultChecked=!fixed&&matchMedia('(prefers-reduced-motion: reduce)').matches;
   byId('pulseOption').hidden=automated||!touch||typeof navigator.vibrate!=='function';
   const prefKey='zona-cero:controls:1';
-  const savedKeys=['volume','sfx','ambience','sensitivity','focusGain','fov','padSize','padInset',
+  const savedKeys=['volume','sfx','ambience','softImpact','sensitivity','focusGain','fov','padSize','padInset',
     'leftHand','holdFire','steadyView','softFlash','pulseTouch','toggleCrouch','tapShot','autoRun','swipeTurn','showFps'];
   const note=byId('prefsNote');
   function saveControls(){
