@@ -70,12 +70,13 @@ export function contactShade(app,parts,rubble,stats){
       count=0;
       return used;
     }
-    return {add,flush,node};
+    return {add,flush,node,size:()=>count};
   }
   const fixed=parts.filter(p=>p.kind==='car'||p.kind==='tree'||p.kind==='prop'||
     (p.kind==='door'||p.kind==='wall')&&p.level===0);
   const base=layer('Street shade',fixed.length*2+288);
-  const live=layer('Moving shade',40);
+  const movingLimit=40;
+  const live=layer('Moving shade',movingLimit);
   let dirty=true,hadMotion=false,previousBodies=0;
   function rebuild(){
     for(const p of fixed){
@@ -114,9 +115,15 @@ export function contactShade(app,parts,rubble,stats){
     const spread=1.18+gap*.14;
     live.add(c.x,c.z,2.68*r.x+spread,2.68*r.z+spread,.77/(1+gap*.65),height+.003);
   }
+  function movingFoot(p){
+    const gap=Math.max(0,p.y-p.targetY);
+    const size=(p.w+p.d)*.95+.24*gap;
+    live.add(p.x,p.z,size,size,.55/(1+gap*1.45),p.targetY-.005);
+    return live.size()<movingLimit;
+  }
   function update(debris,falling){
     if(dirty)rebuild();
-    let moving=!!(stats.groups||stats.visualGroups);
+    let moving=!!(stats.groups||stats.visualGroups||stats.droppingPiles);
     let bodies=0;
     for(const p of debris)if(p.node){
       bodies++;
@@ -126,7 +133,12 @@ export function contactShade(app,parts,rubble,stats){
     previousBodies=bodies;
     falling.eachNode(project);
     for(const p of debris)if(p.node)project(p.node);
+    // Preserve the original budget. Large sections and rigid bodies get
+    // first choice. Never project airborne rubble onto its own moving plane.
+    const used=live.size();
+    if(stats.droppingPiles&&used<movingLimit)rubble.eachMovingFoot(movingFoot);
     stats.movingShade=live.flush();
+    stats.rubbleShade=stats.movingShade-used;
     hadMotion=moving;
   }
   return {update,dirty(){dirty=hadMotion=true;},destroy(){

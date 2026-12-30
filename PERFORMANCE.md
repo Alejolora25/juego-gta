@@ -169,3 +169,18 @@ Estos datos son del servidor de pruebas. No estiman la latencia de un CDN ni el 
 Cada fila se vincula a la actualización actual antes de renderizar. Entre prerender y postrender se cuentan llamadas WebGL y triángulos enviados, incluidas instancias y pasadas de sombras. El último cuadro de un ciclo se cierra después del dibujo. Antes de esta revisión los contadores podían reflejar el cuadro anterior.
 
 renderCpuMs mide tiempo transcurrido en el hilo principal durante ese tramo, incluida la posible espera del controlador gráfico. No equivale a tiempo activo del procesador ni latencia de presentación. physicsMs forma parte de updateCpuMs. ms sigue siendo el intervalo entre dos actualizaciones, que puede incluir la presentación anterior. gpuMs solo se completa si la consulta asíncrona del propio cuadro se pudo leer sin disyunción. Al cerrar un ciclo se descartan las consultas pendientes sin esperar una respuesta. Consultar gpuSamples y renderSamples antes de comparar agregados. No comparar directamente los picos de renderCpuMs con compilaciones anteriores.
+
+## Puerto · comparativa e89bcce
+
+[Reparación](https://github.com/Alejolora25/juego-gta/actions/runs/52683954141) en Chromium por software. Ocho restauraciones manuales por versión, 108 piezas reparadas en cada una. Mediana de resetMs de 12,45 ms en ec5c043 y 2,85 ms en e89bcce. El ensayo sintético de nueve reparaciones también terminó válido. El intervalo del fotograma incluye otros costes.
+
+[Reinicios sin daños](https://github.com/Alejolora25/juego-gta/actions/runs/52683953985) en orden ABBA. Puerto, semilla 25, Bajo, 557 × 213, nueve reinicios por pasada, 100 cuadros por pasada en SwiftShader. FPS y p95 en ms en orden de ejecución.
+
+| Versión | FPS | p95 |
+|---|---:|---:|
+| V2 | 2,56 | 776,3 |
+| V3 | 2,19 | 614,0 |
+| V3 | 2,25 | 666,7 |
+| V2 | 3,15 | 412,6 |
+
+Ambas pasadas V3 fueron más lentas en promedio que V2. Las colas varían incluso entre pasadas de la misma versión. Cambiaron la geometría y el reloj de reinicios. Se verificaron 790 colisionadores en las referencias, 794 en la actual y los nueve pasos y muestras posteriores en V3. Queda medir en Adreno, especialmente el p99 de reinicio. Estos datos preceden a los cambios de luz y restos de alpha 59 y 60.

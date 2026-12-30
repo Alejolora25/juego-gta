@@ -923,18 +923,44 @@ function appendPart(b,p,origin){
   else facade(b,p,x,y,z,!!origin);
 }
 
-function bindRubble(node,mesh,positions,spans){
+function bindRubble(node,mesh,vertices,normalData,spans){
+  const positions=new Float32Array(vertices),offsets=new Float32Array(positions.length/3);
+  for(const {start,end,y} of spans)for(let i=start;i<end;i+=3)offsets[i/3]=vertices[i+1]-y;
+  // Capture the unrotated batch lazily, once, on its first pulse. Always
+  // transform from that pose so repeated hits cannot deform the surface.
+  const restNormals=new Float32Array(normalData);
+  let rest,normals;
   node.moveRubble=()=>{
-    let dirty=false;
+    let dirty=false,rotated=false;
     for(const span of spans){
-      const dy=span.piece.y-span.y;
-      if(!dy)continue;
-      for(let i=span.start+1;i<span.end;i+=3)positions[i]+=dy;
-      span.y=span.piece.y;
+      const p=span.piece;
+      const lift=p.lifted?Math.max(0,p.y-p.targetY):0;
+      const angle=Math.min(1.35,lift*1.55)*Math.cos(p.turn*3);
+      const dy=p.y-span.y;
+      if(!dy&&angle===span.angle)continue;
+      if(angle!==span.angle){
+        if(!rest){
+          rest=positions.slice();
+          normals=restNormals.slice();
+        }
+        const c=Math.cos(angle),s=Math.sin(angle);
+        for(let i=span.start;i<span.end;i+=3){
+          const x=rest[i]-p.x,z=rest[i+2]-p.z;
+          positions[i]=angle?p.x+c*x-s*z:rest[i];
+          positions[i+2]=angle?p.z+s*x+c*z:rest[i+2];
+          normals[i]=c*restNormals[i]-s*restNormals[i+2];
+          normals[i+2]=s*restNormals[i]+c*restNormals[i+2];
+        }
+        span.angle=angle;
+        rotated=true;
+      }
+      for(let i=span.start+1;i<span.end;i+=3)positions[i]=p.y+offsets[(i-1)/3];
+      span.y=p.y;
       dirty=true;
     }
     if(!dirty)return;
     mesh.setPositions(positions);
+    if(rotated)mesh.setNormals(normals);
     mesh.update();
   };
 }
@@ -966,13 +992,13 @@ export function createGeometry(app,parts) {
   function batch(pieces,origin){
       const b={positions:[],normals:[],colors:[],indices:[],uv:[]};
       // Persistent rubble may lose its floor later. Store immutable vertex
-      // ranges only for those batches. No need to regenerate trim or normals.
+      // ranges only for those batches. No need to regenerate their topology.
       const spans=pieces[0]?.kind==='rubble'?[]:null;
       for(const p of pieces) {
         if(p.dead&&!origin)continue;
         const start=b.positions.length;
         appendPart(b,p,origin);
-        if(spans)spans.push({piece:p,start,end:b.positions.length,y:p.y});
+        if(spans)spans.push({piece:p,start,end:b.positions.length,y:p.y,angle:0});
       }
       if(!b.indices.length) return null;
       const mesh=new pc.Mesh(app.graphicsDevice);
@@ -983,7 +1009,7 @@ export function createGeometry(app,parts) {
       mesh.setIndices(b.indices);
       mesh.update();
       const node=new pc.Entity(origin?'Section':'Block');
-      if(spans)bindRubble(node,mesh,new Float32Array(b.positions),spans);
+      if(spans)bindRubble(node,mesh,b.positions,b.normals,spans);
       node.addComponent('render',{meshInstances:[new pc.MeshInstance(mesh,material,node)]});
       app.root.addChild(node);
       liveBatches++;

@@ -40,7 +40,13 @@ test('the yard loses supports, drops one compound roof, fractures and resets',as
   expect(end.debris).toBeLessThanOrEqual(38);
   // Fire above a settled piece of the cleared shed
   // with the normal in-flight ray, without calling the synthetic blast.
-  await page.evaluate(()=>{
+  await page.evaluate(async()=>{
+    const pc=await import('playcanvas');
+    const app=pc.Application.getApplication();
+    window.footPeak=0;
+    app.on('postrender',()=>{
+      window.footPeak=Math.max(window.footPeak,window.inspectRange().rubbleShade);
+    });
     const [x,y,z]=window.qaRubblePoint();
     window.qaFireFrom([x,y+1.2,z],[x,y,z]);
   });
@@ -48,6 +54,11 @@ test('the yard loses supports, drops one compound roof, fractures and resets',as
   await page.waitForFunction(()=>window.inspectRange().droppingPiles===0,null,{timeout:15000});
   const again=await page.evaluate(()=>window.inspectRange());
   console.log('RUBBLE_RETURN',again.rubbleLifted,again.rubbleLandings,end.score,again.score);
+  const peak=await page.evaluate(()=>window.footPeak);
+  console.log('RUBBLE_SHADE',peak,again.rubbleShade);
+  expect(peak).toBeGreaterThan(0);
+  expect(peak).toBeLessThanOrEqual(again.rubbleLifted);
+  expect(again.rubbleShade).toBe(0);
   expect(again.rubbleLifted).toBeLessThanOrEqual(10);
   expect(again.rubbleLandings).toBeGreaterThan(end.rubbleLandings);
   expect(again.score).toBe(end.score);

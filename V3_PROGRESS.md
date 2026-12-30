@@ -26,14 +26,14 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 | 16. Jugabilidad | 94 % | Firefox y WebKit Linux confirmaron el segundo impacto sin puntos duplicados |
 | 17. Controles | 96 % | Vibración rechazada verificada en CI 498. Pendientes ausencia de API y revisión real |
 | 18. Perfiles | 90 % | CI 456 y Standalone 27 verifican personalización |
-| 19. Optimización | 91 % | 85 restauraciones, estado y recursos contados en software. Falta prueba térmica |
+| 19. Optimización | 91 % | Reparación de 108 piezas y reinicio sin daños comprobados. FPS inferior a V2 en SwiftShader |
 | 20. Benchmarks | 99 % | Mobile profile matrix 5 recuperó nueve resúmenes completos y verificó la segunda recarga |
 | 21. Metas de rendimiento | 35 % | Objetivos por comprobar en teléfono y ordenador |
 | 22. Web | 96 % | Laboratorio 5 en Firefox y WebKit Linux. Pendientes Safari, Android y Edge reales |
 | 23. Dependencias | 94 % | Standalone 26 valida motores locales, tres codificaciones y visita con caché |
 | 24. QA | 97 % | CI 498 aprobó las 59 pruebas Node y las 47 de Chromium. Pendiente nueva comparativa |
 | 25. Evidencias | 98 % | README conserva la secuencia de cuatro tomas del segundo impacto y ambas vistas de la terminal |
-| 26. GitHub | 97 % | d7dd0e0 confirmado en rama y PR. V2 preservada |
+| 26. GitHub | 97 % | cb9b38c confirmado en rama y PR #2 en borrador |
 | 27. Documentación | 97 % | Comparaciones guardadas en README y registro actualizado |
 | 28. Fases | 82 % | En validación y distribución, quedan pruebas físicas y de alojamiento |
 | 29. Continuidad | 90 % | Commits incrementales y registro de recuperación |
@@ -71,7 +71,7 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 
 ## Fase actual y siguiente tarea
 
-Revisar COMFORT y comparativas del Puerto, comprobar sombras de los fragmentos elevados y secuencia de reimpacto.
+Comprobar COMFORT, RUBBLE_SHADE y la serie de capturas del Patio. Validar distribución y revisar el coste de renderizado en reposo.
 
 ### Superficies de la terminal · registro inicial 55920a4
 
@@ -612,3 +612,7 @@ Rama y PR en borrador en d7dd0e0. CI 498 aprobó 59 Node y 47 Chromium, incluido
 ### Alpha 59 · comodidad visual independiente · base e89bcce
 
 e89bcce confirmado. Nuevo ajuste de destellos. Atenúa fogonazo, onda y brillo, conserva el humo, los restos y el orden aleatorio, y apaga la luz local de impacto. Se comprueban preferencia del sistema, recarga, cuota agotada, ausencia de vibración y postura del lanzador durante un disparo en Chromium táctil. Prueba enviada a CI, pendiente de resultado.
+
+### Alpha 60 · sombras y giro de escombros · base cb9b38c
+
+cb9b38c confirmado en rama y PR. Las comparaciones 52683954141 y 52683953985 de e89bcce pasaron. Ver PERFORMANCE.md, con menor tiempo de reparación y menor FPS general de V3 en software. Los restos elevados giran y recuperan su pose al caer. Sus contactos se desvanecen sobre la superficie de destino dentro de las 40 sombras existentes. Se amplía la prueba de reimpacto y se registra softFlash entre los ajustes medidos.

@@ -155,6 +155,12 @@ export function rubbleField(parts,geometry,stats){
       for(let i=0;i<chips.length;i+=stride)if(chips[i].targetY==null)visit(chips[i]);
     }
   }
+  // Only moving piles participate in dynamic contact shading.
+  function eachMovingFoot(visit){
+    for(const {chips} of dropping)for(const chip of chips){
+      if(chip.targetY!=null&&chip.surface!=='glass'&&!visit(chip))return;
+    }
+  }
   function restingPoint(){
     // QA aims at an actual settled piece rather than assuming that a
     // detached roof always comes to rest under its original centre.
@@ -166,5 +172,5 @@ export function rubbleField(parts,geometry,stats){
     }
     return closest?[closest.x,closest.y,closest.z]:null;
   }
-  return {restingPoint,add,lift,refresh,tick,flush,clear,deckBelow,sheltered,eachFoot};
+  return {restingPoint,add,lift,refresh,tick,flush,clear,deckBelow,sheltered,eachFoot,eachMovingFoot};
 }
