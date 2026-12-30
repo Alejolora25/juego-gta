@@ -31,7 +31,7 @@ function vertex(b,p,normal,hex,light,tile,u,v){
 }
 
 // One vertex-coloured mesh per spatial cell. Details share their parent's lifetime.
-function appendBox(b,x,y,z,w,h,d,color,tile=0,topOnly=false,mask=0,finish=null){
+function appendBox(b,x,y,z,w,h,d,color,tile=0,topOnly=false,mask=0,finish=null,thin=-1){
   const center=[x,y,z],half=[w/2,h/2,d/2],hex=parseInt(color.slice(1),16);
   for(const [axis,u,v,sign] of cubeFaces){
     if(mask&(1<<(axis*2+(sign<0?1:0))))continue;
@@ -50,7 +50,10 @@ function appendBox(b,x,y,z,w,h,d,color,tile=0,topOnly=false,mask=0,finish=null){
       const ty=axis===1?(p[2]-z)/d:(y-p[1])/h;
       vertex(b,p,normal,surface?.color??hex,shade*(surface?.gain??1),surface?.tile??tile,.5+tx,.5+ty);
     }
-    b.indices.push(base,base+1,base+2,base,base+2,base+3);
+    // At a distance, only omit the narrow return faces of thin trim.
+    // Keep both broad faces, their UVs, and all structural geometry.
+    const indices=thin>=0&&axis!==thin?b.trim:b.indices;
+    indices.push(base,base+1,base+2,base,base+2,base+3);
   }
 }
 
@@ -615,10 +618,18 @@ function fractureRim(b,p,x,y,z){
   }
 }
 
+function thinAxis(w,h,d){
+  const min=Math.min(w,h,d);
+  // Slender posts need two visible sides. They are not flat trim.
+  if(min>.18||w+h+d-Math.max(w,h,d)<2.5*min)return -1;
+  return min===w?0:min===h?1:2;
+}
+
 function facade(b,p,x,y,z,moving){
   const box=(u,v,w,width,height,depth,color,tile=0)=>appendBox(
     b,x+u,y+v,z+w,width,height,depth,color,tile,false,
-    embeddedFaces(p,u,v,w,width,height,depth));
+    embeddedFaces(p,u,v,w,width,height,depth),null,
+    !moving&&b.trim&&p.group?thinAxis(width,height,depth):-1);
   const {kind,group}=p;
   const glass=kind==='glass',wall=kind==='wall',door=kind==='door';
   const container=kind==='prop'&&p.w>5,crate=kind==='prop'&&p.w===1.18;
@@ -987,10 +998,19 @@ export function createGeometry(app,parts) {
     p.cell.parts.push(p);
     dirty.add(p.cell);
   }
+  const detailed=[];
+  for(const cell of cells.values()){
+    if(!cell.parts.some(p=>p.group))continue;
+    const p=cell.parts[0];
+    cell.x=Math.floor(p.x/18)*18+9;
+    cell.z=Math.floor(p.z/18)*18+9;
+    detailed.push(cell);
+  }
   let pools=null;
   let liveBatches=0;
   function batch(pieces,origin){
       const b={positions:[],normals:[],colors:[],indices:[],uv:[]};
+      if(!origin&&pieces[0]?.cell)b.trim=[];
       // Persistent rubble may lose its floor later. Store immutable vertex
       // ranges only for those batches. No need to regenerate their topology.
       const spans=pieces[0]?.kind==='rubble'?[]:null;
@@ -1000,7 +1020,9 @@ export function createGeometry(app,parts) {
         appendPart(b,p,origin);
         if(spans)spans.push({piece:p,start,end:b.positions.length,y:p.y,angle:0});
       }
-      if(!b.indices.length) return null;
+      if(!b.indices.length)return null;
+      const coarse=b.indices.length;
+      if(b.trim)for(const index of b.trim)b.indices.push(index);
       const mesh=new pc.Mesh(app.graphicsDevice);
       mesh.setPositions(b.positions);
       mesh.setNormals(b.normals);
@@ -1009,6 +1031,10 @@ export function createGeometry(app,parts) {
       mesh.setIndices(b.indices);
       mesh.update();
       const node=new pc.Entity(origin?'Section':'Block');
+      if(b.trim?.length){
+        const p=mesh.primitive[0];
+        node.trimRange={p,coarse,full:p.count};
+      }
       if(spans)bindRubble(node,mesh,b.positions,b.normals,spans);
       node.addComponent('render',{meshInstances:[new pc.MeshInstance(mesh,material,node)]});
       app.root.addChild(node);
@@ -1032,6 +1058,30 @@ export function createGeometry(app,parts) {
     dirty.clear();
   }
   flush();
+  // One index buffer per batch. Switch only the submitted range.
+  // A conservative distance to the cell and a dead band avoid toggling
+  // while walking at its edge. Zoom and high profiles keep more detail.
+  function detail(eye,profile,fov,stats){
+    const distance=profile==='low'?24:profile==='medium'?38:Infinity;
+    const radius=distance*Math.max(1,70/fov);
+    let trimmed=0,changed=false;
+    for(const cell of detailed){
+      const range=cell.entity?.trimRange;
+      if(!range)continue;
+      const dx=Math.max(0,Math.abs(eye.x-cell.x)-11);
+      const dz=Math.max(0,Math.abs(eye.z-cell.z)-11);
+      const threshold=radius+(range.p.count===range.full?2:0);
+      const far=dx*dx+dz*dz>threshold*threshold;
+      const next=far?range.coarse:range.full;
+      if(range.p.count!==next){
+        range.p.count=next;
+        changed=true;
+      }
+      trimmed+=(range.full-next)/3;
+    }
+    stats.trimmedTriangles=trimmed;
+    return changed;
+  }
   function lighting(dusk){
     if(dusk)pools??=lightPools(app,parts);
     pools?.show(dusk);
@@ -1040,7 +1090,7 @@ export function createGeometry(app,parts) {
     material.emissive=new pc.Color(level,level,level);
     material.update();
   }
-  return {dirty,flush,batch,lighting,batchCount:()=>liveBatches,destroy(){
+  return {dirty,flush,batch,lighting,detail,batchCount:()=>liveBatches,destroy(){
     for(const cell of cells.values()){
       if(cell.entity!==cell.original)cell.entity?.destroy();
       cell.original?.destroy();

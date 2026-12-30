@@ -18,8 +18,8 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 | 8. Destrucción | 98 % | CI 484 pasó el corte y los contactos reales. Queda revisión de calidad física por el usuario |
 | 9. Edificios | 90 % | Visual 106 confirma bordes rotos y huecos reales en la terminal |
 | 10. Vehículos | 95 % | Chasis, pérdida de ejes y contacto canal/puente verificados en Chromium. Falta valoración física |
-| 11. Efectos | 95 % | Destellos y humo comprobados. Nueva interacción con restos en validación |
-| 12. Iluminación | 89 % | Ventanas nocturnas alineadas con los nuevos paños del fondo |
+| 11. Efectos | 96 % | Visual 113 muestra elevación y retorno. Pendiente validación física |
+| 12. Iluminación | 90 % | Contactos móviles en el mismo lote. Capturas de Visual 113 comprobadas |
 | 13. Sonido | 96 % | Retardo y filtros estables en 85 ciclos. Pendiente escucha física |
 | 14. Pulso 25 | 92 % | Visual 68 confirma pulso en vuelo con lupa y reutilización |
 | 15. Escenarios | 95 % | Visual 92 confirma grúas, esclusas y canal en Chromium |
@@ -33,7 +33,7 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 | 23. Dependencias | 94 % | Standalone 26 valida motores locales, tres codificaciones y visita con caché |
 | 24. QA | 97 % | CI 498 aprobó las 59 pruebas Node y las 47 de Chromium. Pendiente nueva comparativa |
 | 25. Evidencias | 98 % | README conserva la secuencia de cuatro tomas del segundo impacto y ambas vistas de la terminal |
-| 26. GitHub | 97 % | cb9b38c confirmado en rama y PR #2 en borrador |
+| 26. GitHub | 97 % | 795015e confirmado en rama y PR. V2 sin cambios |
 | 27. Documentación | 97 % | Comparaciones guardadas en README y registro actualizado |
 | 28. Fases | 82 % | En validación y distribución, quedan pruebas físicas y de alojamiento |
 | 29. Continuidad | 90 % | Commits incrementales y registro de recuperación |
@@ -71,7 +71,7 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 
 ## Fase actual y siguiente tarea
 
-Comprobar COMFORT, RUBBLE_SHADE y la serie de capturas del Patio. Validar distribución y revisar el coste de renderizado en reposo.
+Revisar TRIM_RANGE, COMFORT y RUBBLE_SHADE, mirar hotelFar y validar la restauración y el almacenamiento.
 
 ### Superficies de la terminal · registro inicial 55920a4
 
@@ -616,3 +616,7 @@ e89bcce confirmado. Nuevo ajuste de destellos. Atenúa fogonazo, onda y brillo, 
 ### Alpha 60 · sombras y giro de escombros · base cb9b38c
 
 cb9b38c confirmado en rama y PR. Las comparaciones 52683954141 y 52683953985 de e89bcce pasaron. Ver PERFORMANCE.md, con menor tiempo de reparación y menor FPS general de V3 en software. Los restos elevados giran y recuperan su pose al caer. Sus contactos se desvanecen sobre la superficie de destino dentro de las 40 sombras existentes. Se amplía la prueba de reimpacto y se registra softFlash entre los ajustes medidos.
+
+### Alpha 61 · detalle por distancia · base 795015e
+
+795015e confirmado en rama y PR. Standalone 64 y Visual 113 aprobados. Revisados heapArc y heapRest con la vista de Visual 111. En la geometría lógica del Puerto sin oclusión se contaron 21 696 triángulos de paredes y 12 896 de cristales. Ahora Bajo y Medio omiten únicamente los cantos delgados de adornos lejanos con un rango dentro del mismo buffer. Se mantienen ambas caras anchas, los cuerpos y las piezas desprendidas. El contador trimmedTriangles abarca todas las celdas, incluso fuera de cámara. La comparación real usa las llamadas WebGL del mismo encuadre. Pendiente CI.

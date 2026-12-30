@@ -203,6 +203,7 @@ async function boot(){
       camera.setPosition(16,8,20);
       camera.lookAt(-7,3,0);
     }
+    if(paused&&app.renderNextFrame&&scene.detail(camera.getPosition(),settings.effective,fov,stats))shadowDirty=true;
     if(!paused){
       if(preview){preview=false;mount.enabled=true;player.position();}
       player.look(input,settings);
@@ -248,6 +249,7 @@ async function boot(){
         camera.lookAt(...qaView.target);
         qaView=null;
       }
+      if(scene.detail(camera.getPosition(),settings.effective,fov,stats))shadowDirty=true;
       const effectsStart=meter?performance.now():0;
       effects.update(elapsed,{sheltered:stats.sheltered,landing:player.landed(),focus,reload:stats.reload,moving:player.moving,run:input.run,crouch:input.crouch});
       if(meter){

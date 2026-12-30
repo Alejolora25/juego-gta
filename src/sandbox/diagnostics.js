@@ -576,7 +576,7 @@ export function diagnostics(app,options,seed,dispose){
       recordedTicks=ticks;
       const row={ms:now-last,steps,dusk:!!settings.dusk,x:pos.x,z:pos.z,collapses:scene.stats.collapses,cascades:scene.stats.cascades,
         updateCpuMs,syncCpuMs,effectsCpuMs,gpuMs:null,effective:settings.effective,simMs:steps*stepMs,physicsMs,playerMs,meshMs:scene.stats.meshMs??0,
-        width:device.width,height:device.height,shadows:settings.shadows&&!settings.low,
+        width:device.width,height:device.height,trimmedTriangles:scene.stats.trimmedTriangles??0,shadows:settings.shadows&&!settings.low,
         profile:settings.profile,low:settings.low,scenario:settings.scenario,
         draws:null,triangles:null,renderCpuMs:null,
         awake,sleeping,particles:effects.activeParticles(),particleSkips:effects.activeParticles()-effects.submittedParticles(),
