@@ -73,7 +73,7 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 
 ## Fase actual y siguiente tarea
 
-Comparar flash, smoke, soot e ignition con las tomas previas. Verificar CI, prueba continua, avisos y caída. Validar en hardware físico aparte.
+Validar el cambio efectivo de ambiente y la gestión de récords sin almacenamiento. Pendiente Xiaomi físico.
 
 ### Superficies de la terminal · registro inicial 55920a4
 
@@ -670,3 +670,7 @@ d5096cd verificado. Se añade el vehículo de carga al ensayo continuo de libera
 ### Alpha 71 · primera expansión del humo y lectura del impacto · base bd59262
 
 bd59262 confirmado. Los penachos tardan más en ocultar el núcleo. Se estrechan los extremos incandescentes y se gradúan los tonos de las llamas en la misma malla, sin otro material, luz ni partículas. El ajuste de destellos desactiva el realce. Se añaden ignition y cinders a la cámara original del coche y se conservan las capturas de la terminal y el chasis.
+
+### Cambio de ambiente y prueba prolongada · base d369b88
+
+CI 510 pasó 59 pruebas Node y 50/51 Chromium. El ensayo de sonido consultó salpicaduras ya vacías por el reinicio anterior. Se comprueban los dos bucles del Puerto al previsualizar y los del Patio al sustituir realmente la escena. Recuperación 9 (53002951296) completó 93 ciclos con 31 reinicios de camión y 31 derrumbes. Tras restablecer quedaron dos bucles, dos filtros, cero voces de efectos y 73 VAO vivos en las nueve muestras. Visual 123 confirma la caída completa de la sección en tres tomas.

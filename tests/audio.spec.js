@@ -160,8 +160,11 @@ test('harbor ambience changes once per map and a live shot splashes only in the 
   expect(await page.evaluate(()=>window.splashes)).toBe(2);
   await page.keyboard.press('p');
   await page.selectOption('#scenario','yard');
+  expect(await page.evaluate(()=>window.beds())).toEqual([6000,7600]);
   await page.click('#start');
-  await page.waitForFunction(()=>window.inspectRange().splashes===0);
+  // The previous R already cleared splashes. Wait for the actual world swap.
+  await page.waitForFunction(()=>window.inspectRange().activeScenario==='yard');
+  expect(await page.evaluate(()=>window.inspectRange().splashes)).toBe(0);
   expect(await page.evaluate(()=>window.beds())).toEqual([4000,6000]);
   await page.keyboard.press('f');
   await page.keyboard.down('Shift');
