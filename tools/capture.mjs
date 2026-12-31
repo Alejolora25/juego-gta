@@ -340,7 +340,7 @@ try{
     await mobile.tap('#settingsButton');
     await mobile.check('#showFps');
     await mobile.tap('#closeSettings');
-    await mobile.tap('#reset');
+    await mobile.tap('#start');
     for(const [name,width,height] of [['compact',480,270],['upright',360,740]]){
       await mobile.setViewportSize({width,height});
       await mobile.waitForSelector('#objective');
@@ -410,6 +410,12 @@ try{
         if(width===480)await snap(pad,'pauseCompact');
         assert.ok(bounds[0]<=width&&bounds[1]<=height,'pause outside mobile viewport');
       }
+      await pad.selectOption('#scenario','port');
+      await pad.waitForFunction(()=>document.getElementById('record').textContent.includes('—'));
+      await snap(pad,'changeMap');
+      await pad.selectOption('#scenario','yard');
+      await pad.waitForFunction(()=>document.getElementById('record').textContent.includes('mapa · 4'));
+      assert.equal(await pad.evaluate(()=>window.inspectRange().airRecord),4);
     }finally{await pad.close();}
   }
   await mobile.close();

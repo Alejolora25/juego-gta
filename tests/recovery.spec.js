@@ -25,11 +25,11 @@ test('damaged cells, transient batches and colliders return to baseline across m
   const inventory=()=>page.evaluate(()=>window.inventory());
   for(const [map,profile] of [['port','low'],['yard','high'],['port','high'],['yard','low']]){
     await page.selectOption('#scenario',map);
-    await page.waitForFunction(n=>window.inspectRange().colliders===n,map==='port'?794:89);
     await page.click('#settingsButton');
     await page.selectOption('#profile',profile);
     await page.click('#closeSettings');
     await page.click('#start');
+    await page.waitForFunction(n=>window.inspectRange().colliders===n,map==='port'?794:89);
     await page.waitForFunction(()=>window.inspectRange().position[1]<2);
     const before=await inventory();
     expect(before).toMatchObject({map,profile,hidden:0,moving:0,debris:0});

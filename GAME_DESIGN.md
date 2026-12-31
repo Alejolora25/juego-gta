@@ -76,3 +76,5 @@ Cada pieza retirada aporta 10 puntos, cada derrumbe 250 y cada vehículo roto un
 Mientras se elige otro reto en pausa se muestra su marca. Confirmar inicia ese reto con el mapa limpio. Volver al modo anterior antes de confirmar conserva el intento. Pasar a Libre permite seguir explorando las ruinas. Los ensayos de diagnóstico no escriben marcas de juego.
 
 Movimiento de cámara y lanzador, destellos y mezcla de impactos tienen controles independientes. Vibrar al disparar requiere activación voluntaria y una API disponible. Se mantiene el disparo aunque el navegador la rechace.
+
+En pausa, cambiar el selector de mapa prepara la elección. El juego muestra la marca del destino y oculta el desglose del mapa actual hasta volver a seleccionarlo. Solo **Cambiar de escenario** confirma la salida. Al confirmar, el mundo y sus efectos se restablecen juntos.

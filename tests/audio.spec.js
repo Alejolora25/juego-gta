@@ -106,12 +106,17 @@ test('Web Audio produces an impact, pauses its clock and resumes both buses',asy
   await page.waitForFunction(()=>window.mixer.ctx.state==='suspended');
   const before=await page.evaluate(()=>window.echoPaths());
   await page.selectOption('#scenario','yard');
+  await expect(page.locator('#start')).toContainText('Cambiar de escenario');
+  expect(await page.evaluate(()=>window.echoPaths())).toEqual(before);
+  await page.click('#start');
   await page.waitForFunction(()=>window.inspectRange().colliders===89);
   const after=await page.evaluate(()=>window.echoPaths());
   expect(before[0]).toBe(1);
   expect(after).toEqual([1,before[1]+1]);
-  // No further voices while paused. A quiet reset reuses the empty delay.
+  // A quiet round-trip after confirming must reuse the empty delay.
+  await page.keyboard.press('p');
   await page.selectOption('#scenario','port');
+  await page.click('#start');
   await page.waitForFunction(()=>window.inspectRange().colliders===794);
   expect(await page.evaluate(()=>window.echoPaths())).toEqual(after);
   console.log('ECHO_RESET',before,after);

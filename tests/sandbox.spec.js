@@ -67,10 +67,11 @@ test('Zona Cero opens a passage, simulates debris, pauses and restores both maps
   expect(await read()).toMatchObject({colliders:initial.colliders,destroyed:0,debris:0,ammo:12});
   await page.keyboard.press('p');
   await page.selectOption('#scenario','yard');
-  await page.waitForFunction(()=>window.inspectRange().colliders<200);
+  await expect(page.locator('#start')).toContainText('Cambiar de escenario');
   // Exercise the fallback used by embedded browsers that do not support pointer lock.
   await page.evaluate(()=>{document.getElementById('game').requestPointerLock=undefined;});
   await page.click('#start');
+  await page.waitForFunction(()=>window.inspectRange().colliders===89);
   await page.mouse.move(340,220);
   await page.mouse.down();
   await page.mouse.move(452,234,{steps:3});
@@ -324,6 +325,17 @@ test('Trío completes using touch aim and real projectiles, and keeps a separate
       .map(id=>Number(document.getElementById(id).textContent)));
     expect(totals[0]+totals[1]+totals[2]).toBe(totals[3]);
     expect(await page.evaluate(()=>localStorage.getItem('zona-cero:best:1:port:circuit'))).toBeNull();
+    const paused=await page.evaluate(()=>window.inspectRange());
+    await page.selectOption('#scenario','yard');
+    await expect(page.locator('#start')).toContainText('Cambiar de escenario');
+    await expect(page.locator('#attemptStats')).toBeHidden();
+    await expect(page.locator('#record')).toContainText('mapa · —');
+    await page.selectOption('#scenario','port');
+    await expect(page.locator('#record')).toContainText('mapa · 2');
+    await expect(page.locator('#attemptStats')).toBeVisible();
+    const again=await page.evaluate(()=>window.inspectRange());
+    for(const k of ['targets','shots','score','destroyed','colliders','position','wheelMasks','wreckPosition'])
+      expect(again[k],k).toEqual(paused[k]);
     await page.selectOption('#playMode','air');
     await expect(page.locator('#start')).toContainText('Iniciar nuevo reto');
     await page.selectOption('#playMode','circuit');
@@ -447,6 +459,15 @@ test('scores in ordinary play survive reload and stay separate from another map'
     await page.waitForFunction(()=>localStorage.getItem('zona-cero:best:1:port:points')!==null);
     const best=await page.evaluate(()=>Number(localStorage.getItem('zona-cero:best:1:port:points')));
     expect(best).toBeGreaterThan(0);
+    await page.tap('#pause');
+    await page.selectOption('#scenario','yard');
+    await expect(page.locator('#record')).toContainText('mapa · —');
+    await page.selectOption('#playMode','circuit');
+    await page.selectOption('#scenario','port');
+    await expect(page.locator('#record')).toContainText('mapa · —');
+    await page.selectOption('#playMode','points');
+    await expect(page.locator('#record')).toContainText('mapa · '+best);
+    await expect(page.locator('#shots')).toHaveText('5');
     await page.reload();
     await page.waitForSelector('#start');
     await page.selectOption('#playMode','points');

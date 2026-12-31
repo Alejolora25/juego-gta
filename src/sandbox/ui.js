@@ -73,10 +73,14 @@ export function createUI() {
   const playMode=byId('playMode');
   // The menu is a preview. Switching back before confirming preserves the run.
   let playingMode=null;
-  const freshAttempt=()=>started&&settings.challenge&&playMode.value!==playingMode;
+  const scenario=byId('scenario');
+  const mapChange=()=>started&&scenario.value!==settings.scenario;
+  const freshAttempt=()=>mapChange()||started&&settings.challenge&&playMode.value!==playingMode;
   function startLabel(){
     byId('start').firstElementChild.textContent=!started?'Entrar al distrito':
-      freshAttempt()?'Iniciar nuevo reto':'Continuar';
+      mapChange()?'Cambiar de escenario':freshAttempt()?'Iniciar nuevo reto':'Continuar';
+    byId('reset').hidden=!started||freshAttempt();
+    byId('attemptStats').hidden=freshAttempt();
   }
   playMode.onchange=()=>{
     const enabled=playMode.value!=='free';
@@ -211,6 +215,7 @@ export function createUI() {
   }
   function begin() {
     if(freshAttempt()&&!input.reset)reset();
+    settings.scenario=scenario.value;
     playingMode=playMode.value;
     started = true;
     input.paused = false;
@@ -245,8 +250,11 @@ export function createUI() {
   byId('reset').onclick = () => {reset(); begin();};
   byId('settingsButton').onclick = () => show('settings');
   byId('closeSettings').onclick = () => show(started ? 'paused' : 'menu');
-  byId('scenario').onchange = e => {
-    settings.scenario = e.target.value;
+  scenario.onchange = () => {
+    // Only the initial menu has a live map preview. Never dispose the
+    // paused world, projectiles or audio until the player confirms.
+    if(started)return startLabel();
+    settings.scenario=scenario.value;
     reset();
   };
   byId('fly').onclick = () => toggle('fly');
@@ -446,7 +454,7 @@ export function createUI() {
     const record=byId('record');
     if(record.hidden===!!settings.challenge)record.hidden=!settings.challenge;
     if(settings.challenge){
-      const map=settings.scenario+':'+settings.goalMode;
+      const map=scenario.value+':'+settings.goalMode;
       const lower=air||circuit;
       const value=lower?(air?stats.airRecord:stats.circuitShots)||null:stats.result?stats.attemptScore:null;
       const best=bestFor(map,freshAttempt()?null:value,lower);
