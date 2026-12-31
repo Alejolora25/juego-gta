@@ -6,7 +6,7 @@ Elige escenario y pulsa Entrar al distrito. WASD desplaza, Shift corre, Espacio 
 
 El sandbox permite munición ilimitada, gravedad variable y mezcla de volumen general, ambiente y efectos. En el reto opcional intenta alcanzar 1.500 puntos en cinco disparos. Cada pieza cuenta 10, cada sección desprendida suma 250 y cada vehículo 50 adicionales. El reto no detiene el sandbox. Reinicia antes de empezar otro intento. La señal de inestabilidad anuncia una posible caída.
 
-Pulso 25, sus anillos luminosos, animaciones de carga, retroceso y guante son ficticios. Los efectos combinan un atlas de humo y fuego, destello y fragmentos. Los vehículos tienen estados estático y dañado. Las ruedas delanteras se separan. Conducción, interiores completos y deformación continua quedan pendientes.
+Pulso 25, sus anillos luminosos, animaciones de carga, retroceso y guante son ficticios. Los efectos combinan un atlas de humo y fuego, destello y fragmentos. Los vehículos tienen estados estático y dañado. Se separan las ruedas del extremo alcanzado. Otro impacto en el chasis puede soltar las restantes. Conducción, interiores completos y deformación continua quedan pendientes.
 
 
 ## Control táctil y vehículos
@@ -19,7 +19,7 @@ Los chasis dañados permanecen en el mundo hasta reiniciar. Pueden volver a desp
 
 ## Reto de cinco pulsos
 
-El intento se cuenta desde el inicio del mapa. Activa el reto para ver el progreso. Alcanzar 1.500 puntos cierra el intento con victoria y fija la puntuación de ese instante. Si disparas el quinto pulso sin alcanzar el objetivo, el juego espera a que terminen los proyectiles, avisos de inestabilidad y grupos físicos que aún podrían sumar puntos. El sexto disparo cierra cualquier intento pendiente antes de sumar nuevos daños. Puedes seguir jugando libremente. En pausa se desglosan los puntos de piezas, derrumbes y vehículos. Cada reto guarda su récord por mapa en este navegador. Si el almacenamiento está bloqueado, el récord dura la sesión. Los ensayos y las pruebas QA usan récords en memoria separados.
+El intento se cuenta desde el inicio del mapa. Activa el reto para ver el progreso. Alcanzar 1.500 puntos cierra el intento con victoria y fija la puntuación de ese instante. Si disparas el quinto pulso sin alcanzar el objetivo, el juego espera a que terminen los proyectiles, avisos de inestabilidad y grupos físicos que aún podrían sumar puntos. En los retos de cinco pulsos la repetición automática espera el resultado del último pulso. Un sexto disparo manual cierra un intento pendiente antes de sumar nuevos daños. Puedes seguir jugando libremente. En pausa se desglosan los puntos de piezas, derrumbes y vehículos. Cada reto guarda su récord por mapa en este navegador. Si el almacenamiento está bloqueado, el récord dura la sesión. Los ensayos y las pruebas QA usan récords en memoria separados.
 
 ## Juego con dos pulgares
 
@@ -29,7 +29,7 @@ Al tocar Disparar se lanza un pulso si está disponible. Mantén el dedo sobre e
 
 ## Trío
 
-En Ajustes y controles activa el reto y elige Trío. Rompe un cristal, una caja de madera y un vehículo en cualquier orden. Un pulso puede marcar varios objetivos. El HUD muestra solo los pendientes y la cantidad de pulsos disponibles. Cuenta desde el inicio del mapa, incluso al cambiar de reto en pausa. El récord de Trío guarda el menor número de pulsos de una victoria y es independiente de la mejor puntuación. El quinto pulso puede completar una reacción tardía. Tras el resultado la partida sigue en modo libre.
+En Ajustes y controles activa el reto y elige Trío. Rompe un cristal, una caja de madera y un vehículo en cualquier orden. Un pulso puede marcar varios objetivos. El HUD muestra solo los pendientes y la cantidad de pulsos disponibles. Cuenta desde el inicio del intento confirmado. El récord de Trío guarda el menor número de pulsos de una victoria y es independiente de la mejor puntuación. El quinto pulso puede completar una reacción tardía. Tras el resultado la partida sigue en modo libre.
 
 ## Pulso de precisión
 

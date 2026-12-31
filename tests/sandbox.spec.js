@@ -480,3 +480,41 @@ test('scores in ordinary play survive reload and stay separate from another map'
     await expect(page.locator('#breakdown')).toBeHidden();
   }finally{await page.close();}
 });
+
+test('a held touch cannot close a five-shot challenge while a pulse is still in flight',async({browser})=>{
+  test.setTimeout(105000);
+  const page=await browser.newPage({viewport:{width:520,height:310},hasTouch:true,isMobile:true});
+  try{
+    await page.goto(site+'?qa&map=yard&profile=low&seed=25');
+    await page.selectOption('#playMode','points');
+    await page.tap('#settingsButton');
+    await page.check('#holdFire');
+    await page.tap('#closeSettings');
+    await page.tap('#start');
+    await page.waitForFunction(()=>window.inspectRange().position[1]<2);
+    // Use the real touch path and aim above the roof to keep the ray alive
+    // beyond the reload time. A fifth ordinary miss must settle on its own.
+    const cdp=await page.context().newCDPSession(page);
+    const send=(type,x,y)=>cdp.send('Input.dispatchTouchEvent',{type,
+      touchPoints:x==null?[]:[{id:9,x,y}]});
+    for(let n=0;n<3;n++){
+      await send('touchStart',252,248);
+      await send('touchMove',252,55);
+      await send('touchEnd');
+    }
+    await page.waitForFunction(()=>window.inspectRange().direction[1]>.35);
+    const {x,y,width,height}=await page.locator('#fire').boundingBox();
+    await send('touchStart',x+width/2,y+height/2);
+    await page.waitForFunction(()=>{
+      const s=window.inspectRange();
+      return s.shots>5||s.shots===5&&s.pending&&!s.reload;
+    },null,{timeout:70000});
+    const during=await page.evaluate(()=>window.inspectRange());
+    expect(during).toMatchObject({shots:5,pending:true,reload:0});
+    await page.waitForFunction(()=>window.inspectRange().shots>=6);
+    await send('touchEnd');
+    const after=await page.evaluate(()=>window.inspectRange());
+    console.log('LAST_PULSE',during.shots,during.pending,after.shots,after.result);
+    expect(after).toMatchObject({shots:6,result:'finished',attemptScore:0});
+  }finally{await page.close();}
+});

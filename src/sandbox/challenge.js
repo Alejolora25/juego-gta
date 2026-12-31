@@ -2,6 +2,15 @@
 // The attempt ends when the fifth action settles, or the player goes on to six.
 export const goal=1500;
 export const allowance=5;
+
+// A held touch must not spend the next shot while the last one is settling.
+// A separate press can still end the attempt and continue in the sandbox.
+export function canRepeat(stats,settings){
+  if(!settings.challenge||stats.shots!==allowance)return true;
+  if(settings.goalMode==='points')return !!stats.result;
+  if(settings.goalMode==='circuit')return !!stats.circuitResult;
+  return true;
+}
 export function resolveAttempt(stats,inFlight){
   if(stats.result||!stats.shots)return;
   if(stats.shots>allowance){

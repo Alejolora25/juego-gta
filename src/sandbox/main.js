@@ -1,6 +1,6 @@
 import {dockAtlas} from './detail.js';
 import {resolutionGovernor} from './resolution.js';
-import {advanceAir,resolveAttempt,resolveCircuit} from './challenge.js';
+import {advanceAir,resolveAttempt,resolveCircuit,canRepeat} from './challenge.js';
 import {harborSky} from './sky.js';
 import {diagnostics,generator} from './diagnostics.js';
 import * as pc from 'playcanvas';
@@ -210,7 +210,7 @@ async function boot(){
       if(preview){preview=false;mount.enabled=true;player.position();}
       player.look(input,settings);
       // Holding the touch trigger never queues a shot on release.
-      if(input.fire||(input.repeatFire&&!stats.reload)) gun.fire();
+      if(input.fire||(input.repeatFire&&!stats.reload&&canRepeat(stats,settings))) gun.fire();
       input.fire=false;
       const air=settings.challenge&&settings.goalMode==='air';
       const assisted=air&&stats.airWindow>0;

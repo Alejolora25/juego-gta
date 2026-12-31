@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {advanceAir,airText,targetFlags,resolveCircuit,circuitText,goal,objective,resolveAttempt} from '../src/sandbox/challenge.js';
+import {canRepeat,advanceAir,airText,targetFlags,resolveCircuit,circuitText,goal,objective,resolveAttempt} from '../src/sandbox/challenge.js';
 
 test('the last shot can win through a delayed cascade before a sixth shot',()=>{
   const s={shots:4,score:860};
@@ -85,4 +85,39 @@ test('Corte aéreo grants one charge per drop and ignores earlier free play hits
   s.shots++;
   assert.equal(advanceAir(s,.1),null);
   assert.match(airText(s),/6 pulsos/);
+});
+
+test('holding the trigger waits for the last falling group only in five-shot challenges',()=>{
+  const settings={challenge:true,goalMode:'points'};
+  const s={shots:4,score:1300,targets:3,groups:1};
+  assert.equal(canRepeat(s,settings),true);
+  s.shots++;
+  resolveAttempt(s,0);
+  resolveCircuit(s,0);
+  assert.equal(canRepeat(s,settings),false);
+  assert.equal(canRepeat(s,{...settings,goalMode:'circuit'}),false);
+  assert.equal(canRepeat(s,{...settings,challenge:false}),true);
+  assert.equal(canRepeat(s,{...settings,goalMode:'air'}),true);
+  s.score+=250;
+  resolveAttempt(s,0);
+  assert.equal(s.attemptScore,1550);
+  assert.equal(canRepeat(s,settings),true);
+  settings.goalMode='circuit';
+  assert.equal(canRepeat(s,settings),false);
+  s.targets=7;
+  resolveCircuit(s,0);
+  assert.equal(s.circuitShots,5);
+  assert.equal(canRepeat(s,settings),true);
+});
+
+test('a fifth airborne pulse protects the attempt until contact or a new manual press',()=>{
+  const settings={challenge:true,goalMode:'points'};
+  const s={shots:5,score:1140,targets:0};
+  resolveAttempt(s,1);
+  assert.equal(canRepeat(s,settings),false);
+  resolveAttempt(s,0);
+  assert.equal(canRepeat(s,settings),true);
+  assert.equal(s.attemptScore,1140);
+  resolveAttempt(Object.assign(s,{shots:6,score:1940}),0);
+  assert.equal(s.attemptScore,1140);
 });

@@ -25,7 +25,7 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 | 13. Sonido | 96 % | CI 504 recuperó audio tras bloqueo y separó ganancias. Falta escucha física |
 | 14. Pulso 25 | 92 % | Visual 68 confirma pulso en vuelo con lupa y reutilización |
 | 15. Escenarios | 95 % | Visual 92 confirma grúas, esclusas y canal en Chromium |
-| 16. Jugabilidad | 96 % | CI 507 pasó confirmación, retorno y cambio de modo en pausa, récord y recarga |
+| 16. Jugabilidad | 96 % | Cambio reversible y fin del quinto pulso con disparo sostenido en validación |
 | 17. Controles | 97 % | Visual 120 revisado en 800×420 y 480×270. Mapa reversible en validación |
 | 18. Perfiles | 90 % | CI 456 y Standalone 27 verifican personalización |
 | 19. Optimización | 93 % | ABBA de vehículos verificado con 49 llamadas. FPS físicos pendientes |
@@ -35,7 +35,7 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 | 23. Dependencias | 94 % | Standalone 26 valida motores locales, tres codificaciones y visita con caché |
 | 24. QA | 97 % | CI 507 pasó 59 Node y 51 Chromium. Validación de pantallas en curso |
 | 25. Evidencias | 98 % | Ocho capturas de vehículo y pausa conservadas en README. Hardware pendiente |
-| 26. GitHub | 97 % | 530ae0e verificado sin publicación |
+| 26. GitHub | 97 % | af7908f confirmado en rama y PR en borrador |
 | 27. Documentación | 98 % | Requisitos y criterios V3 persistentes junto con los 32 estados |
 | 28. Fases | 82 % | En validación y distribución, quedan pruebas físicas y de alojamiento |
 | 29. Continuidad | 90 % | Commits incrementales y registro de recuperación |
@@ -73,7 +73,7 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 
 ## Fase actual y siguiente tarea
 
-Revisar cambio de escenario en Visual y comprobar CI de mapas, audio y récords. Revisar el cierre de los retos al disparar durante la última recarga.
+Inspeccionar CI y Visual de selección reversible y CI del quinto pulso. Revisar los estados de récord local si el navegador deniega almacenamiento.
 
 ### Superficies de la terminal · registro inicial 55920a4
 
@@ -654,3 +654,7 @@ Se sustituyen cilindros interiores y cajas de luz por aros biselados, radios y l
 ### Alpha 68 · conservar el mapa pausado · base 530ae0e
 
 530ae0e sincronizado con las 32 secciones y las capturas. En pausa, el escenario se selecciona sin destruir el mundo. Se aplica al confirmar. Volver a la selección inicial conserva puntuación, estado de ruedas, posición y daños. La prueba del eco comprueba que elegir provisionalmente no libera el efecto, y que el cambio confirmado sí lo libera. La recuperación de celdas se comprueba tras confirmar. En curso pruebas de Chromium e imágenes de selección.
+
+### Alpha 69 · quinto pulso con disparo sostenido · base af7908f
+
+af7908f confirmado en el borrador. Si el quinto pulso aún está en vuelo, hay inestabilidad o grupos en caída, la repetición automática en Trío y Puntos espera al resultado del reto. Se permite el sexto disparo deliberado y se conserva el comportamiento de Libre y Corte aéreo. Dos pruebas de reglas y recorrido táctil apuntando al cielo en Chromium. Sin cambios en los valores de la puntuación.
