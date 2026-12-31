@@ -52,3 +52,7 @@ El corte de una sección, la segunda etapa de un derrumbe y la separación del e
 ## Segunda interacción con escombros
 
 Al tocar el suelo, una sección deja fragmentos persistentes agrupados. Un impacto posterior de Pulso 25 puede levantar hasta 10 fragmentos cercanos en perfil bajo o 22 en los demás. El arco vertical se calcula en pasos fijos y aprovecha el mismo lote de vértices. El origen de la pieza y el piso que la sostiene se conservan. Si el piso desaparece en pleno salto, el objetivo de caída se vuelve a buscar desde la altura original. Es un efecto visual, sin colisionadores nuevos ni incremento de puntuación por levantar material ya contabilizado. En gravedad reducida, el retorno del efecto usa un mínimo de 10 unidades de juego por segundo al cuadrado. Los derrumbes automáticos no realimentan el efecto.
+
+## Piezas de base y cristales
+
+En los edificios modulares una misma banda puede contener un zócalo y un vidrio por hueco. Cuando solo queda una cuarta parte o menos de las fichas iniciales de base en conjuntos de al menos seis, y queda una cubierta conectada, el reloj de juego también puede declarar inestable la primera banda. Se mantienen los dos avisos y el período de gracia existente. La regla no cambia los puntos ni la detección de islas. La prueba de terminal distingue seis fichas vivas en la banda, de las que solo cuatro empezaron en el suelo. El grupo desprendido conserva 67 piezas.

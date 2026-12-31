@@ -197,6 +197,23 @@ try{
     await view('lastDrop',angle,center);
     await page.waitForFunction(()=>window.inspectRange().secondary>0&&!window.inspectRange().groups);
     await view('lastRest',angle,center);
+    await page.keyboard.press('r');
+    await page.waitForFunction(()=>window.inspectRange().destroyed===0);
+    const status=await page.evaluate(()=>{
+      for(const hit of [[6,1.68,-9],[3,3.48,-7.5],[-6,1.68,-9],[6,.45,0]])window.qaHit(...hit);
+      return window.inspectRange().unstable;
+    });
+    assert.equal(status,1);
+    const outside=[15,4,-17],facade=[0,4,-4];
+    await view('corners',outside,facade);
+    await page.waitForFunction(()=>window.inspectRange().sections.some(p=>p[1]<6.4)||window.inspectRange().secondary);
+    await view('cornersFall',outside,facade);
+    await page.waitForFunction(()=>window.inspectRange().secondary>0&&!window.inspectRange().groups);
+    const landing=await page.evaluate(()=>window.inspectRange());
+    console.log('CORNER_DROP',landing.cascades,landing.maxCompound,landing.warningPuffs,landing.secondary);
+    assert.equal(landing.maxCompound,67);
+    assert.equal(landing.warningPuffs,4);
+    await view('cornersRest',outside,facade);
     // Trigger a real projectile from above the released Patio roof and
     // sample from the same elevated camera before and after the cut.
     await page.keyboard.press('p');

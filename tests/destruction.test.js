@@ -214,3 +214,38 @@ test('cut remnants on opposite sides of a spinning island retain different veloc
   assert.deepEqual(motion.at({...center,x:12}),{x:1,y:-1,z:2});
   assert.deepEqual(motion.at({...center,y:3}),{x:-1,y:-3,z:2});
 });
+
+test('upper windows cannot keep a mostly erased ground band in the normal state',()=>{
+  const parts=[];
+  buildCity(p=>parts.push(p),'port');
+  const groups=structureIndex(parts),clock=integrityClock(groups),b=groups.get('terminal');
+  const path=[[6,1.68,-9],[3,3.48,-7.5],[-6,1.68,-9],[6,.45,0]];
+  for(const [x,y,z] of path){
+    assert.equal(clock.size,0);
+    const {broken,collapses}=damage(b,groups,{x,y,z},3.65);
+    for(const p of broken.concat(collapses.flatMap(c=>c.pieces)))p.dead=true;
+    clock.inspect('terminal');
+  }
+  assert.equal(b.baseTiles.length,16);
+  assert.equal(b.baseTiles.filter(t=>!t.dead).length,4);
+  assert.equal(b.layers.get(0).filter(t=>!t.dead).length,6);
+  assert.equal(b.integrity,'unstable');
+  const warnings=[];
+  const warn=(_,n)=>warnings.push(n);
+  clock.advance(.25,()=>assert.fail('too early'),warn);
+  clock.inspect('terminal');
+  clock.advance(.30,()=>assert.fail('deadline changed'),warn);
+  assert.deepEqual(warnings,[0,1]);
+  let detached=[];
+  clock.advance(.11,tiles=>{
+    const result=damage(tiles,groups,tiles[0],Infinity);
+    detached=result.collapses.flatMap(c=>c.pieces);
+    assert.equal(result.broken.length,6);
+    for(const p of [...result.broken,...detached])p.dead=true;
+    clock.inspect('terminal');
+  });
+  assert.equal(new Set(detached).size,67);
+  assert.equal(b.integrity,'collapsed');
+  assert.equal(clock.size,0);
+  clock.advance(1,()=>assert.fail('duplicate release'));
+});

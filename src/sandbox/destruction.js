@@ -32,6 +32,7 @@ export function structureIndex(parts){
   for(const building of buildings.values()){
     building.integrity='intact';
     building.layers=new Map();
+    building.baseTiles=building.filter(p=>p.anchor&&p.kind!=='floor'&&p.kind!=='roof');
     for(const p of building){
       if(p.kind==='floor'||p.kind==='roof')continue;
       if(!building.layers.has(p.level))building.layers.set(p.level,[]);
@@ -156,6 +157,16 @@ export function integrityClock(groups){
         (p.kind==='floor'||p.kind==='roof'))){
         weakest=fraction;
         band=level;
+      }
+    }
+    // In the first band, decorative upper panes can outnumber their short
+    // plinths. Count the original grounded game tiles separately. Ignore
+    // tiny sets and require a remaining deck before opening a countdown.
+    if(band!==null&&weakest>.28&&building.baseTiles.length>=6){
+      const left=building.baseTiles.reduce((n,p)=>n+Number(!p.dead),0);
+      if(left&&left*4<=building.baseTiles.length&&building.layers.get(0)?.length){
+        band=0;
+        weakest=Math.min(weakest,left/building.baseTiles.length);
       }
     }
     const sparse=band!==null&&weakest<=.28;

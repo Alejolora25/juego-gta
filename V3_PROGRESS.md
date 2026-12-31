@@ -17,9 +17,9 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 | 5. Elección tecnológica | 90 % | Conservar PlayCanvas y Rapier según ADR 0003 |
 | 6. Reutilización | 76 % | Licencias e investigación registradas, arte propio |
 | 7. Laboratorio | 81 % | Laboratorio 10 aprobado con tres motores y exportación. Falta GPU real |
-| 8. Destrucción | 98 % | CI 484 pasó el corte y los contactos reales. Queda revisión de calidad física por el usuario |
+| 8. Destrucción | 98 % | Nuevo caso de integridad de la base detectado y corregido en el grafo. Falta ver la caída |
 | 9. Edificios | 90 % | Visual 106 confirma bordes rotos y huecos reales en la terminal |
-| 10. Vehículos | 95 % | Ruedas y faros diferenciados en validación. Chasis y canal verificados |
+| 10. Vehículos | 96 % | Visual 120 y laboratorio ABBA con 49 envíos. Revisión física pendiente |
 | 11. Efectos | 96 % | Visual 113 muestra elevación y retorno. Pendiente validación física |
 | 12. Iluminación | 90 % | Contactos móviles en el mismo lote. Capturas de Visual 113 comprobadas |
 | 13. Sonido | 96 % | CI 504 recuperó audio tras bloqueo y separó ganancias. Falta escucha física |
@@ -33,9 +33,9 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 | 21. Metas de rendimiento | 35 % | Objetivos por comprobar en teléfono y ordenador |
 | 22. Web | 96 % | Laboratorio 6 aprobado Firefox y WebKit en Linux. Pendientes Safari, Android y Edge reales |
 | 23. Dependencias | 94 % | Standalone 26 valida motores locales, tres codificaciones y visita con caché |
-| 24. QA | 97 % | CI 507 pasó 59 Node y 51 Chromium. Validación de pantallas en curso |
+| 24. QA | 97 % | CI 508 pasó 59 Node y 51 Chromium. CI posteriores en curso |
 | 25. Evidencias | 98 % | Ocho capturas de vehículo y pausa conservadas en README. Hardware pendiente |
-| 26. GitHub | 97 % | af7908f confirmado en rama y PR en borrador |
+| 26. GitHub | 97 % | ed022a0 confirmado en rama y PR #2 |
 | 27. Documentación | 98 % | Requisitos y criterios V3 persistentes junto con los 32 estados |
 | 28. Fases | 82 % | En validación y distribución, quedan pruebas físicas y de alojamiento |
 | 29. Continuidad | 90 % | Commits incrementales y registro de recuperación |
@@ -73,7 +73,7 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 
 ## Fase actual y siguiente tarea
 
-Inspeccionar CI y Visual de selección reversible y CI del quinto pulso. Revisar los estados de récord local si el navegador deniega almacenamiento.
+Revisar caída y contacto en Visual, confirmar las regresiones del mapa y del quinto pulso, y comprobar estabilidad de perfiles y memoria tras los cambios.
 
 ### Superficies de la terminal · registro inicial 55920a4
 
@@ -658,3 +658,7 @@ Se sustituyen cilindros interiores y cajas de luz por aros biselados, radios y l
 ### Alpha 69 · quinto pulso con disparo sostenido · base af7908f
 
 af7908f confirmado en el borrador. Si el quinto pulso aún está en vuelo, hay inestabilidad o grupos en caída, la repetición automática en Trío y Puntos espera al resultado del reto. Se permite el sexto disparo deliberado y se conserva el comportamiento de Libre y Corte aéreo. Dos pruebas de reglas y recorrido táctil apuntando al cielo en Chromium. Sin cambios en los valores de la puntuación.
+
+### Alpha 70 · inestabilidad de la terminal con cristales remanentes · base ed022a0
+
+ed022a0 verificado. CI 508 y Visual 121 aprobados. En 1200 recorridos sintéticos del grafo de la terminal con semilla 25 se observaron 17 con más de 64 piezas, cuatro fichas de base o menos y sin aviso. Tras separar el recuento del vidrio elevado en este caso quedaron cero en la misma muestra. Prueba específica de dos avisos, plazo conservado, seis piezas y una isla de 67. Captura corners en validación. No es una medición de GPU.
