@@ -1,4 +1,5 @@
 import {objective,circuitText,airText,points} from './challenge.js';
+import {recordBook} from './records.js';
 const byId = id => document.getElementById(id);
 const touch = matchMedia('(any-pointer:coarse)').matches;
 
@@ -8,8 +9,6 @@ export function createUI() {
     focusAim:false,reset:false,paused:true,fly:false,slow:false};
   const settings = {scenario:'port'};
   const keys = new Set();
-  const records=new Map();
-  const recordKey='zona-cero:best:1:';
   let started = false;
   let lockTime = 0;
   let drag = null, triggerDrag = null;
@@ -395,23 +394,9 @@ export function createUI() {
   const feedback=byId('feedback');
   let lastHit=null;
   const readouts=['destroyed','shots','collapses','debris','score','ammo','fps'].map(byId);
-  // Practice runs and tests must never replace a player's personal best.
-  function bestFor(map,value,lower){
-    if(!records.has(map)){
-      let saved=null;
-      if(!fixed)try{
-        const raw=localStorage.getItem(recordKey+map);
-        if(raw!==null&&/^\d+$/.test(raw)&&Number.isSafeInteger(+raw)&&(!lower||+raw>0))saved=+raw;
-      }catch{ /* An in-memory record still works. */ }
-      records.set(map,saved);
-    }
-    const previous=records.get(map);
-    if(value==null||previous!=null&&(lower?value>=previous:value<=previous))return previous;
-    records.set(map,value);
-    if(!fixed)try{localStorage.setItem(recordKey+map,String(value));}
-    catch{ /* Keep the record for this session. */ }
-    return value;
-  }
+  // A blocked storage getter must not disable a challenge.
+  const bestFor=recordBook(fixed?null:()=>localStorage);
+  if(!fixed)window.addEventListener('storage',event=>bestFor.refresh(event.key));
   let lastScore=-1;
   function update(stats,fps) {
     if(!input.paused)lastScore=-1;
@@ -457,8 +442,9 @@ export function createUI() {
       const map=scenario.value+':'+settings.goalMode;
       const lower=air||circuit;
       const value=lower?(air?stats.airRecord:stats.circuitShots)||null:stats.result?stats.attemptScore:null;
-      const best=bestFor(map,freshAttempt()?null:value,lower);
-      const text=(lower?'Menos pulsos en este mapa · ':'Mejor intento en este mapa · ')+(best??'—');
+      const best=bestFor(map,freshAttempt()?null:value);
+      const text=best.temporary?'Récord de sesión · '+best.value:
+        (lower?'Menos pulsos en este mapa · ':'Mejor intento en este mapa · ')+(best.value??'—');
       if(record.textContent!==text)record.textContent=text;
     }
     if(byId('reload').value!==1-stats.reload) byId('reload').value=1-stats.reload;

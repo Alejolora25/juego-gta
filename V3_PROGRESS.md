@@ -73,7 +73,7 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 
 ## Fase actual y siguiente tarea
 
-Validar el cambio efectivo de ambiente y la gestión de récords sin almacenamiento. Pendiente Xiaomi físico.
+Verificar ensayos de audio y récords en CI, comparar imágenes de impactos y preparar evaluación móvil. Xiaomi pendiente.
 
 ### Superficies de la terminal · registro inicial 55920a4
 
@@ -674,3 +674,7 @@ bd59262 confirmado. Los penachos tardan más en ocultar el núcleo. Se estrechan
 ### Cambio de ambiente y prueba prolongada · base d369b88
 
 CI 510 pasó 59 pruebas Node y 50/51 Chromium. El ensayo de sonido consultó salpicaduras ya vacías por el reinicio anterior. Se comprueban los dos bucles del Puerto al previsualizar y los del Patio al sustituir realmente la escena. Recuperación 9 (53002951296) completó 93 ciclos con 31 reinicios de camión y 31 derrumbes. Tras restablecer quedaron dos bucles, dos filtros, cero voces de efectos y 73 VAO vivos en las nueve muestras. Visual 123 confirma la caída completa de la sección en tres tomas.
+
+### Récords entre pestañas · alpha 72 · base deb9ed5
+
+deb9ed5 verificado en rama y PR. Cada mejora compara el último dato legible, ignora valores imposibles del Trío y distingue un récord de sesión cuando el navegador bloquea lectura o escritura. No se reintenta cada fotograma. Tres pruebas nuevas pendientes de CI. La comparación previa reduce el riesgo entre pestañas, sin transacción atómica entre procesos.
