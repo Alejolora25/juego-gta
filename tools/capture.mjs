@@ -145,7 +145,9 @@ try{
     await view('upper',[7,12,12],[0,3,-4]);
     await page.evaluate(()=>window.qaHit(7,.86,13.95));
     await page.waitForFunction(()=>window.inspectRange().wrecks>0);
-    for(let i=0;i<10;i++)await page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>r(true))));
+    await view('ignition',[11,2.3,17],[7,.8,13]);
+    await view('cinders',[11,2.3,17],[7,.8,13]);
+    for(let i=0;i<8;i++)await page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>r(true))));
     const [x,y,z]=await page.evaluate(()=>window.inspectRange().wreckPosition);
     await view('wreck',[x+5,y+3,z+5],[x,y+.6,z]);
     await view('cabin',[x+1,y+1.38,z+3.12],[x,y+.25,z]);

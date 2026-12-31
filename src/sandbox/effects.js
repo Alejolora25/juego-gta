@@ -361,7 +361,7 @@ function plume(app,camera,settings,random) {
     const particle=pool[active<limit?active++:cursor++%limit];
     Object.assign(particle,{x:pos.x,y:pos.y,z:pos.z,color,size,expand,stretch,
       tile,angle:rnd(0,6.28),spin:rnd(-1.52,1.52),duration,life:duration,vx,vy,vz,g,alpha,fresh:true,
-      column:false,jet:false});
+      column:false,jet:false,ember:false});
     return particle;
   }
   function spray(p,kind,n) {
@@ -544,7 +544,7 @@ function plume(app,camera,settings,random) {
           rnd(-8,8),rnd(.2,9),rnd(-7,7),-6,.99,1,1);
         flame.column=true;
       }
-      // Up to six short-lived incandescent trails fan out, then cool into ash.
+      // Streaks cool into ash. Keep the original count and random sequence.
       const jets=Math.ceil(9*k);
       for(let j=0;j<jets;j++){
         const angle=(j+rnd(.12,.88))*Math.PI*2/jets;
@@ -554,6 +554,7 @@ function plume(app,camera,settings,random) {
           const tip=spawn(p,i?0x6d5042:0xff9136,.27-i*.046,.67,.47+i*.16,
             Math.cos(angle)*v,rise*(1-i*.25),Math.sin(angle)*v,0,.95,1,i?0:1);
           tip.jet=true;
+          tip.ember=!i;
         }
       }
       spray(p,kind,Math.ceil((metal?34:24)*k));
@@ -625,6 +626,10 @@ function plume(app,camera,settings,random) {
         // Cull only draws. Keep the pool alive for camera turns and keep RNG order.
         const age=1-t;
         p.radius=p.size+p.expand*(cloud||fire?age*(2-age):age);
+        // A slower outer curl of smoke keeps the short-lived filaments
+        // readable. The tips darken into airborne cinders.
+        if(p.column&&cloud)p.radius*=.74+.26*clamp(age*3);
+        if(p.ember)p.radius*=.74;
         const bound=p.radius*(1+(p.jet?2.4:p.stretch));
         const ex=p.x-eye.x,ey=p.y-eye.y,ez=p.z-eye.z;
         if(Math.abs(ex*right.x+ey*right.y+ez*right.z)>(depth-eyeDepth)*limitX+bound||
@@ -651,9 +656,10 @@ function plume(app,camera,settings,random) {
         // Attenuate the muzzle, hot core and wave independently of debris,
         // smoke and the flight path. Keep the same particle budget and RNG.
         const intensity=settings.softFlash?(p.tile>=2?.14:fire?.55:1):1;
-        const alpha=255*intensity*p.alpha*(cloud?t*clamp(age*(p.column?16:12))*eyeFade:
+        const alpha=255*intensity*p.alpha*(cloud?t*clamp(age*(p.column?7:12))*eyeFade:
           fire&&p.column?Math.sqrt(t)*clamp(t*2.8):Math.sqrt(t));
         const heat=clamp(1.16-age*1.41);
+        const filament=p.ember&&!settings.softFlash?clamp(t*1.8):0;
         const shaft=p.jet?1+1.4*t:p.stretch;
         // Smoke catches a local amber pulse, including on Low where a
         // second real-time light is too expensive. The lit edge stays
@@ -663,6 +669,8 @@ function plume(app,camera,settings,random) {
         const red=fire?64+191*clamp(heat*2):p.color>>16;
         const green=fire?32+(p.color>>8&255)*heat**2+85*clamp((heat-.8)*5):p.color>>8&255;
         const blue=fire?14+177*heat**7:p.color&255;
+        // Hot centre, cool outer edges. Preserve the single premade atlas.
+        const front=fire&&p.column&&!settings.softFlash?clamp((.68-age)*2.6):0;
         for(let i=0;i<4;i++){
           const left=i===0||i===3;
           uv[n*2]=(p.tile%2+(left ? .004:.996))*.5;
@@ -681,9 +689,13 @@ function plume(app,camera,settings,random) {
           // and the smoke rotate. Vertex shading costs no additional pass.
           const lift=p.column&&cloud?(right.y*a+up.y*b)/r:0;
           const light=p.column&&cloud ? .85+.32*lift:1;
-          colors[n*4]=Math.min(255,red*light+297*bounce);
-          colors[n*4+1]=Math.min(255,green*light+133*bounce);
-          colors[n*4+2]=Math.min(255,blue*light);
+          // Vertex colours are unsigned bytes. Never wrap hot channels.
+          const leading=i>=2?1:.22;
+          const glowTip=filament*leading;
+          const edgeHeat=front?front*clamp(1-(right.y*a+up.y*b)/r):0;
+          colors[n*4]=Math.min(255,red*light+297*bounce+128*glowTip);
+          colors[n*4+1]=Math.min(255,green*light+133*bounce+140*glowTip+54*edgeHeat);
+          colors[n*4+2]=Math.min(255,blue*light+96*glowTip+36*edgeHeat);
           colors[n*4+3]=alpha;
           n++;
         }

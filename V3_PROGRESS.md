@@ -20,7 +20,7 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 | 8. Destrucción | 98 % | Nuevo caso de integridad de la base detectado y corregido en el grafo. Falta ver la caída |
 | 9. Edificios | 90 % | Visual 106 confirma bordes rotos y huecos reales en la terminal |
 | 10. Vehículos | 96 % | Visual 120 y laboratorio ABBA con 49 envíos. Revisión física pendiente |
-| 11. Efectos | 96 % | Visual 113 muestra elevación y retorno. Pendiente validación física |
+| 11. Efectos | 96 % | Alpha 71 en revisión visual. Presupuestos sin cambios |
 | 12. Iluminación | 90 % | Contactos móviles en el mismo lote. Capturas de Visual 113 comprobadas |
 | 13. Sonido | 96 % | CI 504 recuperó audio tras bloqueo y separó ganancias. Falta escucha física |
 | 14. Pulso 25 | 92 % | Visual 68 confirma pulso en vuelo con lupa y reutilización |
@@ -35,7 +35,7 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 | 23. Dependencias | 94 % | Standalone 26 valida motores locales, tres codificaciones y visita con caché |
 | 24. QA | 97 % | CI 508 pasó 59 Node y 51 Chromium. CI posteriores en curso |
 | 25. Evidencias | 98 % | Ocho capturas de vehículo y pausa conservadas en README. Hardware pendiente |
-| 26. GitHub | 97 % | d5096cd confirmado en PR y rama |
+| 26. GitHub | 97 % | bd59262 confirmado en rama y PR #2 sin publicar |
 | 27. Documentación | 98 % | Requisitos y criterios V3 persistentes junto con los 32 estados |
 | 28. Fases | 82 % | En validación y distribución, quedan pruebas físicas y de alojamiento |
 | 29. Continuidad | 92 % | Requisitos enlazados en AGENTS, evidencia y commits verificados |
@@ -73,7 +73,7 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 
 ## Fase actual y siguiente tarea
 
-Revisar Continuous recovery, Visual 123 y CI 510 a 512. Corregir cualquier fallo antes de avanzar.
+Comparar flash, smoke, soot e ignition con las tomas previas. Verificar CI, prueba continua, avisos y caída. Validar en hardware físico aparte.
 
 ### Superficies de la terminal · registro inicial 55920a4
 
@@ -666,3 +666,7 @@ ed022a0 verificado. CI 508 y Visual 121 aprobados. En 1200 recorridos sintético
 ### Recuperación de ruedas, carga y puntuación · base d5096cd
 
 d5096cd verificado. Se añade el vehículo de carga al ensayo continuo de liberación de recursos. Cada ciclo compara bytes de mallas Block originales, colisionadores, fórmula de puntos, cuerpo de vehículo, dos ruedas, carga y estado de retos, además de audio y escombros. Sigue siendo un ensayo de vida de recursos, sin extrapolar a memoria gráfica total.
+
+### Alpha 71 · primera expansión del humo y lectura del impacto · base bd59262
+
+bd59262 confirmado. Los penachos tardan más en ocultar el núcleo. Se estrechan los extremos incandescentes y se gradúan los tonos de las llamas en la misma malla, sin otro material, luz ni partículas. El ajuste de destellos desactiva el realce. Se añaden ignition y cinders a la cámara original del coche y se conservan las capturas de la terminal y el chasis.
