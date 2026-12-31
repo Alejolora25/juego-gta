@@ -78,7 +78,9 @@ export function createUI() {
   function startLabel(){
     byId('start').firstElementChild.textContent=!started?'Entrar al distrito':
       mapChange()?'Cambiar de escenario':freshAttempt()?'Iniciar nuevo reto':'Continuar';
-    byId('reset').hidden=!started||freshAttempt();
+    const changed=started&&(mapChange()||playMode.value!==playingMode);
+    byId('reset').hidden=!started||changed;
+    byId('undoSelection').hidden=!changed;
     byId('attemptStats').hidden=freshAttempt();
   }
   playMode.onchange=()=>{
@@ -86,6 +88,12 @@ export function createUI() {
     byId('challenge').checked=settings.challenge=enabled;
     if(enabled)mode.value=playMode.value;
     selectRound();
+  };
+  byId('undoSelection').onclick=()=>{
+    scenario.value=settings.scenario;
+    playMode.value=playingMode;
+    playMode.onchange();
+    byId('start').focus({preventScroll:true});
   };
   function selectRound(){
     playMode.value=settings.challenge?mode.value:'free';

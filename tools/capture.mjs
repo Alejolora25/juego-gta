@@ -432,7 +432,10 @@ try{
       await pad.selectOption('#scenario','port');
       await pad.waitForFunction(()=>document.getElementById('record').textContent.includes('—'));
       await snap(pad,'changeMap');
-      await pad.selectOption('#scenario','yard');
+      await pad.selectOption('#playMode','points');
+      await pad.tap('#undoSelection');
+      assert.equal(await pad.inputValue('#scenario'),'yard');
+      assert.equal(await pad.inputValue('#playMode'),'air');
       await pad.waitForFunction(()=>document.getElementById('record').textContent.includes('mapa · 4'));
       assert.equal(await pad.evaluate(()=>window.inspectRange().airRecord),4);
     }finally{await pad.close();}

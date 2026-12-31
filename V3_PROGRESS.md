@@ -25,8 +25,8 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 | 13. Sonido | 96 % | CI 504 recuperó audio tras bloqueo y separó ganancias. Falta escucha física |
 | 14. Pulso 25 | 92 % | Visual 68 confirma pulso en vuelo con lupa y reutilización |
 | 15. Escenarios | 95 % | Visual 92 confirma grúas, esclusas y canal en Chromium |
-| 16. Jugabilidad | 96 % | Cambio reversible y fin del quinto pulso con disparo sostenido en validación |
-| 17. Controles | 97 % | Visual 120 revisado en 800×420 y 480×270. Mapa reversible en validación |
+| 16. Jugabilidad | 96 % | Quinto disparo protegido en CI 512. Deshacer selección doble en validación |
+| 17. Controles | 97 % | Pausa compacta revisada, falta confirmar Deshacer cambio en Chromium |
 | 18. Perfiles | 90 % | CI 456 y Standalone 27 verifican personalización |
 | 19. Optimización | 93 % | ABBA de vehículos verificado con 49 llamadas. FPS físicos pendientes |
 | 20. Benchmarks | 99 % | Matriz 6 con segunda recarga 9/9 e identificador de serie. Falta Xiaomi |
@@ -73,7 +73,7 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 
 ## Fase actual y siguiente tarea
 
-Revisar Pulso 25 en móvil y correcciones de audio y retos en Chromium. Conservar V2 pública.
+Verificar el botón en 480 × 270 y la actualización entre pestañas. Revisar capturas de Pulso 25 y el cambio de ambiente.
 
 ### Superficies de la terminal · registro inicial 55920a4
 
@@ -682,3 +682,7 @@ deb9ed5 verificado en rama y PR. Cada mejora compara el último dato legible, ig
 ### Pulso 25 · alpha 73 · base aa725da
 
 aa725da confirmado en GitHub. Aros indexados, iluminación de vértices continua, esmalte, ocular y tapa posterior en relieve. Carcasa y cartucho juntos pasan de 8.976 vértices, 4.368 triángulos y 169.824 bytes de atributos e índices a 6224 vértices, 4426 triángulos y 126140 bytes. Conteo de la función de geometría, sin contar el proyectil, sin materiales ni envíos adicionales. Pendiente evaluación visual con y sin lupa.
+
+### Deshacer selección · alpha 74 · base 33c8c25
+
+33c8c25 verificado en rama y PR. Deshacer cambio restaura mapa y modo a la vez con un toque. Se comprueban controles, récord y objetivos al deshacer en pausa y se añade una segunda pestaña a la prueba ordinaria. CI 511 y 512 confirmaron LAST_PULSE 5 true 6 finished. En ambas falló únicamente el control de ambiente anterior a deb9ed5. Standalone 76 y Visual 126 aprobados en aa725da.

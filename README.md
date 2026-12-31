@@ -18,6 +18,10 @@ python3 tools/serve-site.py
 
 Abrir [el juego](http://127.0.0.1:4173/juego-gta/) o [las series automáticas](http://127.0.0.1:4173/juego-gta/bench.html). Consulta [las instrucciones del Xiaomi](BENCHMARKS.md). No hay servicio de cuentas ni subida automática de resultados.
 
+## Partida en pausa
+
+Al elegir otro mapa o reto, **Deshacer cambio** recupera las dos selecciones y mantiene la pausa. El cambio de escenario o nuevo reto se aplica al pulsar el botón naranja. Pasar a Libre en el mismo mapa conserva las ruinas. Volver a un reto después de jugar en Libre abre un intento nuevo. El indicador **Récord de sesión** identifica una marca que no se pudo guardar en el navegador.
+
 ## Vehículos y pausa táctil
 
 [Requisitos y aceptación V3](V3_REQUIREMENTS.md) · [Medición de buffers y dibujos](PERFORMANCE.md) · [Capturas 120](https://github.com/Alejolora25/juego-gta/actions/runs/53001150181)

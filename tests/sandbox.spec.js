@@ -338,7 +338,12 @@ test('Trío completes using touch aim and real projectiles, and keeps a separate
       expect(again[k],k).toEqual(paused[k]);
     await page.selectOption('#playMode','air');
     await expect(page.locator('#start')).toContainText('Iniciar nuevo reto');
-    await page.selectOption('#playMode','circuit');
+    await page.selectOption('#scenario','yard');
+    await page.tap('#undoSelection');
+    await expect(page.locator('#scenario')).toHaveValue('port');
+    await expect(page.locator('#playMode')).toHaveValue('circuit');
+    await expect(page.locator('#undoSelection')).toBeHidden();
+    await expect(page.locator('#record')).toContainText('mapa · 2');
     await expect(page.locator('#start')).toContainText('Continuar');
     expect(await page.evaluate(()=>window.inspectRange().targets)).toBe(7);
     // Resume free exploration of the ruins, then opt into a fresh challenge.
@@ -468,13 +473,22 @@ test('scores in ordinary play survive reload and stay separate from another map'
     await page.selectOption('#playMode','points');
     await expect(page.locator('#record')).toContainText('mapa · '+best);
     await expect(page.locator('#shots')).toHaveText('5');
+    // Another same-origin page posts a higher result while we are paused.
+    const tab=await page.context().newPage();
+    await tab.route('**/records-test.html',route=>route.fulfill({contentType:'text/html',body:'<title>test</title>'}));
+    await tab.goto(new URL('records-test.html',page.url()).href);
+    await tab.evaluate(value=>localStorage.setItem('zona-cero:best:1:port:points',String(value)),best+10);
+    await tab.close();
+    await page.bringToFront();
+    await expect(page.locator('#record')).toContainText('mapa · '+(best+10));
+    await expect(page.locator('#shots')).toHaveText('5');
     await page.reload();
     await page.waitForSelector('#start');
     await page.selectOption('#playMode','points');
     await page.tap('#start');
     await ready();
     await page.tap('#pause');
-    await expect(page.locator('#record')).toContainText('mapa · '+best);
+    await expect(page.locator('#record')).toContainText('mapa · '+(best+10));
     await page.selectOption('#scenario','yard');
     await expect(page.locator('#record')).toContainText('mapa · —');
     await expect(page.locator('#breakdown')).toBeHidden();
