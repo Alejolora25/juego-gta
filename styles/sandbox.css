@@ -283,3 +283,22 @@ progress::-moz-progress-bar{background:var(--orange)}
 #breakdown b{font:inherit;color:#93f5d9}
 #record{font-size:13px;color:#93f5d9}
 @media(max-height:399px){#breakdown{gap:4px 9px;font-size:10px;margin:3px 0;padding:3px 0}}
+
+/* At phone height keep the score and both actions above the fold. */
+@media(max-height:470px){
+  body[data-state=paused] #menu .tag{display:none}
+  body[data-state=paused] #title{font-size:36px;margin:0 0 6px}
+  body[data-state=paused] #stats{margin:4px 0}
+}
+@media(max-height:375px) and (orientation:landscape){
+  body[data-state=paused] #overlay{gap:4px}
+  body[data-state=paused] #title{display:none}
+  body[data-state=paused] #stats{font-size:13px}
+  body[data-state=paused] .play-options .map{margin:3px 0 6px}
+}
+@media(max-height:300px) and (orientation:landscape){
+  body[data-state=paused] header .brand{font-size:16px}
+  body[data-state=paused] #overlay{padding-block:4px}
+  body[data-state=paused] .row{margin-top:5px}
+  body[data-state=paused] #stats{margin-block:1px}
+}

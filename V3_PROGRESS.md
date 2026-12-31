@@ -2,13 +2,13 @@
 
 Rama feat/zona-cero-v3 · [PR #2 en borrador](https://github.com/Alejolora25/juego-gta/pull/2). V2 sigue publicada desde main en 21d64ec. No fusionar, desplegar ni contratar servicios. El historial detallado está en [ROADMAP.md](ROADMAP.md). Antes de reanudar, verificar la cabecera remota y las acciones de esa revisión. Los porcentajes son estimaciones de alcance, no notas de calidad ni tiempos restantes.
 
-## Estado global · 89 % estimado
+## Estado global · 90 % estimado
 
 Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cobertura. No mide calidad percibida, esfuerzo restante ni cumplimiento de los FPS. Las fases organizan el trabajo y se solapan con estas secciones.
 
 | Sección V3 | Avance | Evidencia y pendiente |
 |---|---:|---|
-| 1. Misión | 93 % | Portátil 68 verificado. Alpha 65 en pruebas |
+| 1. Misión | 93 % | Portátil 70 sin conexión comprobado. Alpha 67 en pruebas |
 | 2. Experiencia Xiaomi | 72 % | Formulario comprobado en Chromium móvil emulado. Falta propietario |
 | 3. Referencia física | 92 % | Ocho registros de V2 disponibles en el banco. Sin JSON originales |
 | 4. Retirada | 100 % | Fuera del producto y recuperación documentada |
@@ -20,10 +20,10 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 | 10. Vehículos | 95 % | Ruedas y faros diferenciados en validación. Chasis y canal verificados |
 | 11. Efectos | 96 % | Visual 113 muestra elevación y retorno. Pendiente validación física |
 | 12. Iluminación | 90 % | Contactos móviles en el mismo lote. Capturas de Visual 113 comprobadas |
-| 13. Sonido | 96 % | Mezcla de impactos y recuperación tras bloqueo en validación. Escucha física pendiente |
+| 13. Sonido | 96 % | CI 504 recuperó audio tras bloqueo y separó ganancias. Falta escucha física |
 | 14. Pulso 25 | 92 % | Visual 68 confirma pulso en vuelo con lupa y reutilización |
 | 15. Escenarios | 95 % | Visual 92 confirma grúas, esclusas y canal en Chromium |
-| 16. Jugabilidad | 95 % | Confirmación de reto y aislamiento de récords en validación |
+| 16. Jugabilidad | 96 % | CI 507 pasó confirmación, retorno y cambio de modo en pausa, récord y recarga |
 | 17. Controles | 97 % | CI 500 pasó ausencia y rechazo de vibración, preferencias y vista estable. Sin pruebas físicas |
 | 18. Perfiles | 90 % | CI 456 y Standalone 27 verifican personalización |
 | 19. Optimización | 92 % | 1984 triángulos menos a distancia comprobados en Chromium. Falta GPU física |
@@ -31,9 +31,9 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 | 21. Metas de rendimiento | 35 % | Objetivos por comprobar en teléfono y ordenador |
 | 22. Web | 96 % | Laboratorio 6 aprobado Firefox y WebKit en Linux. Pendientes Safari, Android y Edge reales |
 | 23. Dependencias | 94 % | Standalone 26 valida motores locales, tres codificaciones y visita con caché |
-| 24. QA | 97 % | CI 502 pasó 59 Node y 49 Chromium. En ensayo audio y puntuación |
+| 24. QA | 97 % | CI 507 pasó 59 Node y 51 Chromium. Validación de pantallas en curso |
 | 25. Evidencias | 98 % | README conserva la secuencia de cuatro tomas del segundo impacto y ambas vistas de la terminal |
-| 26. GitHub | 97 % | 140e541 y PR #2 en borrador verificados |
+| 26. GitHub | 97 % | 693a8ba verificado en rama y PR #2 en borrador |
 | 27. Documentación | 97 % | Comparaciones guardadas en README y registro actualizado |
 | 28. Fases | 82 % | En validación y distribución, quedan pruebas físicas y de alojamiento |
 | 29. Continuidad | 90 % | Commits incrementales y registro de recuperación |
@@ -71,7 +71,7 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 
 ## Fase actual y siguiente tarea
 
-Inspeccionar Visual 117/118, comprobar los CI de audio, puntos y cambio de reto y guardar las vistas comparables.
+Comprobar la comparación ABBA y los límites de pausa en Visual. Guardar referencia estable de las 32 secciones y capturas.
 
 ### Superficies de la terminal · registro inicial 55920a4
 
@@ -640,3 +640,7 @@ Se sustituyen cilindros interiores y cajas de luz por aros biselados, radios y l
 ### Intentos independientes · alpha 66 · base 140e541
 
 140e541 verificado en rama y borrador. Los contadores de Trío y 1500 avanzan también en modo libre. La selección en pausa ahora muestra el récord del modo sin atribuirle puntos previos. Elegir otro reto y confirmar crea un intento limpio. Volver a la opción original antes de confirmar conserva el intento. Libre deja explorar los daños. Se añade la ruta táctil a la prueba Trío.
+
+### Alpha 67 · aros compartidos y pausa móvil · base 693a8ba
+
+693a8ba, CI 507 (59 Node, 51 Chromium), Visual 119 y portátil 70 aprobados. El PR #2 coincide con la rama. Tras la eliminación del entorno no es posible inspeccionar archivos sin commit. Se comprobó la pausa con 490 = 240 + 250, ayuda parcialmente fuera de pantalla. Ahora se comprueban los límites en 800×420, 660×350 y 480×270. La llanta conserva su diseño en vuelo. Puerto, cinco coches intactos antes de ocultación, 6222 → 6246 triángulos, 11068 → 9980 vértices. Nuevo laboratorio ABBA de geometría con 8 cuadros de calentamiento y 24 medidos por ejecución.

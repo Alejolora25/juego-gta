@@ -185,7 +185,7 @@ export function createWorld(app,camera,physics,settings,effects,random=Math.rand
       rot.transformVector(anchor,anchor).add(parent.translation());
     }else anchor.add(car);
     anchor.y=Math.max(.47,anchor.y);
-    const node=geometry.batch([{...anchor,kind:'tyre'}],anchor);
+    const node=geometry.batch([{...anchor,kind:'tyre',model:car.model,color:car.color,side}],anchor);
     node.setPosition(anchor.x,anchor.y,anchor.z);
     const body=world.createRigidBody(R.RigidBodyDesc.dynamic()
       .setTranslation(anchor.x,anchor.y,anchor.z).setAngularDamping(.43));

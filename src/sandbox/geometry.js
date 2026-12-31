@@ -92,6 +92,23 @@ function wheel(b,x,y,z,r,d,color,exposed=0){
 // The tyre already closes the dark well. Build only the outward annulus,
 // paired blades or steel slots and centre cap, with no buried cylinders.
 function rim(b,x,y,z,side,model,paint){
+  // Share the seam and both contours around the wheel. Continuous normals
+  // carry the existing lighting across the bevel without extra textures.
+  function ring(n,inner,outer,h,k,tint){
+    const base=b.positions.length/3;
+    const hex=parseInt(tint.slice(1),16);
+    const slope=(h-k)/(outer-inner),length=Math.hypot(1,slope);
+    for(let i=0;i<n;i++){
+      const a=i*2*Math.PI/n,normal=[Math.cos(a)*slope/length,Math.sin(a)*slope/length,side/length];
+      for(const pt of [point(inner,a,h),point(outer,a,k)]){
+        vertex(b,pt,normal,hex,1,0,0,0);
+        b.colors[b.colors.length-1]=gloss[8];
+      }
+      const j=base+2*i,l=base+2*((i+1)%n);
+      if(side>0)b.indices.push(j,j+1,l+1,j,l+1,l);
+      else b.indices.push(j,l+1,j+1,j,l,l+1);
+    }
+  }
   const sport=model==='coupe',utility=model==='freight'||model==='pickup';
   const metal=utility?'#73838d':'#c0ced2',dark='#13212b';
   const point=(r,a,h)=>[x+r*Math.cos(a),y+r*Math.sin(a),z+side*h];
@@ -100,11 +117,16 @@ function rim(b,x,y,z,side,model,paint){
     point(r,a,h),point(t,a,k),point(t,d,k),point(r,d,h)
   ],color);
   const count=sport?5:utility?8:7;
+  ring(16,utility?.204:.246,.279,1.105,1.078,metal);
+  ring(count,.045,.092,1.137,1.11,utility?dark:metal);
+  const cap=b.positions.length/3,hex=parseInt((utility?metal:paint).slice(1),16);
   for(let i=0;i<count;i++){
-    const a=i*2*Math.PI/count,d=(i+1)*2*Math.PI/count,m=(a+d)/2;
-    for(const [u,v] of [[a,m],[m,d]]){
-      sector(u,v,utility?.204:.246,.279,1.105,1.078,i%2?metal:'#85959b');
-    }
+    const a=i*2*Math.PI/count;
+    vertex(b,point(.045,a,1.137),[0,0,side],hex,1,0,0,0);
+    if(i>1)b.indices.push(cap,cap+i-(side>0?1:0),cap+i-(side>0?0:1));
+  }
+  for(let i=0;i<count;i++){
+    const a=i*2*Math.PI/count;
     if(sport){
       for(const t of [-1,1]){
         const u=a+t*.17;
@@ -116,8 +138,6 @@ function rim(b,x,y,z,side,model,paint){
       face([point(.072,a-.35,1.116),point(.254,a-width,1.097),
         point(.254,a+width,1.097),point(.072,a+.35,1.116)],metal);
     }
-    sector(a,d,.045,.092,1.137,1.11,utility?dark:metal);
-    face([point(0,0,1.137),point(.045,a,1.137),point(.045,d,1.137)],utility?metal:paint);
   }
   if(sport)sector(2.65,3.63,.135,.217,1.074,1.074,'#ee3611');
 }
@@ -935,10 +955,9 @@ function appendPart(b,p,origin){
   if(p.kind==='cargo')return cargoBox(b,x,y,z,p.color);
   if(p.kind==='tyre'){
     wheel(b,x,y,z,.46,.27,rubber);
-    for(const side of [-1,1]){
-      wheel(b,x,y,z+.14*side,.28,.03,nickel,side);
-      wheel(b,x,y,z+.16*side,.17,.02,ink,side);
-    }
+    // Keep the outer alloy with the released tyre, including after a roll.
+    rim(b,x,y,z-.934*p.side,p.side,p.model,p.color);
+    wheel(b,x,y,z-.14*p.side,.17,.035,ink,-p.side);
     return;
   }
   if(p.kind==='rubble'){

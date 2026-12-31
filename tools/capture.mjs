@@ -399,6 +399,17 @@ try{
       await pad.tap('#pause');
       await pad.waitForSelector('#breakdown');
       await snap(pad,'touchScore');
+      for(const [width,height] of [[800,420],[660,350],[480,270]]){
+        await pad.setViewportSize({width,height});
+        const bounds=await pad.evaluate(()=>{
+          const visible=[...document.querySelectorAll('#menu button,#menu select,#menu .hint,#record,#breakdown')]
+            .map(el=>el.getBoundingClientRect()).filter(r=>r.width&&r.height);
+          return [Math.ceil(Math.max(...visible.map(r=>r.right))),Math.ceil(Math.max(...visible.map(r=>r.bottom)))];
+        });
+        console.log('PAUSE_BOUNDS',width,height,...bounds);
+        if(width===480)await snap(pad,'pauseCompact');
+        assert.ok(bounds[0]<=width&&bounds[1]<=height,'pause outside mobile viewport');
+      }
     }finally{await pad.close();}
   }
   await mobile.close();
