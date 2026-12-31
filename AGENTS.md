@@ -1,5 +1,7 @@
 # Lora25 · Zona Cero
 
+Antes de reanudar, consultar [las 32 secciones de V3](V3_REQUIREMENTS.md) y el estado de aceptación en V3_PROGRESS.md.
+
 - Trabajar en español. Leer primero V3_PROGRESS.md, README.md, ROADMAP.md, ARCHITECTURE.md, TESTING.md, BENCHMARKS.md, DESTRUCTION.md, THIRD_PARTY_NOTICES.md, docs/adr/0003-v3.md y el último punto de recuperación antes de editar.
 - La rama V3 es feat/zona-cero-v3. Verificar SHA real, cambios locales, PR y CI. Conservar cambios ajenos. No fusionar, publicar, usar servicios de pago o eliminar referencias sin autorización. main sigue siendo V2 21d64ec. Mantener el PR en borrador hasta revisión del propietario.
 - Urban Legacy salió del producto. Conservar urban-legacy-stable-38decca. La antigua rama de archivo se retiró tras restaurar la etiqueta. No restablecer la campaña en el menú ni exigir pruebas de sus misiones.

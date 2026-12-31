@@ -83,3 +83,9 @@ La CI 432 validó 36 pruebas Node y 28 Chromium en b26b62f. Verifica el cambio d
 ## Verificación de alojamiento
 
 Standalone ejecuta el flujo local dos veces en la subruta del repositorio con caché fría y caliente y guarda hosting-results/report.json. En la segunda visita, el Worker debe devolver el píxel RGBA 0,255,0,255. El estado de WebGPU es informativo mientras el juego mantenga WebGL 2. Ver lab/README.md para comparar sitios de prueba ya existentes.
+
+## Pausa y vehículos
+
+tests/sandbox.spec.js recorre Trío, cambia de selección y regresa sin consumir el intento. Comprueba persistencia ordinaria tras recarga y separación por escenario. Visual evidence verifica botones, listas, ayuda visible, récord y desglose a 800 × 420, 660 × 350 y 480 × 270. Revisar touchScore y pauseCompact.
+
+Vehicle rendering study ejecuta tools/vehicle-study.mjs con dist y la geometría de 693a8ba en reference. El JSON de timings conserva cuadros de ambas variantes. Ver PERFORMANCE para los límites del experimento.

@@ -184,3 +184,20 @@ renderCpuMs mide tiempo transcurrido en el hilo principal durante ese tramo, inc
 | V2 | 3,15 | 412,6 |
 
 Ambas pasadas V3 fueron más lentas en promedio que V2. Las colas varían incluso entre pasadas de la misma versión. Cambiaron la geometría y el reloj de reinicios. Se verificaron 790 colisionadores en las referencias, 794 en la actual y los nueve pasos y muestras posteriores en V3. Queda medir en Adreno, especialmente el p99 de reinicio. Estos datos preceden a los cambios de luz y restos de alpha 59 y 60.
+
+## Vehículos · [comparativa 1](https://github.com/Alejolora25/juego-gta/actions/runs/53001150226)
+
+El laboratorio sirvió la misma alpha 67 (776daf4) con el módulo de geometría de 693a8ba en A y el actual en B. Cámara del cupé del Puerto, 576 × 302 internos, Bajo, semilla 25, sin sombras dinámicas. En cada pasada se descartaron ocho cuadros y se conservaron 24. El script registra el valor central superior para las series pares. El JSON conserva las muestras originales.
+
+| Orden | Vértices estáticos | Bytes estáticos | Envíos por cuadro | Triángulos enviados | Cuadro ms | Envío CPU ms | Física ms |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| A | 122738 | 4782672 | 49 | 43056 | 343,6 | 1,0 | 0,9 |
+| B | 121650 | 4743648 | 49 | 43088 | 235,8 | 1,0 | 0,9 |
+| B | 121650 | 4743648 | 49 | 43088 | 232,8 | 0,9 | 0,8 |
+| A | 122738 | 4782672 | 49 | 43056 | 240,0 | 0,8 | 0,9 |
+
+Los 99 lotes estáticos conservan un material y un atlas de 1024 × 1024. Se suman los bytes declarados de los buffers únicos de índices y vértices de esos lotes. Se excluyen texturas, recursos temporales y memoria del controlador. Los envíos y triángulos corresponden al cuadro entero, incluido el recorte por cámara. La iluminación se mantuvo fija. Las normales suavizadas del aro usan el canal de brillo del material, sin añadir una pasada de reflejos.
+
+El recuento geométrico separado de los cinco vehículos antes de ocultación pasa de 7778 triángulos y 10916 vértices en alpha 64 a 6222 y 11068 en alpha 65–66, y 6246 y 9980 en alpha 67. Se aceptan 24 triángulos adicionales respecto de 66 por el contorno redondeado. Renderizado por software, sin tiempos GPU. La dispersión de A y el tamaño de muestra no permiten sostener una ganancia de FPS.
+
+Por separado, [CI 502](https://github.com/Alejolora25/juego-gta/actions/runs/52685333456) verificó 50764 → 48780 triángulos en la vista de arranque al recortar molduras lejanas y la recuperación de detalle al acercarse.

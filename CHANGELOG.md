@@ -1,5 +1,14 @@
 # Cambios de Zona Cero
 
+## 3.0.0-alpha.46 a 67 · Desarrollo
+
+- Series recuperables, tiempos de GPU, calendario de reinicios y doble copia con validación del orden.
+- Fragmentación en vuelo, cantos de pisos expuestos, sombras y movimiento de restos al recibir otro pulso.
+- Contactos del chasis y ruedas, superficies de vehículos, luces y salpicaduras del canal.
+- Audio espacial con oclusión, eco reiniciable, recuperación ante bloqueo y atenuación de impactos.
+- Movimiento y destellos regulables, vibración opcional, récord por mapa y objetivo, desglose en pausa.
+- Recorte de molduras lejanas, aros con vértices compartidos y laboratorio de envíos de dibujo.
+
 ## 3.0.0-alpha.42 a 45 · Desarrollo
 
 - Precarga de los motores locales y validación de caché con Brotli y gzip.

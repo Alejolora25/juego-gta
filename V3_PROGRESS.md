@@ -2,6 +2,8 @@
 
 Rama feat/zona-cero-v3 · [PR #2 en borrador](https://github.com/Alejolora25/juego-gta/pull/2). V2 sigue publicada desde main en 21d64ec. No fusionar, desplegar ni contratar servicios. El historial detallado está en [ROADMAP.md](ROADMAP.md). Antes de reanudar, verificar la cabecera remota y las acciones de esa revisión. Los porcentajes son estimaciones de alcance, no notas de calidad ni tiempos restantes.
 
+[Alcance original y criterios de aceptación de las 32 secciones](V3_REQUIREMENTS.md)
+
 ## Estado global · 90 % estimado
 
 Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cobertura. No mide calidad percibida, esfuerzo restante ni cumplimiento de los FPS. Las fases organizan el trabajo y se solapan con estas secciones.
@@ -26,15 +28,15 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 | 16. Jugabilidad | 96 % | CI 507 pasó confirmación, retorno y cambio de modo en pausa, récord y recarga |
 | 17. Controles | 97 % | CI 500 pasó ausencia y rechazo de vibración, preferencias y vista estable. Sin pruebas físicas |
 | 18. Perfiles | 90 % | CI 456 y Standalone 27 verifican personalización |
-| 19. Optimización | 92 % | 1984 triángulos menos a distancia comprobados en Chromium. Falta GPU física |
+| 19. Optimización | 93 % | ABBA de vehículos verificado con 49 llamadas. FPS físicos pendientes |
 | 20. Benchmarks | 99 % | Matriz 6 con segunda recarga 9/9 e identificador de serie. Falta Xiaomi |
 | 21. Metas de rendimiento | 35 % | Objetivos por comprobar en teléfono y ordenador |
 | 22. Web | 96 % | Laboratorio 6 aprobado Firefox y WebKit en Linux. Pendientes Safari, Android y Edge reales |
 | 23. Dependencias | 94 % | Standalone 26 valida motores locales, tres codificaciones y visita con caché |
 | 24. QA | 97 % | CI 507 pasó 59 Node y 51 Chromium. Validación de pantallas en curso |
 | 25. Evidencias | 98 % | README conserva la secuencia de cuatro tomas del segundo impacto y ambas vistas de la terminal |
-| 26. GitHub | 97 % | 693a8ba verificado en rama y PR #2 en borrador |
-| 27. Documentación | 97 % | Comparaciones guardadas en README y registro actualizado |
+| 26. GitHub | 97 % | 776daf4 verificado en rama y PR #2 |
+| 27. Documentación | 98 % | Requisitos y criterios V3 persistentes junto con los 32 estados |
 | 28. Fases | 82 % | En validación y distribución, quedan pruebas físicas y de alojamiento |
 | 29. Continuidad | 90 % | Commits incrementales y registro de recuperación |
 | 30. Aceptación | 62 % | Validación del propietario y rendimiento pendientes |
@@ -71,7 +73,7 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 
 ## Fase actual y siguiente tarea
 
-Comprobar la comparación ABBA y los límites de pausa en Visual. Guardar referencia estable de las 32 secciones y capturas.
+Visual 120 aprobado y capturas conservadas en README. Consultar CI 508. Evitar que elegir provisionalmente otro escenario borre una partida pausada.
 
 ### Superficies de la terminal · registro inicial 55920a4
 
@@ -644,3 +646,7 @@ Se sustituyen cilindros interiores y cajas de luz por aros biselados, radios y l
 ### Alpha 67 · aros compartidos y pausa móvil · base 693a8ba
 
 693a8ba, CI 507 (59 Node, 51 Chromium), Visual 119 y portátil 70 aprobados. El PR #2 coincide con la rama. Tras la eliminación del entorno no es posible inspeccionar archivos sin commit. Se comprobó la pausa con 490 = 240 + 250, ayuda parcialmente fuera de pantalla. Ahora se comprueban los límites en 800×420, 660×350 y 480×270. La llanta conserva su diseño en vuelo. Puerto, cinco coches intactos antes de ocultación, 6222 → 6246 triángulos, 11068 → 9980 vértices. Nuevo laboratorio ABBA de geometría con 8 cuadros de calentamiento y 24 medidos por ejecución.
+
+### Continuidad y medición de vehículos · alpha 67 · base 776daf4
+
+776daf4 verificado en rama, base 21d64ec. Portátil 71 y [vehículos 1](https://github.com/Alejolora25/juego-gta/actions/runs/53001150226) correctos. Geometría estática 39.024 bytes menos, mismo atlas y 49 llamadas en la vista del cupé. Medición de software, GPU sin dato. Se conserva la referencia de las 32 secciones y sus criterios en V3_REQUIREMENTS.md.

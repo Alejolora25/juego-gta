@@ -18,6 +18,19 @@ python3 tools/serve-site.py
 
 Abrir [el juego](http://127.0.0.1:4173/juego-gta/) o [las series automáticas](http://127.0.0.1:4173/juego-gta/bench.html). Consulta [las instrucciones del Xiaomi](BENCHMARKS.md). No hay servicio de cuentas ni subida automática de resultados.
 
+## Vehículos y pausa táctil
+
+[Requisitos y aceptación V3](V3_REQUIREMENTS.md) · [Medición de buffers y dibujos](PERFORMANCE.md) · [Capturas 120](https://github.com/Alejolora25/juego-gta/actions/runs/53001150181)
+
+| Antes | Alpha 67 |
+|---|---|
+| ![Cupé en alpha 64](docs/compare/alpha64-coupe.jpg) | ![Cupé con llantas diferenciadas](docs/compare/alpha67-coupe.jpg) |
+| ![Detalle en alpha 66](docs/compare/alpha66-coupeDetail.jpg) | ![Contornos compartidos](docs/compare/alpha67-coupeDetail.jpg) |
+| ![Pausa en alpha 66](docs/compare/alpha66-touchScore.jpg) | ![Ayuda completa](docs/compare/alpha67-touchScore.jpg) |
+| ![Corte aéreo en alpha 66](docs/compare/alpha66-touchCut.jpg) | ![Pausa a 480 por 270](docs/compare/alpha67-pauseCompact.jpg) |
+
+Chromium con renderizado por software y entrada táctil emulada. En el Patio, 24 piezas y un derrumbe suman 490 puntos. El segundo impacto corta dos paneles ya contabilizados. El reto guarda cuatro pulsos como marca de ese mapa.
+
 ## Impacto y corte aéreo
 
 Capturas de Chromium en perfil bajo, Puerto y semilla 25. El disparo de inspección es sintético. Las dos primeras tomas corresponden a cuadros consecutivos de captura, sin garantizar una sincronía exacta entre ejecuciones. El humo se observa tras al menos 900 ms simulados.

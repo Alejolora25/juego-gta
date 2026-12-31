@@ -68,3 +68,11 @@ Teclado y pantalla táctil comparten la misma ventana de entrada. Una pulsación
 **Reducir movimiento de cámara y lanzador** elimina la sacudida del punto de vista, el vaivén y los giros de equipamiento, recarga y disparo. Conserva el movimiento de la celda, la mira, el zoom, la trayectoria y los efectos del entorno. Para juego normal se toma la preferencia de movimiento reducido del sistema salvo ajuste explícito del jugador.
 
 **Vibrar al disparar** es opcional y está apagado inicialmente. Solo aparece en pantallas táctiles con la API disponible. Un disparo aceptado solicita un pulso corto. El bloqueo de la API por el navegador no impide jugar. El banco automático usa una vista reproducible y desactiva la vibración.
+
+## Retos, pausa y comodidad
+
+Cada pieza retirada aporta 10 puntos, cada derrumbe 250 y cada vehículo roto un extra de 50. Volver a golpear los mismos restos no concede otra baja. El total de sesión puede seguir creciendo tras cerrar un reto. La marca conserva el mejor intento de 1.500 puntos o el mínimo de pulsos en Trío y Corte aéreo, por separado en Patio y Puerto.
+
+Mientras se elige otro reto en pausa se muestra su marca. Confirmar inicia ese reto con el mapa limpio. Volver al modo anterior antes de confirmar conserva el intento. Pasar a Libre permite seguir explorando las ruinas. Los ensayos de diagnóstico no escriben marcas de juego.
+
+Movimiento de cámara y lanzador, destellos y mezcla de impactos tienen controles independientes. Vibrar al disparar requiere activación voluntaria y una API disponible. Se mantiene el disparo aunque el navegador la rechace.
