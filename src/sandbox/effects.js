@@ -51,14 +51,30 @@ function instrument(app,camera,settings) {
   }
   // Local dimensions in millimetres. The barrel faces negative Z.
   function tube(z0,z1,r0,r1,color,x=0,y=0,segments=24) {
-    const step=Math.PI*2/segments;
-    for(let i=0;i<segments;i++) {
-      const a=step*(i-.5), b=a+step;
-      const at=(angle,r,z)=>[x+Math.cos(angle)*r,y+Math.sin(angle)*r,z];
-      const light=.76+.29*Math.sin(i*step)-.15*Math.cos(i*step);
-      quad(at(a,r0,z0),at(b,r0,z0),at(b,r1,z1),r1?at(a,r1,z1):null,color,
-        z0===z1 ? .84 : light);
+    // One vertex per rim and angle. Adjacent faces share their light
+    // gradient, but distinct materials keep sharp boundaries at each seam.
+    const [red,green,blue]=rgb(color);
+    const base=xyz.length/3,cap=!r0||!r1;
+    const stride=cap?1:2,center=base+segments;
+    const flat=z0===z1;
+    const vertex=(px,py,pz,light,glint)=>{
+      xyz.push(px,py,pz);
+      const byte=v=>Math.min(255,Math.round(v*light+glint));
+      rgba.push(byte(red),byte(green),byte(blue),255);
+    };
+    for(let i=0;i<segments;i++){
+      const a=Math.PI*2*(i-.5)/segments,dx=Math.cos(a),dy=Math.sin(a);
+      const shine=Math.max(0,.80*dy-.60*dx);
+      const enamel=color===petrol||color===orange;
+      const light=flat ? .68+dy*.17:.62+.31*dy-.18*dx;
+      const glint=flat||color===mint?0:(enamel?68:color===steel?52:22)*shine**32;
+      if(r0)vertex(x+dx*r0,y+dy*r0,z0,light,glint);
+      if(r1)vertex(x+dx*r1,y+dy*r1,z1,light,glint);
+      const j=base+i*stride,k=base+((i+1)%segments)*stride;
+      if(cap)indices.push(j,k,center);
+      else indices.push(j,k,k+1,j,k+1,j+1);
     }
+    if(cap)vertex(x,y,r0?z1:z0,.74,0);
   }
   function box(x,y,z,w,h,d,color) {
     const l=x-w/2,r=x+w/2,t=y+h/2,b=y-h/2,f=z-d/2,n=z+d/2;
@@ -68,7 +84,7 @@ function instrument(app,camera,settings) {
     quad(A,D,H,E,color,.92); quad(B,C,G,F,color,.56);
     quad(A,B,F,E,color,1.08); quad(D,C,G,H,color,.48);
   }
-  tube(-380,180,48,58,black);
+  tube(-380,180,48,58,black,0,0,12);
   tube(-381,-320,62,62,steel);
   // Recessed luminous coils and machined bevels on the emitter.
   for(const z of [-377,-342]) {
@@ -82,7 +98,7 @@ function instrument(app,camera,settings) {
   for(let i=0;i<4;i++){
     const z=-309+i*23;
     tube(z,z+9,58,58,black);
-    tube(z+9,z+9,58,48,steel);
+    tube(z+9,z+9,58,54,steel);
   }
   tube(-204,-193,56,68,steel);
   tube(-193,108,68,68,orange);
@@ -95,7 +111,19 @@ function instrument(app,camera,settings) {
     tube(z+6,z+23,73,73,black);
     tube(z+23,z+26,73,65,steel);
   }
-  tube(180,180,64,0,black);
+  // Recessed aft badge. The concentric lips catch skylight above
+  // the deep inset so the back stays readable even in focus mode.
+  tube(182,186,67,60,steel);
+  tube(186,186,60,54,black);
+  tube(186,181,54,50,0x30444f);
+  tube(181,181,50,47,orange);
+  tube(181,178,47,44,black);
+  tube(178,178,44,0,0x122e39);
+  for(const side of [-1,1]){
+    box(side*18,16,179,13,4,2,white);
+    box(side*9,5,179,4,22,2,white);
+  }
+  box(0,15,179,19,5,2,mint);
   box(-51,31,-23,33,32,179,black);
   box(-56,34,-29,31,30,164,petrol);
   for(let i=0;i<7;i++){
@@ -125,7 +153,7 @@ function instrument(app,camera,settings) {
   box(0,79,-344,6,23,10,orange);
   box(0,84,26,49,20,89,black);
   tube(-30,75,30,30,petrol,0,103);
-  tube(75,75,30,0,black,0,103);
+
   for(const z of [-28,46]){
     tube(z,z+3,30,33,edge,0,103);
     tube(z+3,z+11,33,33,black,0,103);
@@ -134,7 +162,8 @@ function instrument(app,camera,settings) {
   tube(62,66,31,31,orange,0,103);
   tube(75,80,29,26,edge,0,103);
   tube(80,80,26,0,black,0,103);
-  tube(81,81,20,0,0x144654,0,103);
+  tube(81,81,20,0,0x0c3140,0,103);
+  tube(81.4,81.4,3,0,0x99dae8,-10,113,10);
   tube(82,82,17,15,mint,0,103);
   for(const s of [-1,1]){
     box(10*s,103,83,4,1,1,white);
@@ -162,17 +191,17 @@ function instrument(app,camera,settings) {
   box(-121,-101,-189,36,12,30,rubber);
   box(-121,-94,-189,30,3,23,petrol);
   box(-121,-92,-189,23,2,3,mint);
-  tube(-298,-188,42,39,rubber,-39,-63);
-  tube(-188,-188,39,0,black,-39,-63);
+  tube(-298,-188,42,39,rubber,-39,-63,16);
+  tube(-188,-188,39,0,black,-39,-63,16);
   for(let i=0;i<4;i++){
     const z=-282+i*25;
-    tube(z,z+21,19,19,cloth,-57,-46);
-    tube(z+21,z+21,19,0,black,-57,-46);
+    tube(z,z+21,19,19,cloth,-57,-46,12);
+    tube(z+21,z+21,19,0,black,-57,-46,12);
     box(-73,-41,z+11,10,20,17,steel);
     box(-78,-41,z+11,3,6,15,rubber);
   }
-  tube(-252,-199,13,19,rubber,-64,-23);
-  tube(-199,-199,19,0,cloth,-64,-23);
+  tube(-252,-199,13,19,rubber,-64,-23,12);
+  tube(-199,-199,19,0,cloth,-64,-23,12);
   box(-79,-20,-225,7,14,42,petrol);
   for(let i=0;i<3;i++)box(-83,-19,-241+9*i,2,9,3,mint);
 

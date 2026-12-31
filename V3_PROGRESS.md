@@ -17,10 +17,10 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 | 5. Elección tecnológica | 90 % | Conservar PlayCanvas y Rapier según ADR 0003 |
 | 6. Reutilización | 76 % | Licencias e investigación registradas, arte propio |
 | 7. Laboratorio | 81 % | Laboratorio 10 aprobado con tres motores y exportación. Falta GPU real |
-| 8. Destrucción | 98 % | Nuevo caso de integridad de la base detectado y corregido en el grafo. Falta ver la caída |
+| 8. Destrucción | 98 % | Visual 123 confirma caída y acumulación en la terminal pese a quedar cristales |
 | 9. Edificios | 90 % | Visual 106 confirma bordes rotos y huecos reales en la terminal |
 | 10. Vehículos | 96 % | Visual 120 y laboratorio ABBA con 49 envíos. Revisión física pendiente |
-| 11. Efectos | 96 % | Alpha 71 en revisión visual. Presupuestos sin cambios |
+| 11. Efectos | 96 % | Visual 124 revisado. Estelas, fuego y humo remanente en terminal y vehículo |
 | 12. Iluminación | 90 % | Contactos móviles en el mismo lote. Capturas de Visual 113 comprobadas |
 | 13. Sonido | 96 % | CI 504 recuperó audio tras bloqueo y separó ganancias. Falta escucha física |
 | 14. Pulso 25 | 92 % | Visual 68 confirma pulso en vuelo con lupa y reutilización |
@@ -35,7 +35,7 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 | 23. Dependencias | 94 % | Standalone 26 valida motores locales, tres codificaciones y visita con caché |
 | 24. QA | 97 % | CI 508 pasó 59 Node y 51 Chromium. CI posteriores en curso |
 | 25. Evidencias | 98 % | Ocho capturas de vehículo y pausa conservadas en README. Hardware pendiente |
-| 26. GitHub | 97 % | bd59262 confirmado en rama y PR #2 sin publicar |
+| 26. GitHub | 97 % | aa725da confirmado en rama y PR #2 en borrador |
 | 27. Documentación | 98 % | Requisitos y criterios V3 persistentes junto con los 32 estados |
 | 28. Fases | 82 % | En validación y distribución, quedan pruebas físicas y de alojamiento |
 | 29. Continuidad | 92 % | Requisitos enlazados en AGENTS, evidencia y commits verificados |
@@ -73,7 +73,7 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 
 ## Fase actual y siguiente tarea
 
-Verificar ensayos de audio y récords en CI, comparar imágenes de impactos y preparar evaluación móvil. Xiaomi pendiente.
+Revisar Pulso 25 en móvil y correcciones de audio y retos en Chromium. Conservar V2 pública.
 
 ### Superficies de la terminal · registro inicial 55920a4
 
@@ -678,3 +678,7 @@ CI 510 pasó 59 pruebas Node y 50/51 Chromium. El ensayo de sonido consultó sal
 ### Récords entre pestañas · alpha 72 · base deb9ed5
 
 deb9ed5 verificado en rama y PR. Cada mejora compara el último dato legible, ignora valores imposibles del Trío y distingue un récord de sesión cuando el navegador bloquea lectura o escritura. No se reintenta cada fotograma. Tres pruebas nuevas pendientes de CI. La comparación previa reduce el riesgo entre pestañas, sin transacción atómica entre procesos.
+
+### Pulso 25 · alpha 73 · base aa725da
+
+aa725da confirmado en GitHub. Aros indexados, iluminación de vértices continua, esmalte, ocular y tapa posterior en relieve. Carcasa y cartucho juntos pasan de 8.976 vértices, 4.368 triángulos y 169.824 bytes de atributos e índices a 6224 vértices, 4426 triángulos y 126140 bytes. Conteo de la función de geometría, sin contar el proyectil, sin materiales ni envíos adicionales. Pendiente evaluación visual con y sin lupa.
