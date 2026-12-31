@@ -89,3 +89,5 @@ Standalone ejecuta el flujo local dos veces en la subruta del repositorio con ca
 tests/sandbox.spec.js recorre Trío, cambia de selección y regresa sin consumir el intento. Comprueba persistencia ordinaria tras recarga y separación por escenario. Visual evidence verifica botones, listas, ayuda visible, récord y desglose a 800 × 420, 660 × 350 y 480 × 270. Revisar touchScore y pauseCompact.
 
 Vehicle rendering study ejecuta tools/vehicle-study.mjs con dist y la geometría de 693a8ba en reference. El JSON de timings conserva cuadros de ambas variantes. Ver PERFORMANCE para los límites del experimento.
+
+La prueba continua alterna un hueco en la terminal, un golpe al camión con dos ruedas y carga desprendidas, y una caída en el Puerto. En cada reinicio se compara el tamaño de los buffers de las mallas Block, además de los recuentos gráficos, físicos y de sonido. Se comprueba la fórmula de puntos aparte del juego y se exige que los contadores de reto se restablezcan. Esta serie ha cambiado de carga y no se debe comparar en FPS con la anterior.

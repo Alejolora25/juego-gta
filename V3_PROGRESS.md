@@ -35,10 +35,10 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 | 23. Dependencias | 94 % | Standalone 26 valida motores locales, tres codificaciones y visita con caché |
 | 24. QA | 97 % | CI 508 pasó 59 Node y 51 Chromium. CI posteriores en curso |
 | 25. Evidencias | 98 % | Ocho capturas de vehículo y pausa conservadas en README. Hardware pendiente |
-| 26. GitHub | 97 % | ed022a0 confirmado en rama y PR #2 |
+| 26. GitHub | 97 % | d5096cd confirmado en PR y rama |
 | 27. Documentación | 98 % | Requisitos y criterios V3 persistentes junto con los 32 estados |
 | 28. Fases | 82 % | En validación y distribución, quedan pruebas físicas y de alojamiento |
-| 29. Continuidad | 90 % | Commits incrementales y registro de recuperación |
+| 29. Continuidad | 92 % | Requisitos enlazados en AGENTS, evidencia y commits verificados |
 | 30. Aceptación | 62 % | Validación del propietario y rendimiento pendientes |
 | 31. Informe | 93 % | Mediciones en software y distribución actualizadas. Faltan datos físicos |
 | 32. Alojamiento | 93 % | Standalone 47 comprueba precarga, compresión y caché en localhost. Faltan proveedores |
@@ -73,7 +73,7 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 
 ## Fase actual y siguiente tarea
 
-Revisar caída y contacto en Visual, confirmar las regresiones del mapa y del quinto pulso, y comprobar estabilidad de perfiles y memoria tras los cambios.
+Revisar Continuous recovery, Visual 123 y CI 510 a 512. Corregir cualquier fallo antes de avanzar.
 
 ### Superficies de la terminal · registro inicial 55920a4
 
@@ -662,3 +662,7 @@ af7908f confirmado en el borrador. Si el quinto pulso aún está en vuelo, hay i
 ### Alpha 70 · inestabilidad de la terminal con cristales remanentes · base ed022a0
 
 ed022a0 verificado. CI 508 y Visual 121 aprobados. En 1200 recorridos sintéticos del grafo de la terminal con semilla 25 se observaron 17 con más de 64 piezas, cuatro fichas de base o menos y sin aviso. Tras separar el recuento del vidrio elevado en este caso quedaron cero en la misma muestra. Prueba específica de dos avisos, plazo conservado, seis piezas y una isla de 67. Captura corners en validación. No es una medición de GPU.
+
+### Recuperación de ruedas, carga y puntuación · base d5096cd
+
+d5096cd verificado. Se añade el vehículo de carga al ensayo continuo de liberación de recursos. Cada ciclo compara bytes de mallas Block originales, colisionadores, fórmula de puntos, cuerpo de vehículo, dos ruedas, carga y estado de retos, además de audio y escombros. Sigue siendo un ensayo de vida de recursos, sin extrapolar a memoria gráfica total.

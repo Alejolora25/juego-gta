@@ -104,7 +104,12 @@ try{
     window.sampleWorld=()=>{
       const state=window.inspectRange();
       const blocks=app.root.find(n=>n.name==='Block'&&n.render);
-      return {particles:state.particles,submitted:state.submittedParticles,score:state.score,
+      const meshes=blocks.flatMap(n=>n.render.meshInstances.map(i=>i.mesh));
+      const blockBytes=meshes.reduce((sum,m)=>sum+m.vertexBuffer.numBytes+m.indexBuffer[0].numBytes,0);
+      return {blockBytes,vehicles:state.carsBroken,wrecks:state.wrecks,wheels:state.wheels,
+        cargo:state.cargo.length,attempt:state.attemptScore,shots:state.shots,air:state.airRecord,
+        flags:state.targets,points:state.destroyed*10+state.collapses*250+state.carsBroken*50,
+        particles:state.particles,submitted:state.submittedParticles,score:state.score,
         traces:state.traces,rubbleLifted:state.rubbleLifted,rubbleLandings:state.rubbleLandings,
         dropping:state.droppingPiles,audio:{...window.connectedAudio},cells:blocks.length,hidden:blocks.filter(n=>!n.enabled).length,
         sections:app.root.find(n=>n.name==='Section'&&n.render).length,
@@ -123,10 +128,12 @@ try{
   let i=0;
   do{
     const collapse=i%3===2;
-    await page.evaluate(full=>{
+    const truck=i%3===1;
+    await page.evaluate(([full,truck])=>{
       if(full)for(const [x,z] of [[0,.14],[0,-9],[-4,-8],[4,-8],[-4,-2]])window.qaHit(x,.45,z);
+      else if(truck)window.qaHit(26.8,2.6,7.95);
       else window.qaHit(0,1.6,.14);
-    },collapse);
+    },[collapse,truck]);
     // Alternate an interrupted fall with a fully landed upper group.
     const complete=collapse&&i%6===5;
     await page.waitForFunction(([full,land])=>{
@@ -135,6 +142,8 @@ try{
     },[collapse,complete],{timeout:40000});
     const hit=await page.evaluate(()=>window.sampleWorld());
     assert.ok(hit.hidden>0);
+    assert.equal(hit.score,hit.points);
+    if(truck)assert.deepEqual([hit.vehicles,hit.wrecks,hit.wheels,hit.cargo],[1,1,2,1]);
     if(collapse)assert.ok(hit.retainedPanels>=8);
     if(complete){
       // Interrupt a second interaction while the batch is moving. A live
@@ -171,6 +180,9 @@ try{
     assert.equal(restored.score+restored.particles+restored.submitted+restored.traces+
       restored.rubbleLifted+restored.rubbleLandings+restored.dropping,0);
     assert.equal(restored.cells,result.setup.initial.cells);
+    assert.equal(restored.blockBytes,result.setup.initial.blockBytes);
+    for(const key of ['vehicles','wrecks','wheels','cargo','flags','attempt','shots','air','points'])
+      assert.equal(restored[key],0,key+' persisted after reset');
     assert.equal(restored.colliders,result.setup.initial.colliders);
     assert.equal(restored.hidden+restored.debris+restored.groups+restored.sections+restored.piles,0);
     assert.equal(restored.chips+restored.chipBatches+restored.visibleChips+restored.visual+
@@ -182,7 +194,8 @@ try{
   result.frameRows=await page.evaluate(()=>window.rangeReport().rows.length);
   assert.equal(result.frameRows,0);
   result.elapsedSeconds=(performance.now()-begin)/1000;
-  result.summary={cycles:i,
+  result.summary={cycles:i,truckResets:samples.filter(x=>x.hit.cargo>0).length,
+    blockBytes:result.setup.initial.blockBytes,
     peakSampledVoices:Math.max(...samples.map(s=>s.hit.audio.effects)),
     peakSampledFilters:Math.max(...samples.map(s=>s.hit.audio.filters)),
     restoredAudio:samples.at(-1).restored.audio,frameRows:result.frameRows,collapses:samples.filter(x=>x.collapse).length,
