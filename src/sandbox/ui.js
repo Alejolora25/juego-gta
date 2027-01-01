@@ -57,6 +57,10 @@ export function createUI() {
   for (const el of document.querySelectorAll('#options input')) {
     const sync = () => {
       settings[el.id] = el.type === 'checkbox' ? el.checked : +el.value;
+      if(el.id==='toggleCrouch'&&!el.checked&&latched){
+        latched=false;
+        move();
+      }
       if(el.id==='pulseTouch'&&byId('pulseOption').hidden)settings.pulseTouch=false;
       if(el.type==='range') byId(el.id+'Value').value=el.value;
       if(el.id==='padSize')byId('hud').style.setProperty('--requested',settings.padSize/100);
@@ -206,7 +210,8 @@ export function createUI() {
     drag = triggerDrag = stick = null;
     keys.clear();
     held.clear();
-    latched=false;
+    // Release live fingers on pause and rotation. A deliberate toggle is
+    // part of the current attempt, not a contact that might get stuck.
     byId('stick').firstElementChild.style.transform = '';
     input.fire = input.jump = false;
     input.lookX = input.lookY = 0;
@@ -245,6 +250,7 @@ export function createUI() {
     byId(id).setAttribute('aria-pressed', String(next));
   }
   function reset() {
+    latched=false;
     stop();
     input.reset = true;
     toggle('fly',false);
@@ -272,7 +278,7 @@ export function createUI() {
     else if (input.paused) document.exitPointerLock();
   });
   // Rotation can leave captured pointers relative to the old joystick centre.
-  // Cancel only an active gesture, not a latched stance on an idle resize.
+  // Leave the selected stance in place while cancelling stale drags.
   if(touch){
     const orientation=matchMedia('(orientation: portrait)');
     orientation.addEventListener('change',()=>{

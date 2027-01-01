@@ -26,16 +26,16 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 | 14. Pulso 25 | 94 % | Visual 128 confirma aro trasero, brillo y ocular sin cubrir la mira |
 | 15. Escenarios | 95 % | Visual 92 confirma grúas, esclusas y canal en Chromium |
 | 16. Jugabilidad | 96 % | Quinto disparo, deshacer doble y marcas entre pestañas aprobados en CI 519 |
-| 17. Controles | 97 % | Pausa compacta comprobada. Prueba de carrera bajo techo añadida. Pendiente Xiaomi |
+| 17. Controles | 97 % | Techo aprobado en CI 523. Recuperación de postura táctil en validación |
 | 18. Perfiles | 90 % | CI 456 y Standalone 27 verifican personalización |
 | 19. Optimización | 93 % | ABBA de vehículos verificado con 49 llamadas. FPS físicos pendientes |
 | 20. Benchmarks | 99 % | Matriz móvil 7. Cobertura GPU contrastada entre exportaciones y 9 resúmenes recuperados |
 | 21. Metas de rendimiento | 35 % | Objetivos por comprobar en teléfono y ordenador |
 | 22. Web | 96 % | Laboratorio 6 aprobado Firefox y WebKit en Linux. Pendientes Safari, Android y Edge reales |
 | 23. Dependencias | 94 % | Standalone 26 valida motores locales, tres codificaciones y visita con caché |
-| 24. QA | 97 % | CI 521 superó 67 Node y 53 Chromium. Postura y polvo en validación |
+| 24. QA | 97 % | CI 523 superó 67 Node y 54 Chromium. Validar polvo y agachado táctil |
 | 25. Evidencias | 98 % | Comparación de Pulso, pausa, terminal e impacto en README. Falta hardware |
-| 26. GitHub | 97 % | bf3f0d4 verificado en rama y borrador |
+| 26. GitHub | 97 % | 450b11c confirmado en rama y PR #2 en borrador |
 | 27. Documentación | 98 % | Requisitos y criterios V3 persistentes junto con los 32 estados |
 | 28. Fases | 82 % | En validación y distribución, quedan pruebas físicas y de alojamiento |
 | 29. Continuidad | 92 % | Requisitos enlazados en AGENTS, evidencia y commits verificados |
@@ -73,7 +73,7 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 
 ## Fase actual y siguiente tarea
 
-Validar CI 522 a 525, comparar aterrizaje en Visual 129 y nueva toma, verificar el máximo de polvo en Bajo y el reinicio. Falta Xiaomi.
+Verificar regresión de polvo y postura táctil. Inspeccionar comparación visual de caída y releer resultados de CI. Siguen pendientes mediciones y evaluación del propietario en hardware.
 
 ### Superficies de la terminal · registro inicial 55920a4
 
@@ -714,3 +714,7 @@ dea8a4a verificado en rama y borrador. Standalone 79 aprobado. El temporizador r
 ### Polvo de asentamiento y recuperación · alpha 79 · base bf3f0d4
 
 bf3f0d4 confirmado en rama y PR. CI 521 pasó 67 Node y 53 Chromium. Mobile profile matrix 7 conservó 144 cuadros del primer ensayo y recuperó nueve resúmenes. Continuous recovery 10 completó 64 ciclos, 21 vuelcos/reinicios de vehículo, 21 derrumbes y un solo filtro de retorno de 1430 Hz al restablecer el Puerto. Seis muestras de 73 VAO válidos. Son mediciones de software. Standalone 82 generó HTML y sitio de 059274c. Antes, 88 piezas de escombro disparaban 36 partículas de polvo secundario aunque el presupuesto personalizado fuera 30. Ahora todas las secciones de un cuadro comparten una cuota y se muestrea toda la huella con color y duración de cristal o losa. Prueba aislada V8 con tres grupos consecutivos, picos de 7, 12, 22 y 33 partículas para límites de 30, 52, 92 y 140. Pendiente comparación visual y Chromium con Rapier.
+
+### Agachado táctil y pausa · alpha 80 · base 450b11c
+
+450b11c confirmado en rama y borrador. CI 523 superó 67 Node y 54 Chromium, cero vulnerabilidades informadas. Rapier bajo techo mantuvo velocidad de 2,30 y altura de cámara 0,91. Al retirar el obstáculo recuperó 1,62. Antes, detener los gestos al pausar desmarcaba también la postura elegida con un toque. Ahora se conserva al pausar, deshacer un cambio o girar. Se libera al desactivar la opción, entrar en vuelo o reiniciar. Prueba de toque añadida a comfort.spec.js, pendiente Chromium.

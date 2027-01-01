@@ -40,6 +40,7 @@ test('touch comfort survives reload and unavailable vibration, with a blocked sa
     await expect(steady).not.toBeChecked();
     await steady.check();
     await soft.check();
+    await page.check('#toggleCrouch');
     await page.tap('#closeSettings');
     await page.tap('#start');
     await page.waitForFunction(()=>window.inspectRange().position[1]<2);
@@ -66,6 +67,24 @@ test('touch comfort survives reload and unavailable vibration, with a blocked sa
     expect(sample).toMatchObject({flash:false,shots:1,settings:{pulseTouch:false,softFlash:true,steadyView:true,low:false}});
     expect(sample.peak).toBeGreaterThan(0);
     expect(sample.drift).toBeLessThan(.001);
+    // Pause clears live input but must not stand up the player who chose
+    // a persistent stance. Rejecting a map change resumes the same attempt.
+    await page.tap('#crouch');
+    await page.waitForFunction(()=>window.inspectRange().crouched);
+    await page.tap('#pause');
+    await page.selectOption('#scenario','yard');
+    await page.tap('#undoSelection');
+    await page.tap('#start');
+    await page.waitForFunction(()=>window.inspectRange().position[1]<1.1);
+    await expect(page.locator('#crouch')).toHaveAttribute('aria-pressed','true');
+    expect(await page.evaluate(()=>window.inspectRange())).toMatchObject({crouched:true,shots:1,activeScenario:'port'});
+    await page.tap('#pause');
+    await page.tap('#settingsButton');
+    await page.uncheck('#toggleCrouch');
+    await page.tap('#closeSettings');
+    await page.tap('#start');
+    await page.waitForFunction(()=>!window.inspectRange().crouched&&window.inspectRange().position[1]>1.5);
+    await expect(page.locator('#crouch')).toHaveAttribute('aria-pressed','false');
     expect(errors).toEqual([]);
   }finally{await page.close();}
 });
