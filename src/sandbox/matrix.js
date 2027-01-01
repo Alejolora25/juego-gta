@@ -1,5 +1,5 @@
 import {reviewForm} from './review.js';
-import {presetPrefix,cases,xiaomiReference,referenceSeries,validCheckpoint,drift,fieldCases,fieldProfiles,fieldSummary,fieldCheckpoint} from './diagnostics.js';
+import {recoverableSummary,presetPrefix,cases,xiaomiReference,referenceSeries,validCheckpoint,drift,fieldCases,fieldProfiles,fieldSummary,fieldCheckpoint} from './diagnostics.js';
 const $=id=>document.getElementById(id);
 const names=['Reposo','Exploración','Disparo','Serie de disparos','Brecha','Derrumbe','Escombros','Reinicios'];
 const labels=['Automático','Bajo','Medio','Alto','Ultra','Personalizado'];
@@ -161,8 +161,7 @@ $('recover').onclick=()=>{
     for(let i=0;i<n;i++){
       let r;
       try{r=JSON.parse(sessionStorage.getItem(prefix+i));}catch{break;}
-      if(!r?.summaryOnly||!r.initial||!r.adapter||r.rows||
-        ![r.summary?.fps,r.summary?.p95,r.summary?.p99].every(Number.isFinite))break;
+      if(!recoverableSummary(r))break;
       // A valid JSON row may still belong to a different series or index.
       // Accept legacy unnumbered backups, including their original prefix.
       if((r.seriesId!==undefined||r.seriesIndex!==undefined)&&
@@ -367,6 +366,7 @@ function append(report,elapsedMs,recovered=false){
   if(!recovered)checkpoint(results.at(-1));
   for(const key of ['v2Fps','v2P95','v2P99'])cells.push(ref?.[key]?.toFixed(key==='v2Fps'?2:1)??'—');
   cells.push(summary.gpuMeanMs?.toFixed(2)??'—',summary.gpuP95Ms?.toFixed(2)??'—',summary.contactLandings);
+  cells.push(summary.gpuSamples!=null&&summary.frames>0?summary.gpuSamples+' / '+summary.frames:'—');
   for(const value of cells)tr.insertCell().textContent=value;
   tr.cells[7].className=valid?'valid':'invalid';
   const device=$('device');

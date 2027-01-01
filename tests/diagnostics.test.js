@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {resetSchedule,submittedTriangles,presetPrefix,measuredPeak,pollTimer,fieldCheckpoint,fieldSummary,fieldProfiles,fieldCases,sameWorkload,gpuTiming,framePacing,drift,resetTiming,generator,summary,script} from '../src/sandbox/diagnostics.js';
+import {collectTimers,recoverableSummary,resetSchedule,submittedTriangles,presetPrefix,measuredPeak,pollTimer,fieldCheckpoint,fieldSummary,fieldProfiles,fieldCases,sameWorkload,gpuTiming,framePacing,drift,resetTiming,generator,summary,script} from '../src/sandbox/diagnostics.js';
 
 test('sampling reports elapsed time, percentiles and deterministic random streams',()=>{
   const a=generator(25),b=generator(25);
@@ -287,4 +287,28 @@ test('verify the clock before each reset even with multi-step frames',()=>{
   assert.equal(resetSchedule(rows,'resets',600),false);
   rows[3].resetAfterStep+=2;
   assert.equal(resetSchedule(rows,'resets',600),false);
+});
+
+test('drain ready GPU samples in order and stop immediately on an unavailable query',()=>{
+  const rows=[0,1,2,3].map(()=>({gpuMs:null}));
+  const queue=rows.map((row,query)=>({row,query}));
+  const seen=[];
+  const gl={QUERY_RESULT_AVAILABLE:1,QUERY_RESULT:2,getParameter:()=>false,
+    getQueryParameter(q,k){if(k===2)return q*1e6;seen.push(q);return q!==2;},
+    deleteQuery(){}};
+  collectTimers(gl,{},queue);
+  assert.deepEqual(seen,[0,1,2]);
+  assert.deepEqual(rows.map(r=>r.gpuMs),[0,1,null,null]);
+  assert.equal(queue.length,2);
+});
+
+test('malformed optional timings cannot poison a restored table',()=>{
+  const check=extra=>recoverableSummary({initial:{},adapter:{},summaryOnly:true,
+    summary:{fps:49,p95:30,p99:40,frames:12,...extra}});
+  assert.ok(check({gpuSamples:0,gpuMeanMs:null}));
+  assert.ok(check({gpuSamples:1,gpuMeanMs:0,gpuP95Ms:0}));
+  assert.ok(check({}));
+  for(const invalid of [{gpuSamples:13},{gpuSamples:0,gpuMeanMs:2},
+    {gpuP95Ms:'9'},{peakPostResetMs:[]},{v2Fps:{}},{p99:10},{fps:0}])
+    assert.equal(check(invalid),false);
 });

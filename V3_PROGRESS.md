@@ -29,13 +29,13 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 | 17. Controles | 97 % | Deshacer cambio validado en pausa compacta con dos selecciones. Falta Xiaomi |
 | 18. Perfiles | 90 % | CI 456 y Standalone 27 verifican personalización |
 | 19. Optimización | 93 % | ABBA de vehículos verificado con 49 llamadas. FPS físicos pendientes |
-| 20. Benchmarks | 99 % | Matriz 6 con segunda recarga 9/9 e identificador de serie. Falta Xiaomi |
+| 20. Benchmarks | 99 % | Cobertura GPU y tolerancia a campos dañados pendientes de validación web |
 | 21. Metas de rendimiento | 35 % | Objetivos por comprobar en teléfono y ordenador |
 | 22. Web | 96 % | Laboratorio 6 aprobado Firefox y WebKit en Linux. Pendientes Safari, Android y Edge reales |
 | 23. Dependencias | 94 % | Standalone 26 valida motores locales, tres codificaciones y visita con caché |
 | 24. QA | 97 % | CI 517 aprobada. Corregida la creación de la pestaña del ensayo nuevo tras CI 518 |
 | 25. Evidencias | 98 % | Ocho capturas de vehículo y pausa conservadas en README. Hardware pendiente |
-| 26. GitHub | 97 % | 93a8135 confirmado en rama y PR en borrador. V2 intacta |
+| 26. GitHub | 97 % | dea8a4a confirmado en PR y rama. CI en curso |
 | 27. Documentación | 98 % | Requisitos y criterios V3 persistentes junto con los 32 estados |
 | 28. Fases | 82 % | En validación y distribución, quedan pruebas físicas y de alojamiento |
 | 29. Continuidad | 92 % | Requisitos enlazados en AGENTS, evidencia y commits verificados |
@@ -73,7 +73,7 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 
 ## Fase actual y siguiente tarea
 
-Comparar rearQuay, windows, terrace, cornersFall y el interior con Visual 128. Verificar CI 519 y la nueva compilación.
+Revisar CI 519–521, las nuevas vistas de fachada y el contador de cuadros con medición. Actualizar pruebas de campo al disponer del Xiaomi.
 
 ### Superficies de la terminal · registro inicial 55920a4
 
@@ -694,3 +694,7 @@ aa725da confirmado en GitHub. Aros indexados, iluminación de vértices continua
 ### Ventanas e interiores · alpha 75 · base 11a1244
 
 11a1244 confirmado en rama y PR. Se distinguen paneles laterales y traseros por su función. Persianas, cortinas y reflejos aprovechan el atlas existente. Las repisas y perfiles siguen al panel. Evaluación aislada de facade con los datos de buildCity, sin oclusión entre paneles, misma cuenta en estático y en movimiento. Puerto, 416 piezas, 69.394 → 70.562 vértices y 34.592 → 35.176 triángulos. Patio, 13 piezas, 2.864 → 2.912 y 1.432 → 1.456. Índices y atributos finitos. Sin cambios de colisionadores ni texturas nuevas. Revisar el impacto en pantalla.
+
+### Lecturas GPU y recuperación · alpha 76 · base dea8a4a
+
+dea8a4a verificado en rama y borrador. Standalone 79 aprobado. El temporizador recoge los resultados listos hasta la primera consulta pendiente, sin esperar al controlador. La tabla muestra cobertura y la serie exporta gpuMissingFrames. La recuperación conserva el prefijo si un campo opcional corrupto rompería el formato. Pasaron 13 comprobaciones aisladas de los dos nuevos casos en V8. Pendiente ensayo real en Chromium.

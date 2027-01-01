@@ -44,6 +44,11 @@ test('mobile matrix completes two runs and exports verified data',async({browser
           expect(rows.every(r=>r.dusk)).toBe(true);
           expect(summary.measuredSteps).toBe(600);
           expect(summary.renderSamples).toBe(rows.length);
+          const samples=rows.filter(r=>Number.isFinite(r.gpuMs)).length;
+          expect(summary.gpuSamples).toBe(samples);
+          expect(summary.gpuMissingFrames).toBe(rows.length-samples);
+          await expect(page.locator('tbody tr').nth(reports.indexOf(report)).locator('td').last())
+            .toHaveText(samples+' / '+rows.length);
           expect(rows.every(r=>r.draws>0&&r.triangles>1000&&Number.isFinite(r.renderCpuMs))).toBe(true);
           expect(summary.peakTriangles).toBe(Math.max(...rows.map(r=>r.triangles)));
           expect(summary.peakDraws).toBe(Math.max(...rows.map(r=>r.draws)));
@@ -404,4 +409,24 @@ test('a failed first write preserves the previous series and recovery stops at a
   const saved=JSON.parse(await readFile(await (await download).path(),'utf8'));
   expect(saved).toHaveLength(1);
   expect(saved[0]).toMatchObject({case:'shot',summaryOnly:true,seriesStatus:'interrupted',seriesCount:1});
+});
+
+test('a corrupt GPU field preserves earlier summaries without a fabricated reading',async({page})=>{
+  const errors=[];
+  page.on('pageerror',e=>errors.push(e.message));
+  await page.goto(site+'bench.html');
+  await page.evaluate(()=>{
+    const prefix='zona-cero:series:1:';
+    const base={case:'walk',summaryOnly:true,initial:{profile:'low',effective:'low'},adapter:{},
+      summary:{fps:45,p95:26,p99:33,frames:11,gpuSamples:0,gpuMeanMs:null}};
+    sessionStorage.setItem(prefix+'count','2');
+    sessionStorage.setItem(prefix+'0',JSON.stringify(base));
+    sessionStorage.setItem(prefix+'1',JSON.stringify({...base,summary:{...base.summary,gpuMeanMs:'missing'}}));
+  });
+  await page.reload();
+  await page.click('#recover');
+  await expect(page.locator('#message')).toContainText('1 de 2. Copia incompleta');
+  await expect(page.locator('tbody tr')).toHaveCount(1);
+  await expect(page.locator('tbody td').last()).toHaveText('0 / 11');
+  expect(errors).toEqual([]);
 });

@@ -142,3 +142,7 @@ La copia de esta pestaña se reemplaza después de guardar el primer resumen de 
 ## Identidad y recuperación de serie
 
 Conservar seriesId y seriesIndex al manejar los resúmenes persistidos. La prueba portátil verifica el primer resumen, el orden de los ocho restantes y una segunda recarga con los nueve intactos. En el banco las preferencias son independientes. Distinguir peakScore y peakCarsBroken de los récords del jugador. Revisar steadyView, softFlash, softImpact y pulseTouch antes de comparar. Un gpuMs vacío en CSV o null en JSON indica que falta la medición.
+
+## Cobertura del temporizador GPU
+
+La tabla cuenta los fotogramas con tiempo GPU y el total observado. Un valor de 0 / 90 significa que faltan las 90 lecturas. Una lectura real de 0 ms sí cuenta. JSON y CSV de la serie incluyen gpuSamples y gpuMissingFrames. Las consultas WebGL se recogen por orden de emisión hasta la primera no disponible. Las que aún están pendientes al terminar siguen sin medición. Los percentiles GPU describen únicamente las muestras recuperadas. No sustituyen la cadencia ni los tiempos de CPU y física. Si una fila de la copia tiene tiempos ilegibles, solo se recupera el prefijo válido.

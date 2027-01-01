@@ -187,6 +187,32 @@ export function pollTimer(gl,ext,queue){
   if(Number.isFinite(ns)&&ns>=0)row.gpuMs=ns/1e6;
 }
 
+// Drain a ready prefix without waiting on the GPU. In particular, a slow
+// query must not leave the queue permanently full on a slower device.
+export function collectTimers(gl,ext,queue){
+  while(queue.length){
+    const before=queue.length;
+    pollTimer(gl,ext,queue);
+    if(queue.length===before)break;
+  }
+}
+
+// A corrupt optional reading can crash formatting as easily as a bad FPS.
+// Keep legacy summaries with missing fields, but never coerce numbers.
+export function recoverableSummary(r){
+  const s=r?.summary;
+  if(!r?.summaryOnly||!r.initial||!r.adapter||r.rows||!s)return false;
+  if(![s.fps,s.p95,s.p99].every(v=>Number.isFinite(v)&&v>0)||s.p99<s.p95)return false;
+  for(const key of ['peakPostResetMs','gpuMeanMs','gpuP95Ms','v2Fps','v2P95','v2P99','endHeap']){
+    const v=s[key];
+    if(v!=null&&(!Number.isFinite(v)||v<0))return false;
+  }
+  if(s.frames!=null&&(!Number.isSafeInteger(s.frames)||s.frames<1))return false;
+  if(s.gpuSamples!=null&&(!Number.isSafeInteger(s.gpuSamples)||s.gpuSamples<0||
+    s.gpuSamples>s.frames||s.gpuSamples===0&&(s.gpuMeanMs!=null||s.gpuP95Ms!=null)))return false;
+  return true;
+}
+
 // Counts describe submitted primitives, not the number that survive
 // culling, clipping or depth tests. Count every instance in one draw.
 export function submittedTriangles(gl,mode,count,instances){
@@ -458,6 +484,7 @@ export function diagnostics(app,options,seed,dispose){
       ...framePacing(rows),...gpuTiming(rows),gpuTimerAvailable:!!extTimer,
       peakUpdateCpuMs:measuredPeak(rows,'updateCpuMs'),peakSyncCpuMs:measuredPeak(rows,'syncCpuMs'),peakEffectsCpuMs:measuredPeak(rows,'effectsCpuMs')};
     stats.peakRenderCpuMs=measuredPeak(rows,'renderCpuMs');
+    stats.gpuMissingFrames=stats.frames-stats.gpuSamples;
     stats.gpuStatus=lostContext?'context-lost':!extTimer?'unavailable':stats.gpuSamples?'sampled':'no-samples';
     if(continuous)Object.assign(stats,{cycle:cycle+1,pattern:cycle%3===2?'collapse':'breach',
       endHeap:last?.heapBytes??null,endColliders:last?.colliders,endBatches:last?.batches,
@@ -565,7 +592,7 @@ export function diagnostics(app,options,seed,dispose){
         if(inventoryOnly)return;
       }
       if(!done&&stableSettings&&!sameWorkload(initial,settings))stableSettings=false;
-      pollTimer(gl,extTimer,queue);
+      collectTimers(gl,extTimer,queue);
       if(warming||ticks===0||done||last===null||now<=last)return;
       let awake=0,sleeping=0;
       scene.world.bodies.forEach(b=>{
