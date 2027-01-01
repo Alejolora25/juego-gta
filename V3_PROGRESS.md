@@ -10,7 +10,7 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 
 | Sección V3 | Avance | Evidencia y pendiente |
 |---|---:|---|
-| 1. Misión | 93 % | Portátil 70 sin conexión comprobado. Alpha 67 en pruebas |
+| 1. Misión | 93 % | Alpha 78 verificada sin conexión. Alpha 79 en pruebas |
 | 2. Experiencia Xiaomi | 72 % | Formulario comprobado en Chromium móvil emulado. Falta propietario |
 | 3. Referencia física | 92 % | Ocho registros de V2 disponibles en el banco. Sin JSON originales |
 | 4. Retirada | 100 % | Fuera del producto y recuperación documentada |
@@ -22,26 +22,26 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 | 10. Vehículos | 96 % | Visual 120 y laboratorio ABBA con 49 envíos. Revisión física pendiente |
 | 11. Efectos | 96 % | Visual 124 revisado. Estelas, fuego y humo remanente en terminal y vehículo |
 | 12. Iluminación | 90 % | Contactos móviles en el mismo lote. Capturas de Visual 113 comprobadas |
-| 13. Sonido | 96 % | Recarga y eco por distrito. Prueba de filtro en curso, falta escucha real |
+| 13. Sonido | 96 % | Retorno confirmado en 64 ciclos. Falta escucha física de la mezcla |
 | 14. Pulso 25 | 94 % | Visual 128 confirma aro trasero, brillo y ocular sin cubrir la mira |
 | 15. Escenarios | 95 % | Visual 92 confirma grúas, esclusas y canal en Chromium |
-| 16. Jugabilidad | 96 % | Quinto disparo protegido en CI 512. Deshacer selección doble en validación |
+| 16. Jugabilidad | 96 % | Quinto disparo, deshacer doble y marcas entre pestañas aprobados en CI 519 |
 | 17. Controles | 97 % | Pausa compacta comprobada. Prueba de carrera bajo techo añadida. Pendiente Xiaomi |
 | 18. Perfiles | 90 % | CI 456 y Standalone 27 verifican personalización |
 | 19. Optimización | 93 % | ABBA de vehículos verificado con 49 llamadas. FPS físicos pendientes |
-| 20. Benchmarks | 99 % | Cobertura GPU y tolerancia a campos dañados pendientes de validación web |
+| 20. Benchmarks | 99 % | Matriz móvil 7. Cobertura GPU contrastada entre exportaciones y 9 resúmenes recuperados |
 | 21. Metas de rendimiento | 35 % | Objetivos por comprobar en teléfono y ordenador |
 | 22. Web | 96 % | Laboratorio 6 aprobado Firefox y WebKit en Linux. Pendientes Safari, Android y Edge reales |
 | 23. Dependencias | 94 % | Standalone 26 valida motores locales, tres codificaciones y visita con caché |
-| 24. QA | 97 % | CI 519 superó 65 Node y 52 Chromium. Pruebas de GPU, techo y postura en curso |
+| 24. QA | 97 % | CI 521 superó 67 Node y 53 Chromium. Postura y polvo en validación |
 | 25. Evidencias | 98 % | Comparación de Pulso, pausa, terminal e impacto en README. Falta hardware |
-| 26. GitHub | 97 % | 059274c verificado en rama y borrador |
+| 26. GitHub | 97 % | bf3f0d4 verificado en rama y borrador |
 | 27. Documentación | 98 % | Requisitos y criterios V3 persistentes junto con los 32 estados |
 | 28. Fases | 82 % | En validación y distribución, quedan pruebas físicas y de alojamiento |
 | 29. Continuidad | 92 % | Requisitos enlazados en AGENTS, evidencia y commits verificados |
 | 30. Aceptación | 62 % | Validación del propietario y rendimiento pendientes |
 | 31. Informe | 93 % | Mediciones en software y distribución actualizadas. Faltan datos físicos |
-| 32. Alojamiento | 93 % | Standalone 47 comprueba precarga, compresión y caché en localhost. Faltan proveedores |
+| 32. Alojamiento | 93 % | Standalone 82 confirma visita fría y caliente local, motores Brotli 1.301.389 bytes. Faltan proveedores |
 
 ## Fases del Prompt Maestro V3
 
@@ -73,7 +73,7 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 
 ## Fase actual y siguiente tarea
 
-Revisar CI de alpha 77 y 78, Continuous recovery y Mobile profile matrix. Medir posteriormente en el Xiaomi sin mezclar resultados con SwiftShader.
+Validar CI 522 a 525, comparar aterrizaje en Visual 129 y nueva toma, verificar el máximo de polvo en Bajo y el reinicio. Falta Xiaomi.
 
 ### Superficies de la terminal · registro inicial 55920a4
 
@@ -710,3 +710,7 @@ dea8a4a verificado en rama y borrador. Standalone 79 aprobado. El temporizador r
 ### Evidencia persistente y verificación de recuperación · base 059274c
 
 059274c confirmado en rama y PR. Se conservan 12 capturas reales de Visual 124, 128 y 129 en docs/compare y se enlazan en README. El control de recursos vigila que el filtro de eco conectado tras cada reinicio sea uno y corresponda al Puerto. La matriz portátil contrasta el recuento y las ausencias GPU entre cuadros, tabla, CSV, copia y JSON.
+
+### Polvo de asentamiento y recuperación · alpha 79 · base bf3f0d4
+
+bf3f0d4 confirmado en rama y PR. CI 521 pasó 67 Node y 53 Chromium. Mobile profile matrix 7 conservó 144 cuadros del primer ensayo y recuperó nueve resúmenes. Continuous recovery 10 completó 64 ciclos, 21 vuelcos/reinicios de vehículo, 21 derrumbes y un solo filtro de retorno de 1430 Hz al restablecer el Puerto. Seis muestras de 73 VAO válidos. Son mediciones de software. Standalone 82 generó HTML y sitio de 059274c. Antes, 88 piezas de escombro disparaban 36 partículas de polvo secundario aunque el presupuesto personalizado fuera 30. Ahora todas las secciones de un cuadro comparten una cuota y se muestrea toda la huella con color y duración de cristal o losa. Prueba aislada V8 con tres grupos consecutivos, picos de 7, 12, 22 y 33 partículas para límites de 30, 52, 92 y 140. Pendiente comparación visual y Chromium con Rapier.

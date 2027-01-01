@@ -227,10 +227,7 @@ export function createWorld(app,camera,physics,settings,effects,random=Math.rand
     }
     rubble.add(chips);
     shade.dirty();
-    for(let i=0;i<chips.length;i+=10){
-      const {x,y,z}=chips[i];
-      effects.explode(new pc.Vec3(x,y+.12,z),4,'settle');
-    }
+    effects.settle(chips);
   }
   function scatter(p,point,velocity){
     if(debris.length>=limit()&&!makeRoom())return;
@@ -480,7 +477,7 @@ export function createWorld(app,camera,physics,settings,effects,random=Math.rand
   }
   function dropped(p){
     const at=new pc.Vec3(p.x,p.y+.08,p.z);
-    effects.explode(at,4,'settle');
+    effects.settle([p]);
     effects.collide(at,p.surface==='steel'?'metal':p.surface,5);
     stats.rubbleLandings++;
   }

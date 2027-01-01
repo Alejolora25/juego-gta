@@ -382,7 +382,7 @@ function plume(app,camera,settings,random) {
   app.root.addChild(flash);
   flash.addComponent('light',{type:'omni',color:new pc.Color(1,.48,.16),range:11,intensity:0});
   flash.enabled=false;
-  let cursor=0,active=0,glow=0;
+  let cursor=0,active=0,glow=0,settled=0,peakDust=0;
   const cap=()=>settings.particleLimit??(settings.low?52:settings.profile==='medium'?92:max);
 
   function spawn(pos,color,size,expand,duration,vx,vy,vz,g=0,alpha=1,stretch=1,tile=0) {
@@ -402,7 +402,7 @@ function plume(app,camera,settings,random) {
     }
   }
   function reset(){
-    active=cursor=submitted=pulse.life=0;
+    active=cursor=submitted=pulse.life=settled=peakDust=0;
     obj.enabled=flash.enabled=false;
     glow=0;
   }
@@ -410,6 +410,24 @@ function plume(app,camera,settings,random) {
     reset,
     count:()=>active,
     visible:()=>submitted,
+    peakDust:()=>peakDust,
+    settle(chips){
+      // All fixed steps and secondary landings share one render-frame quota.
+      // Sample the whole footprint even when there are fewer slots than tiles.
+      const available=Math.ceil(cap()*.23*settings.effects)-settled;
+      const count=Math.min(available,4*Math.ceil(chips.length/10));
+      if(count<=0)return;
+      settled+=count;
+      peakDust=Math.max(peakDust,settled);
+      for(let i=0;i<count;i++){
+        const chip=chips[Math.floor((i+.5)*chips.length/count)];
+        const glass=chip.surface==='glass',slab=chip.surface==='slab';
+        const shade=glass?0xb3d1db:slab?(i%2?0xc9b99d:0x917d69):(i%2?0xb7a997:0x73665b);
+        const puff=spawn(chip,shade,glass?.28:.62,glass?1.2:2.9,
+          glass?rnd(.6,1.2):rnd(1.8,3.4),rnd(-3,3),rnd(.8,3),rnd(-3,3),0,glass?.58:.88);
+        puff.y+=.12;
+      }
+    },
     trail(pos){
       if(!settings.effects)return;
       spawn(pos,0xc1d6d9,.062,.27,.49,0,.48,0,0,.6);
@@ -529,11 +547,6 @@ function plume(app,camera,settings,random) {
         spawn(p,0xd2ffff,1.26,1.85,.24,0,1.2,0,0,.83,1,2);
         return;
       }
-      if(kind==='settle'){
-        for(let i=0;i<4;i++)spawn(p,i%2?0xb7a997:0x73665b,.6,2.9,rnd(1.8,3.4),
-          rnd(-3,3),rnd(.8,3),rnd(-3,3),0,.88);
-        return;
-      }
       if(kind!=='collapse'){
         pulse.x=p.x;pulse.y=p.y;pulse.z=p.z;pulse.life=.64;
       }
@@ -601,6 +614,7 @@ function plume(app,camera,settings,random) {
     },
     update(dt){
       if(!settings.effects){reset();return;}
+      settled=0;
       glow=Math.max(0,glow-dt);
       flash.enabled=glow>0&&!settings.low&&!settings.softFlash;
       if(flash.enabled)flash.light.intensity=glow*43*settings.effects;
@@ -762,6 +776,8 @@ export function createEffects(app,camera,settings,random=Math.random,obstructed)
     },
     activeParticles:fx.count,
     submittedParticles:fx.visible,
+    settle:fx.settle,
+    peakDust:fx.peakDust,
     fire(origin){
       const start=origin??weapon.muzzle();
       weapon.fire();
@@ -789,7 +805,7 @@ export function createEffects(app,camera,settings,random=Math.random,obstructed)
     },
     explode(p,count,kind='wall',wreckPoint){
       fx.explode(p,count,kind);
-      if(kind!=='settle')audio.explode(p,count,kind,wreckPoint);
+      audio.explode(p,count,kind,wreckPoint);
     },
     reset(){previous=step=0;fx.reset();weapon.reset();audio.reset();},
     destroy:audio.destroy,

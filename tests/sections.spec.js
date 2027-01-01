@@ -106,6 +106,9 @@ test('overflow groups finish a visible descent without exceeding the low physics
   const landed=await page.evaluate(()=>window.inspectRange());
   console.log('VISUAL_CONTACTS',landed.visualContacts,landed.visualSettled);
   expect(landed.visualContacts).toBeGreaterThanOrEqual(2);
+  console.log('DUST_PEAK',landed.peakDust);
+  expect(landed.peakDust).toBeGreaterThan(0);
+  expect(landed.peakDust).toBeLessThanOrEqual(12);
   expect(landed.visualContacts).toBeLessThanOrEqual(landed.visualSettled);
   expect(landed.piles).toBeGreaterThanOrEqual(2);
   expect(landed.groups).toBeLessThanOrEqual(4);
@@ -113,7 +116,7 @@ test('overflow groups finish a visible descent without exceeding the low physics
   await page.keyboard.press('r');
   await page.waitForFunction(()=>window.inspectRange().destroyed===0);
   expect(await page.evaluate(()=>window.inspectRange())).toMatchObject({
-    groups:0,visualGroups:0,visualSettled:0,visualContacts:0,piles:0,colliders:794
+    groups:0,visualGroups:0,visualSettled:0,visualContacts:0,peakDust:0,piles:0,colliders:794
   });
 });
 
