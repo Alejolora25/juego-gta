@@ -1,11 +1,14 @@
 import assert from 'node:assert/strict';
 import {mkdir,writeFile} from 'node:fs/promises';
-import {firefox,webkit} from '@playwright/test';
+import {chromium,firefox,webkit} from '@playwright/test';
 
 const engine=process.argv[2];
 const dir='browser-results/';
 await mkdir(dir,{recursive:true});
-const browser=await ({firefox,webkit})[engine].launch({headless:false});
+const edge=engine==='msedge';
+const browser=edge
+  ?await chromium.launch({channel:'msedge',headless:false,args:['--use-angle=swiftshader','--enable-unsafe-swiftshader']})
+  :await ({firefox,webkit})[engine].launch({headless:false});
 const page=await browser.newPage({viewport:{width:680,height:380}});
 const errors=[];
 page.on('pageerror',error=>errors.push(error.message));
@@ -24,6 +27,7 @@ try{
   console.log('BOOT',JSON.stringify(state));
   assert.equal(state.status,'menu');
   assert.ok(state.wasm&&state.api);
+  if(edge)assert.match(state.agent,/Edg\//);
   await capture('menu');
   await page.click('#settingsButton');
   await page.check('#steadyView');
@@ -54,6 +58,12 @@ try{
   await page.keyboard.press('p');
   await page.waitForSelector('#reset');
   await capture('pause');
+  await page.selectOption('#scenario','yard');
+  await page.selectOption('#playMode','air');
+  await page.click('#undoSelection');
+  assert.equal(await page.inputValue('#scenario'),'port');
+  assert.equal(await page.inputValue('#playMode'),'circuit');
+  assert.equal(await page.isVisible('#reset'),true);
   const recovered=await page.evaluate(()=>{
     const s=window.inspectRange();
     return [s.droppingPiles,s.rubbleLandings,s.movingShade,s.submittedParticles,s.streetShade];
@@ -123,10 +133,12 @@ try{
   await capture('rubble-impact');
   await page.waitForFunction(()=>window.inspectRange().droppingPiles===0);
   const rubble=await page.evaluate(()=>{
-    const {score,rubbleLifted,rubbleLandings,shots}=window.inspectRange();
-    return {score,rubbleLifted,rubbleLandings,shots};
+    const {score,rubbleLifted,rubbleLandings,shots,peakDust}=window.inspectRange();
+    return {score,rubbleLifted,rubbleLandings,shots,peakDust};
   });
   assert.equal(rubble.score,score);
+  assert.equal(score,510);
+  assert.ok(rubble.peakDust>0&&rubble.peakDust<=12);
   assert.equal(rubble.shots,1);
   assert.ok(rubble.rubbleLifted<=10&&rubble.rubbleLandings>0);
   await page.keyboard.press('r');

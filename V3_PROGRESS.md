@@ -31,11 +31,11 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 | 19. Optimización | 93 % | ABBA de vehículos verificado con 49 llamadas. FPS físicos pendientes |
 | 20. Benchmarks | 99 % | Matriz móvil 7. Cobertura GPU contrastada entre exportaciones y 9 resúmenes recuperados |
 | 21. Metas de rendimiento | 35 % | Objetivos por comprobar en teléfono y ordenador |
-| 22. Web | 96 % | Laboratorio 6 aprobado Firefox y WebKit en Linux. Pendientes Safari, Android y Edge reales |
+| 22. Web | 96 % | Laboratorio con Edge estable, WebKit y Firefox en curso. Pendientes iOS y Android físicos |
 | 23. Dependencias | 94 % | Standalone 26 valida motores locales, tres codificaciones y visita con caché |
 | 24. QA | 97 % | CI 523 superó 67 Node y 54 Chromium. Validar polvo y agachado táctil |
 | 25. Evidencias | 98 % | Comparación de Pulso, pausa, terminal e impacto en README. Falta hardware |
-| 26. GitHub | 97 % | 450b11c confirmado en rama y PR #2 en borrador |
+| 26. GitHub | 97 % | a393145 confirmado en rama y borrador |
 | 27. Documentación | 98 % | Requisitos y criterios V3 persistentes junto con los 32 estados |
 | 28. Fases | 82 % | En validación y distribución, quedan pruebas físicas y de alojamiento |
 | 29. Continuidad | 92 % | Requisitos enlazados en AGENTS, evidencia y commits verificados |
@@ -73,7 +73,7 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 
 ## Fase actual y siguiente tarea
 
-Verificar regresión de polvo y postura táctil. Inspeccionar comparación visual de caída y releer resultados de CI. Siguen pendientes mediciones y evaluación del propietario en hardware.
+Verificar los tres trabajos de Browser compatibility lab, CI 524 a 526, capturas y Standalone 84. Después, contrastar el equipo físico con la compilación comprobada.
 
 ### Superficies de la terminal · registro inicial 55920a4
 
@@ -718,3 +718,7 @@ bf3f0d4 confirmado en rama y PR. CI 521 pasó 67 Node y 53 Chromium. Mobile prof
 ### Agachado táctil y pausa · alpha 80 · base 450b11c
 
 450b11c confirmado en rama y borrador. CI 523 superó 67 Node y 54 Chromium, cero vulnerabilidades informadas. Rapier bajo techo mantuvo velocidad de 2,30 y altura de cámara 0,91. Al retirar el obstáculo recuperó 1,62. Antes, detener los gestos al pausar desmarcaba también la postura elegida con un toque. Ahora se conserva al pausar, deshacer un cambio o girar. Se libera al desactivar la opción, entrar en vuelo o reiniciar. Prueba de toque añadida a comfort.spec.js, pendiente Chromium.
+
+### Cobertura independiente de navegadores · laboratorio 7 · base a393145
+
+a393145 confirmado en rama y PR. CI 522 pasó 67 Node y 54 Chromium, Standalone 83 aprobado. Se incorpora el canal estable de Edge para Linux mediante Playwright a la matriz de navegadores. Se exige Edg/ en el agente y se registra el adaptador. La copia instalada queda en el runner. Pruebas de deshacer en pausa, puntuación exacta de 510 en el Patio y límite de polvo secundario en los tres navegadores. Falta ejecución, sin afirmar rendimiento de GPU física.

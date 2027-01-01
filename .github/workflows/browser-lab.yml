@@ -13,7 +13,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        engine: [firefox, webkit]
+        engine: [firefox, webkit, msedge]
     steps:
       - uses: actions/checkout@v6
         with:
@@ -22,8 +22,15 @@ jobs:
         with:
           node-version: '22'
       - run: npm ci && npm run build
-      - run: npx playwright install --with-deps ${{ matrix.engine }}
-      - name: Exercise the port with Mesa under X11
+      - run: npx playwright install --with-deps ${{ matrix.engine == 'msedge' && 'chromium' || matrix.engine }}
+      - name: Install the stable Microsoft Edge channel if missing
+        if: matrix.engine == 'msedge'
+        run: |
+          if [ ! -x /opt/microsoft/msedge/msedge ]; then
+            npx playwright install msedge
+          fi
+          /opt/microsoft/msedge/msedge --version
+      - name: Exercise the port under X11 with software graphics
         env:
           LIBGL_ALWAYS_SOFTWARE: '1'
           GDK_BACKEND: x11
