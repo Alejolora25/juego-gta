@@ -84,6 +84,8 @@ try{
     await view('hotel',[15,10,12],[26,9,-5]);
     await view('hotelFar',[14,10,44],[26,9,-5]);
     await view('terrace',[21,6.7,1.8],[25.3,6.3,-4]);
+    await view('rearQuay',[10,3.2,-18],[1,4.2,-9]);
+    await view('windows',[5,5.1,5],[3,5.4,0]);
     await view('trees',[-6,3.7,9],[-12,2.75,3]);
     await view('junction',[6,12,23],[14,0,10]);
     await view('apron',[2.5,1.45,5.55],[4.8,.65,1]);

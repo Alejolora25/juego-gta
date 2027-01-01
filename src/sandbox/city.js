@@ -142,7 +142,7 @@ export function buildCity(add,scenario='port'){
           panel('glass',x,2.13,front,3,2.46,.15,glazing,frames);
         }
         const rear=[
-          [0,.3,-.17,2.32,1.58,.1,glazing],[0,1.09,-.25,2.5,.16,.46,rib],
+          [0,.3,-.17,2.32,1.58,.1,glazing,'rearPane'],[0,1.09,-.25,2.5,.16,.46,rib],
           [0,.29,-.24,.09,1.55,.08,enamel]
         ];
         // Rear wall carries the interior utility rail and lighting. Nothing
@@ -182,7 +182,7 @@ export function buildCity(add,scenario='port'){
           extras.push([.2*side,.6,0,.17,.9,1.68,shadow]);
           for(let v=0;v<3;v++)extras.push([.3*side,.28+v*.26,0,.15,.08,1.69,steel]);
         }else{
-          extras.push([.16*side,.23,0,.15,1.91,1.54,pane[(k+l)%4]],
+          extras.push([.16*side,.23,0,.15,1.91,1.54,pane[(k+l)%4],'sidePane'],
             [.29*side,-.73,0,.45,.16,1.72,plaster],
             [.24*side,.21,0,.1,1.92,.1,rib]);
         }

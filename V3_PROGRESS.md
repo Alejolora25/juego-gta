@@ -18,7 +18,7 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 | 6. Reutilización | 76 % | Licencias e investigación registradas, arte propio |
 | 7. Laboratorio | 81 % | Laboratorio 10 aprobado con tres motores y exportación. Falta GPU real |
 | 8. Destrucción | 98 % | Visual 123 confirma caída y acumulación en la terminal pese a quedar cristales |
-| 9. Edificios | 90 % | Visual 106 confirma bordes rotos y huecos reales en la terminal |
+| 9. Edificios | 90 % | Acristalamiento y juntas actualizados. Pendiente inspección de día y al atardecer |
 | 10. Vehículos | 96 % | Visual 120 y laboratorio ABBA con 49 envíos. Revisión física pendiente |
 | 11. Efectos | 96 % | Visual 124 revisado. Estelas, fuego y humo remanente en terminal y vehículo |
 | 12. Iluminación | 90 % | Contactos móviles en el mismo lote. Capturas de Visual 113 comprobadas |
@@ -73,7 +73,7 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 
 ## Fase actual y siguiente tarea
 
-Verificar la persistencia en dos pestañas, conservar capturas comparables y revisar fachadas del Puerto.
+Comparar rearQuay, windows, terrace, cornersFall y el interior con Visual 128. Verificar CI 519 y la nueva compilación.
 
 ### Superficies de la terminal · registro inicial 55920a4
 
@@ -690,3 +690,7 @@ aa725da confirmado en GitHub. Aros indexados, iluminación de vértices continua
 ### Reanudación · aislamiento de pestañas · base 93a8135
 
 93a8135 verificado en la rama y el PR. CI 515–517 aprobados, el último con 65 Node y 52 Chromium. El 518 pasó 65 Node y 51 Chromium. La única excepción fue abrir una segunda pestaña en un contexto de página única de Playwright. Ahora se crea y cierra un contexto compartido explícito. Visual 128 confirma la tapa de Pulso con y sin lupa, Deshacer cambio a 480 × 270 y Corte aéreo con cuatro pulsos y 490 puntos. Standalone 78 correcto. El entorno anterior no está disponible para revisar ficheros locales.
+
+### Ventanas e interiores · alpha 75 · base 11a1244
+
+11a1244 confirmado en rama y PR. Se distinguen paneles laterales y traseros por su función. Persianas, cortinas y reflejos aprovechan el atlas existente. Las repisas y perfiles siguen al panel. Evaluación aislada de facade con los datos de buildCity, sin oclusión entre paneles, misma cuenta en estático y en movimiento. Puerto, 416 piezas, 69.394 → 70.562 vértices y 34.592 → 35.176 triángulos. Patio, 13 piezas, 2.864 → 2.912 y 1.432 → 1.456. Índices y atributos finitos. Sin cambios de colisionadores ni texturas nuevas. Revisar el impacto en pantalla.

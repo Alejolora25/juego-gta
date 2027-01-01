@@ -48,7 +48,7 @@ function appendBox(b,x,y,z,w,h,d,color,tile=0,topOnly=false,mask=0,finish=null,t
       const shade=axis===1?(sign>0?1:.46):p[1]<y?.68:.97;
       const tx=axis===0?-sign*(p[2]-z)/d:(axis===1?1:sign)*(p[0]-x)/w;
       const ty=axis===1?(p[2]-z)/d:(y-p[1])/h;
-      vertex(b,p,normal,surface?.color??hex,shade*(surface?.gain??1),surface?.tile??tile,.5+tx,.5+ty);
+      vertex(b,p,normal,surface?.color??hex,shade*(surface?.gain??1),surface?.tile??tile,.5+(surface?.mirror?-tx:tx),.5+ty);
     }
     // At a distance, only omit the narrow return faces of thin trim.
     // Keep both broad faces, their UVs, and all structural geometry.
@@ -604,8 +604,10 @@ function ground(b,p,x,y,z){
 // Faces use the existing box orientation: +X, -X, +Y, -Y, +Z, -Z.
 function panelFinish(p,industrial,bay){
   if(p.kind==='glass'&&!bay){
-    const warm=p.color==='#263d47'||(!industrial&&p.level%3===1);
-    return {4:{color:0xf3f9ff,tile:warm?17:16},5:{color:0xc2dce3,tile:16}};
+    const slot=Math.abs(Math.round(p.x/3)+p.level*3);
+    const warm=p.color==='#263d47'||(!industrial&&slot%5===2);
+    const room={color:slot%3===1?0xb6d2e2:0xf3f9ff,tile:warm?17:16,mirror:!!(slot%2)};
+    return {4:room,5:{color:0xc2dce3,tile:16}};
   }
   if(p.kind==='floor'||p.kind==='roof'){
     const edge={color:0xc6b59d,tile:14};
@@ -705,14 +707,25 @@ function facade(b,p,x,y,z,moving){
   const finish=panelFinish(p,industrial,bay);
   appendBox(b,x,y,z,p.w,p.h,p.d,face,tile,false,moving?0:coveredFaces(p),finish);
   if(p.fracture)fractureRim(b,p,x,y,z);
-  for(const [u,v,w,width,height,depth,c] of p.details??[]){
+  for(const [u,v,w,width,height,depth,c,role] of p.details??[]){
     // Replace flat reflection strips with the reflected skyline in the atlas.
     if(glass&&!bay&&width>2.5&&depth<=.1&&w<.12)continue;
-    const siding=wall&&height>1.5&&Math.max(width,depth)>1.5;
-    const swatch=siding?2:container&&width===1.6?7:
+    // Only the exterior pane uses a window swatch. Cabinet doors and
+    // load-bearing trim share the same detail list but must stay opaque.
+    if(role==='rearPane'||role==='sidePane'){
+      const rearPane=role==='rearPane';
+      const slot=Math.round((rearPane?p.x:p.z)/3)+p.level*3;
+      const face=rearPane?5:u>0?0:1;
+      const pane={tile:slot%5===0?17:16,color:slot%3?0xb9dade:0x8099a8,mirror:!!(slot%2)};
+      appendBox(b,x+u,y+v,z+w,width,height,depth,ink,0,false,
+        embeddedFaces(p,u,v,w,width,height,depth),{[face]:pane},
+        !moving&&b.trim?thinAxis(width,height,depth):-1);
+      continue;
+    }
+    const swatch=container&&width===1.6?7:
       industrial&&door&&v< -1.2?13:crate?9:0;
     if(container&&width===1.24)continue;
-    box(u,v,w,width,height,depth,siding?'#98a4a6':c,swatch);
+    box(u,v,w,width,height,depth,c,swatch);
   }
   if(kind==='solid'&&p.w===.41){
     // Solid quay edges. All trim stays in the same batch as the collider.
@@ -801,6 +814,16 @@ function facade(b,p,x,y,z,moving){
     }
   }
   if(wall&&p.h===3.36&&p.d===.3){
+    // Sill and recessed shadow on the rear elevation. No new render entity.
+    patch(b,[[x-1.24,y-.48,z-.36],[x-1.24,y-.48,z-.15],
+      [x+1.24,y-.48,z-.15],[x+1.24,y-.48,z-.36]],nickel);
+    const band=(v,h,tint,r=1.16,d=.224)=>patch(b,[
+      [x+r,y+v,z-d],[x-r,y+v,z-d],
+      [x-r,y+v+h,z-d],[x+r,y+v+h,z-d]
+    ],tint);
+    band(-.58,.10,nickel,1.24,.36);
+    band(.63,.054,ink);
+    if(p.level===0&&industrial)band(-1.41,.22,'#0a5962',1.16,.153);
     // Interior wall baseboards, conduit and bracketed luminaires are children
     // of the actual rear panel. No floating adornments after an impact.
     box(0,-1.5,.19,3,.33,.09,'#0b1c24');

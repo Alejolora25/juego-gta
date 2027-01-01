@@ -50,6 +50,15 @@ export function dockAtlas(device){
     rect(3,0,2,256,'#807569');
     rect(5,0,1,256,'#fff');
     rect(0,250,256,2,'#948576');
+    // The UV inset crops six pixels. Keep seams and rain marks inside it.
+    for(const x of [9,243]){
+      rect(x,0,3,256,'#4e493f5c');
+      rect(x+3,0,2,256,'#fff6e3b0');
+    }
+    const dust=c.createLinearGradient(0,206,0,250);
+    dust.addColorStop(0,'#55402900');dust.addColorStop(1,'#57493373');
+    rect(0,206,256,44,dust);
+    for(let i=0;i<36;i++)rect(11+(i*71)%230,247-(i*17)%23,2+i%5,29,'#63443215');
   });
   tile(2,'#438699',()=>{
     gradient('#bde8ed','#417390');
@@ -217,6 +226,24 @@ export function dockAtlas(device){
     }
     rect(0,171,256,85,warm?'#301f29b0':'#102e43c4');
     rect(0,180,256,2,'#a6d4d891');
+    // Drawn behind the reflections, within the actual cropped window UVs.
+    if(warm){
+      for(const x of [25,191]){
+        for(let i=0;i<6;i++){
+          rect(x+7*i,26,7,203,i%2?'#ffe5b39e':'#91553588');
+          rect(x+7*i,26,2,203,'#61342c52');
+        }
+      }
+      rect(74,163,110,9,'#251b23a9');
+      for(const x of [81,170])rect(x,172,6,53,'#201728aa');
+    }else{
+      for(let y=30;y<84;y+=10){
+        rect(24,y,208,4,'#0b294a68');
+        rect(24,y+4,208,2,'#ddf7ff99');
+      }
+      for(const x of [48,199])rect(x,28,2,59,'#162a38a8');
+    }
+    for(const y of [27,219])rect(24,y,208,10,'#11283993');
     for(const x of [22,106,194]){
       rect(x,59,51,5,warm?'#fff7c9':'#effffe');
       rect(x,64,51,4,'#fff9dc65');
