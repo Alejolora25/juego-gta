@@ -24,7 +24,8 @@ test('Web Audio produces an impact, pauses its clock and resumes both buses',asy
     const filter=AudioContext.prototype.createBiquadFilter;
     AudioContext.prototype.createBiquadFilter=function(){
       const node=filter.call(this);
-      window.outdoorFilter??=node;
+      if(!window.outdoorFilter)window.outdoorFilter=node;
+      else if(window.echoSerial>0&&!window.firstReturn)window.firstReturn=node;
       return node;
     };
     const start=AudioBufferSourceNode.prototype.start;
@@ -96,11 +97,15 @@ test('Web Audio produces an impact, pauses its clock and resumes both buses',asy
   await page.keyboard.up('w');
   await page.keyboard.up('Shift');
   await page.waitForFunction(()=>window.inspectRange().sheltered&&window.outdoorFilter.frequency.value<1500);
+  await page.waitForFunction(()=>window.firstReturn.frequency.value>3200);
+  const indoor=await page.evaluate(()=>window.firstReturn.frequency.value);
   await page.evaluate(()=>{
     const [x,,z]=window.inspectRange().position;
     for(const y of [3.48,7.08,10.68])window.qaHit(x,y,z);
   });
   await page.waitForFunction(()=>!window.inspectRange().sheltered&&window.outdoorFilter.frequency.value>10000);
+  await page.waitForFunction(()=>window.firstReturn.frequency.value<1600);
+  console.log('RETURN_HZ',indoor,await page.evaluate(()=>window.firstReturn.frequency.value));
   console.log('OPEN_SKY_HZ',await page.evaluate(()=>window.outdoorFilter.frequency.value));
   await page.keyboard.press('p');
   await page.waitForFunction(()=>window.mixer.ctx.state==='suspended');

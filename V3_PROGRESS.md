@@ -18,11 +18,11 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 | 6. Reutilización | 76 % | Licencias e investigación registradas, arte propio |
 | 7. Laboratorio | 81 % | Laboratorio 10 aprobado con tres motores y exportación. Falta GPU real |
 | 8. Destrucción | 98 % | Visual 123 confirma caída y acumulación en la terminal pese a quedar cristales |
-| 9. Edificios | 90 % | Acristalamiento y juntas actualizados. Pendiente inspección de día y al atardecer |
+| 9. Edificios | 92 % | Nuevos reflejos y perfiles verificados en Visual 129, incluso al caer |
 | 10. Vehículos | 96 % | Visual 120 y laboratorio ABBA con 49 envíos. Revisión física pendiente |
 | 11. Efectos | 96 % | Visual 124 revisado. Estelas, fuego y humo remanente en terminal y vehículo |
 | 12. Iluminación | 90 % | Contactos móviles en el mismo lote. Capturas de Visual 113 comprobadas |
-| 13. Sonido | 96 % | CI 504 recuperó audio tras bloqueo y separó ganancias. Falta escucha física |
+| 13. Sonido | 96 % | Recarga y eco por distrito. Prueba de filtro en curso, falta escucha real |
 | 14. Pulso 25 | 94 % | Visual 128 confirma aro trasero, brillo y ocular sin cubrir la mira |
 | 15. Escenarios | 95 % | Visual 92 confirma grúas, esclusas y canal en Chromium |
 | 16. Jugabilidad | 96 % | Quinto disparo protegido en CI 512. Deshacer selección doble en validación |
@@ -33,9 +33,9 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 | 21. Metas de rendimiento | 35 % | Objetivos por comprobar en teléfono y ordenador |
 | 22. Web | 96 % | Laboratorio 6 aprobado Firefox y WebKit en Linux. Pendientes Safari, Android y Edge reales |
 | 23. Dependencias | 94 % | Standalone 26 valida motores locales, tres codificaciones y visita con caché |
-| 24. QA | 97 % | CI 517 aprobada. Corregida la creación de la pestaña del ensayo nuevo tras CI 518 |
+| 24. QA | 97 % | CI 519 superó 65 Node y 52 Chromium. Pruebas de GPU, techo y postura en curso |
 | 25. Evidencias | 98 % | Ocho capturas de vehículo y pausa conservadas en README. Hardware pendiente |
-| 26. GitHub | 97 % | 5ae9f5e verificado en rama y borrador |
+| 26. GitHub | 97 % | 1490023 confirmado en rama y borrador |
 | 27. Documentación | 98 % | Requisitos y criterios V3 persistentes junto con los 32 estados |
 | 28. Fases | 82 % | En validación y distribución, quedan pruebas físicas y de alojamiento |
 | 29. Continuidad | 92 % | Requisitos enlazados en AGENTS, evidencia y commits verificados |
@@ -73,7 +73,7 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 
 ## Fase actual y siguiente tarea
 
-Revisar el ensayo LOW_CEILING y comprobaciones de recuperación, comparar ventanas del Puerto y confirmar el artefacto del SHA.
+Revisar CI 520–523 y artefactos, conservar secuencias y ejecutar el control de recuperación prolongado tras los cambios de audio.
 
 ### Superficies de la terminal · registro inicial 55920a4
 
@@ -702,3 +702,7 @@ dea8a4a verificado en rama y borrador. Standalone 79 aprobado. El temporizador r
 ### Postura retenida por un techo · alpha 77 · base 5ae9f5e
 
 5ae9f5e confirmado en rama y PR. El controlador usa el tamaño efectivo de la cápsula tras comprobar el espacio superior. Se conserva el descenso suave y se limita la cámara ante obstrucciones. Velocidad, pasos, balanceo e indicador táctil responden a la postura real. Se reutiliza la forma de consulta para levantarse. Prueba nueva en Chromium con mundo Rapier aislado, techo temporal, carrera y liberación. Falta resultado.
+
+### Recarga y reflejos del sonido · alpha 78 · base 1490023
+
+1490023 confirmado en rama y borrador. CI 519 superó 65 Node y 52 Chromium incluida la persistencia entre pestañas. Visual 129 (88 capturas) confirma cortinas, reflejos traseros e integración en la sección caída. Standalone 81 correcto. Recarga original de 9.600 muestras a 24 kHz, con deslizamiento y cierre en la misma voz. Comparación PCM aislada del canal 0 de cada clip, solo cambió cell. Pico absoluto de 1 a 0,86. Retorno del filtro de eco existente ligado a techo y distrito. Sin nuevos archivos de sonido ni voces. Falta verificar el filtro en Chromium y valorar la mezcla en el Xiaomi.

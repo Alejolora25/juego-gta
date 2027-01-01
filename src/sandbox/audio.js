@@ -204,6 +204,21 @@ function bake(ctx){
     for(let i=0;i<16;i++)
       g(.15+i*.078+.023*noise(),.082,.28,1275+480*noise(),-390,.67,.99);
   });
+  // A short return stroke and a longer sliding contact share the cell's
+  // original voice. Add detail after baking so other seeded clips are stable.
+  const pcm=bank.cell.getChannelData(0);
+  let rub=0,peak=1;
+  for(let i=0;i<pcm.length;i++){
+    const t=i/rate;
+    rub+=.19*(noise()-rub);
+    const sweep=Math.sin(Math.PI*Math.min(1,t/.164));
+    const lock=Math.max(0,1-Math.abs(t-.192)/.014);
+    const spring=Math.max(0,1-Math.abs(t-.274)/.056);
+    pcm[i]=.86*pcm[i]+rub*(sweep*sweep*.64+lock*1.13)+
+      spring*(.075*Math.sin(tau*622*t)+.059*Math.sin(tau*1097*t));
+    peak=Math.max(peak,Math.abs(pcm[i]));
+  }
+  if(peak>1)for(let i=0;i<pcm.length;i++)pcm[i]/=peak;
   return bank;
 }
 
@@ -267,6 +282,13 @@ export function soundscape(camera,settings,obstructed){
     adjust(impactBus,settings.softImpact?.42:1);
     adjust(air,(settings.ambience??1)*(sheltered ? .54 : 1));
     adjust(echo,sheltered ? .29 : .15);
+    // Keep the direct mix untouched. Distant dock returns lose more highs
+    // than the nearby reflections under a deck. Smooth the existing filter.
+    const cutoff=sheltered?3450:settings.scenario==='port'?1430:960;
+    if(echoFilter.target!==cutoff){
+      echoFilter.target=cutoff;
+      echoFilter.frequency.setTargetAtTime(cutoff,ctx.currentTime,.045);
+    }
   }
   let delay,echoFilter,echoUsed=false;
   function detachEcho(){
@@ -281,7 +303,7 @@ export function soundscape(camera,settings,obstructed){
     delay=ctx.createDelay(.25);
     delay.delayTime.value=.167;
     echoFilter=ctx.createBiquadFilter();
-    echoFilter.frequency.value=1430;
+    echoFilter.frequency.value=settings.scenario==='port'?1430:960;
     fx.connect(delay).connect(echoFilter).connect(echo);
     echoUsed=false;
   }
@@ -357,7 +379,7 @@ export function soundscape(camera,settings,obstructed){
     const v={source,gain,level,point,important};
     gain.gain.value=level;
     source.buffer=bank[name];
-    source.playbackRate.value=rand(.91,1.08);
+    source.playbackRate.value=name==='cell'?rand(.97,1.03):rand(.91,1.08);
     source.connect(gain);
     if(point){
       gain.gain.value=0;
@@ -452,6 +474,7 @@ export function soundscape(camera,settings,obstructed){
         mix();
       }
       district();
+      mix();
       loop('water',null);
     },
     update(inside){
