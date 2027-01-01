@@ -72,6 +72,10 @@ try{
     assert.ok(r.done&&r.valid&&r.exercised);
     const rows=i?r.rows:first.rows;
     assert.equal(r.summary.renderSamples,rows.length);
+    const gpu=rows.filter(row=>Number.isFinite(row.gpuMs)).length;
+    assert.equal(r.summary.gpuSamples,gpu);
+    assert.equal(r.summary.gpuMissingFrames,rows.length-gpu);
+    assert.equal(await page.locator('tbody tr').nth(i).locator('td').last().textContent(),gpu+' / '+rows.length);
     assert.equal(r.summary.peakDraws,Math.max(...rows.map(row=>row.draws)));
     assert.equal(r.summary.peakTriangles,Math.max(...rows.map(row=>row.triangles)));
     assert.ok(rows.every(row=>row.draws>0&&row.triangles>1000&&Number.isFinite(row.renderCpuMs)));
@@ -90,6 +94,8 @@ try{
     assert.equal(fields[columns.indexOf('seriesIndex')],String(i+1));
     assert.equal(fields[columns.indexOf('seriesStatus')],'complete');
     assert.equal(fields[columns.indexOf('resetScheduleValid')],data[i].case==='resets'?'true':'');
+    for(const key of ['gpuSamples','gpuMissingFrames'])
+      assert.equal(fields[columns.indexOf(key)],String(data[i].summary[key]));
     if(!data[i].summary.gpuSamples)assert.equal(fields[columns.indexOf('gpuMeanMs')],'');
   }
   console.log('FIELD_PRESERVED',first.build,first.rows.length,first.summary.fps,first.summary.p95,first.summary.p99);

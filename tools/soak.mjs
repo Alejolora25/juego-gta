@@ -44,6 +44,7 @@ try{
   await page.addInitScript(()=>{
     // Count connected nodes, not JS references or bytes of audio memory.
     const connected=new WeakSet();
+    const returns=new Set();
     const audio={effects:0,loops:0,filters:0,pan:0,delays:0};
     const key=node=>node instanceof AudioBufferSourceNode?(node.loop?'loops':'effects'):
       node instanceof DelayNode?'delays':node instanceof BiquadFilterNode?'filters':node instanceof StereoPannerNode?'pan':null;
@@ -51,14 +52,17 @@ try{
     proto.connect=function(...args){
       const out=connect.apply(this,args),k=key(this);
       if(k&&!connected.has(this)){audio[k]++;connected.add(this);}
+      if(this instanceof DelayNode&&out instanceof BiquadFilterNode)returns.add(out);
       return out;
     };
     proto.disconnect=function(...args){
       const out=disconnect.apply(this,args);
       if(!args.length&&connected.delete(this))audio[key(this)]--;
+      if(!args.length)returns.delete(this);
       return out;
     };
     window.connectedAudio=audio;
+    window.returnCutoffs=()=>Array.from(returns,node=>node.frequency.value);
     const gl=WebGL2RenderingContext.prototype;
     // Explicit deletes alone miss single-buffer VAOs reclaimed by Chromium.
     // WeakRefs are sampled only across separate CDP tasks after forced GC.
@@ -106,7 +110,7 @@ try{
       const blocks=app.root.find(n=>n.name==='Block'&&n.render);
       const meshes=blocks.flatMap(n=>n.render.meshInstances.map(i=>i.mesh));
       const blockBytes=meshes.reduce((sum,m)=>sum+m.vertexBuffer.numBytes+m.indexBuffer[0].numBytes,0);
-      return {blockBytes,vehicles:state.carsBroken,wrecks:state.wrecks,wheels:state.wheels,
+      return {blockBytes,returnHz:window.returnCutoffs(),vehicles:state.carsBroken,wrecks:state.wrecks,wheels:state.wheels,
         cargo:state.cargo.length,attempt:state.attemptScore,shots:state.shots,air:state.airRecord,
         flags:state.targets,points:state.destroyed*10+state.collapses*250+state.carsBroken*50,
         particles:state.particles,submitted:state.submittedParticles,score:state.score,
@@ -175,6 +179,7 @@ try{
       await save();
       console.log('CHECKPOINT',i,Math.round(t),heap.usedSize,JSON.stringify(restored));
     }
+    assert.deepEqual(restored.returnHz,[1430]);
     assert.deepEqual(restored.audio,{loops:2,filters:2,pan:0,effects:0,delays:1});
     assert.ok(hit.audio.effects<=12&&hit.audio.filters<=5&&hit.audio.pan<=12);
     assert.equal(restored.score+restored.particles+restored.submitted+restored.traces+
@@ -198,6 +203,7 @@ try{
     blockBytes:result.setup.initial.blockBytes,
     peakSampledVoices:Math.max(...samples.map(s=>s.hit.audio.effects)),
     peakSampledFilters:Math.max(...samples.map(s=>s.hit.audio.filters)),
+    restoredReturnHz:samples.at(-1).restored.returnHz,
     restoredAudio:samples.at(-1).restored.audio,frameRows:result.frameRows,collapses:samples.filter(x=>x.collapse).length,
     interrupted:samples.filter(x=>x.collapse&&x.hit.groups>0).length,
     landed:samples.filter(x=>x.collapse&&x.hit.groups===0&&x.hit.secondary>=2).length,

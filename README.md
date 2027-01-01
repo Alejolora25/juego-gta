@@ -18,6 +18,25 @@ python3 tools/serve-site.py
 
 Abrir [el juego](http://127.0.0.1:4173/juego-gta/) o [las series automáticas](http://127.0.0.1:4173/juego-gta/bench.html). Consulta [las instrucciones del Xiaomi](BENCHMARKS.md). No hay servicio de cuentas ni subida automática de resultados.
 
+## Evidencias de juego
+
+Chromium con SwiftShader, perfil bajo y semilla 25. Los enlaces abren las capturas originales del [ensayo 124](https://github.com/Alejolora25/juego-gta/actions/runs/53003265873), [128](https://github.com/Alejolora25/juego-gta/actions/runs/53004499444) y [129](https://github.com/Alejolora25/juego-gta/actions/runs/53148378442).
+
+| Pulso 25 con lupa · antes | Con bisel y reflejos |
+| --- | --- |
+| ![Alpha 71](docs/compare/alpha71-focus.jpg) | ![Alpha 74](docs/compare/alpha74-focus.jpg) |
+
+| Ventanas del Puerto | Parte posterior |
+| --- | --- |
+| ![Persianas y cortinas](docs/compare/alpha75-windows.jpg) | ![Terminal desde el muelle](docs/compare/alpha75-rearQuay.jpg) |
+
+| Inicio | En movimiento | Después |
+| --- | --- | --- |
+| ![Remanente](docs/compare/alpha75-corners.jpg) | ![Caída](docs/compare/alpha75-cornersFall.jpg) | ![Escombros](docs/compare/alpha75-cornersRest.jpg) |
+| ![Impacto](docs/compare/alpha71-flash.jpg) | ![Estelas](docs/compare/alpha71-smoke.jpg) | ![Humo residual](docs/compare/alpha71-soot.jpg) |
+
+[Desglose de puntos](docs/compare/alpha74-touchScore.jpg) · [Cambio reversible de escenario](docs/compare/alpha74-changeMap.jpg). La pantalla táctil está emulada. La medición del Xiaomi queda pendiente.
+
 ## Partida en pausa
 
 Al elegir otro mapa o reto, **Deshacer cambio** recupera las dos selecciones y mantiene la pausa. El cambio de escenario o nuevo reto se aplica al pulsar el botón naranja. Pasar a Libre en el mismo mapa conserva las ruinas. Volver a un reto después de jugar en Libre abre un intento nuevo. El indicador **Récord de sesión** identifica una marca que no se pudo guardar en el navegador.

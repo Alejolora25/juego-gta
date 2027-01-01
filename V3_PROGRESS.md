@@ -34,8 +34,8 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 | 22. Web | 96 % | Laboratorio 6 aprobado Firefox y WebKit en Linux. Pendientes Safari, Android y Edge reales |
 | 23. Dependencias | 94 % | Standalone 26 valida motores locales, tres codificaciones y visita con caché |
 | 24. QA | 97 % | CI 519 superó 65 Node y 52 Chromium. Pruebas de GPU, techo y postura en curso |
-| 25. Evidencias | 98 % | Ocho capturas de vehículo y pausa conservadas en README. Hardware pendiente |
-| 26. GitHub | 97 % | 1490023 confirmado en rama y borrador |
+| 25. Evidencias | 98 % | Comparación de Pulso, pausa, terminal e impacto en README. Falta hardware |
+| 26. GitHub | 97 % | 059274c verificado en rama y borrador |
 | 27. Documentación | 98 % | Requisitos y criterios V3 persistentes junto con los 32 estados |
 | 28. Fases | 82 % | En validación y distribución, quedan pruebas físicas y de alojamiento |
 | 29. Continuidad | 92 % | Requisitos enlazados en AGENTS, evidencia y commits verificados |
@@ -73,7 +73,7 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 
 ## Fase actual y siguiente tarea
 
-Revisar CI 520–523 y artefactos, conservar secuencias y ejecutar el control de recuperación prolongado tras los cambios de audio.
+Revisar CI de alpha 77 y 78, Continuous recovery y Mobile profile matrix. Medir posteriormente en el Xiaomi sin mezclar resultados con SwiftShader.
 
 ### Superficies de la terminal · registro inicial 55920a4
 
@@ -706,3 +706,7 @@ dea8a4a verificado en rama y borrador. Standalone 79 aprobado. El temporizador r
 ### Recarga y reflejos del sonido · alpha 78 · base 1490023
 
 1490023 confirmado en rama y borrador. CI 519 superó 65 Node y 52 Chromium incluida la persistencia entre pestañas. Visual 129 (88 capturas) confirma cortinas, reflejos traseros e integración en la sección caída. Standalone 81 correcto. Recarga original de 9.600 muestras a 24 kHz, con deslizamiento y cierre en la misma voz. Comparación PCM aislada del canal 0 de cada clip, solo cambió cell. Pico absoluto de 1 a 0,86. Retorno del filtro de eco existente ligado a techo y distrito. Sin nuevos archivos de sonido ni voces. Falta verificar el filtro en Chromium y valorar la mezcla en el Xiaomi.
+
+### Evidencia persistente y verificación de recuperación · base 059274c
+
+059274c confirmado en rama y PR. Se conservan 12 capturas reales de Visual 124, 128 y 129 en docs/compare y se enlazan en README. El control de recursos vigila que el filtro de eco conectado tras cada reinicio sea uno y corresponda al Puerto. La matriz portátil contrasta el recuento y las ausencias GPU entre cuadros, tabla, CSV, copia y JSON.
