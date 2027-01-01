@@ -23,19 +23,19 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 | 11. Efectos | 96 % | Visual 124 revisado. Estelas, fuego y humo remanente en terminal y vehículo |
 | 12. Iluminación | 90 % | Contactos móviles en el mismo lote. Capturas de Visual 113 comprobadas |
 | 13. Sonido | 96 % | CI 504 recuperó audio tras bloqueo y separó ganancias. Falta escucha física |
-| 14. Pulso 25 | 92 % | Visual 68 confirma pulso en vuelo con lupa y reutilización |
+| 14. Pulso 25 | 94 % | Visual 128 confirma aro trasero, brillo y ocular sin cubrir la mira |
 | 15. Escenarios | 95 % | Visual 92 confirma grúas, esclusas y canal en Chromium |
 | 16. Jugabilidad | 96 % | Quinto disparo protegido en CI 512. Deshacer selección doble en validación |
-| 17. Controles | 97 % | Pausa compacta revisada, falta confirmar Deshacer cambio en Chromium |
+| 17. Controles | 97 % | Deshacer cambio validado en pausa compacta con dos selecciones. Falta Xiaomi |
 | 18. Perfiles | 90 % | CI 456 y Standalone 27 verifican personalización |
 | 19. Optimización | 93 % | ABBA de vehículos verificado con 49 llamadas. FPS físicos pendientes |
 | 20. Benchmarks | 99 % | Matriz 6 con segunda recarga 9/9 e identificador de serie. Falta Xiaomi |
 | 21. Metas de rendimiento | 35 % | Objetivos por comprobar en teléfono y ordenador |
 | 22. Web | 96 % | Laboratorio 6 aprobado Firefox y WebKit en Linux. Pendientes Safari, Android y Edge reales |
 | 23. Dependencias | 94 % | Standalone 26 valida motores locales, tres codificaciones y visita con caché |
-| 24. QA | 97 % | CI 508 pasó 59 Node y 51 Chromium. CI posteriores en curso |
+| 24. QA | 97 % | CI 517 aprobada. Corregida la creación de la pestaña del ensayo nuevo tras CI 518 |
 | 25. Evidencias | 98 % | Ocho capturas de vehículo y pausa conservadas en README. Hardware pendiente |
-| 26. GitHub | 97 % | aa725da confirmado en rama y PR #2 en borrador |
+| 26. GitHub | 97 % | 93a8135 confirmado en rama y PR en borrador. V2 intacta |
 | 27. Documentación | 98 % | Requisitos y criterios V3 persistentes junto con los 32 estados |
 | 28. Fases | 82 % | En validación y distribución, quedan pruebas físicas y de alojamiento |
 | 29. Continuidad | 92 % | Requisitos enlazados en AGENTS, evidencia y commits verificados |
@@ -73,7 +73,7 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 
 ## Fase actual y siguiente tarea
 
-Verificar el botón en 480 × 270 y la actualización entre pestañas. Revisar capturas de Pulso 25 y el cambio de ambiente.
+Verificar la persistencia en dos pestañas, conservar capturas comparables y revisar fachadas del Puerto.
 
 ### Superficies de la terminal · registro inicial 55920a4
 
@@ -686,3 +686,7 @@ aa725da confirmado en GitHub. Aros indexados, iluminación de vértices continua
 ### Deshacer selección · alpha 74 · base 33c8c25
 
 33c8c25 verificado en rama y PR. Deshacer cambio restaura mapa y modo a la vez con un toque. Se comprueban controles, récord y objetivos al deshacer en pausa y se añade una segunda pestaña a la prueba ordinaria. CI 511 y 512 confirmaron LAST_PULSE 5 true 6 finished. En ambas falló únicamente el control de ambiente anterior a deb9ed5. Standalone 76 y Visual 126 aprobados en aa725da.
+
+### Reanudación · aislamiento de pestañas · base 93a8135
+
+93a8135 verificado en la rama y el PR. CI 515–517 aprobados, el último con 65 Node y 52 Chromium. El 518 pasó 65 Node y 51 Chromium. La única excepción fue abrir una segunda pestaña en un contexto de página única de Playwright. Ahora se crea y cierra un contexto compartido explícito. Visual 128 confirma la tapa de Pulso con y sin lupa, Deshacer cambio a 480 × 270 y Corte aéreo con cuatro pulsos y 490 puntos. Standalone 78 correcto. El entorno anterior no está disponible para revisar ficheros locales.

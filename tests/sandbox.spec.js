@@ -449,8 +449,9 @@ test('WebGL loss keeps damage, releases movement and invalidates a running trial
 
 test('scores in ordinary play survive reload and stay separate from another map',async({browser})=>{
   test.setTimeout(100000);
-  const page=await browser.newPage({viewport:{width:660,height:350},hasTouch:true,isMobile:true});
+  const context=await browser.newContext({viewport:{width:660,height:350},hasTouch:true,isMobile:true});
   try{
+    const page=await context.newPage();
     await page.goto(site+'?profile=low');
     await page.waitForSelector('#start');
     await page.selectOption('#playMode','points');
@@ -474,7 +475,7 @@ test('scores in ordinary play survive reload and stay separate from another map'
     await expect(page.locator('#record')).toContainText('mapa · '+best);
     await expect(page.locator('#shots')).toHaveText('5');
     // Another same-origin page posts a higher result while we are paused.
-    const tab=await page.context().newPage();
+    const tab=await context.newPage();
     await tab.route('**/records-test.html',route=>route.fulfill({contentType:'text/html',body:'<title>test</title>'}));
     await tab.goto(new URL('records-test.html',page.url()).href);
     await tab.evaluate(value=>localStorage.setItem('zona-cero:best:1:port:points',String(value)),best+10);
@@ -492,7 +493,7 @@ test('scores in ordinary play survive reload and stay separate from another map'
     await page.selectOption('#scenario','yard');
     await expect(page.locator('#record')).toContainText('mapa · —');
     await expect(page.locator('#breakdown')).toBeHidden();
-  }finally{await page.close();}
+  }finally{await context.close();}
 });
 
 test('a held touch cannot close a five-shot challenge while a pulse is still in flight',async({browser})=>{
