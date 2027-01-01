@@ -33,3 +33,45 @@ test('a second press during the last part of a fall carries through landing in R
   expect(heights.low).toBeLessThan(heights.pressed);
   expect(heights.again).toBeGreaterThan(2.4);
 });
+
+test('a low ceiling holds crouch speed and camera until the capsule clears it',async({page})=>{
+  await page.goto(site+'?qa&matrix=1&profile=low');
+  await page.waitForSelector('#start');
+  const result=await page.evaluate(async()=>{
+    const {PhysicsWorld}=await import('./src/infrastructure/physics/PhysicsWorld.js');
+    const {createPlayer}=await import('./src/sandbox/player.js');
+    const pc=await import('playcanvas');
+    const phy=await new PhysicsWorld().init();
+    const {world,rapier:R}=phy;
+    try{
+      phy.addFloor(60);
+      const camera=new pc.Entity();
+      const player=createPlayer(world,R,camera);
+      const keys={x:0,z:0,run:false,crouch:false};
+      const step=()=>{
+        player.tick(keys,1/60,9.81);
+        phy.step(1/60);
+        player.position();
+      };
+      for(let i=0;i<25;i++)step();
+      keys.crouch=true;
+      for(let i=0;i<15;i++)step();
+      const roof=world.createCollider(R.ColliderDesc.cuboid(2,.1,2).setTranslation(0,1.35,16));
+      step();
+      keys.crouch=false;keys.z=1;keys.run=true;
+      const z=player.body.translation().z;
+      let eye=0;
+      for(let i=0;i<12;i++){step();eye=Math.max(eye,camera.getPosition().y);}
+      const under={height:eye,held:player.crouched,speed:(z-player.body.translation().z)*5};
+      world.removeCollider(roof,true);
+      for(let i=0;i<15;i++)step();
+      return {under,standing:!player.crouched,height:camera.getPosition().y};
+    }finally{world.free();}
+  });
+  console.log('LOW_CEILING',result);
+  expect(result.under.held).toBe(true);
+  expect(result.under.speed).toBeCloseTo(2.3,1);
+  expect(result.under.height).toBeLessThan(1.25);
+  expect(result.standing).toBe(true);
+  expect(result.height).toBeGreaterThan(1.5);
+});

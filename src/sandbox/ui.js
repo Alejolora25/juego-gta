@@ -14,7 +14,7 @@ export function createUI() {
   let drag = null, triggerDrag = null;
   let stick = null;
   const held = new Set();
-  let latched=false;
+  let latched=false,physicalCrouch=false;
 
   // Restore ergonomics only for play. Lab runs always start from defaults.
   const options=new URLSearchParams(location.search);
@@ -200,8 +200,7 @@ export function createUI() {
     input.repeatFire=settings.holdFire&&held.has('fire');
     input.crouch = latched || held.has('crouch') || keys.has('KeyC') || keys.has('ControlLeft');
     input.run = !input.crouch && (held.has('run') || keys.has('ShiftLeft') || keys.has('ShiftRight') || !!stick?.sprinting);
-    byId('crouch').setAttribute('aria-pressed',String(input.crouch));
-    byId('run').classList.toggle('sprinting',input.run);
+    stance(physicalCrouch);
   }
   function stop() {
     drag = triggerDrag = stick = null;
@@ -406,7 +405,17 @@ export function createUI() {
   const bestFor=recordBook(fixed?null:()=>localStorage);
   if(!fixed)window.addEventListener('storage',event=>bestFor.refresh(event.key));
   let lastScore=-1;
-  function update(stats,fps) {
+  function stance(crouched){
+    const button=byId('crouch');
+    const pressed=String(input.crouch||crouched);
+    if(button.getAttribute('aria-pressed')!==pressed)button.setAttribute('aria-pressed',pressed);
+    byId('run').classList.toggle('sprinting',input.run&&!crouched);
+  }
+  function update(stats,fps,crouched) {
+    if(physicalCrouch!==crouched){
+      physicalCrouch=crouched;
+      stance(crouched);
+    }
     if(!input.paused)lastScore=-1;
     if(lastHit!==stats.feedback){
       lastHit=stats.feedback;

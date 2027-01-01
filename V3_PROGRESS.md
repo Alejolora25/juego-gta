@@ -26,7 +26,7 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 | 14. Pulso 25 | 94 % | Visual 128 confirma aro trasero, brillo y ocular sin cubrir la mira |
 | 15. Escenarios | 95 % | Visual 92 confirma grúas, esclusas y canal en Chromium |
 | 16. Jugabilidad | 96 % | Quinto disparo protegido en CI 512. Deshacer selección doble en validación |
-| 17. Controles | 97 % | Deshacer cambio validado en pausa compacta con dos selecciones. Falta Xiaomi |
+| 17. Controles | 97 % | Pausa compacta comprobada. Prueba de carrera bajo techo añadida. Pendiente Xiaomi |
 | 18. Perfiles | 90 % | CI 456 y Standalone 27 verifican personalización |
 | 19. Optimización | 93 % | ABBA de vehículos verificado con 49 llamadas. FPS físicos pendientes |
 | 20. Benchmarks | 99 % | Cobertura GPU y tolerancia a campos dañados pendientes de validación web |
@@ -35,7 +35,7 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 | 23. Dependencias | 94 % | Standalone 26 valida motores locales, tres codificaciones y visita con caché |
 | 24. QA | 97 % | CI 517 aprobada. Corregida la creación de la pestaña del ensayo nuevo tras CI 518 |
 | 25. Evidencias | 98 % | Ocho capturas de vehículo y pausa conservadas en README. Hardware pendiente |
-| 26. GitHub | 97 % | dea8a4a confirmado en PR y rama. CI en curso |
+| 26. GitHub | 97 % | 5ae9f5e verificado en rama y borrador |
 | 27. Documentación | 98 % | Requisitos y criterios V3 persistentes junto con los 32 estados |
 | 28. Fases | 82 % | En validación y distribución, quedan pruebas físicas y de alojamiento |
 | 29. Continuidad | 92 % | Requisitos enlazados en AGENTS, evidencia y commits verificados |
@@ -73,7 +73,7 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 
 ## Fase actual y siguiente tarea
 
-Revisar CI 519–521, las nuevas vistas de fachada y el contador de cuadros con medición. Actualizar pruebas de campo al disponer del Xiaomi.
+Revisar el ensayo LOW_CEILING y comprobaciones de recuperación, comparar ventanas del Puerto y confirmar el artefacto del SHA.
 
 ### Superficies de la terminal · registro inicial 55920a4
 
@@ -698,3 +698,7 @@ aa725da confirmado en GitHub. Aros indexados, iluminación de vértices continua
 ### Lecturas GPU y recuperación · alpha 76 · base dea8a4a
 
 dea8a4a verificado en rama y borrador. Standalone 79 aprobado. El temporizador recoge los resultados listos hasta la primera consulta pendiente, sin esperar al controlador. La tabla muestra cobertura y la serie exporta gpuMissingFrames. La recuperación conserva el prefijo si un campo opcional corrupto rompería el formato. Pasaron 13 comprobaciones aisladas de los dos nuevos casos en V8. Pendiente ensayo real en Chromium.
+
+### Postura retenida por un techo · alpha 77 · base 5ae9f5e
+
+5ae9f5e confirmado en rama y PR. El controlador usa el tamaño efectivo de la cápsula tras comprobar el espacio superior. Se conserva el descenso suave y se limita la cámara ante obstrucciones. Velocidad, pasos, balanceo e indicador táctil responden a la postura real. Se reutiliza la forma de consulta para levantarse. Prueba nueva en Chromium con mundo Rapier aislado, techo temporal, carrera y liberación. Falta resultado.

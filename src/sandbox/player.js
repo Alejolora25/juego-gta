@@ -12,6 +12,7 @@ export function createPlayer(world,R,camera){
   controller.setApplyImpulsesToDynamicBodies(true);
   const drone=new pc.Vec3();
   const jump=jumpWindow();
+  const standingShape=new R.Capsule(.54,.34);
   let landing=0;
   let moving=false,yaw=0,pitch=0,vy=0,flight=false,short=false,eye=.72;
   const bound=v=>pc.math.clamp(v,-tuning.bounds,tuning.bounds);
@@ -24,9 +25,6 @@ export function createPlayer(world,R,camera){
   }
   function tick(input,dt,gravity){
     const a=yaw*Math.PI/180;
-    const speed=(input.run?9:input.crouch?2.3:4.8)*dt/Math.max(1,Math.hypot(input.x,input.z));
-    const dx=(input.x*Math.cos(a)-input.z*Math.sin(a))*speed;
-    const dz=(-input.z*Math.cos(a)-input.x*Math.sin(a))*speed;
     if(input.fly&&!flight) drone.copy(camera.getPosition());
     flight=input.fly;
     moving=false;
@@ -47,7 +45,7 @@ export function createPlayer(world,R,camera){
     if(short!==!!input.crouch){
       const diff=short?.35:-.35;
       const target={x:p.x,y:p.y+diff,z:p.z};
-      if(!short||!world.intersectionWithShape(target,body.rotation(),new R.Capsule(.54,.34),undefined,undefined,collider)){
+      if(!short||!world.intersectionWithShape(target,body.rotation(),standingShape,undefined,undefined,collider)){
         short=!short;
         collider.setHalfHeight(short?.19:.54);
         body.setTranslation(target,true);
@@ -55,7 +53,19 @@ export function createPlayer(world,R,camera){
         eye-=diff;
       }
     }
+    // While a low ceiling prevents standing, releasing the button does
+    // not change the actual movement, footfall cadence or head clearance.
+    const speed=(short?2.3:input.run?9:4.8)*dt/Math.max(1,Math.hypot(input.x,input.z));
+    const dx=(input.x*Math.cos(a)-input.z*Math.sin(a))*speed;
+    const dz=(-input.z*Math.cos(a)-input.x*Math.sin(a))*speed;
     eye+=((short?.36:.72)-eye)*.32;
+    // Keep the eased camera in open space. During the few ticks in which
+    // it can still extend above the capsule, check the next head position.
+    if(short&&eye>.49){
+      const ray=new R.Ray({x:p.x+dx,y:p.y,z:p.z+dz},{x:0,y:1,z:0});
+      const ceiling=world.castRay(ray,eye+.04,true,undefined,undefined,collider);
+      if(ceiling)eye=Math.max(.36,ceiling.timeOfImpact-.04);
+    }
     if(jump.step(input.jump,controller.computedGrounded(),vy>0,dt)) vy=7;
     input.jump=false;
     vy-=gravity*dt;
@@ -86,5 +96,5 @@ export function createPlayer(world,R,camera){
   }
   // Consume once after all fixed steps in the render frame.
   function landed(){const speed=landing;landing=0;return speed;}
-  return {body,collider,look,tick,position,reset,landed,cancelJump:jump.clear,get moving(){return moving;}};
+  return {body,collider,look,tick,position,reset,landed,cancelJump:jump.clear,get moving(){return moving;},get crouched(){return short&&!flight;}};
 }

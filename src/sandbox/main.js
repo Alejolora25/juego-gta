@@ -253,7 +253,7 @@ async function boot(){
       }
       if(scene.detail(camera.getPosition(),settings.effective,fov,stats))shadowDirty=true;
       const effectsStart=meter?performance.now():0;
-      effects.update(elapsed,{sheltered:stats.sheltered,landing:player.landed(),focus,reload:stats.reload,moving:player.moving,run:input.run,crouch:input.crouch});
+      effects.update(elapsed,{sheltered:stats.sheltered,landing:player.landed(),focus,reload:stats.reload,moving:player.moving,run:input.run&&!player.crouched,crouch:player.crouched});
       if(meter){
         const end=performance.now();
         meter.frame(scene,effects,settings,tuning.step*1000,physicsMs,playerMs,
@@ -277,7 +277,7 @@ async function boot(){
     if(now-start>=500){
       fps=Math.round(frames*1000/(now-start));start=now;frames=0;
     }
-    ui.update(stats,fps);
+    ui.update(stats,fps,scene.player.crouched);
   });
   if(options.has('qa')){
     window.qaRubblePoint=()=>scene.rubblePoint();
@@ -307,7 +307,7 @@ async function boot(){
   }
   if(diagnose){
     window.inspectRange=()=>({...scene.stats,activeScenario:scene.scenario,particles:effects.activeParticles(),
-      submittedParticles:effects.submittedParticles(),fov:camera.camera.fov,running:input.run,wheels:scene.wheels(),wheelMasks:scene.wheelMasks(),attachedTyres:scene.attachedTyres(),wreckSource:scene.wreckSource(),cargo:scene.cargo(),sections:scene.positions(),wrecks:scene.wrecks().length,wreckPosition:scene.wrecks()[0],position:camera.getPosition().toArray(),
+      submittedParticles:effects.submittedParticles(),fov:camera.camera.fov,running:input.run&&!scene.player.crouched,crouched:scene.player.crouched,wheels:scene.wheels(),wheelMasks:scene.wheelMasks(),attachedTyres:scene.attachedTyres(),wreckSource:scene.wreckSource(),cargo:scene.cargo(),sections:scene.positions(),wrecks:scene.wrecks().length,wreckPosition:scene.wrecks()[0],position:camera.getPosition().toArray(),
       direction:camera.forward.toArray(),colliders:scene.world.colliders.len(),
       settings:{...settings},fps});
   }
