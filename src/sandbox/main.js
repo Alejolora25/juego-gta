@@ -282,6 +282,7 @@ async function boot(){
   if(options.has('qa')){
     window.qaRubblePoint=()=>scene.rubblePoint();
     window.qaNextView=(pos,target)=>{qaView={pos,target};};
+    window.qaTrees=()=>scene.fallenTrees();
     window.qaHit=(x,y,z)=>scene.blast(new pc.Vec3(x,y,z));
     // QA changes only the launch pose. The projectile still travels and
     // queries the same Rapier world as an ordinary camera shot.

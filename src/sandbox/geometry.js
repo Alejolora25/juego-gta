@@ -413,12 +413,13 @@ function vehicle(b,p,x,y,z,wreck){
 
 // Irregular ash trees with sloped crowns and a darker underside. The crowns
 // share the trunk's collider lifecycle. No alpha-tested planes or texture files.
-function canopy(b,p,x,y,z){
-  // Grates leave with the tree.
+function canopy(b,p,x,y,z,fallen=false){
   const base=y-p.h*.5;
-  appendBox(b,x,base+.023,z,1.78,.01,1.78,'#463e32',0,true);
-  appendBox(b,x,base+.037,z,1.64,.01,1.64,'#252c2c',6,true);
-  appendBox(b,x,base+.048,z,.95,.01,.95,'#170e09',9,true);
+  if(!fallen){
+    appendBox(b,x,base+.023,z,1.78,.01,1.78,'#463e32',0,true);
+    appendBox(b,x,base+.037,z,1.64,.01,1.64,'#252c2c',6,true);
+    appendBox(b,x,base+.048,z,.95,.01,.95,'#170e09',9,true);
+  }else appendBox(b,x,base,z,.41,.065,.41,'#edc38d',9);
   // Taper the trunk and carry two forks into the crown. The collision proxy
   // stays unchanged. Use the foliage swatch on the original canopy triangles.
   const trunk=(start,end,r,s)=>{
@@ -458,6 +459,7 @@ function canopy(b,p,x,y,z){
     }
     // Small folded sprays live in the optional range of the same mesh.
     // Keep a darker underside, with a shared bright ridge along the fold.
+    if(fallen)continue;
     const indices=b.trim??b.indices;
     if(b.trim)b.leafTriangles=(b.leafTriangles??0)+sides*4;
     for(let j=0;j<sides;j++){
@@ -1031,7 +1033,7 @@ function appendPart(b,p,origin){
   if(p.kind==='decor'&&p.h<=.22)return ground(b,p,x,y,z);
   if(p.kind==='car'){
     vehicle(b,p,x,y,z,!!origin);
-  }else if(p.kind==='tree')canopy(b,p,x,y,z);
+  }else if(p.kind==='tree')canopy(b,p,x,y,z,!!origin);
   else facade(b,p,x,y,z,!!origin);
 }
 

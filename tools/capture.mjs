@@ -264,6 +264,14 @@ try{
     await view('heapRest',heapAngle,heapAim);
     await page.keyboard.press('r');
     await page.waitForFunction(()=>!window.inspectRange().destroyed);
+    await page.evaluate(()=>window.qaFireFrom([-12,1.4,6],[-12,1.4,3]));
+    await page.waitForFunction(()=>window.qaTrees()[0]?.up<.89);
+    await view('treeFall',[-6,3.7,9],[-12,2.75,3]);
+    await page.waitForFunction(()=>window.qaTrees()[0]?.up<.56&&window.inspectRange().reload===0);
+    const tree=await page.evaluate(()=>window.qaTrees()[0].at);
+    await view('treeRest',[tree[0]+6,4,tree[2]+7],tree);
+    await page.keyboard.press('r');
+    await page.waitForFunction(()=>!window.inspectRange().destroyed);
     await view('waterfront',[-42,3.6,1],[-45,.8,10]);
     await view('deck',[-37,2.1,12.5],[-45,.18,10]);
     await view('gates',[-45,1.65,10],[-61,3.5,10]);

@@ -105,7 +105,8 @@ export function createWorld(app,camera,physics,settings,effects,random=Math.rand
   // Wrecks and detached cargo share the physics limit with loose fragments. Never
   // retire a whole vehicle to make room for a small visual chip.
   function makeRoom(){
-    const index=debris.findIndex(p=>!p.large&&!p.cargo);
+    let index=debris.findIndex(p=>!p.large&&!p.cargo&&!p.tree);
+    if(index<0)index=debris.findIndex(p=>p.tree);
     if(index<0)return false;
     remove(debris.splice(index,1)[0]);
     return true;
@@ -117,6 +118,24 @@ export function createWorld(app,camera,physics,settings,effects,random=Math.rand
     emitter.set(car.rearDamage?1.65:-1.49,.47,car.flank*.63);
     node.getRotation().transformVector(emitter,emitter).add(node.getPosition());
     emitter.y=Math.max(.09,emitter.y);
+  }
+  // Exchange one wood chip for the moving tree. Keep the closed crown and
+  // trunk in one batch. Both colliders share the same Rapier transform.
+  function topple(tree,origin){
+    const {x,y,z,h}=tree;
+    const node=geometry.batch([tree],tree);
+    node.setPosition(x,y,z);
+    const body=world.createRigidBody(R.RigidBodyDesc.dynamic()
+      .setTranslation(x,y,z).setLinearDamping(.32).setAngularDamping(.68));
+    world.createCollider(R.ColliderDesc.cuboid(.24,h*.5,.24).setFriction(.85),body);
+    world.createCollider(R.ColliderDesc.ball(1.21).setTranslation(0,h*.5+.59,0)
+      .setDensity(.065).setFriction(.86).setRestitution(.12),body);
+    const dir=new pc.Vec3(x-origin.x,0,z-origin.z);
+    if(dir.lengthSq()<.001)dir.set(Math.sin(x),0,Math.cos(x));
+    dir.normalize();
+    body.setLinvel({x:dir.x*2,y:1.1,z:dir.z*2},true);
+    body.setAngvel({x:dir.z*2.3,y:.35,z:-dir.x*2.3},true);
+    debris.push({node,body,tree:true,kind:'tree',finish:'wood',time:0,fallSpeed:0});
   }
   function fragment(part,origin,large,velocity){
     const size=large?1:.15+random()*.28;
@@ -371,11 +390,22 @@ export function createWorld(app,camera,physics,settings,effects,random=Math.rand
     const vehicles=broken.filter(p=>p.kind==='car');
     const trucks=vehicles.filter(p=>p.model==='freight');
     const reserved=debris.filter(p=>p.large||p.cargo).length+vehicles.length*2+trucks.length;
-    const count=Math.min(limit()-reserved,broken.length*(distant?1:4));
+    const count=Math.max(0,Math.min(limit()-reserved,broken.length*(distant?1:4)));
+    const trees=broken.filter(p=>p.kind==='tree');
+    // Keep fallen crowns bounded independently of the persistent wrecks.
+    const treeLimit=settings.low?2:4;
     while(debris.length+count+trucks.length>limit())if(!makeRoom())break;
     let wreckPoint=null;
     for(let i=0;i<count;i++){
       const p=vehicles[i]??broken[Math.floor(i*broken.length/count)];
+      const tree=trees[i-vehicles.length];
+      if(tree){
+        if(debris.filter(p=>p.tree).length>=treeLimit){
+          remove(debris.splice(debris.findIndex(p=>p.tree),1)[0]);
+        }
+        topple(tree,origin);
+        continue;
+      }
       const emitter=fragment(p,origin,i<vehicles.length);
       wreckPoint??=emitter;
     }
@@ -496,7 +526,7 @@ export function createWorld(app,camera,physics,settings,effects,random=Math.rand
     for(let i=debris.length-1;i>=0;i--){
       const p=debris[i];
       if(p.time>0)p.time-=dt;
-      if(!p.large&&!p.cargo&&p.time<=0){
+      if(!p.large&&!p.cargo&&!p.tree&&p.time<=0){
         remove(p);
         debris.splice(i,1);
         continue;
@@ -600,7 +630,12 @@ export function createWorld(app,camera,physics,settings,effects,random=Math.rand
     player.reset();
     physics.step(tuning.step);
   }
-  return {rubblePoint:rubble.restingPoint,obstructed,attachedTyres:()=>debris.find(p=>p.car)?.supports?.length??0,wreckSource:()=>debris.find(p=>p.car)?.emitter.toArray(),wheelMasks:()=>debris.filter(p=>p.car).map(p=>p.car.missing),firstWreck:()=>debris.find(p=>p.large)?.body,lighting:geometry.lighting,detail:geometry.detail,batchCount:geometry.batchCount,budget:limit,activeDebris:()=>debris.length,cargo:()=>debris.filter(p=>p.cargo).map(p=>p.node.getPosition().toArray()),wheels:()=>debris.filter(p=>p.kind==='tyre').length,scenario,restore,wrecks,player,stats,sync,blast,impact,world,R,afterStep,positions:falling.positions,destroy(){
+  function fallenTrees(){
+    return debris.filter(p=>p.tree).map(p=>({
+      at:p.node.getPosition().toArray(),up:p.node.up.y,asleep:p.body.isSleeping()
+    }));
+  }
+  return {fallenTrees,rubblePoint:rubble.restingPoint,obstructed,attachedTyres:()=>debris.find(p=>p.car)?.supports?.length??0,wreckSource:()=>debris.find(p=>p.car)?.emitter.toArray(),wheelMasks:()=>debris.filter(p=>p.car).map(p=>p.car.missing),firstWreck:()=>debris.find(p=>p.large)?.body,lighting:geometry.lighting,detail:geometry.detail,batchCount:geometry.batchCount,budget:limit,activeDebris:()=>debris.length,cargo:()=>debris.filter(p=>p.cargo).map(p=>p.node.getPosition().toArray()),wheels:()=>debris.filter(p=>p.kind==='tyre').length,scenario,restore,wrecks,player,stats,sync,blast,impact,world,R,afterStep,positions:falling.positions,destroy(){
     falling.destroy();
     chips.destroy();
     for(const p of debris) p.node?.destroy();

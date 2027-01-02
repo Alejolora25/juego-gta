@@ -351,3 +351,35 @@ test('a denied mixer retries on reset and softens impacts without muting the gam
   expect(result.slice(2)).toEqual([true,1]);
   expect(errors).toEqual([]);
 });
+
+test('a trunk carries its crown into the fall, sounds once and clears on reset',async({page})=>{
+  test.setTimeout(80000);
+  await page.setViewportSize({width:560,height:300});
+  await page.addInitScript(()=>{
+    window.rustles=0;
+    const start=AudioBufferSourceNode.prototype.start;
+    AudioBufferSourceNode.prototype.start=function(...args){
+      if(Math.round(this.buffer.duration*1000)===1270)window.rustles++;
+      return start.apply(this,args);
+    };
+  });
+  await page.goto(site+'?qa&matrix=1&profile=low&seed=25');
+  await page.click('#start');
+  await page.waitForFunction(()=>window.inspectRange().colliders===794);
+  await page.evaluate(()=>window.qaFireFrom([-12,1.4,6],[-12,1.4,3]));
+  await page.waitForFunction(()=>window.qaTrees()[0]?.up<.56&&window.inspectRange().reload===0);
+  const {state,trees,rustles}=await page.evaluate(()=>({
+    state:window.inspectRange(),trees:window.qaTrees(),rustles:window.rustles
+  }));
+  console.log('CANOPY_FALL',state.destroyed,state.debris,rustles,JSON.stringify(trees));
+  expect(state.lastPulse.target).toBe('tree');
+  expect(trees).toHaveLength(1);
+  expect(rustles).toBe(1);
+  expect(state.shots).toBe(1);
+  expect(state.score).toBe(state.destroyed*10);
+  expect(state.debris).toBeLessThanOrEqual(38);
+  await page.keyboard.press('r');
+  await page.waitForFunction(()=>window.inspectRange().destroyed===0);
+  expect(await page.evaluate(()=>window.qaTrees())).toEqual([]);
+  expect(await page.evaluate(()=>window.inspectRange())).toMatchObject({score:0,colliders:794,debris:0});
+});

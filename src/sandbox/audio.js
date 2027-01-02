@@ -219,6 +219,15 @@ function bake(ctx){
     peak=Math.max(peak,Math.abs(pcm[i]));
   }
   if(peak>1)for(let i=0;i<pcm.length;i++)pcm[i]/=peak;
+  // One layered crack and leaf rustle in the original wood voice slot.
+  sample('foliage',1.27,g=>{
+    g(0,.27,.88,103,144,.55,.5);
+    g(.027,.19,.46,257,62,.48,.83);
+    for(let i=0;i<40;i++){
+      const delay=.043+i*.024;
+      g(delay,.14+.064*noise(),.29*(1-delay*.65),460+320*noise(),65,.96,.79);
+    }
+  });
   return bank;
 }
 
@@ -410,10 +419,10 @@ export function soundscape(camera,settings,obstructed){
     source.onended=()=>freeVoice(v);
     source.start(ctx.currentTime+delay);
   }
-  const loud=new Set(['launch','blast','collapse','tear','crush','shear','wreck','splash','quench']);
+  const loud=new Set(['launch','blast','collapse','tear','crush','shear','wreck','splash','quench','foliage']);
   const material=kind=>({
     glass:'glass',car:'steel',prop:'steel',metal:'steel',door:'steel',
-    wood:'wood',tree:'wood',tyre:'tyre',water:'water'
+    wood:'wood',tree:'foliage',tyre:'tyre',water:'water'
   })[kind]??'gravel';
   return {
     async unlock(){
