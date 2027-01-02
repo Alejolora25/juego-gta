@@ -19,10 +19,10 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 | 7. Laboratorio | 81 % | Laboratorio 10 aprobado con tres motores y exportación. Falta GPU real |
 | 8. Destrucción | 98 % | Cuerpos compuestos y fragmentación comprobados. Árboles desprendibles en validación |
 | 9. Edificios | 92 % | Nuevos reflejos y perfiles verificados en Visual 129, incluso al caer |
-| 10. Vehículos | 96 % | Visual 120 y laboratorio ABBA con 49 envíos. Revisión física pendiente |
+| 10. Vehículos | 96 % | Apoyo de ruedas en revisión. Pendiente Xiaomi |
 | 11. Efectos | 97 % | Visual 133 confirma caída y polvo limitado. Falta valoración física |
 | 12. Iluminación | 90 % | Contactos móviles en el mismo lote. Capturas de Visual 113 comprobadas |
-| 13. Sonido | 96 % | PCM de follaje comprobado en V8. Falta validación del disparo y escucha física |
+| 13. Sonido | 96 % | CANOPY_FALL en CI 530 midió un solo evento de follaje. Falta escucha física |
 | 14. Pulso 25 | 94 % | Visual 128 confirma aro trasero, brillo y ocular sin cubrir la mira |
 | 15. Escenarios | 96 % | Visual 138 sin líneas verticales. Falta revisar de perfil el árbol junto al contenedor |
 | 16. Jugabilidad | 96 % | Quinto disparo, deshacer doble y marcas entre pestañas aprobados en CI 519 |
@@ -35,7 +35,7 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 | 23. Dependencias | 94 % | Standalone 26 valida motores locales, tres codificaciones y visita con caché |
 | 24. QA | 97 % | CI 529 falló en distancia al volver. Nueva medición comparativa en ejecución |
 | 25. Evidencias | 98 % | Comparación de Pulso, pausa, terminal e impacto en README. Falta hardware |
-| 26. GitHub | 97 % | dd3352a confirmado sin cambios en main |
+| 26. GitHub | 97 % | 2f1c5e8 confirmado en rama y borrador |
 | 27. Documentación | 98 % | Requisitos y criterios V3 persistentes junto con los 32 estados |
 | 28. Fases | 82 % | En validación y distribución, quedan pruebas físicas y de alojamiento |
 | 29. Continuidad | 92 % | Requisitos enlazados en AGENTS, evidencia y commits verificados |
@@ -73,7 +73,7 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 
 ## Fase actual y siguiente tarea
 
-Revisar el manifiesto y las visitas fría y caliente. Contrastar con el tamaño admisible por proveedor y revisar treeSide.
+Comparar coupeDetail y lamps de Visual 139 con alpha 86. Comprobar WRECK_SHADE y el inventario de distribución.
 
 ### Superficies de la terminal · registro inicial 55920a4
 
@@ -754,3 +754,7 @@ CI 530 confirmó CANOPY_FALL con inclinación de la copa y un evento de madera. 
 ### Verificación de la distribución web de prueba · base dd3352a
 
 dd3352a confirmado en rama y borrador. Se genera un inventario SHA-256 fuera de dist-local. El verificador exige el conjunto exacto de archivos, sin enlaces ni restos de otras compilaciones. Compara las reglas de _headers y vercel.json, y consulta por HTTP la revalidación de las páginas y la caché de cada recurso. Pendiente ejecución en Standalone. No se ha publicado ni conectado un proveedor.
+
+### Contacto de los neumáticos · alpha 86 · base 2f1c5e8
+
+Visual 139 mostró que la sombra amplia se desvanecía antes del borde de las ruedas en coupeDetail. Se añaden cuatro apoyos por coche estacionado en Street shade, 40 triángulos en todo el Puerto, sin otra textura ni entidad. El ensayo de desprendimiento exige retirar los seis planos y recuperar la cuenta al reiniciar. Pendiente comparación de cámara fija y regresión.

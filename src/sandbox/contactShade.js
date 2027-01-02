@@ -74,7 +74,8 @@ export function contactShade(app,parts,rubble,stats){
   }
   const fixed=parts.filter(p=>p.kind==='car'||p.kind==='tree'||p.kind==='prop'||
     (p.kind==='door'||p.kind==='wall')&&p.level===0);
-  const base=layer('Street shade',fixed.length*2+288);
+  const tyrePads=4*fixed.filter(p=>p.kind==='car').length;
+  const base=layer('Street shade',fixed.length*2+tyrePads+288);
   const movingLimit=40;
   const live=layer('Moving shade',movingLimit);
   let dirty=true,hadMotion=false,previousBodies=0;
@@ -88,6 +89,10 @@ export function contactShade(app,parts,rubble,stats){
       }else if(kind==='car'){
         base.add(x,z,6.9,3.95,.78);
         base.add(x,z,5.3,3.1,.76);
+        // Match the intact wheel centres. The four small pads leave with the
+        // stationary chassis, before the moving body takes over projection.
+        for(const axle of [-1.33,1.32])for(const side of [-1,1])
+          base.add(x+axle,z+.934*side,1.16,.93,.97,.049);
       }else if(kind==='prop'&&w===2&&p.h===1){
         base.add(x,z,3.5,1.25,.57,.098);
       }else if(kind==='prop'){

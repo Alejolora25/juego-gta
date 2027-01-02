@@ -223,7 +223,8 @@ test('dusk uses one road batch and the fixture footprints follow damage, reset a
     return [count('Street shade'),count('Moving shade')];
   });
   console.log('WRECK_SHADE',before,footprint);
-  expect(footprint[0]).toBe(before-2);
+  // Two body gradients and four tyre pads must leave together.
+  expect(footprint[0]).toBe(before-6);
   expect(footprint[1]).toBeGreaterThan(0);
   await page.keyboard.press('r');
   await page.waitForFunction(()=>window.poolCount()===22);
