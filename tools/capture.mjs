@@ -378,7 +378,29 @@ try{
     for(const [name,width,height] of [['compact',480,270],['upright',360,740]]){
       await mobile.setViewportSize({width,height});
       await mobile.waitForSelector('#objective');
+      await mobile.waitForFunction(()=>window.inspectRange().position[1]<1.64);
       await snap(mobile,name);
+    }
+    // The rear lens and both sides of its rim must project inside the
+    // portrait viewport at rest and under magnification.
+    for(const zoom of [false,true]){
+      if(zoom){
+        await mobile.tap('#focusAim');
+        await mobile.waitForFunction(()=>window.inspectRange().fov<45);
+      }
+      const rim=await mobile.evaluate(async()=>{
+        const pc=await import('playcanvas');
+        const cam=pc.Application.getApplication().root.findByName('View');
+        const model=cam.findByName('Impulse projector').getWorldTransform();
+        return [-30,0,30].map(x=>{
+          const world=model.transformPoint(new pc.Vec3(x,103,81));
+          const p=cam.camera.worldToScreen(world);
+          return [p.x/innerWidth,p.y/innerHeight];
+        });
+      });
+      console.log('PORTRAIT_OPTIC',zoom,JSON.stringify(rim));
+      assert.ok(rim.every(([x,y])=>x>0&&x<1&&y>.5&&y<1));
+      if(zoom)await snap(mobile,'uprightFocus');
     }
     // Real touch inputs only. A separate run keeps gravity and sensitivity
     // independent of the synthetic overhead camera and left-hand presets.

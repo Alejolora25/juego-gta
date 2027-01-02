@@ -10,7 +10,7 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 
 | Sección V3 | Avance | Evidencia y pendiente |
 |---|---:|---|
-| 1. Misión | 94 % | Alpha 91 con memoria gráfica opcional en verificación |
+| 1. Misión | 94 % | Alpha 92 en revisión de encuadre táctil |
 | 2. Experiencia Xiaomi | 72 % | Formulario comprobado en Chromium móvil emulado. Falta propietario |
 | 3. Referencia física | 92 % | Ocho registros de V2 disponibles en el banco. Sin JSON originales |
 | 4. Retirada | 100 % | Fuera del producto y recuperación documentada |
@@ -22,11 +22,11 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 | 10. Vehículos | 96 % | Contacto de los cuatro neumáticos validado en Visual 141 y CI 538 |
 | 11. Efectos | 97 % | Visual 143 confirma fuego más corto y hojas sobre el Puerto |
 | 12. Iluminación | 90 % | Contactos móviles en el mismo lote. Capturas de Visual 113 comprobadas |
-| 13. Sonido | 96 % | Pasos por distancia efectiva en prueba. Falta escucha física |
-| 14. Pulso 25 | 94 % | Visual 128 confirma aro trasero, brillo y ocular sin cubrir la mira |
+| 13. Sonido | 96 % | Cadencia por desplazamiento Rapier verificada en CI 543. Falta escucha física |
+| 14. Pulso 25 | 95 % | Ajuste de encuadre vertical en validación |
 | 15. Escenarios | 97 % | Visual 140 muestra el árbol tras disiparse el polvo |
 | 16. Jugabilidad | 96 % | Quinto disparo, deshacer doble y marcas entre pestañas aprobados en CI 519 |
-| 17. Controles | 98 % | Giro simulado aprobado. En prueba cambio de tamaño con orden en espera |
+| 17. Controles | 98 % | CI 543 aprobó el giro con dedo capturado y con orden de disparo en espera |
 | 18. Perfiles | 92 % | Memoria de gráficos por navegador en prueba |
 | 19. Optimización | 95 % | CI 533 desde la avenida midió 30.782 → 30.670 triángulos con 54 envíos. Falta GPU real |
 | 20. Benchmarks | 99 % | Contraste de acciones con filas de cada ensayo en validación |
@@ -35,7 +35,7 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 | 23. Dependencias | 94 % | Standalone 96 confirma caché y motores locales en alpha 91 |
 | 24. QA | 98 % | CI 541 aprobó 71 Node y 56 Chromium |
 | 25. Evidencias | 98 % | Siete imágenes verificadas por SHA en docs/compare |
-| 26. GitHub | 97 % | 637f70d confirmado en rama y PR en borrador |
+| 26. GitHub | 97 % | bd312af confirmado en rama y PR #2 |
 | 27. Documentación | 98 % | Requisitos y criterios V3 persistentes junto con los 32 estados |
 | 28. Fases | 82 % | En validación y distribución, quedan pruebas físicas y de alojamiento |
 | 29. Continuidad | 92 % | Requisitos enlazados en AGENTS, evidencia y commits verificados |
@@ -73,7 +73,7 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 
 ## Fase actual y siguiente tarea
 
-Revisar la referencia de ocho acciones y la matriz de perfiles. Verificar giro, cadencia, persistencia de gráficos y evidencia final de la alpha 91.
+Inspeccionar upright y uprightFocus y verificar PORTRAIT_OPTIC. Revisar la matriz 11 de perfiles y referencia, la regresión de preferencias gráficas y el paquete sin conexión de alpha 92.
 
 ### Superficies de la terminal · registro inicial 55920a4
 
@@ -798,3 +798,7 @@ de39afa confirmado en rama y PR, Standalone 94 aprobado. Mobile profile matrix 1
 ### Alpha 91 · auditoría de acciones del banco · base 637f70d
 
 637f70d confirmado en rama y PR. CI 541 pasó 71 Node y 56 Chromium. Standalone 96 verificó el HTML portátil, 40 archivos y segunda visita Brotli con cero bytes de transferencia para los 30 módulos y estilos. El verificador contrasta acciones, posiciones, paso simulado, cambios de perfil y picos de destrucción en cada archivo con cuadros disponibles. Tres pruebas de datos controlados pasaron en V8, incluidas nueve alteraciones nuevas. Se añade un trabajo de referencia independiente con las ocho acciones a la matriz Linux.
+
+### Alpha 92 · Pulso 25 en vertical · base bd312af
+
+bd312af verificado en rama y PR #2. CI 543 pasó 71 Node y 56 Chromium. La rotación canceló el cuarto disparo pendiente y permitió volver a disparar. La cadencia midió 0,35, 1, 0 y 0 con palanca parcial, avance completo, bloqueo y vuelo. Visual 145 mostró el ocular fuera del encuadre en 360 × 740. Se acerca el lanzador al centro y se baja el conjunto al estrecharse la pantalla. Misma malla, emisor solidario y rayo de juego intacto. Se comprueba la proyección del aro en vertical con y sin enfoque.

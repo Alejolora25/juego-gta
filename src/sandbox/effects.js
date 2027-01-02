@@ -277,10 +277,16 @@ function instrument(app,camera,settings) {
       const roll=motion*load;
       const bob=motion*Math.sin(phase)*(.0015+stride*(run ? .007 : .004));
       const equip=motion*Math.pow(1-clamp(age/.6),3);
-      mount.setLocalPosition(.139-.060*focus+bob*(1-.6*focus),-.163+.034*focus+motion*.005*Math.cos(phase*2)-roll*.061-equip*.36,-.416-.075*focus+kick*.053);
+      // Frame the optic below the reticle in portrait. Move the whole
+      // instrument, including the visual emitter, without scaling the arm.
+      const narrow=clamp((1.12-camera.camera.aspectRatio)/.63);
+      const side=.139-.060*focus-narrow*(.087-.026*focus);
+      const drop=.163-.034*focus+narrow*.040;
+      mount.setLocalPosition(side+bob*(1-.6*focus),-drop+motion*.005*Math.cos(phase*2)-roll*.061-equip*.36,
+        -.416-.075*focus+kick*.053-.084*narrow);
       // Keep the focused reticle and the first metres of flight visible.
       // The cartridge still kicks back, but the sights rise less under zoom.
-      mount.setLocalEulerAngles(5+kick*(9-6*focus)-16*equip,9+kick*(1.4-3*focus),-4-roll*21+kick*3);
+      mount.setLocalEulerAngles(5+kick*(9-6*focus)-16*equip,9-5*narrow+kick*(1.4-3*focus),-4-roll*21+kick*3);
       cell.setLocalPosition(-53*load,-103*load,36*load);
       cell.setLocalEulerAngles(0,8*load,-19*load);
     }
