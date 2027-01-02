@@ -35,7 +35,7 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 | 23. Dependencias | 94 % | Standalone 26 valida motores locales, tres codificaciones y visita con caché |
 | 24. QA | 97 % | CI 529 falló en distancia al volver. Nueva medición comparativa en ejecución |
 | 25. Evidencias | 98 % | Comparación de Pulso, pausa, terminal e impacto en README. Falta hardware |
-| 26. GitHub | 97 % | 3e578d3 confirmado en rama y borrador |
+| 26. GitHub | 97 % | 35bb094 confirmado en rama y PR #2 |
 | 27. Documentación | 98 % | Requisitos y criterios V3 persistentes junto con los 32 estados |
 | 28. Fases | 82 % | En validación y distribución, quedan pruebas físicas y de alojamiento |
 | 29. Continuidad | 92 % | Requisitos enlazados en AGENTS, evidencia y commits verificados |
@@ -73,7 +73,7 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 
 ## Fase actual y siguiente tarea
 
-Validar el nuevo ensayo de distancia y revisar el árbol de perfil, tras disipar el humo. Analizar los demás fallos de CI y verificar el ZIP.
+Revisar treeSide y el ahorro aislado en CI 533. Verificar que la distribución de prueba no mezcle versiones de los módulos.
 
 ### Superficies de la terminal · registro inicial 55920a4
 
@@ -746,3 +746,7 @@ a222dc6 confirmado. CI 528 pasó 67 Node y 54 Chromium. La cola de informes del 
 ### Verificación de la distancia con toma dirigida · base 3e578d3
 
 3e578d3 confirmado en rama y PR. CI 529 falló al exigir detalle reducido al volver a la cámara inicial después de forzar todas las mallas completas. La primera celda con árbol estaba dentro del margen de dos unidades que evita parpadeos. En inicio se midieron 50.044 → 48.060 triángulos, igual que en CI 528 antes del arbolado. El nuevo ensayo mantiene esa medición y también aísla una celda de ramas, sale del margen y compara tres envíos WebGL en la misma vista con y sin su rango. Se exige igual número de llamadas, diferencia exacta de triángulos y restauración. Sin modificar distancias de juego. Visual 137 completó 90 tomas. La copa del árbol junto al contenedor gira, la vista desde el eje del tronco no muestra bien su apoyo. Visual 138 confirma que desaparecieron las franjas verticales.
+
+### Caída de perfil en el Puerto · base 35bb094
+
+CI 530 confirmó CANOPY_FALL con inclinación de la copa y un evento de madera. Pasaron 54 de 55 pruebas del navegador. Falló solo la comparación de distancia ya corregida en 35bb094. La cámara de perfil espera que se despeje la nube y registra la posición real antes de reiniciar.

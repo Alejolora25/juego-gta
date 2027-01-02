@@ -270,6 +270,10 @@ try{
     await page.waitForFunction(()=>window.qaTrees()[0]?.up<.56&&window.inspectRange().reload===0);
     const tree=await page.evaluate(()=>window.qaTrees()[0].at);
     await view('treeRest',[tree[0]+6,4,tree[2]+7],tree);
+    await page.waitForFunction(()=>window.rangeReport().rows.at(-1)?.particles===0,null,{timeout:40000});
+    const fallen=await page.evaluate(()=>window.qaTrees()[0]);
+    console.log('TREE_SIDE',JSON.stringify(fallen));
+    await view('treeSide',[-6.8,3.6,3],[-12,1.4,1.45]);
     await page.keyboard.press('r');
     await page.waitForFunction(()=>!window.inspectRange().destroyed);
     await view('waterfront',[-42,3.6,1],[-45,.8,10]);
