@@ -437,31 +437,47 @@ function canopy(b,p,x,y,z){
   for(const [u,v,w,width,h,depth] of p.details){
     const px=x+(u*cs-w*sn)*1.58,py=y+v,pz=z+(u*sn+w*cs)*1.52;
     const sides=7;
-    const tint=[0x354523,0x5e7228,0x193b27,0x294a22];
-    const pt=(i,layer)=>{
-      const theta=(i%sides)*Math.PI*2/sides+px*.13+layer*.29;
-      const scale=(layer===0?.47:.37)*(1+.19*Math.sin(theta*9+p.x));
-      return [px+Math.cos(theta)*scale*width,py+h*(layer*.46-.14+.17*Math.cos(theta*4)),pz+Math.sin(theta)*scale*depth];
-    };
+    // Keep the opaque crown closed at both distances. Shared normals and
+    // planar UVs soften the seams without transparent foliage or extra draws.
+    const bottom=b.positions.length/3,top=bottom+1;
+    const cool=Math.sin(turn+v)>.2;
+    vertex(b,[px,py-h*.61,pz],[0,-1,0],0x223927,1,25,.5,.5);
+    vertex(b,[px,py+h*.69,pz],[0,1,0],cool?0x84ac4d:0xacbc43,1,25,.5,.5);
     for(let j=0;j<sides;j++){
-      const a=pt(j,0),c=pt(j+1,0),d=pt(j,1),e=pt(j+1,1);
-      patch(b,[a,c,[px,py-h*.56,pz]],'#182d1d',25);
-      const color='#'+tint[(j+Math.abs(Math.round(v*9)))%4].toString(16);
-      patch(b,[c,a,d,e],color,25);
-      patch(b,[e,d,[px,py+h*.63,pz]],j%2?'#819437':'#62832a',25);
-      // Each tuft straddles the leading edge so its root sits inside the crown.
+      const theta=j*Math.PI*2/sides+px*.13;
+      for(let k=0;k<2;k++){
+        const phi=theta+k*.29,dx=Math.cos(phi),dz=Math.sin(phi);
+        const radius=(k?.39:.46)*(1+.16*Math.sin(phi*9+p.x));
+        const point=[px+dx*radius*width,py+h*(k*.46-.14+.17*Math.cos(phi*4)),pz+dz*radius*depth];
+        const shade=.89+.1*Math.cos(phi*3+turn);
+        vertex(b,point,[dx*.8,k?.6:-.6,dz*.8],k?(cool?0x699741:0x91ac3a):0x34592e,
+          shade,25,.5+.46*dx,.5+.44*dz);
+      }
+      const a=top+1+j*2,c=top+1+(j+1)%sides*2;
+      b.indices.push(a,c,bottom,c,a,a+1,c,a+1,c+1,c+1,a+1,top);
+    }
+    // Small folded sprays live in the optional range of the same mesh.
+    // Keep a darker underside, with a shared bright ridge along the fold.
+    const indices=b.trim??b.indices;
+    if(b.trim)b.leafTriangles=(b.leafTriangles??0)+sides*4;
+    for(let j=0;j<sides;j++){
       const phase=turn+j*49+v;
-      const dx=d[0]-px,dz=d[2]-pz;
-      const rise=.035+.13*Math.cos(phase);
-      const point=(radius,lateral,up)=>[px+dx*radius-dz*lateral,
-        d[1]+up,pz+dz*radius+dx*lateral];
-      const root=point(.67,0,-.09),tip=point(1.38+.18*Math.sin(phase),.08,rise);
-      const l=point(1,.39,-.13),r=point(1,-.34,-.14);
-      patch(b,[root,l,tip],j%3?'#89a340':'#496622',25);
-      patch(b,[root,tip,r],j%2?'#729335':'#566e2b',25);
-      const under=point(1.13,0,-.49);
-      patch(b,[l,under,tip],'#3d5a1e',25);
-      patch(b,[tip,under,r],'#243e19',25);
+      const theta=j*Math.PI*2/sides+px*.13+.29;
+      const dx=Math.cos(theta),dz=Math.sin(theta);
+      const root=b.positions.length/3;
+      const y0=py+h*(.12+.21*Math.sin(phase));
+      const leaf=(r,t,up,ny,tint,tu,tv)=>{
+        const scale=Math.sqrt(1-ny*ny);
+        vertex(b,[px+(dx*r-dz*t)*width,y0+up*h,pz+(dz*r+dx*t)*depth],
+          [dx*scale,ny,dz*scale],tint,1,25,tu,tv);
+      };
+      leaf(.23,0,.17,.82,0x46662d,0,.5);
+      leaf(.42,.16,-.04,.28,0x658536,.42,0);
+      leaf(.56+.07*Math.sin(phase),.035,.11*Math.cos(phase),.67,cool?0x91b95e:0xb5bd48,1,.5);
+      leaf(.41,-.15,-.06,.37,0x75963b,.42,1);
+      leaf(.45,0,-.24,-.86,0x27442b,0,.5);
+      indices.push(root,root+1,root+2,root,root+2,root+3,
+        root+1,root+4,root+2,root+2,root+4,root+3);
     }
   }
 }
@@ -1085,7 +1101,7 @@ export function createGeometry(app,parts) {
   }
   const detailed=[];
   for(const cell of cells.values()){
-    if(!cell.parts.some(p=>p.group))continue;
+    if(!cell.parts.some(p=>p.group||p.kind==='tree'))continue;
     const p=cell.parts[0];
     cell.x=Math.floor(p.x/18)*18+9;
     cell.z=Math.floor(p.z/18)*18+9;
@@ -1118,7 +1134,7 @@ export function createGeometry(app,parts) {
       const node=new pc.Entity(origin?'Section':'Block');
       if(b.trim?.length){
         const p=mesh.primitive[0];
-        node.trimRange={p,coarse,full:p.count};
+        node.trimRange={p,coarse,full:p.count,leafTriangles:b.leafTriangles??0};
       }
       if(spans)bindRubble(node,mesh,b.positions,b.normals,spans);
       node.addComponent('render',{meshInstances:[new pc.MeshInstance(mesh,material,node)]});

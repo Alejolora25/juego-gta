@@ -11,7 +11,9 @@ test('distant trim saves triangles on the same mesh and returns near the camera'
     const pc=await import('playcanvas'),app=pc.Application.getApplication();
     const wait=()=>new Promise(resolve=>app.once('postrender',resolve));
     const blocks=app.root.find(n=>!!n.trimRange);
-    const target=blocks.find(n=>n.trimRange.p.count<n.trimRange.full);
+    const foliage=blocks.reduce((n,b)=>n+b.trimRange.leafTriangles,0);
+    const target=blocks.find(n=>n.trimRange.leafTriangles&&n.trimRange.p.count<n.trimRange.full);
+    if(!target)throw Error('No distant tree in the initial range');
     const mesh=target.render.meshInstances[0].mesh;
     // Same FOV, geometry, resolution and pose. Restore the full range
     // only during one draw and read the actual submissions from WebGL.
@@ -34,9 +36,10 @@ test('distant trim saves triangles on the same mesh and returns near the camera'
     const nearFull=target.trimRange.p.count===target.trimRange.full;
     await wait();
     const farAgain=target.trimRange.p.count<target.trimRange.full;
-    return {nearFull,farAgain,saved,all,baseline,full:full.triangles,reduced:reduced.triangles,same:target.render.meshInstances[0].mesh===mesh};
+    return {foliage,nearFull,farAgain,saved,all,baseline,full:full.triangles,reduced:reduced.triangles,same:target.render.meshInstances[0].mesh===mesh};
   });
   console.log('TRIM_RANGE',JSON.stringify(result));
+  expect(result.foliage).toBe(15*4*7*4);
   expect(result.saved).toBeGreaterThan(0);
   expect(result.all-result.baseline).toBe(result.saved);
   expect(result).toMatchObject({nearFull:true,farAgain:true,same:true});

@@ -24,18 +24,18 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 | 12. Iluminación | 90 % | Contactos móviles en el mismo lote. Capturas de Visual 113 comprobadas |
 | 13. Sonido | 96 % | Retorno confirmado en 64 ciclos. Falta escucha física de la mezcla |
 | 14. Pulso 25 | 94 % | Visual 128 confirma aro trasero, brillo y ocular sin cubrir la mira |
-| 15. Escenarios | 95 % | Visual 92 confirma grúas, esclusas y canal en Chromium |
+| 15. Escenarios | 95 % | Copa continua con detalle por distancia en validación |
 | 16. Jugabilidad | 96 % | Quinto disparo, deshacer doble y marcas entre pestañas aprobados en CI 519 |
 | 17. Controles | 98 % | CI 527 confirmó postura mantenida y desactivación. Pendiente teléfono |
 | 18. Perfiles | 90 % | CI 456 y Standalone 27 verifican personalización |
-| 19. Optimización | 93 % | ABBA de vehículos verificado con 49 llamadas. FPS físicos pendientes |
+| 19. Optimización | 94 % | Vértices de arbolado reducidos. Pendiente contraste WebGL y GPU móvil |
 | 20. Benchmarks | 99 % | Matriz 7 recuperada. Tendencias de P99 y control de cobertura GPU en CI |
 | 21. Metas de rendimiento | 35 % | Objetivos por comprobar en teléfono y ordenador |
 | 22. Web | 97 % | Laboratorio 7 aprobado en Edge, WebKit y Firefox Linux. Pendientes navegadores físicos |
 | 23. Dependencias | 94 % | Standalone 26 valida motores locales, tres codificaciones y visita con caché |
 | 24. QA | 98 % | CI 527 aprobó 67 Node y 54 Chromium. Laboratorio 7 completo |
 | 25. Evidencias | 98 % | Comparación de Pulso, pausa, terminal e impacto en README. Falta hardware |
-| 26. GitHub | 97 % | 1e2ce6b confirmado en rama y PR #2 en borrador |
+| 26. GitHub | 97 % | 533f269 confirmado en rama y PR #2 en borrador |
 | 27. Documentación | 98 % | Requisitos y criterios V3 persistentes junto con los 32 estados |
 | 28. Fases | 82 % | En validación y distribución, quedan pruebas físicas y de alojamiento |
 | 29. Continuidad | 92 % | Requisitos enlazados en AGENTS, evidencia y commits verificados |
@@ -73,7 +73,7 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 
 ## Fase actual y siguiente tarea
 
-Comprobar las exportaciones de alpha 81, el ZIP portátil y la recuperación en dispositivo. Seguir con mejoras perceptibles y contraste en Xiaomi.
+Inspeccionar árboles a igual cámara, comparar envíos WebGL y confirmar que el recorte de ramas vuelve al aproximarse. Validar CI 528 y 529 sin confundir datos de software con Xiaomi.
 
 ### Superficies de la terminal · registro inicial 55920a4
 
@@ -726,3 +726,7 @@ a393145 confirmado en rama y PR. CI 522 pasó 67 Node y 54 Chromium, Standalone 
 ### Integridad de los ensayos prolongados · alpha 81 · base 1e2ce6b
 
 1e2ce6b confirmado en rama y borrador. CI 527 pasó 67 Node y 54 Chromium, incluido agachado al deshacer en pausa y liberación de postura. Laboratorio 7, ejecución 53150508393, pasó tras reintentar solo Firefox por cancelación durante la descarga de dependencias. Edge estable 159 (SwiftShader), Firefox (Mesa) y WebKit en Linux con software solicitado y adaptador enmascarado. Los tres restauraron Puerto y Trío, 510 puntos, diez piezas levantadas, máximo de 12 partículas de asentamiento y 89 colisionadores tras reiniciar. Visual 133 confirma caída y polvo. Standalone 84 tiene ambos ZIP disponibles. Revisados los 12 archivos de evidencia de bf3f0d4. No se pudo recuperar el disco de la sesión anterior. El diagnóstico continuo ahora muestra y exporta la diferencia de medianas de P99. Omite ciclos interrumpidos o de otro adaptador y rechaza secuencias repetidas o desordenadas. Recuperación estricta de cobertura GPU incoherente. 22 pruebas lógicas ejecutadas en V8 con dobles de Node, pendiente CI de estos cambios.
+
+### Copa continua y detalle por distancia · alpha 82 · base 533f269
+
+533f269 confirmado en rama y PR. Standalone 85 aprobado. La copa de los 15 árboles comparte vértices y normales, con ramas claras en primer plano y una base cerrada en la distancia. Comprobación geométrica aislada del Puerto con V8, coordenadas finitas e índices válidos. 10.500 → 4.320 vértices, 3.990 triángulos de cerca en ambas revisiones. Hasta 1.680 triángulos de detalle se pueden omitir según distancia en Bajo y Medio. No se han medido FPS en móvil. La prueba en Chromium comprueba los rangos sobre la misma malla al acercarse y alejarse.
