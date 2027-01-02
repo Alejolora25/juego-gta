@@ -29,13 +29,13 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 | 17. Controles | 98 % | Giro simulado aprobado. En prueba cambio de tamaño con orden en espera |
 | 18. Perfiles | 92 % | Memoria de gráficos por navegador en prueba |
 | 19. Optimización | 95 % | CI 533 desde la avenida midió 30.782 → 30.670 triángulos con 54 envíos. Falta GPU real |
-| 20. Benchmarks | 99 % | Auditoría de series continuas en pruebas, sin mediciones térmicas físicas |
+| 20. Benchmarks | 99 % | Contraste de acciones con filas de cada ensayo en validación |
 | 21. Metas de rendimiento | 35 % | Objetivos por comprobar en teléfono y ordenador |
 | 22. Web | 98 % | Linux, cuatro navegadores y segunda recarga aprobados en laboratorio 9. Pendiente hardware |
-| 23. Dependencias | 94 % | Standalone 26 valida motores locales, tres codificaciones y visita con caché |
-| 24. QA | 98 % | CI 538 pasó 70 Node y 56 Chromium |
+| 23. Dependencias | 94 % | Standalone 96 confirma caché y motores locales en alpha 91 |
+| 24. QA | 98 % | CI 541 aprobó 71 Node y 56 Chromium |
 | 25. Evidencias | 98 % | Siete imágenes verificadas por SHA en docs/compare |
-| 26. GitHub | 97 % | 31e97db confirmado en rama y PR #2 |
+| 26. GitHub | 97 % | 637f70d confirmado en rama y PR en borrador |
 | 27. Documentación | 98 % | Requisitos y criterios V3 persistentes junto con los 32 estados |
 | 28. Fases | 82 % | En validación y distribución, quedan pruebas físicas y de alojamiento |
 | 29. Continuidad | 92 % | Requisitos enlazados en AGENTS, evidencia y commits verificados |
@@ -73,7 +73,7 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 
 ## Fase actual y siguiente tarea
 
-Validar preferencias en Chromium, cierres de CI 541–545 y WebKit 10. Revisar interfaz móvil y paquete portátil. Falta medición física.
+Revisar la referencia de ocho acciones y la matriz de perfiles. Verificar giro, cadencia, persistencia de gráficos y evidencia final de la alpha 91.
 
 ### Superficies de la terminal · registro inicial 55920a4
 
@@ -794,3 +794,7 @@ de39afa confirmado en rama y PR, Standalone 94 aprobado. Mobile profile matrix 1
 ### Alpha 91 · preferencias gráficas de partida · base 31e97db
 
 31e97db verificado en rama y PR. Continuous recovery 11 pasó 64 ciclos, 11 con tres árboles y 21 con camión. Volvieron a cero los efectos de audio activos y quedaron 74 VAO vivos en cada muestra estable. CI 540 pasó 70 Node y 56 Chromium con 10 hojas registradas. Standalone 95 aprobó 40 archivos. Siete imágenes verificadas en GitHub. La elección explícita de sombras ahora se conserva por perfil al cambiar entre ellos. Recordar gráficos guarda rangos personalizados, filtro, resolución de sombras, efectos y escala dinámica solo con consentimiento, aislados de enlaces de perfil, QA y diagnóstico. Se añadieron pruebas de recarga, aislamiento, olvido y escritura denegada.
+
+### Alpha 91 · auditoría de acciones del banco · base 637f70d
+
+637f70d confirmado en rama y PR. CI 541 pasó 71 Node y 56 Chromium. Standalone 96 verificó el HTML portátil, 40 archivos y segunda visita Brotli con cero bytes de transferencia para los 30 módulos y estilos. El verificador contrasta acciones, posiciones, paso simulado, cambios de perfil y picos de destrucción en cada archivo con cuadros disponibles. Tres pruebas de datos controlados pasaron en V8, incluidas nueve alteraciones nuevas. Se añade un trabajo de referencia independiente con las ocho acciones a la matriz Linux.

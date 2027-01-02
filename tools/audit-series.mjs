@@ -2,7 +2,33 @@
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {pathToFileURL} from 'node:url';
-import {drift,nextCycle,framePacing,resetTiming,measuredPeak,summary,gpuTiming,recoverableSummary,presetPrefix,referenceSeries,fieldSummary} from '../src/sandbox/diagnostics.js';
+import {resetSchedule,drift,nextCycle,framePacing,resetTiming,measuredPeak,summary,gpuTiming,recoverableSummary,presetPrefix,referenceSeries,fieldSummary} from '../src/sandbox/diagnostics.js';
+
+// A successful status is insufficient if the recording does not contain
+// the requested action. Recovered summaries cannot prove these invariants.
+function checkActions(report,at){
+  const {rows,initial,summary:s}=report;
+  const peak=key=>measuredPeak(rows,key);
+  const moved=rows.some(r=>Math.abs(r.z-16)>.1||Math.abs(r.x)>.1);
+  const resets=rows.filter(r=>r.resetEvent).length;
+  const shots=peak('shots'),broken=peak('broken'),secondary=peak('secondary');
+  const actions={
+    idle:!shots&&!broken&&!moved,walk:moved,
+    shot:shots===1&&broken>0,
+    burst:shots===Math.ceil((report.limit-12)/85)&&broken>0,
+    partial:broken>0&&peak('collapses')===0,
+    collapse:peak('collapses')>0&&secondary>0&&peak('contactLandings')===secondary,
+    debris:initial.debrisLimit>0&&peak('debris')>=initial.debrisLimit,
+    resets:resets===9&&resetSchedule(rows,'resets',report.limit)
+  };
+  assert.equal(actions[report.case],true,at+' · acción ausente o incompleta');
+  assert.equal(resets,report.case==='resets'?9:0,at+' · reinicio inesperado');
+  assert.equal(resets,s.resets,at+' · reinicios');
+  for(const [metric,key] of Object.entries({peakParticles:'particles',peakDebris:'debris',
+    peakBroken:'broken',shots:'shots',secondary:'secondary',contactLandings:'contactLandings',
+    peakScore:'score',peakCarsBroken:'carsBroken'}))
+    assert.equal(s[metric],peak(key),at+' · '+metric);
+}
 
 export function auditSeries(series){
   assert.ok(Array.isArray(series)&&series.length,'Falta la serie JSON');
@@ -64,6 +90,12 @@ export function auditSeries(series){
       for(const key of ['ms','physicsMs','simMs','playerMs','meshMs'])
         assert.ok(Number.isFinite(row[key])&&row[key]>=0,at+' · '+key);
       assert.ok(row.gpuMs===null||Number.isFinite(row.gpuMs)&&row.gpuMs>=0,at+' · GPU');
+      assert.ok(Math.abs(row.simMs-row.steps*1000/60)<.001,at+' · paso simulado');
+      assert.ok(Number.isFinite(row.x)&&Number.isFinite(row.z)&&row.scenario===r.initial.scenario&&
+        row.profile===r.initial.profile&&row.dusk===r.initial.dusk&&row.shadows===r.initial.shadows,
+        at+' · escenario o ajustes');
+      for(const key of ['particles','shots','broken','debris','collapses','secondary','contactLandings'])
+        assert.ok(Number.isSafeInteger(row[key])&&row[key]>=0,at+' · '+key);
       steps+=row.steps;
     }
     assert.equal(steps,s.measuredSteps,at+' · simulación');
@@ -75,6 +107,7 @@ export function auditSeries(series){
       recalculated[key]=measuredPeak(rows,field);
     for(const [key,value] of Object.entries(recalculated))
       assert.equal(s[key],value,at+' · '+key);
+    checkActions(r,at);
     verified++;
   }
   if(!continuous)assert.ok(presetPrefix(series,field),'Perfiles, adaptador, reinicios u orden incompatibles');

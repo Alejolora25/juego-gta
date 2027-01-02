@@ -13,7 +13,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        engine: [chromium, msedge, firefox, webkit]
+        engine: [chromium, msedge, firefox, webkit, reference]
     steps:
       - uses: actions/checkout@v6
         with:
@@ -22,7 +22,7 @@ jobs:
         with:
           node-version: '22'
       - run: npm ci && npm run build:offline
-      - run: npx playwright install --with-deps ${{ matrix.engine == 'msedge' && 'chromium' || matrix.engine }}
+      - run: npx playwright install --with-deps ${{ (matrix.engine == 'msedge' || matrix.engine == 'reference') && 'chromium' || matrix.engine }}
       - name: Install the stable Microsoft Edge channel if missing
         if: matrix.engine == 'msedge'
         run: |
