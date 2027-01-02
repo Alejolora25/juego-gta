@@ -10,7 +10,7 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 
 | Sección V3 | Avance | Evidencia y pendiente |
 |---|---:|---|
-| 1. Misión | 94 % | Alpha 87 comprobada en CI 538 y serie móvil 8 |
+| 1. Misión | 94 % | Alpha 89 en validación, dos nuevas fotos de Visual 143 |
 | 2. Experiencia Xiaomi | 72 % | Formulario comprobado en Chromium móvil emulado. Falta propietario |
 | 3. Referencia física | 92 % | Ocho registros de V2 disponibles en el banco. Sin JSON originales |
 | 4. Retirada | 100 % | Fuera del producto y recuperación documentada |
@@ -20,13 +20,13 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 | 8. Destrucción | 98 % | Cuerpos compuestos y fragmentación comprobados. Árboles desprendibles en validación |
 | 9. Edificios | 92 % | Nuevos reflejos y perfiles verificados en Visual 129, incluso al caer |
 | 10. Vehículos | 96 % | Contacto de los cuatro neumáticos validado en Visual 141 y CI 538 |
-| 11. Efectos | 97 % | Variante de vegetación en validación de imagen y partículas |
+| 11. Efectos | 97 % | Visual 143 confirma fuego más corto y hojas sobre el Puerto |
 | 12. Iluminación | 90 % | Contactos móviles en el mismo lote. Capturas de Visual 113 comprobadas |
 | 13. Sonido | 96 % | CANOPY_FALL en CI 530 midió un solo evento de follaje. Falta escucha física |
 | 14. Pulso 25 | 94 % | Visual 128 confirma aro trasero, brillo y ocular sin cubrir la mira |
 | 15. Escenarios | 97 % | Visual 140 muestra el árbol tras disiparse el polvo |
 | 16. Jugabilidad | 96 % | Quinto disparo, deshacer doble y marcas entre pestañas aprobados en CI 519 |
-| 17. Controles | 98 % | CI 538 confirma liberación y segundo disparo con rotación simulada. Falta Xiaomi |
+| 17. Controles | 98 % | Giro simulado aprobado. En prueba cambio de tamaño con orden en espera |
 | 18. Perfiles | 90 % | CI 456 y Standalone 27 verifican personalización |
 | 19. Optimización | 95 % | CI 533 desde la avenida midió 30.782 → 30.670 triángulos con 54 envíos. Falta GPU real |
 | 20. Benchmarks | 99 % | Auditoría de series continuas en pruebas, sin mediciones térmicas físicas |
@@ -35,7 +35,7 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 | 23. Dependencias | 94 % | Standalone 26 valida motores locales, tres codificaciones y visita con caché |
 | 24. QA | 98 % | CI 538 pasó 70 Node y 56 Chromium |
 | 25. Evidencias | 98 % | README incluye las cinco capturas recuperadas del Puerto |
-| 26. GitHub | 97 % | 4a52030 confirmado en borrador y rama |
+| 26. GitHub | 97 % | 7beb8eb verificado en rama y borrador |
 | 27. Documentación | 98 % | Requisitos y criterios V3 persistentes junto con los 32 estados |
 | 28. Fases | 82 % | En validación y distribución, quedan pruebas físicas y de alojamiento |
 | 29. Continuidad | 92 % | Requisitos enlazados en AGENTS, evidencia y commits verificados |
@@ -73,7 +73,7 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 
 ## Fase actual y siguiente tarea
 
-Verificar secuencia de brechas y derrumbe en la exportación real de Chromium y las cuatro variantes de archivo. Revisar imágenes de Visual 143.
+Comprobar PORTRAIT_RELOAD, LEAVES, Mobile profile matrix 10, informe de alojamiento y CI. No mezclar la prueba emulada y la física.
 
 ### Superficies de la terminal · registro inicial 55920a4
 
@@ -778,3 +778,7 @@ e0b816f confirmado en rama y borrador, incluidas las cinco fotos con sus SHA ori
 ### Alpha 88 · auditoría de partidas continuas y del ritmo de fotogramas · base 4a52030
 
 4a52030 confirmado en rama y PR. Standalone 93 pasó. En [laboratorio 9](https://github.com/Alejolora25/juego-gta/actions/runs/53302534340) los cuatro navegadores Linux recuperaron 1 resumen, recalcularon 8 ensayos y recargaron 9 resúmenes. Chromium 156 y Edge 159 con SwiftShader informaron 173 y 993 muestras del temporizador. Firefox 157 y WebKit 27.2 informaron cero. WebKit en el entorno de software dejó el adaptador sin identificar. No es validación de Safari ni de hardware. El verificador ahora revisa también los picos de CPU y geometría, intervalos, ciclos y tendencias. Tres pruebas V8 con datos controlados pasaron. En curso regresión de archivos reales.
+
+### Alpha 89 · rotación con una orden pendiente · base 7beb8eb
+
+7beb8eb confirmado en rama y borrador. Visual 143 y Standalone 93 verdes en alpha 88. La toma treeFall deja ver la copa y treeDrift distingue las hojas. Al girar se cancelan las órdenes en espera de recarga y salto incluso si ya se levantó el dedo. La simulación conserva los proyectiles en vuelo y la postura elegida. Pendiente verificar en Chromium el paso real de 740 × 360 a 360 × 740 con la orden en cola.

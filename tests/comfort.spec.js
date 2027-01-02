@@ -128,5 +128,25 @@ test('rotation returns the trigger to a new thumb before the old contact ends',a
     await page.waitForFunction(()=>window.inspectRange().shots>=2&&window.inspectRange().reload===0);
     expect(await page.evaluate(()=>window.inspectRange().shots)).toBe(2);
     console.log('ROTATED_TRIGGER',capture,2);
+
+    // A tap in the final 180 ms of reload belongs to the old orientation,
+    // even if its pointerup has already happened. Use slow time so a real
+    // portrait resize can happen before the pending launch.
+    await page.tap('#slow');
+    await page.tap('#fire');
+    await page.waitForFunction(()=>{
+      const s=window.inspectRange();
+      if(s.shots!==3||s.reload<=.09||s.reload>.14)return false;
+      window.qaFireFrom([0,2,16],[0,2,0]);
+      return window.inspectRange().pendingShot;
+    },null,{polling:'raf'});
+    await page.setViewportSize({width:360,height:740});
+    await page.waitForFunction(()=>matchMedia('(orientation: portrait)').matches&&
+      !window.inspectRange().pendingShot&&window.inspectRange().reload===0);
+    expect(await page.evaluate(()=>window.inspectRange().shots)).toBe(3);
+    await page.tap('#slow');
+    await page.tap('#fire');
+    await page.waitForFunction(()=>window.inspectRange().shots===4);
+    console.log('PORTRAIT_RELOAD',3,4);
   }finally{await page.close();}
 });

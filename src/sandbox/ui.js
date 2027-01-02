@@ -223,6 +223,7 @@ export function createUI() {
     // Release live fingers on pause and rotation. A deliberate toggle is
     // part of the current attempt, not a contact that might get stuck.
     byId('stick').firstElementChild.style.transform = '';
+    input.cancelBuffered=true;
     input.fire = input.jump = false;
     input.lookX = input.lookY = 0;
     move();
@@ -292,7 +293,8 @@ export function createUI() {
   if(touch){
     const orientation=matchMedia('(orientation: portrait)');
     orientation.addEventListener('change',()=>{
-      if(stick||drag||owners.size)stop();
+      // A tap may have ended while its shot is still in the reload buffer.
+      stop();
     });
   }
   window.addEventListener('blur', pause);

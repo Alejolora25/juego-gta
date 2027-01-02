@@ -58,5 +58,5 @@ export function launcher(scene,camera,settings,effects){
       }
     }
   }
-  return {fire,tick,get inFlight(){return shots.length;},cancel(){queued=false;},destroy(){for(const shot of shots)shot.node.enabled=false;shots.length=0;}};
+  return {fire,tick,get inFlight(){return shots.length;},get pending(){return queued;},cancel(){queued=false;},destroy(){for(const shot of shots)shot.node.enabled=false;shots.length=0;}};
 }

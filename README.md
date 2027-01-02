@@ -26,6 +26,12 @@ Abrir [el juego](http://127.0.0.1:4173/juego-gta/) o [las series automáticas](h
 |---|---|---|
 | ![Árbol junto al contenedor](docs/compare/port-standing.jpg) | ![Pulso en el árbol](docs/compare/port-impact.jpg) | ![Tronco apoyado en el bordillo](docs/compare/port-fallen.jpg) |
 
+[Visual 143](https://github.com/Alejolora25/juego-gta/actions/runs/53302751071) conserva el ángulo del impacto y registra otro fotograma tras la recarga. Los instantes de simulación pueden diferir entre ejecuciones.
+
+| Destello más corto · alpha 88 | Giro y hojas en suspensión |
+|---|---|
+| ![Tronco visible en el impacto](docs/compare/port-burst.jpg) | ![Copa y follaje en movimiento](docs/compare/port-drift.jpg) |
+
 | Contacto anterior · Visual 139 | Cuatro apoyos en el mismo lote · Visual 141 |
 |---|---|
 | ![Coche antes](docs/compare/tyres-before.jpg) | ![Coche tras ajustar el contacto](docs/compare/tyres-after.jpg) |

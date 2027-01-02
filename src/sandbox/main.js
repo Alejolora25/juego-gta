@@ -171,13 +171,20 @@ async function boot(){
       sun.light.intensity=intensity;
       app.renderNextFrame=true;
     }
+    // A quick pause/resume or orientation change can occur between two
+    // updates. Drop pre-interruption requests before consuming new input.
+    if(input.cancelBuffered){
+      input.cancelBuffered=false;
+      gun.cancel();
+      scene.player.cancelJump();
+    }
     if(paused!==input.paused){
       governor.suspend();
       paused=input.paused;
       frames=0;
       start=performance.now();
       effects.pause(paused);
-      if(paused){input.fire=false;scene.player.cancelJump();gun.cancel();meter?.pause();}
+      if(paused){input.fire=false;meter?.pause();}
     }
     if(adaptive&&!paused){
       const next=governor.observe(dt);
@@ -307,7 +314,7 @@ async function boot(){
     };
   }
   if(diagnose){
-    window.inspectRange=()=>({...scene.stats,activeScenario:scene.scenario,particles:effects.activeParticles(),
+    window.inspectRange=()=>({...scene.stats,pendingShot:gun.pending,activeScenario:scene.scenario,particles:effects.activeParticles(),
       activeLeaves:effects.activeLeaves(),submittedParticles:effects.submittedParticles(),peakDust:effects.peakDust(),fov:camera.camera.fov,running:input.run&&!scene.player.crouched,crouched:scene.player.crouched,wheels:scene.wheels(),wheelMasks:scene.wheelMasks(),attachedTyres:scene.attachedTyres(),wreckSource:scene.wreckSource(),cargo:scene.cargo(),sections:scene.positions(),wrecks:scene.wrecks().length,wreckPosition:scene.wrecks()[0],position:camera.getPosition().toArray(),
       direction:camera.forward.toArray(),colliders:scene.world.colliders.len(),
       settings:{...settings},fps});
