@@ -20,7 +20,7 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 | 8. Destrucción | 98 % | Cuerpos compuestos y fragmentación comprobados. Árboles desprendibles en validación |
 | 9. Edificios | 92 % | Nuevos reflejos y perfiles verificados en Visual 129, incluso al caer |
 | 10. Vehículos | 96 % | Contacto de los cuatro neumáticos validado en Visual 141 y CI 538 |
-| 11. Efectos | 97 % | Visual 133 confirma caída y polvo limitado. Falta valoración física |
+| 11. Efectos | 97 % | Variante de vegetación en validación de imagen y partículas |
 | 12. Iluminación | 90 % | Contactos móviles en el mismo lote. Capturas de Visual 113 comprobadas |
 | 13. Sonido | 96 % | CANOPY_FALL en CI 530 midió un solo evento de follaje. Falta escucha física |
 | 14. Pulso 25 | 94 % | Visual 128 confirma aro trasero, brillo y ocular sin cubrir la mira |
@@ -35,7 +35,7 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 | 23. Dependencias | 94 % | Standalone 26 valida motores locales, tres codificaciones y visita con caché |
 | 24. QA | 98 % | CI 538 pasó 70 Node y 56 Chromium |
 | 25. Evidencias | 98 % | README incluye las cinco capturas recuperadas del Puerto |
-| 26. GitHub | 97 % | dcd8226 confirmado en rama y borrador |
+| 26. GitHub | 97 % | e0b816f verificado en rama, PR y archivos de evidencia |
 | 27. Documentación | 98 % | Requisitos y criterios V3 persistentes junto con los 32 estados |
 | 28. Fases | 82 % | En validación y distribución, quedan pruebas físicas y de alojamiento |
 | 29. Continuidad | 92 % | Requisitos enlazados en AGENTS, evidencia y commits verificados |
@@ -73,7 +73,7 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 
 ## Fase actual y siguiente tarea
 
-Verificar FIELD_AUDIT y FIELD_RELOADED por navegador. Revisar contraste del impacto sobre vegetación. Mantener pendientes las pruebas físicas.
+Revisar laboratorio móvil 9, CI y Visual de alpha 88. Corregir cualquier diferencia real entre navegadores.
 
 ### Superficies de la terminal · registro inicial 55920a4
 
@@ -770,3 +770,7 @@ Visual 139 mostró que la sombra amplia se desvanecía antes del borde de las ru
 ### Alpha 87 · recuperación y comprobación entre navegadores · base dcd8226
 
 dcd8226 confirmado en rama y PR. CI 538 verde con 70 Node y 56 Chromium. ROTATED_TRIGGER registró captura activa, liberación y dos disparos. WRECK_SHADE pasó de 206 a 200 apoyos fijos. Mobile profile matrix 8 en Chromium por software auditó ocho ensayos completos y un resumen recuperado, cero muestras GPU. La segunda recarga pasó con nueve resúmenes. Recuperadas las cinco imágenes de Visual 139–141 con los mismos identificadores de blob. Se amplía el laboratorio de exportación a Edge, Firefox y WebKit en Linux. Firefox usa contacto táctil sin emulación de navegador móvil.
+
+### Alpha 88 · reacción de la vegetación al Pulso · base e0b816f
+
+e0b816f confirmado en rama y borrador, incluidas las cinco fotos con sus SHA originales. En Visual 140 el fuego ocultaba el giro del tronco. Los impactos de árbol ahora disipan antes el humo y el fuego. Sustituyen las chispas por hojas con giro y deriva en el mismo atlas y lote. No cambian la cadencia, las reglas de daño ni el número de extracciones aleatorias. Se añade treeDrift en la misma cámara. Pendientes captura y prueba del presupuesto y del reinicio.

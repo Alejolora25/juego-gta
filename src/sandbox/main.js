@@ -308,7 +308,7 @@ async function boot(){
   }
   if(diagnose){
     window.inspectRange=()=>({...scene.stats,activeScenario:scene.scenario,particles:effects.activeParticles(),
-      submittedParticles:effects.submittedParticles(),peakDust:effects.peakDust(),fov:camera.camera.fov,running:input.run&&!scene.player.crouched,crouched:scene.player.crouched,wheels:scene.wheels(),wheelMasks:scene.wheelMasks(),attachedTyres:scene.attachedTyres(),wreckSource:scene.wreckSource(),cargo:scene.cargo(),sections:scene.positions(),wrecks:scene.wrecks().length,wreckPosition:scene.wrecks()[0],position:camera.getPosition().toArray(),
+      activeLeaves:effects.activeLeaves(),submittedParticles:effects.submittedParticles(),peakDust:effects.peakDust(),fov:camera.camera.fov,running:input.run&&!scene.player.crouched,crouched:scene.player.crouched,wheels:scene.wheels(),wheelMasks:scene.wheelMasks(),attachedTyres:scene.attachedTyres(),wreckSource:scene.wreckSource(),cargo:scene.cargo(),sections:scene.positions(),wrecks:scene.wrecks().length,wreckPosition:scene.wrecks()[0],position:camera.getPosition().toArray(),
       direction:camera.forward.toArray(),colliders:scene.world.colliders.len(),
       settings:{...settings},fps});
   }

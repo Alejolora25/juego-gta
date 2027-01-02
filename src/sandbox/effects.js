@@ -390,13 +390,22 @@ function plume(app,camera,settings,random) {
     const particle=pool[active<limit?active++:cursor++%limit];
     Object.assign(particle,{x:pos.x,y:pos.y,z:pos.z,color,size,expand,stretch,
       tile,angle:rnd(0,6.28),spin:rnd(-1.52,1.52),duration,life:duration,vx,vy,vz,g,alpha,fresh:true,
-      column:false,jet:false,ember:false});
+      column:false,jet:false,ember:false,leaf:false});
     return particle;
   }
   function spray(p,kind,n) {
     const glass=kind==='glass',metal=kind==='car'||kind==='prop';
     const tint=glass?0xa2fcff:metal?0xff993d:0xffd879;
     for(let i=0;i<n;i++){
+      if(kind==='tree'){
+        // Reuse the spark slots and preserve the six random draws per slot.
+        const leaf=spawn(p,i%4===0?0xd6a24b:i%2?0xb3ce58:0x678e37,
+          .095,-.024,rnd(2.4,3.6),rnd(-8,8),rnd(1,6),rnd(-8,8),0,1,1.83,2);
+        leaf.leaf=true;
+        leaf.y+=1.6+.8*Math.cos(leaf.angle);
+        leaf.spin+=leaf.spin<0?-3:3;
+        continue;
+      }
       spawn(p,i%3?tint:0xfff6cf,glass ? .153 : .106,-.045,rnd(.37,1.03),
         rnd(-11,11),rnd(1,13),rnd(-11,11),-20,.98,glass?2.5:6.5,2);
     }
@@ -410,6 +419,11 @@ function plume(app,camera,settings,random) {
     reset,
     count:()=>active,
     visible:()=>submitted,
+    activeLeaves:()=>{
+      let leaves=0;
+      for(let i=0;i<active;i++)if(pool[i].leaf)leaves++;
+      return leaves;
+    },
     peakDust:()=>peakDust,
     settle(chips){
       // All fixed steps and secondary landings share one render-frame quota.
@@ -560,7 +574,8 @@ function plume(app,camera,settings,random) {
         flash.setPosition(p.x,p.y+1,p.z);
         flash.enabled=true;
       }
-      const dust=glass?0xafd2dd:collapse?0xd2b491:kind==='wood'?0xdf9954:0xcfb28d;
+      const canopy=kind==='tree';
+      const dust=canopy?0xc8ab68:glass?0xafd2dd:collapse?0xd2b491:kind==='wood'?0xdf9954:0xcfb28d;
       const steps=Math.ceil((collapse?23:15)*k);
       for(let i=0;i<steps;i++){
         const a=2*Math.PI*i/steps,drift=rnd(6,13);
@@ -577,6 +592,11 @@ function plume(app,camera,settings,random) {
         const puff=spawn(p,shade,core?1.08:.55,rnd(2.1,3.7),duration,
           core?rnd(-1,2):rnd(-7,8),core?rnd(6,10):rnd(1,5),core?rnd(-2,2):rnd(-6,6),0,.98);
         puff.column=!collapse;
+        if(canopy){
+          puff.alpha=.44;
+          puff.expand*=.72;
+          puff.duration=puff.life=duration*.62;
+        }
       }
       if(collapse)return;
       // Fire rolls upward, changing from white to amber to charcoal. Thin
@@ -585,6 +605,11 @@ function plume(app,camera,settings,random) {
         const flame=spawn(p,i%3?0xff6816:0xffcf49,rnd(.7,1.27),1.76,rnd(.36,metal?1.22:.84),
           rnd(-8,8),rnd(.2,9),rnd(-7,7),-6,.99,1,1);
         flame.column=true;
+        if(canopy){
+          flame.expand*=.5;
+          flame.life*=.62;
+          flame.duration=flame.life;
+        }
       }
       // Streaks cool into ash. Keep the original count and random sequence.
       const jets=Math.ceil(9*k);
@@ -644,7 +669,13 @@ function plume(app,camera,settings,random) {
         index++;
         const t=p.life/p.duration;
         const cloud=p.tile===0,fire=p.tile===1;
-        if(cloud||fire){
+        if(p.leaf){
+          const drag=Math.exp(-elapsed*1.65);
+          const sway=Math.cos(p.angle+p.spin*p.life);
+          p.vx=p.vx*drag+(.54+sway)*(1-drag);
+          p.vz=p.vz*drag+.75*sway*(1-drag);
+          p.vy=p.vy*drag-(2.6+sway)*(1-drag);
+        }else if(cloud||fire){
           const drag=Math.exp(-elapsed*(fire?2.1:1.55));
           p.vx=p.vx*drag+(1-drag)*.41;
           p.vz*=drag;
@@ -661,6 +692,11 @@ function plume(app,camera,settings,random) {
         }else p.vy+=elapsed*p.g;
         p.x+=elapsed*p.vx;p.y+=elapsed*p.vy;p.z+=elapsed*p.vz;
         if(cloud&&p.y<.08)p.y=.08;
+        if(p.leaf&&p.y<.18){
+          p.y=.18;
+          p.vx=p.vy=p.vz=0;
+          p.life=Math.min(p.life,.28);
+        }
         // Bias the brief core and sparks towards the viewer at birth.
         // The four corners of a billboard have identical view-space depth.
         const depth=p.x*forward.x+p.y*forward.y+p.z*forward.z;
@@ -688,7 +724,7 @@ function plume(app,camera,settings,random) {
         const r=p.radius;
         const turn=p.angle+p.spin*age;
         let cos=Math.cos(turn),sin=Math.sin(turn);
-        if(p.stretch!==1||p.jet){
+        if(!p.leaf&&(p.stretch!==1||p.jet)){
           const x=p.vx*right.x+p.vy*right.y+p.vz*right.z;
           const y=p.vx*up.x+p.vy*up.y+p.vz*up.z;
           const length=Math.hypot(x,y)||1;
@@ -698,12 +734,13 @@ function plume(app,camera,settings,random) {
         const eyeFade=cloud?clamp((p.depth-eyeDepth-lens.nearClip)/Math.max(.1,r*.37)):1;
         // Attenuate the muzzle, hot core and wave independently of debris,
         // smoke and the flight path. Keep the same particle budget and RNG.
-        const intensity=settings.softFlash?(p.tile>=2?.14:fire?.55:1):1;
+        const intensity=settings.softFlash&&!p.leaf?(p.tile>=2?.14:fire?.55:1):1;
         const alpha=255*intensity*p.alpha*(cloud?t*clamp(age*(p.column?7:12))*eyeFade:
           fire&&p.column?Math.sqrt(t)*clamp(t*2.8):Math.sqrt(t));
         const heat=clamp(1.16-age*1.41);
         const filament=p.ember&&!settings.softFlash?clamp(t*1.8):0;
         const shaft=p.jet?1+1.4*t:p.stretch;
+        const fold=p.leaf?.2+.8*Math.abs(Math.sin(2*turn)):1;
         // Smoke catches a local amber pulse, including on Low where a
         // second real-time light is too expensive. The lit edge stays
         // oriented toward the hit as each sprite rolls.
@@ -718,7 +755,15 @@ function plume(app,camera,settings,random) {
           const left=i===0||i===3;
           uv[n*2]=(p.tile%2+(left ? .004:.996))*.5;
           uv[n*2+1]=((p.tile>>1)+(i<2 ? .004:.996))*.5;
-          const u=left?-r:r,v=(i<2?-r:r)*shaft;
+          // Sample the opaque centre of the white glow with a narrow
+          // diamond, shading its turned edge without a second atlas.
+          let u=left?-r:r,v=(i<2?-r:r)*shaft;
+          if(p.leaf){
+            uv[n*2]=.25+u*.12;
+            uv[n*2+1]=.75+v*.12;
+            u=i===1?r*fold:i===3?-r*fold:0;
+            v=i===0?-r*shaft:i===2?r*shaft:0;
+          }
           const a=cos*u+sin*v,b=-sin*u+cos*v;
           positions[n*3]=p.x+right.x*a+up.x*b;
           positions[n*3+1]=p.y+right.y*a+up.y*b;
@@ -731,7 +776,7 @@ function plume(app,camera,settings,random) {
           // Keep the cool, shaded underside in world space as the camera
           // and the smoke rotate. Vertex shading costs no additional pass.
           const lift=p.column&&cloud?(right.y*a+up.y*b)/r:0;
-          const light=p.column&&cloud ? .85+.32*lift:1;
+          const light=p.leaf?(i===1?.5:1.15):p.column&&cloud ? .85+.32*lift:1;
           // Vertex colours are unsigned bytes. Never wrap hot channels.
           const leading=i>=2?1:.22;
           const glowTip=filament*leading;
@@ -775,7 +820,7 @@ export function createEffects(app,camera,settings,random=Math.random,obstructed)
       audio.update(sheltered);
     },
     activeParticles:fx.count,
-    submittedParticles:fx.visible,
+    submittedParticles:fx.visible,activeLeaves:fx.activeLeaves,
     settle:fx.settle,
     peakDust:fx.peakDust,
     fire(origin){

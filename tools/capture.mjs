@@ -268,6 +268,7 @@ try{
     await page.waitForFunction(()=>window.qaTrees()[0]?.up<.89);
     await view('treeFall',[-6,3.7,9],[-12,2.75,3]);
     await page.waitForFunction(()=>window.qaTrees()[0]?.up<.56&&window.inspectRange().reload===0);
+    await view('treeDrift',[-6,3.7,9],[-12,2.75,3]);
     const tree=await page.evaluate(()=>window.qaTrees()[0].at);
     await view('treeRest',[tree[0]+6,4,tree[2]+7],tree);
     await page.waitForFunction(()=>window.rangeReport().rows.at(-1)?.particles===0,null,{timeout:40000});

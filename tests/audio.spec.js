@@ -372,6 +372,9 @@ test('a trunk carries its crown into the fall, sounds once and clears on reset',
     state:window.inspectRange(),trees:window.qaTrees(),rustles:window.rustles
   }));
   console.log('CANOPY_FALL',state.destroyed,state.debris,rustles,JSON.stringify(trees));
+  console.log('LEAVES',state.activeLeaves,state.particles);
+  expect(state.activeLeaves).toBeGreaterThan(0);
+  expect(state.particles).toBeLessThanOrEqual(52);
   expect(state.lastPulse.target).toBe('tree');
   expect(trees).toHaveLength(1);
   expect(rustles).toBe(1);
@@ -381,5 +384,5 @@ test('a trunk carries its crown into the fall, sounds once and clears on reset',
   await page.keyboard.press('r');
   await page.waitForFunction(()=>window.inspectRange().destroyed===0);
   expect(await page.evaluate(()=>window.qaTrees())).toEqual([]);
-  expect(await page.evaluate(()=>window.inspectRange())).toMatchObject({score:0,colliders:794,debris:0});
+  expect(await page.evaluate(()=>window.inspectRange())).toMatchObject({score:0,colliders:794,debris:0,activeLeaves:0});
 });
