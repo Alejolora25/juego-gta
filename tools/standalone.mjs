@@ -96,13 +96,35 @@ edit('index.html','https://cdn.jsdelivr.net/npm/'+pc[0]+'/build/playcanvas.mjs',
 // The benchmark menu and redirect still load neither engine.
 const preload=names.map(name=>'<link rel="modulepreload" href="./vendor/'+name+'">').join('\n  ');
 edit('index.html','</head>','  '+preload+'\n</head>');
-writeFileSync(root+'/_headers',`/*
-  Cross-Origin-Opener-Policy: same-origin
-  Cross-Origin-Embedder-Policy: require-corp
-  Cross-Origin-Resource-Policy: same-origin
-  X-Content-Type-Options: nosniff
-/assets/*
-  Cache-Control: public, max-age=31536000, immutable
-/vendor/*
-  Cache-Control: public, max-age=31536000, immutable
-`);
+// One policy for prebuilt static previews. Never give HTML an immutable TTL.
+const policy=[
+  ['/',{
+    'Cross-Origin-Opener-Policy':'same-origin',
+    'Cross-Origin-Embedder-Policy':'require-corp',
+    'Cross-Origin-Resource-Policy':'same-origin',
+    'X-Content-Type-Options':'nosniff'
+  }],
+  ...['/assets/',...names.map(name=>'/vendor/'+name)].map(path=>[path,{'Cache-Control':'public, max-age=31536000, immutable'}]),
+  ...['/','/index.html','/sandbox.html','/bench.html'].map(path=>[path,{'Cache-Control':'no-cache'}])
+];
+const routes=policy.map(([path,fields],i)=>({
+  prefix:i===0||path==='/assets/',path,fields
+}));
+writeFileSync(root+'/_headers',routes.map(({path,prefix,fields})=>
+  [path+(prefix?'*':''),...Object.entries(fields).map(([k,v])=>'  '+k+': '+v)].join('\n')
+).join('\n')+'\n');
+writeFileSync(root+'/vercel.json',JSON.stringify({
+  headers:routes.map(({path,prefix,fields})=>({
+    source:path+(prefix?':path*':''),
+    headers:Object.entries(fields).map(([key,value])=>({key,value}))
+  }))
+},null,2)+'\n');
+// Inventory only inputs from this build. A stale directory must never pass the preview check.
+const paths=['index.html','sandbox.html','bench.html','_headers','vercel.json','vendor/LICENSES.txt',
+  ...names.map(file=>'vendor/'+file),...Array.from(files.keys(),file=>bundle+file)];
+const manifest=paths.sort().map(path=>{
+  const data=readFileSync(root+'/'+path);
+  return {path,bytes:data.length,sha256:createHash('sha256').update(data).digest('hex')};
+});
+mkdirSync('hosting-results',{recursive:true});
+writeFileSync('hosting-results/manifest.json',JSON.stringify(manifest,null,2)+'\n');

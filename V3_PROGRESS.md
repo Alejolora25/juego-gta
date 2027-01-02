@@ -35,7 +35,7 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 | 23. Dependencias | 94 % | Standalone 26 valida motores locales, tres codificaciones y visita con caché |
 | 24. QA | 97 % | CI 529 falló en distancia al volver. Nueva medición comparativa en ejecución |
 | 25. Evidencias | 98 % | Comparación de Pulso, pausa, terminal e impacto en README. Falta hardware |
-| 26. GitHub | 97 % | 35bb094 confirmado en rama y PR #2 |
+| 26. GitHub | 97 % | dd3352a confirmado sin cambios en main |
 | 27. Documentación | 98 % | Requisitos y criterios V3 persistentes junto con los 32 estados |
 | 28. Fases | 82 % | En validación y distribución, quedan pruebas físicas y de alojamiento |
 | 29. Continuidad | 92 % | Requisitos enlazados en AGENTS, evidencia y commits verificados |
@@ -73,7 +73,7 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 
 ## Fase actual y siguiente tarea
 
-Revisar treeSide y el ahorro aislado en CI 533. Verificar que la distribución de prueba no mezcle versiones de los módulos.
+Revisar el manifiesto y las visitas fría y caliente. Contrastar con el tamaño admisible por proveedor y revisar treeSide.
 
 ### Superficies de la terminal · registro inicial 55920a4
 
@@ -750,3 +750,7 @@ a222dc6 confirmado. CI 528 pasó 67 Node y 54 Chromium. La cola de informes del 
 ### Caída de perfil en el Puerto · base 35bb094
 
 CI 530 confirmó CANOPY_FALL con inclinación de la copa y un evento de madera. Pasaron 54 de 55 pruebas del navegador. Falló solo la comparación de distancia ya corregida en 35bb094. La cámara de perfil espera que se despeje la nube y registra la posición real antes de reiniciar.
+
+### Verificación de la distribución web de prueba · base dd3352a
+
+dd3352a confirmado en rama y borrador. Se genera un inventario SHA-256 fuera de dist-local. El verificador exige el conjunto exacto de archivos, sin enlaces ni restos de otras compilaciones. Compara las reglas de _headers y vercel.json, y consulta por HTTP la revalidación de las páginas y la caché de cada recurso. Pendiente ejecución en Standalone. No se ha publicado ni conectado un proveedor.

@@ -24,7 +24,7 @@ jobs:
       - uses: actions/upload-artifact@v6
         with:
           name: informe-alojamiento-local
-          path: hosting-results/report.json
+          path: hosting-results/
           retention-days: 14
       - uses: actions/upload-artifact@v6
         with:

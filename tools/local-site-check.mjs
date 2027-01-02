@@ -2,6 +2,7 @@ import {execFile} from 'node:child_process';
 import {promisify} from 'node:util';
 import {createServer} from 'node:http';
 import {gzipSync,brotliCompressSync,constants} from 'node:zlib';
+import {createHash} from 'node:crypto';
 import {readFile,readdir} from 'node:fs/promises';
 import {extname,resolve,sep} from 'node:path';
 import assert from 'node:assert/strict';
@@ -11,8 +12,26 @@ const root=resolve('dist-local');
 const mime={'.mjs':'text/javascript','.js':'text/javascript','.html':'text/html','.css':'text/css'};
 const rules=(await readFile(root+'/_headers','utf8')).trim().split(/\n(?=\/)/).map(section=>{
   const [path,...lines]=section.split('\n');
-  return [path.slice(0,-1),Object.fromEntries(lines.map(line=>line.trim().split(': ')))];
+  return [path,Object.fromEntries(lines.map(line=>line.trim().split(': ')))];
 });
+const matches=(pattern,url)=>pattern.endsWith('*')?url.startsWith(pattern.slice(0,-1)):url===pattern;
+const manifest=JSON.parse(await readFile('hosting-results/manifest.json','utf8'));
+const actual=[];
+for(const entry of await readdir(root,{recursive:true,withFileTypes:true})){
+  assert.ok(!entry.isSymbolicLink(),'Unexpected symlink '+entry.name);
+  if(entry.isFile())actual.push([...entry.parentPath.slice(root.length).split(sep).filter(Boolean),entry.name].join('/'));
+}
+assert.deepEqual(actual.sort(),manifest.map(row=>row.path),'Extra or missing files in dist-local. Move old build aside and rebuild.');
+const {headers:vercel}=JSON.parse(await readFile(root+'/vercel.json','utf8'));
+assert.deepEqual(vercel.map(({source,headers})=>[
+  source.replace(':path*','*'),Object.fromEntries(headers.map(({key,value})=>[key,value]))
+]),rules);
+for(const {path,bytes,sha256} of manifest){
+  const data=await readFile(root+'/'+path);
+  assert.equal(data.length,bytes,path);
+  assert.equal(createHash('sha256').update(data).digest('hex'),sha256,path);
+}
+console.log('PREVIEW_MANIFEST',manifest.length,manifest.reduce((n,r)=>n+r.bytes,0),Math.max(...manifest.map(r=>r.bytes)));
 const base='/juego-gta/';
 // Encode game modules and engines before timing navigation. Each codec
 // starts with an isolated context. Only the second pass can reuse responses.
@@ -38,8 +57,8 @@ const server=createServer(async(req,res)=>{
     if(local.startsWith('/assets/'))appRequests++;
     const variants=engines.get(local)??modules.get(local);
     const bytes=variants?.[encoding]??await readFile(file);
-    const headers={'Content-Type':mime[extname(file)],'Cache-Control':'no-cache'};
-    for(const [path,fields] of rules)if(local.startsWith(path))Object.assign(headers,fields);
+    const headers={'Content-Type':mime[extname(file)]};
+    for(const [path,fields] of rules)if(matches(path,local))Object.assign(headers,fields);
     if(variants){
       if(engines.has(local))downloads++;
       headers.Vary='Accept-Encoding';
@@ -56,6 +75,12 @@ const browser=await chromium.launch({args:['--enable-unsafe-swiftshader']});
 try{
   await new Promise(r=>server.listen(0,'127.0.0.1',r));
   const origin='http://127.0.0.1:'+server.address().port;
+  for(const path of ['','index.html','sandbox.html','bench.html',...[...engines.keys(),...modules.keys()].map(url=>url.slice(1))]){
+    const response=await fetch(origin+base+path,{method:'HEAD'});
+    assert.equal(response.status,200,path);
+    assert.equal(response.headers.get('cross-origin-embedder-policy'),'require-corp',path);
+    assert.equal(response.headers.get('cache-control'),!path||path.endsWith('.html')?'no-cache':'public, max-age=31536000, immutable',path);
+  }
   for(const codec of ['identity','gzip','br']){
     encoding=codec;
     downloads=appRequests=0;
