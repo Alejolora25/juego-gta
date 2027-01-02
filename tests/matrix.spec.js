@@ -1,5 +1,6 @@
 import {test,expect} from '@playwright/test';
 import {readFile} from 'node:fs/promises';
+import {auditSeries} from '../tools/audit-series.mjs';
 import {site} from './site.js';
 
 test('mobile matrix completes two runs and exports verified data',async({browser})=>{
@@ -139,6 +140,8 @@ test('one mobile session repairs two breaches and a collapse without reloading',
     const event=page.waitForEvent('download');
     await page.tap('#json');
     const reports=JSON.parse(await readFile(await (await event).path(),'utf8'));
+    const audit=auditSeries(reports);
+    expect(audit).toMatchObject({mode:'endurance',verified:0,summaryOnly:3,comparison:{cycles:3}});
     console.log('SUSTAINED',JSON.stringify(reports.map(({valid,summary:s,initial:i})=>
       [valid,s.cycle,s.pattern,s.maxRepaired,s.secondary,i.batches,s.endBatches,s.endColliders])));
     expect(reports.map(r=>r.summary.pattern)).toEqual(['breach','breach','collapse']);

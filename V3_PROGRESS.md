@@ -29,13 +29,13 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 | 17. Controles | 98 % | CI 538 confirma liberación y segundo disparo con rotación simulada. Falta Xiaomi |
 | 18. Perfiles | 90 % | CI 456 y Standalone 27 verifican personalización |
 | 19. Optimización | 95 % | CI 533 desde la avenida midió 30.782 → 30.670 triángulos con 54 envíos. Falta GPU real |
-| 20. Benchmarks | 99 % | Serie 8 validada tras dos recargas en Chromium. En curso otros navegadores |
+| 20. Benchmarks | 99 % | Auditoría de series continuas en pruebas, sin mediciones térmicas físicas |
 | 21. Metas de rendimiento | 35 % | Objetivos por comprobar en teléfono y ordenador |
-| 22. Web | 97 % | Laboratorio 7 aprobado en Edge, WebKit y Firefox Linux. Pendientes navegadores físicos |
+| 22. Web | 98 % | Linux, cuatro navegadores y segunda recarga aprobados en laboratorio 9. Pendiente hardware |
 | 23. Dependencias | 94 % | Standalone 26 valida motores locales, tres codificaciones y visita con caché |
 | 24. QA | 98 % | CI 538 pasó 70 Node y 56 Chromium |
 | 25. Evidencias | 98 % | README incluye las cinco capturas recuperadas del Puerto |
-| 26. GitHub | 97 % | e0b816f verificado en rama, PR y archivos de evidencia |
+| 26. GitHub | 97 % | 4a52030 confirmado en borrador y rama |
 | 27. Documentación | 98 % | Requisitos y criterios V3 persistentes junto con los 32 estados |
 | 28. Fases | 82 % | En validación y distribución, quedan pruebas físicas y de alojamiento |
 | 29. Continuidad | 92 % | Requisitos enlazados en AGENTS, evidencia y commits verificados |
@@ -73,7 +73,7 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 
 ## Fase actual y siguiente tarea
 
-Revisar laboratorio móvil 9, CI y Visual de alpha 88. Corregir cualquier diferencia real entre navegadores.
+Verificar secuencia de brechas y derrumbe en la exportación real de Chromium y las cuatro variantes de archivo. Revisar imágenes de Visual 143.
 
 ### Superficies de la terminal · registro inicial 55920a4
 
@@ -774,3 +774,7 @@ dcd8226 confirmado en rama y PR. CI 538 verde con 70 Node y 56 Chromium. ROTATED
 ### Alpha 88 · reacción de la vegetación al Pulso · base e0b816f
 
 e0b816f confirmado en rama y borrador, incluidas las cinco fotos con sus SHA originales. En Visual 140 el fuego ocultaba el giro del tronco. Los impactos de árbol ahora disipan antes el humo y el fuego. Sustituyen las chispas por hojas con giro y deriva en el mismo atlas y lote. No cambian la cadencia, las reglas de daño ni el número de extracciones aleatorias. Se añade treeDrift en la misma cámara. Pendientes captura y prueba del presupuesto y del reinicio.
+
+### Alpha 88 · auditoría de partidas continuas y del ritmo de fotogramas · base 4a52030
+
+4a52030 confirmado en rama y PR. Standalone 93 pasó. En [laboratorio 9](https://github.com/Alejolora25/juego-gta/actions/runs/53302534340) los cuatro navegadores Linux recuperaron 1 resumen, recalcularon 8 ensayos y recargaron 9 resúmenes. Chromium 156 y Edge 159 con SwiftShader informaron 173 y 993 muestras del temporizador. Firefox 157 y WebKit 27.2 informaron cero. WebKit en el entorno de software dejó el adaptador sin identificar. No es validación de Safari ni de hardware. El verificador ahora revisa también los picos de CPU y geometría, intervalos, ciclos y tendencias. Tres pruebas V8 con datos controlados pasaron. En curso regresión de archivos reales.
