@@ -18,6 +18,18 @@ python3 tools/serve-site.py
 
 Abrir [el juego](http://127.0.0.1:4173/juego-gta/) o [las series automáticas](http://127.0.0.1:4173/juego-gta/bench.html). Consulta [las instrucciones del Xiaomi](BENCHMARKS.md). No hay servicio de cuentas ni subida automática de resultados.
 
+## Vegetación y vehículos del Puerto
+
+[Secuencia de juego 140](https://github.com/Alejolora25/juego-gta/actions/runs/53240270331) en Chromium con renderizado por software. La última vista cambia de cámara para ver el contacto del árbol después de disiparse las partículas.
+
+| Antes | Impacto | Vista lateral tras la caída |
+|---|---|---|
+| ![Árbol junto al contenedor](docs/compare/port-standing.jpg) | ![Pulso en el árbol](docs/compare/port-impact.jpg) | ![Tronco apoyado en el bordillo](docs/compare/port-fallen.jpg) |
+
+| Contacto anterior · Visual 139 | Cuatro apoyos en el mismo lote · Visual 141 |
+|---|---|
+| ![Coche antes](docs/compare/tyres-before.jpg) | ![Coche tras ajustar el contacto](docs/compare/tyres-after.jpg) |
+
 ## Evidencias de juego
 
 Chromium con SwiftShader, perfil bajo y semilla 25. Los enlaces abren las capturas originales del [ensayo 124](https://github.com/Alejolora25/juego-gta/actions/runs/53003265873), [128](https://github.com/Alejolora25/juego-gta/actions/runs/53004499444) y [129](https://github.com/Alejolora25/juego-gta/actions/runs/53148378442).

@@ -1,15 +1,23 @@
 // Exercise the same preset as a phone. The reduced viewport keeps software
 // rendering affordable. These measurements are never hardware certification.
-import {chromium} from '@playwright/test';
+import {chromium,firefox,webkit} from '@playwright/test';
 import assert from 'node:assert/strict';
 import {readFile,mkdir} from 'node:fs/promises';
 import {pathToFileURL} from 'node:url';
 import {auditSeries} from './audit-series.mjs';
 import {fieldSummary} from '../src/sandbox/diagnostics.js';
 
-const browser=await chromium.launch({args:['--enable-unsafe-swiftshader']});
+const engine=process.argv[2]??'chromium';
+const edge=engine==='msedge';
+const driver=edge?chromium:({chromium,firefox,webkit})[engine];
+const browser=await driver.launch({
+  headless:engine==='chromium',
+  ...(edge?{channel:'msedge'}:{}),
+  args:driver===chromium?['--use-angle=swiftshader','--enable-unsafe-swiftshader']:[]
+});
+console.log('FIELD_BROWSER',engine,browser.version());
 const page=await browser.newPage({viewport:{width:432,height:228},deviceScaleFactor:1.5,
-  offline:true,hasTouch:true,isMobile:true});
+  offline:true,hasTouch:true,...(engine==='firefox'?{}:{isMobile:true})});
 const errors=[];
 page.on('pageerror',e=>errors.push(e.message));
 try{

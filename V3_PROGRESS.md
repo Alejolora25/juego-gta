@@ -10,7 +10,7 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 
 | Sección V3 | Avance | Evidencia y pendiente |
 |---|---:|---|
-| 1. Misión | 94 % | Alpha 85 validada en Chromium. Alpha 87 en pruebas |
+| 1. Misión | 94 % | Alpha 87 comprobada en CI 538 y serie móvil 8 |
 | 2. Experiencia Xiaomi | 72 % | Formulario comprobado en Chromium móvil emulado. Falta propietario |
 | 3. Referencia física | 92 % | Ocho registros de V2 disponibles en el banco. Sin JSON originales |
 | 4. Retirada | 100 % | Fuera del producto y recuperación documentada |
@@ -19,23 +19,23 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 | 7. Laboratorio | 81 % | Laboratorio 10 aprobado con tres motores y exportación. Falta GPU real |
 | 8. Destrucción | 98 % | Cuerpos compuestos y fragmentación comprobados. Árboles desprendibles en validación |
 | 9. Edificios | 92 % | Nuevos reflejos y perfiles verificados en Visual 129, incluso al caer |
-| 10. Vehículos | 96 % | Apoyo de ruedas en revisión. Pendiente Xiaomi |
+| 10. Vehículos | 96 % | Contacto de los cuatro neumáticos validado en Visual 141 y CI 538 |
 | 11. Efectos | 97 % | Visual 133 confirma caída y polvo limitado. Falta valoración física |
 | 12. Iluminación | 90 % | Contactos móviles en el mismo lote. Capturas de Visual 113 comprobadas |
 | 13. Sonido | 96 % | CANOPY_FALL en CI 530 midió un solo evento de follaje. Falta escucha física |
 | 14. Pulso 25 | 94 % | Visual 128 confirma aro trasero, brillo y ocular sin cubrir la mira |
 | 15. Escenarios | 97 % | Visual 140 muestra el árbol tras disiparse el polvo |
 | 16. Jugabilidad | 96 % | Quinto disparo, deshacer doble y marcas entre pestañas aprobados en CI 519 |
-| 17. Controles | 98 % | CI 527 confirmó postura mantenida y desactivación. Pendiente teléfono |
+| 17. Controles | 98 % | CI 538 confirma liberación y segundo disparo con rotación simulada. Falta Xiaomi |
 | 18. Perfiles | 90 % | CI 456 y Standalone 27 verifican personalización |
 | 19. Optimización | 95 % | CI 533 desde la avenida midió 30.782 → 30.670 triángulos con 54 envíos. Falta GPU real |
-| 20. Benchmarks | 99 % | CI 533 pasó continuidad y detección de cortes. Falta ensayo térmico |
+| 20. Benchmarks | 99 % | Serie 8 validada tras dos recargas en Chromium. En curso otros navegadores |
 | 21. Metas de rendimiento | 35 % | Objetivos por comprobar en teléfono y ordenador |
 | 22. Web | 97 % | Laboratorio 7 aprobado en Edge, WebKit y Firefox Linux. Pendientes navegadores físicos |
 | 23. Dependencias | 94 % | Standalone 26 valida motores locales, tres codificaciones y visita con caché |
-| 24. QA | 97 % | CI 533 verde, contacto tras giro en curso |
-| 25. Evidencias | 98 % | Comparación de Pulso, pausa, terminal e impacto en README. Falta hardware |
-| 26. GitHub | 97 % | 04d646b verificado en rama y PR #2 |
+| 24. QA | 98 % | CI 538 pasó 70 Node y 56 Chromium |
+| 25. Evidencias | 98 % | README incluye las cinco capturas recuperadas del Puerto |
+| 26. GitHub | 97 % | dcd8226 confirmado en rama y borrador |
 | 27. Documentación | 98 % | Requisitos y criterios V3 persistentes junto con los 32 estados |
 | 28. Fases | 82 % | En validación y distribución, quedan pruebas físicas y de alojamiento |
 | 29. Continuidad | 92 % | Requisitos enlazados en AGENTS, evidencia y commits verificados |
@@ -73,7 +73,7 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 
 ## Fase actual y siguiente tarea
 
-Revisar CI del gesto interrumpido y Mobile profile matrix. Verificar las cinco imágenes guardadas y actualizar documentación.
+Verificar FIELD_AUDIT y FIELD_RELOADED por navegador. Revisar contraste del impacto sobre vegetación. Mantener pendientes las pruebas físicas.
 
 ### Superficies de la terminal · registro inicial 55920a4
 
@@ -766,3 +766,7 @@ Visual 139 mostró que la sombra amplia se desvanecía antes del borde de las ru
 ### Revisión reproducible de los JSON del teléfono · base 04d646b
 
 04d646b confirmado en PR y rama. Standalone 92 pasó. La herramienta local tools/audit-series.mjs contrasta los cuadros con el resumen del mismo ensayo y separa copias resumidas, incluidas las recuperadas. Dos pruebas en V8 con datos de ensayo detectaron mezclas, índices repetidos, lecturas falsas de GPU y discrepancias de pasos, tiempos y reinicios. Falta confirmar en Node y en la serie real de Chromium antes y después de la segunda recarga.
+
+### Alpha 87 · recuperación y comprobación entre navegadores · base dcd8226
+
+dcd8226 confirmado en rama y PR. CI 538 verde con 70 Node y 56 Chromium. ROTATED_TRIGGER registró captura activa, liberación y dos disparos. WRECK_SHADE pasó de 206 a 200 apoyos fijos. Mobile profile matrix 8 en Chromium por software auditó ocho ensayos completos y un resumen recuperado, cero muestras GPU. La segunda recarga pasó con nueve resúmenes. Recuperadas las cinco imágenes de Visual 139–141 con los mismos identificadores de blob. Se amplía el laboratorio de exportación a Edge, Firefox y WebKit en Linux. Firefox usa contacto táctil sin emulación de navegador móvil.
