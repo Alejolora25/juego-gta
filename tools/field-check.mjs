@@ -4,6 +4,7 @@ import {chromium} from '@playwright/test';
 import assert from 'node:assert/strict';
 import {readFile,mkdir} from 'node:fs/promises';
 import {pathToFileURL} from 'node:url';
+import {auditSeries} from './audit-series.mjs';
 import {fieldSummary} from '../src/sandbox/diagnostics.js';
 
 const browser=await chromium.launch({args:['--enable-unsafe-swiftshader']});
@@ -117,6 +118,10 @@ try{
     console.log('FIELD_TIMES',report.initial.profile,report.case,s.fps.toFixed(2),
       s.p95.toFixed(1),s.p99.toFixed(1),s.peakUpdateCpuMs.toFixed(2),s.gpuSamples,s.peakDraws,s.peakTriangles);
   }
+  const audit=auditSeries(data);
+  assert.equal(audit.verified,8);
+  assert.equal(audit.summaryOnly,1);
+  console.log('FIELD_AUDIT',JSON.stringify(audit));
   const result=fieldSummary(data);
   assert.equal(result?.length,3);
   assert.ok(result[0].width<result[1].width&&result[1].width<result[2].width);
@@ -128,6 +133,10 @@ try{
   await page.tap('#recover');
   const final=await download('complete-backup');
   assert.equal(final.length,data.length);
+  const backup=auditSeries(final);
+  assert.equal(backup.summaryOnly,9);
+  assert.equal(backup.verified,0);
+  assert.deepEqual(backup.comparison,audit.comparison);
   for(const [i,record] of final.entries()){
     assert.equal(record.seriesStatus,'complete');
     assert.equal(record.seriesId,data[0].seriesId);

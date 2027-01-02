@@ -150,3 +150,11 @@ La tabla cuenta los fotogramas con tiempo GPU y el total observado. Un valor de 
 ### Continuidad de la partida prolongada
 
 Cada ciclo nuevo debe completar 360 pasos y un reinicio programado. La secuencia de dos brechas y un derrumbe se verifica antes de guardar cada resumen. Si faltan ciclos, se repiten, cambia la resolución entre ciclos o el motor no ejecuta la acción, la serie se interrumpe y conserva el tramo válido. Tras recargar se pueden exportar resúmenes anteriores. Inicia una partida nueva para medir otra sesión continua.
+
+## Verificar el archivo recibido del móvil
+
+Para una exportación JSON de **Usar referencia Xiaomi V2** o **Comparar Bajo, Medio y Alto**, ejecuta en el equipo de revisión `node tools/audit-series.mjs ruta/al/archivo.json` desde la raíz con Node 22. El teléfono solo necesita un navegador. La revisión es local y no transmite el archivo. Usa la revisión de código que generó los datos.
+
+El verificador comprueba serie, posición, carga de trabajo, dispositivo y reinicios. En los ensayos con cuadros recalcula FPS, percentiles y tiempos de física, jugador, geometría y GPU. `verified` cuenta esos ensayos. `summaryOnly` cuenta los que solo conservan el resumen, sin posibilidad de recalcular cada fotograma. `gpuSamples` contabiliza las consultas disponibles declaradas, incluidas las de los resúmenes. La ausencia de muestras no equivale a un tiempo de cero. Un código de salida 1 pide revisar el archivo antes de comparar.
+
+El análisis comprueba coherencia. No demuestra procedencia ni certifica el hardware. Conserva los originales de las series interrumpidas. Las valoraciones humanas y sesiones continuas son formatos distintos que se revisan por separado.

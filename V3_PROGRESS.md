@@ -35,7 +35,7 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 | 23. Dependencias | 94 % | Standalone 26 valida motores locales, tres codificaciones y visita con caché |
 | 24. QA | 97 % | CI 533 verde, contacto tras giro en curso |
 | 25. Evidencias | 98 % | Comparación de Pulso, pausa, terminal e impacto en README. Falta hardware |
-| 26. GitHub | 97 % | 07d6caa confirmado en borrador y rama |
+| 26. GitHub | 97 % | 04d646b verificado en rama y PR #2 |
 | 27. Documentación | 98 % | Requisitos y criterios V3 persistentes junto con los 32 estados |
 | 28. Fases | 82 % | En validación y distribución, quedan pruebas físicas y de alojamiento |
 | 29. Continuidad | 92 % | Requisitos enlazados en AGENTS, evidencia y commits verificados |
@@ -73,7 +73,7 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 
 ## Fase actual y siguiente tarea
 
-Comprobar ROTATED_TRIGGER, WRECK_SHADE y artefactos del último SHA. Comparar las tomas de Puerto y conservar las evidencias.
+Revisar CI del gesto interrumpido y Mobile profile matrix. Verificar las cinco imágenes guardadas y actualizar documentación.
 
 ### Superficies de la terminal · registro inicial 55920a4
 
@@ -762,3 +762,7 @@ Visual 139 mostró que la sombra amplia se desvanecía antes del borde de las ru
 ### Recuperar controles táctiles tras una interrupción · alpha 87 · base 07d6caa
 
 07d6caa confirmado en rama y PR. Visual 140 muestra la copa apoyada junto al contenedor y el tronco sobre el bordillo. Visual 141 muestra apoyos bajo las ruedas. Standalone 91 pasó con 40 archivos, 5.165.900 bytes, 30 recursos de aplicación a cero bytes transferidos en caliente. CI 529 a 532 fallaron solo por la cámara de distancia. CI 533 pasó 68 Node y 55 Chromium, incluidos techo, pausa, serie continua y vegetación. Al rotar o pausar se liberan explícitamente las capturas de puntero. Nueva regresión CDP con dos contactos y cambio simulado de orientación aún sin validar.
+
+### Revisión reproducible de los JSON del teléfono · base 04d646b
+
+04d646b confirmado en PR y rama. Standalone 92 pasó. La herramienta local tools/audit-series.mjs contrasta los cuadros con el resumen del mismo ensayo y separa copias resumidas, incluidas las recuperadas. Dos pruebas en V8 con datos de ensayo detectaron mezclas, índices repetidos, lecturas falsas de GPU y discrepancias de pasos, tiempos y reinicios. Falta confirmar en Node y en la serie real de Chromium antes y después de la segunda recarga.

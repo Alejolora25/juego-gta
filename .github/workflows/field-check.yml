@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
   push:
     branches: ['feat/zona-cero-v3']
-    paths: ['tools/field-check.mjs', '.github/workflows/field-check.yml']
+    paths: ['tools/field-check.mjs', 'tools/audit-series.mjs', '.github/workflows/field-check.yml']
 permissions:
   contents: read
 jobs:
