@@ -24,7 +24,7 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 | 12. Iluminación | 90 % | Contactos móviles en el mismo lote. Capturas de Visual 113 comprobadas |
 | 13. Sonido | 96 % | PCM de follaje comprobado en V8. Falta validación del disparo y escucha física |
 | 14. Pulso 25 | 94 % | Visual 128 confirma aro trasero, brillo y ocular sin cubrir la mira |
-| 15. Escenarios | 95 % | Copa continua con detalle por distancia en validación |
+| 15. Escenarios | 95 % | Corrección de textura lateral pendiente de revisión visual |
 | 16. Jugabilidad | 96 % | Quinto disparo, deshacer doble y marcas entre pestañas aprobados en CI 519 |
 | 17. Controles | 98 % | CI 527 confirmó postura mantenida y desactivación. Pendiente teléfono |
 | 18. Perfiles | 90 % | CI 456 y Standalone 27 verifican personalización |
@@ -35,7 +35,7 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 | 23. Dependencias | 94 % | Standalone 26 valida motores locales, tres codificaciones y visita con caché |
 | 24. QA | 98 % | CI 527 aprobó 67 Node y 54 Chromium. Laboratorio 7 completo |
 | 25. Evidencias | 98 % | Comparación de Pulso, pausa, terminal e impacto en README. Falta hardware |
-| 26. GitHub | 97 % | d7d8469 confirmado en rama y PR #2 en borrador |
+| 26. GitHub | 97 % | 684c9dc confirmado en rama y borrador |
 | 27. Documentación | 98 % | Requisitos y criterios V3 persistentes junto con los 32 estados |
 | 28. Fases | 82 % | En validación y distribución, quedan pruebas físicas y de alojamiento |
 | 29. Continuidad | 92 % | Requisitos enlazados en AGENTS, evidencia y commits verificados |
@@ -73,7 +73,7 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 
 ## Fase actual y siguiente tarea
 
-Comprobar los trabajos de 533f269, d7d8469 y alpha 83. Inspeccionar la vista cercana, la caída de copa y el suelo. Revisar los resultados de la comparación de índices y sonido antes de seguir.
+Validar la comparación de la nueva textura, árboles caídos y audio. Leer CI de alpha 81 a 84. Conservar pendientes la escucha real y las mediciones en teléfono.
 
 ### Superficies de la terminal · registro inicial 55920a4
 
@@ -734,3 +734,7 @@ a393145 confirmado en rama y PR. CI 522 pasó 67 Node y 54 Chromium, Standalone 
 ### Árboles desprendibles · alpha 83 · base d7d8469
 
 d7d8469 confirmado en rama y PR #2. Standalone 86 aprobado. En lugar de borrar la copa se cambia una astilla por un cuerpo Rapier con dos formas y un lote gráfico sin rejilla ni detalle lejano adicional. Hasta dos árboles en Bajo y cuatro en los demás perfiles, dentro del presupuesto de escombros. Restablecer libera cuerpos y nodos. Nueva voz original de madera y follaje en el canal de impacto, 30.480 muestras mono a 24 kHz. En V8 los PCM anteriores coinciden muestra a muestra, pico del nuevo clip 1 y RMS 0,124. Se añaden capturas y prueba con proyectil del juego desde una posición de QA. Falta comprobar contacto, sonido, rotación y reinicio en Chromium.
+
+### Textura lateral del arbolado · alpha 84 · base 684c9dc
+
+684c9dc verificado en rama y PR. Al comparar las vistas trees de Visual 134 y 136 aparecían líneas verticales nuevas. La proyección superior comprimía el dibujo entre los dos anillos laterales. Se separan sus coordenadas sobre el mismo atlas. Prueba V8 del área UV normalizada de los 1.680 triángulos del núcleo sobre 15 copas, mínimo del doble del área de 0,015 a 0,099 y cero triángulos por debajo de 0,05 frente a 840. La malla completa conserva 4.320 vértices y 3.990 triángulos.

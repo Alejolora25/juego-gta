@@ -439,11 +439,13 @@ function canopy(b,p,x,y,z,fallen=false){
     const px=x+(u*cs-w*sn)*1.58,py=y+v,pz=z+(u*sn+w*cs)*1.52;
     const sides=7;
     // Keep the opaque crown closed at both distances. Shared normals and
-    // planar UVs soften the seams without transparent foliage or extra draws.
+    // alternating UVs keep both rings apart on the atlas. The odd seventh
+    // segment uses a half span so the seam still has nonzero area.
+    const sweep=[.04,.94,.12,.98,.06,.92,.49];
     const bottom=b.positions.length/3,top=bottom+1;
     const cool=Math.sin(turn+v)>.2;
-    vertex(b,[px,py-h*.61,pz],[0,-1,0],0x223927,1,25,.5,.5);
-    vertex(b,[px,py+h*.69,pz],[0,1,0],cool?0x84ac4d:0xacbc43,1,25,.5,.5);
+    vertex(b,[px,py-h*.61,pz],[0,-1,0],0x223927,1,25,.5,1);
+    vertex(b,[px,py+h*.69,pz],[0,1,0],cool?0x84ac4d:0xacbc43,1,25,.5,0);
     for(let j=0;j<sides;j++){
       const theta=j*Math.PI*2/sides+px*.13;
       for(let k=0;k<2;k++){
@@ -452,7 +454,7 @@ function canopy(b,p,x,y,z,fallen=false){
         const point=[px+dx*radius*width,py+h*(k*.46-.14+.17*Math.cos(phi*4)),pz+dz*radius*depth];
         const shade=.89+.1*Math.cos(phi*3+turn);
         vertex(b,point,[dx*.8,k?.6:-.6,dz*.8],k?(cool?0x699741:0x91ac3a):0x34592e,
-          shade,25,.5+.46*dx,.5+.44*dz);
+          shade,25,sweep[j],k?.23:.77);
       }
       const a=top+1+j*2,c=top+1+(j+1)%sides*2;
       b.indices.push(a,c,bottom,c,a,a+1,c,a+1,c+1,c+1,a+1,top);
