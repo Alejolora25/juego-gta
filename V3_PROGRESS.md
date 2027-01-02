@@ -24,18 +24,18 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 | 12. Iluminación | 90 % | Contactos móviles en el mismo lote. Capturas de Visual 113 comprobadas |
 | 13. Sonido | 96 % | PCM de follaje comprobado en V8. Falta validación del disparo y escucha física |
 | 14. Pulso 25 | 94 % | Visual 128 confirma aro trasero, brillo y ocular sin cubrir la mira |
-| 15. Escenarios | 95 % | Corrección de textura lateral pendiente de revisión visual |
+| 15. Escenarios | 96 % | Visual 138 sin líneas verticales. Falta revisar de perfil el árbol junto al contenedor |
 | 16. Jugabilidad | 96 % | Quinto disparo, deshacer doble y marcas entre pestañas aprobados en CI 519 |
 | 17. Controles | 98 % | CI 527 confirmó postura mantenida y desactivación. Pendiente teléfono |
 | 18. Perfiles | 90 % | CI 456 y Standalone 27 verifican personalización |
-| 19. Optimización | 94 % | Vértices de arbolado reducidos. Pendiente contraste WebGL y GPU móvil |
+| 19. Optimización | 94 % | Ahorro inicial de 1.984 triángulos de molduras. Aislar el coste de copas en otra vista |
 | 20. Benchmarks | 99 % | Control de interrupción de partida prolongada implementado, pendiente Chromium |
 | 21. Metas de rendimiento | 35 % | Objetivos por comprobar en teléfono y ordenador |
 | 22. Web | 97 % | Laboratorio 7 aprobado en Edge, WebKit y Firefox Linux. Pendientes navegadores físicos |
 | 23. Dependencias | 94 % | Standalone 26 valida motores locales, tres codificaciones y visita con caché |
-| 24. QA | 98 % | CI 527 aprobó 67 Node y 54 Chromium. Laboratorio 7 completo |
+| 24. QA | 97 % | CI 529 falló en distancia al volver. Nueva medición comparativa en ejecución |
 | 25. Evidencias | 98 % | Comparación de Pulso, pausa, terminal e impacto en README. Falta hardware |
-| 26. GitHub | 97 % | a222dc6 confirmado en rama y borrador |
+| 26. GitHub | 97 % | 3e578d3 confirmado en rama y borrador |
 | 27. Documentación | 98 % | Requisitos y criterios V3 persistentes junto con los 32 estados |
 | 28. Fases | 82 % | En validación y distribución, quedan pruebas físicas y de alojamiento |
 | 29. Continuidad | 92 % | Requisitos enlazados en AGENTS, evidencia y commits verificados |
@@ -73,7 +73,7 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 
 ## Fase actual y siguiente tarea
 
-Verificar CI de los ciclos, evidencias de arbolado y ZIP. Documentar comparación WebGL y estado de compatibilidad. Hardware pendiente.
+Validar el nuevo ensayo de distancia y revisar el árbol de perfil, tras disipar el humo. Analizar los demás fallos de CI y verificar el ZIP.
 
 ### Superficies de la terminal · registro inicial 55920a4
 
@@ -742,3 +742,7 @@ d7d8469 confirmado en rama y PR #2. Standalone 86 aprobado. En lugar de borrar l
 ### Secuencia de la partida continua · alpha 85 · base a222dc6
 
 a222dc6 confirmado. CI 528 pasó 67 Node y 54 Chromium. La cola de informes del mundo continuo retiene hasta ocho ciclos. Si se pierde uno, el contador podía marcar la serie completa de todos modos. Ahora se verifican el índice esperado, patrón, 360 pasos, acción, reinicio, tiempo acumulado y carga comparable antes de aceptar cada ciclo. Al recuperar se conserva el tramo anterior a una repetición. 23 pruebas de diagnóstico pasaron en V8. El ensayo táctil de tres ciclos ahora vuelve a abrir la copia y daña el último índice para comprobar que recupera solo los dos primeros.
+
+### Verificación de la distancia con toma dirigida · base 3e578d3
+
+3e578d3 confirmado en rama y PR. CI 529 falló al exigir detalle reducido al volver a la cámara inicial después de forzar todas las mallas completas. La primera celda con árbol estaba dentro del margen de dos unidades que evita parpadeos. En inicio se midieron 50.044 → 48.060 triángulos, igual que en CI 528 antes del arbolado. El nuevo ensayo mantiene esa medición y también aísla una celda de ramas, sale del margen y compara tres envíos WebGL en la misma vista con y sin su rango. Se exige igual número de llamadas, diferencia exacta de triángulos y restauración. Sin modificar distancias de juego. Visual 137 completó 90 tomas. La copa del árbol junto al contenedor gira, la vista desde el eje del tronco no muestra bien su apoyo. Visual 138 confirma que desaparecieron las franjas verticales.
