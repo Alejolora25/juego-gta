@@ -13,7 +13,7 @@ export function createPlayer(world,R,camera){
   const drone=new pc.Vec3();
   const jump=jumpWindow();
   const standingShape=new R.Capsule(.54,.34);
-  let landing=0;
+  let landing=0,pace=0;
   let moving=false,yaw=0,pitch=0,vy=0,flight=false,short=false,eye=.72;
   const bound=v=>pc.math.clamp(v,-tuning.bounds,tuning.bounds);
   function look(input,settings){
@@ -28,6 +28,7 @@ export function createPlayer(world,R,camera){
     if(input.fly&&!flight) drone.copy(camera.getPosition());
     flight=input.fly;
     moving=false;
+    pace=0;
     if(flight){
       // Project forward on the view, then cap the combined three-axis
       // intent. A steep look no longer doubles travel when ascending.
@@ -73,7 +74,11 @@ export function createPlayer(world,R,camera){
     const m=controller.computedMovement();
     if(controller.computedGrounded()&&vy<-4)landing=Math.max(landing,-vy);
     if(controller.computedGrounded()&&vy<0||vy>0&&m.y<vy*dt-.001) vy=0;
-    moving=controller.computedGrounded()&&Math.hypot(m.x,m.z)>.006;
+    // Use actual grounded travel after Rapier slides the capsule. A slow
+    // thumb or a blocked path must not produce full-speed footsteps.
+    const travel=Math.hypot(m.x,m.z);
+    moving=controller.computedGrounded()&&travel>.006&&dx*dx+dz*dz>.000036;
+    if(moving)pace=Math.min(1,travel/speed);
     body.setNextKinematicTranslation({x:p.x+m.x,y:p.y+m.y,z:p.z+m.z});
   }
   function position(shake=0){
@@ -84,7 +89,7 @@ export function createPlayer(world,R,camera){
   camera.setEulerAngles(0,0,0);
   function reset(){
     jump.clear();
-    landing=yaw=pitch=vy=0;
+    landing=pace=yaw=pitch=vy=0;
     flight=short=moving=false;
     eye=.72;
     collider.setHalfHeight(.54);
@@ -96,5 +101,5 @@ export function createPlayer(world,R,camera){
   }
   // Consume once after all fixed steps in the render frame.
   function landed(){const speed=landing;landing=0;return speed;}
-  return {body,collider,look,tick,position,reset,landed,cancelJump:jump.clear,get moving(){return moving;},get crouched(){return short&&!flight;}};
+  return {body,collider,look,tick,position,reset,landed,cancelJump:jump.clear,get moving(){return moving;},get pace(){return pace;},get crouched(){return short&&!flight;}};
 }

@@ -225,12 +225,13 @@ async function boot(){
       accumulator+=elapsed;
       world.gravity.y=-settings.gravity;
       const updateStart=meter?performance.now():0;
-      let playerMs=0,physicsMs=0;
+      let playerMs=0,physicsMs=0,groundTime=0;
       scene.stats.meshMs=0;
       while(accumulator>=tuning.step){
         const sampleBoundary=meter?.step(scene,gun,input);
         const t=meter?performance.now():0;
         player.tick(input,tuning.step,settings.gravity);
+        groundTime+=player.pace*tuning.step;
         const moved=meter?performance.now():0;
         physics.step(tuning.step);
         if(meter){playerMs+=moved-t;physicsMs+=performance.now()-moved;}
@@ -260,7 +261,7 @@ async function boot(){
       }
       if(scene.detail(camera.getPosition(),settings.effective,fov,stats))shadowDirty=true;
       const effectsStart=meter?performance.now():0;
-      effects.update(elapsed,{sheltered:stats.sheltered,landing:player.landed(),focus,reload:stats.reload,moving:player.moving,run:input.run&&!player.crouched,crouch:player.crouched});
+      effects.update(elapsed,{sheltered:stats.sheltered,landing:player.landed(),focus,reload:stats.reload,groundTime,pace:player.pace,run:input.run&&!player.crouched,crouch:player.crouched});
       if(meter){
         const end=performance.now();
         meter.frame(scene,effects,settings,tuning.step*1000,physicsMs,playerMs,

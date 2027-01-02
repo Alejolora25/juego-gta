@@ -265,9 +265,9 @@ function instrument(app,camera,settings) {
     acquirePulse,
     fire(){shotAge=0;},
     muzzle(){return mount.getWorldTransform().transformPoint(new pc.Vec3(0,0,-380));},
-    update(dt,reload,moving,run,crouch,focus){
+    update(dt,reload,pace,run,crouch,focus){
       age+=dt;
-      stride+=(Number(!!moving)-stride)*(1-Math.exp(-12*dt));
+      stride+=(pace-stride)*(1-Math.exp(-12*dt));
       phase+=dt*(2+stride*(run?12:crouch?4:8));
       // Present the initial kick even when several physics ticks ran at once.
       const motion=settings.steadyView?0:1;
@@ -804,18 +804,22 @@ export function createEffects(app,camera,settings,random=Math.random,obstructed)
   const audio=soundscape(camera,settings,obstructed);
   let previous=0,step=0;
   return {
-    update(dt,{sheltered=false,landing=0,focus=0,reload,moving,run=false,crouch=false}){
+    update(dt,{sheltered=false,landing=0,focus=0,reload,groundTime,pace,run=false,crouch=false}){
       if(previous>.2&&reload<=.2)audio.load();
       previous=reload;
-      step-=dt;
+      // Integrate movement in simulation time, including frames with
+      // multiple physics ticks. Never replay accumulated steps at rest.
+      step-=groundTime;
       if(landing){
         audio.land(surfaceAt(camera.getPosition()),landing);
         step=.18;
-      }else if(moving&&step<=0){
+      }else if(groundTime>0&&step<=0){
         audio.step(surfaceAt(camera.getPosition()),run,crouch);
-        step=run ? .25 : crouch ? .49 : .34;
+        step+=run ? .25 : crouch ? .49 : .34;
       }
-      weapon.update(dt,reload,moving,run,crouch,focus);
+      // An extended stop starts the next stride immediately.
+      if(!pace&&groundTime===0)step=Math.max(0,step-dt);
+      weapon.update(dt,reload,pace,run,crouch,focus);
       fx.update(dt);
       audio.update(sheltered);
     },
