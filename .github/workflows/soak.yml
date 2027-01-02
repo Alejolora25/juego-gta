@@ -1,0 +1,38 @@
+name: Continuous recovery
+on:
+  workflow_dispatch:
+    inputs:
+      seconds:
+        description: Duration of one session in seconds
+        type: number
+        default: 900
+  push:
+    branches: [feat/zona-cero-v3]
+    paths: ['tools/soak.mjs', '.github/workflows/soak.yml']
+permissions:
+  contents: read
+jobs:
+  soak:
+    runs-on: ubuntu-latest
+    timeout-minutes: 38
+    env:
+      SOAK_SECONDS: ${{ inputs.seconds || 120 }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '22'
+      - run: npm ci && npm run build
+      - run: npx playwright install --with-deps chromium
+      - run: |
+          python3 tools/serve-site.py > /tmp/soak-http.log 2>&1 &
+          sleep 1
+          node tools/soak.mjs
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: continuous-recovery
+          path: soak/
+          retention-days: 14

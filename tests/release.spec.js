@@ -28,14 +28,33 @@ test('root goes from loading to menu, WebGL, WASM, all profiles and the diagnost
   expect(page.url()).toBe(site);
   await expect(page.locator('#start')).toBeVisible({timeout:30000});
   expect(await page.evaluate(()=>window.sawLoading)).toBe(true);
-  await expect(page).toHaveTitle('Lora25 · Zona Cero V2');
+  await expect(page).toHaveTitle('Lora25 · Zona Cero V3');
   await page.screenshot({path:info.outputPath('root.png')});
   await page.click('#settingsButton');
-  for(const profile of ['low','medium','high','auto']){
+  for(const profile of ['low','medium','high','ultra','custom','auto']){
     await page.selectOption('#profile',profile);
     await expect(page.locator('#profile')).toHaveValue(profile);
     if(profile!=='auto')await expect(page.locator('#low')).toBeChecked({checked:profile==='low'});
   }
+  await page.selectOption('#profile','custom');
+  await page.selectOption('#filterLevel','4');
+  await page.selectOption('#shadowSize','512');
+  await expect(page.locator('#renderInfo')).toContainText('Filtro');
+  await page.waitForFunction(async()=>{
+    const pc=await import('playcanvas');
+    const {dockAtlas}=await import('./src/sandbox/detail.js');
+    const app=pc.Application.getApplication(),d=app.graphicsDevice;
+    return dockAtlas(d).anisotropy===Math.min(4,d.maxAnisotropy||1)&&
+      app.root.findComponents('light').some(l=>l.castShadows&&l.shadowResolution===512);
+  });
+  await page.selectOption('#profile','medium');
+  await page.check('#adaptive');
+  await expect(page.locator('#renderInfo')).toContainText('Dinámica');
+  await page.selectOption('#profile','low');
+  await expect(page.locator('#adaptiveRow')).toBeHidden();
+  await page.selectOption('#profile','auto');
+  await page.uncheck('#adaptive');
+  await expect(page.locator('#renderInfo')).not.toContainText('Dinámica');
   await page.click('#closeSettings');
   await page.click('#start');
   await expect(page.locator('#hud')).toBeVisible();
@@ -90,4 +109,25 @@ test('benchmark links deliver measured results and a readable JSON file',async({
     }
   }
   expect(errors).toEqual([]);
+});
+
+
+test('a blocked renderer or physics module leaves a working retry on the same route',async({page})=>{
+  test.setTimeout(90000);
+  const url=site+'?qa&profile=low&map=yard';
+  const block=route=>route.abort('internetdisconnected');
+  await page.setViewportSize({width:640,height:360});
+  await page.route('**/playcanvas@*/build/playcanvas.mjs',block);
+  await page.goto(url);
+  await expect(page.locator('#message')).toContainText('jsDelivr',{timeout:20000});
+  await page.unroute('**/playcanvas@*/build/playcanvas.mjs',block);
+  await page.route('**/rapier3d-compat@*/+esm',block);
+  await page.click('#retry');
+  await expect(page.locator('#message')).toContainText('Rapier',{timeout:25000});
+  await page.unroute('**/rapier3d-compat@*/+esm',block);
+  await page.click('#retry');
+  await expect(page.locator('#start')).toBeVisible({timeout:30000});
+  await expect(page.locator('#retry')).toBeHidden();
+  expect(page.url()).toBe(url);
+  await expect(page.locator('#scenario')).toHaveValue('yard');
 });

@@ -2,3 +2,10 @@ node_modules/
 dist/
 test-results/
 playwright-report/
+preview/
+captures/
+lab-results/
+offline/
+browser-results/
+dist-local/
+hosting-results/

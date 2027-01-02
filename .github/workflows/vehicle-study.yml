@@ -1,0 +1,31 @@
+name: Vehicle rendering study
+on:
+  workflow_dispatch:
+  push:
+    branches: ['feat/zona-cero-v3']
+    paths: ['tools/vehicle-study.mjs', '.github/workflows/vehicle-study.yml']
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/checkout@v6
+        with:
+          ref: 693a8ba91c5f951cbc3ea231217f6da1916b2735
+          path: reference
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '22'
+      - run: npm ci && npm run build
+      - run: npx playwright install --with-deps chromium
+      - run: |
+          python3 tools/serve-site.py &
+          sleep 1
+          node tools/vehicle-study.mjs
+      - uses: actions/upload-artifact@v6
+        with:
+          name: vehicle-measurements
+          path: timings/

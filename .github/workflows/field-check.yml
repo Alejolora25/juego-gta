@@ -1,0 +1,44 @@
+name: Mobile profile matrix
+on:
+  workflow_dispatch:
+  push:
+    branches: ['feat/zona-cero-v3']
+    paths: ['tools/field-check.mjs', 'tools/audit-series.mjs', '.github/workflows/field-check.yml']
+permissions:
+  contents: read
+jobs:
+  offline:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium, msedge, firefox, webkit, reference]
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '22'
+      - run: npm ci && npm run build:offline
+      - run: npx playwright install --with-deps ${{ (matrix.engine == 'msedge' || matrix.engine == 'reference') && 'chromium' || matrix.engine }}
+      - name: Install the stable Microsoft Edge channel if missing
+        if: matrix.engine == 'msedge'
+        run: |
+          if [ ! -x /opt/microsoft/msedge/msedge ]; then
+            npx playwright install msedge
+          fi
+          /opt/microsoft/msedge/msedge --version
+      - name: Check offline exports under software rendering
+        env:
+          LIBGL_ALWAYS_SOFTWARE: '1'
+          GDK_BACKEND: x11
+          MOZ_WEBRENDER: '1'
+        run: xvfb-run -a node tools/field-check.mjs ${{ matrix.engine }}
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: perfiles-${{ matrix.engine }}-software
+          path: field-results/
+          retention-days: 14

@@ -1,0 +1,32 @@
+name: Damaged mesh recovery
+on:
+  workflow_dispatch:
+  push:
+    paths: ['tools/repair-study.mjs', '.github/workflows/repair-study.yml']
+permissions:
+  contents: read
+jobs:
+  measure:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/checkout@v6
+        with:
+          ref: ec5c043ea42c686eb6854a9d7d7f986bc5b5c4a3
+          path: reference
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '22'
+      - run: npm ci && npm run build
+      - run: npx playwright install --with-deps chromium
+      - run: |
+          python3 -m http.server 4175 --bind 127.0.0.1 --directory reference &
+          python3 tools/serve-site.py &
+          sleep 1
+          node tools/repair-study.mjs
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: repair-comparison
+          path: timings/

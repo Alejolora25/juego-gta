@@ -1,0 +1,32 @@
+name: Reset comparison
+on:
+  workflow_dispatch:
+  push:
+    paths: ['tools/reset-study.mjs', '.github/workflows/reset-study.yml']
+permissions:
+  contents: read
+jobs:
+  measure:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/checkout@v6
+        with:
+          ref: 21d64ec66609b139942d3c2f4409268a47f4ea21
+          path: reference
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '22'
+      - run: npm ci && npm run build
+      - run: npx playwright install --with-deps chromium
+      - run: |
+          python3 -m http.server 4175 --bind 127.0.0.1 --directory reference &
+          python3 tools/serve-site.py &
+          sleep 1
+          node tools/reset-study.mjs
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: reset-comparison
+          path: timings/

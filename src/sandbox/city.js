@@ -4,10 +4,37 @@ const ink='#243e4c', ocean='#187e87', sand='#f5e1b4', orange='#f47335';
 const gold='#ffc43f', white='#fff4d9', rubber='#172736', steel='#73929c';
 const paint=[ocean,orange,'#4874a6','#a64837','#29716e'];
 
+export const roads=[-23,14,39],avenues=[-32,10,38];
+
+// Ground decals have no individual colliders. Classify only when a step sounds.
+export function surfaceAt({x,y,z}){
+  if(y>3)return 'deck';
+  if(Math.abs(x+45)<7&&Math.abs(z-10)<5)return 'deck';
+  if(Math.abs(x+45)<6)return 'water';
+  if(x<=-52&&x>=-60&&Math.abs(z-10)<5)return 'road';
+  if(roads.some(r=>Math.abs(x-r)<5.5)||x>=-38&&avenues.some(r=>Math.abs(z-r)<5.5))return 'road';
+  return 'step';
+}
+
+// Project the vehicle's local long axis into the channel plane. The paired
+// banks of spray follow its heading even when the first tyre is on the far side.
+export function splashRim(center,q,cargo,index,count){
+  const ax=1-2*(q.y*q.y+q.z*q.z),az=2*(q.x*q.z-q.w*q.y);
+  const norm=Math.hypot(ax,az);
+  const x=norm>.05?ax/norm:1,z=norm>.05?az/norm:0;
+  const side=index%2?1:-1;
+  const along=2*((index*.61803398875+.5/count)%1)-1;
+  const u=(cargo?1.25:1.91)*along;
+  const v=side*(cargo?1.14:1.21);
+  const rim={x:center.x+x*u-z*v,y:.12,z:center.z+z*u+x*v};
+  if(Math.abs(rim.z)>=60||surfaceAt(rim)!=='water')return null;
+  return {...rim,dx:x*along*.46-z*side,dz:z*along*.46+x*side};
+}
+
 export function buildCity(add,scenario='port'){
   const port=scenario==='port';
-  const box=(kind,x,y,z,w,h,d,color,details=[],group,level)=>
-    add({kind,x,y,z,w,h,d,color,details,group,level});
+  const box=(kind,x,y,z,w,h,d,color,details=[],group,level,finish)=>
+    add({kind,x,y,z,w,h,d,color,details,group,level,finish});
   const ground=(x,z,w,d,color,y=.016)=>box('decor',x,y,z,w,.01,d,color);
   const post=(x,z,h,color=ink)=>box('prop',x,h/2,z,.22,h,.22,color,[
     [0,.5*h,0,1.35,.2,.46,ink],[0,.5*h-.12,0,1.1,.06,.4,white],
@@ -16,8 +43,6 @@ export function buildCity(add,scenario='port'){
 
   // Long boulevard, dock access and service streets.
   ground(0,0,120,120,'#c6bba2',.002);
-  const roads=[-23,14,39];
-  const avenues=[-32,10,38];
   for(const x of roads){
     ground(x,0,11,120,'#455463',.012);
     for(let z=-58;z<=58;z+=5)if(avenues.every(a=>Math.abs(a-z)>7))
@@ -60,7 +85,9 @@ export function buildCity(add,scenario='port'){
     for(let l=0;l<levels;l++){
       const base=l*3.6;
       function panel(kind,x,y,z,w,h,d,color,details){
-        box(kind,x,base+y,z,w,h,d,color,details,id,l);
+        const sign=kind==='roof'&&z===front-1.5&&x===cx?
+          (dock?(port?'port':'yard'):hotel?'hotel':loft?'loft':null):null;
+        box(kind,x,base+y,z,w,h,d,color,details,id,l,sign??undefined);
       }
       for(let j=0;j<bays;j++){
         const x=left+3*j+1.5;
@@ -115,7 +142,7 @@ export function buildCity(add,scenario='port'){
           panel('glass',x,2.13,front,3,2.46,.15,glazing,frames);
         }
         const rear=[
-          [0,.3,-.17,2.32,1.58,.1,glazing],[0,1.09,-.25,2.5,.16,.46,rib],
+          [0,.3,-.17,2.32,1.58,.1,glazing,'rearPane'],[0,1.09,-.25,2.5,.16,.46,rib],
           [0,.29,-.24,.09,1.55,.08,enamel]
         ];
         // Rear wall carries the interior utility rail and lighting. Nothing
@@ -123,6 +150,15 @@ export function buildCity(add,scenario='port'){
         if(industrial){
           rear.push([0,-.41,.17,3,.37,.07,rib]);
           if(bay)rear.push([0,1.28,.21,2.08,.15,.25,white]);
+          else if(!l&&(j===0||j===bays-1)){
+            rear.push([.17,-.32,.31,1.63,2.48,.29,enamel],
+              [.17,.95,.34,1.74,.1,.4,steel]);
+            for(const s of [-1,1]){
+              rear.push([.17+s*.395,-.29,.47,.76,2.38,.05,j===0?steel:ocean],
+                [.17+s*.11,-.24,.52,.045,.33,.07,amber],
+                [.17+s*.395,.49,.51,.48,.26,.037,shadow]);
+            }
+          }
         }
         panel('wall',x,1.68,back,3,3.36,.3,plaster,rear);
         for(let k=0;k<rows;k++){
@@ -146,7 +182,7 @@ export function buildCity(add,scenario='port'){
           extras.push([.2*side,.6,0,.17,.9,1.68,shadow]);
           for(let v=0;v<3;v++)extras.push([.3*side,.28+v*.26,0,.15,.08,1.69,steel]);
         }else{
-          extras.push([.16*side,.23,0,.15,1.91,1.54,pane[(k+l)%4]],
+          extras.push([.16*side,.23,0,.15,1.91,1.54,pane[(k+l)%4],'sidePane'],
             [.29*side,-.73,0,.45,.16,1.72,plaster],
             [.24*side,.21,0,.1,1.92,.1,rib]);
         }
@@ -168,49 +204,25 @@ export function buildCity(add,scenario='port'){
     building('tower',47,-20,3,3,4,steel,white);
   }
 
-  // Front along -X. Wheel details are round on the Z axle. Their enclosing
-  // boxes are also valid as simplified debris. Only the chassis is physical.
-  function vehicle(x,z,color,truck=false){
-    const tyre='#010408', rim='#657379', window='#03131d', red='#c40b02';
-    const cab=truck?-1.28:.03, span=truck?1.34:2.6, rise=truck ? .91 : .62;
-    const details=[
-      [0,-.32,0,4.04,.19,2.07,tyre],[-2,0,0,.16,.34,1.32,shadow],
-      [-2.08,.02,0,.06,.055,1.25,rim],[2,.03,0,.1,.23,.64,white],
-      [cab,.43+rise/2,0,span,rise,1.87,window],
-      [cab+.06,.46+rise,0,span-.09,.12,1.91,truck?color:enamel],
-      [cab,.44+rise/2,0,.14,rise,1.94,color],
-      [cab-span/2,.38,0,.15,.21,1.88,color]
+  // The visual loft and the Rapier convex envelope use the same local rings.
+  // Each ring contains height, front, rear and half-width. The origin stays
+  // fixed when the parked vehicle becomes a dynamic wreck.
+  function vehicle(x,z,color,model){
+    const truck=model==='freight',pickup=model==='pickup',sport=model==='coupe';
+    const shell=[
+      [-.77,-1.79,1.78,.94],[-.44,-1.96,1.93,.85],[-.15,-2.11,2.04,.98],
+      [.15,-2.07,2,.98],[.31,truck?-2.01:-1.56,1.85,.9],
+      [.31,truck?-2:-1.21,truck?-.59:pickup?.39:1.5,.91],
+      [truck?1.35:sport?.82:pickup?1.06:.95,truck?-1.81:-.52,truck?-.65:pickup?.29:sport?.72:.93,.74]
     ];
-    for(const sign of [-1,1]){
-      details.push([-2,.05,sign*.79,.18,.2,.39,white],
-        [2,.09,sign*.72,.12,.24,.47,red],
-        [cab-span/2+.1,.61,sign*1.01,.22,.14,.28,enamel],
-        [cab,.77,sign*.941,span-.08,.08,.02,'#365365'],
-        [0,-.14,sign*1.008,3.97,.07,.04,truck?amber:enamel]);
-      for(const end of [-1,1])details.push(
-        [end*1.28,-.37,sign*.91,.82,.82,.4,tyre,'wheel'],
-        [end*1.28,-.37,sign*1.108,.47,.47,.09,rim,'wheel'],
-        [end*1.28,-.37,sign*1.16,.2,.2,.05,tyre,'wheel']);
-    }
-    if(truck){
-      details.push([.73,1.24,0,2.51,1.65,2.1,'#b8b198'],
-        [.73,2.06,0,2.58,.14,2.15,enamel],[2.01,1.2,0,.11,1.6,.08,enamel],
-        [cab,1.46,0,.55,.18,.59,amber]);
-      for(const sign of [-1,1])details.push([.73,.91,1.05*sign,2.55,.42,.09,color],
-        [-.46,1.24,1.06*sign,.13,1.71,.11,steel],[1.93,1.24,1.06*sign,.13,1.71,.11,steel]);
-    }else{
-      details.push([1.48,.42,0,.53,.2,1.86,color],
-        [cab+span/2-.17,.72,0,.31,.61,1.89,color]);
-      if(color===orange)details.push([1.8,.6,0,.12,.32,1.21,enamel],
-        [1.8,.77,0,.32,.09,2.03,enamel]);
-    }
-    box('car',x,.81,z,4,.92,2,color,details);
+    if(truck)shell.push([2.035,-.61,2,1.03]);
+    add({kind:'car',x,y:.81,z,w:4,h:.92,d:2,color,model,shell});
   }
-  vehicle(-7,7,orange);
-  vehicle(7,13,paint[2]);
-  vehicle(26,7,gold,true);
-  vehicle(3,35,ocean);
-  vehicle(-10,-29,'#c3493d',true);
+  vehicle(-7,7,orange,'coupe');
+  vehicle(7,13,paint[2],'sedan');
+  vehicle(26,7,gold,'freight');
+  vehicle(3,35,ocean,'pickup');
+  vehicle(-10,-29,'#c3493d','freight');
 
   function container(x,z,c){
     const ribs=[];
@@ -227,7 +239,7 @@ export function buildCity(add,scenario='port'){
     box('prop',x,.59,z,1.18,1.18,1.18,'#b47840',[
       [0,0,-.39,1.23,1.22,.12,sand],[0,0,.39,1.23,1.22,.12,sand],
       [-.4,0,0,.12,1.22,1.23,sand],[.4,0,0,.12,1.22,1.23,sand]
-    ]);
+    ],undefined,undefined,'wood');
 
   for(const x of [-16,7,21,32])for(const z of [3.5,17.6,-25])post(x,z,4.85);
   for(const x of [-32,-12,23,31,54])for(const z of [3,19,48]){
@@ -239,8 +251,6 @@ export function buildCity(add,scenario='port'){
   }
 
   // Shallow tidal channel with a quay and a road bridge.
-  ground(-45,0,12,120,'#2a8e9e',.045);
-  for(let i=0;i<64;i++)ground(-49+i*7%9,-59+i*17%119,1+i%3,.09,'#73c3bd',.059);
   ground(-45,10,14,10,'#586873',.077);
   for(const x of [-51,-39])for(const z of [-28,37.75])
     box('solid',x,.33,z,.41,.66,z<0?64:44.5,steel);
@@ -249,17 +259,41 @@ export function buildCity(add,scenario='port'){
       [[0,.39,0,2,.16,.48,white]]);
     ground(-45,10+sign*.18,14,.09,gold,.09);
   }
-  // Far silhouettes are outside the playing ground.
-  for(let i=0;i<21;i++){
-    const h=7+(i*13)%22;
-    const c=['#668597','#87a1ab','#88aeb7'][i%3];
-    for(const [x,z] of [[i*8-80,-77],[i*8-80,76],[74,i*8-80],[-74,i*8-80]])
-      box('decor',x,h/2,z,7,h,7,c,[[0,h/2+.75,0,4,1.5,4,c]]);
+  // A short turnaround reaches the service gates beyond the west edge.
+  // Keep the entire drivable apron level and clear of decorative walls.
+  box('decor',-56,.024,10,8,.01,10,'#455463',[],null,0,'apron');
+  for(const side of [-1,1]){
+    box('decor',-63,3.7,10+side*11,5,7.4,21.8,side>0?ocean:'#b84d28',[],null,0,'depot');
   }
-  for(const x of [-29,30]){
-    box('decor',x,11,-62,1.6,22,1.6,orange,[
-      [3,10,0,24,1,1.2,orange],[-7,9,0,4,2,2,ink],[1,9,0,2,2,2,sand],
-      [10,6.5,0,.1,6,.12,ink],[10,3.5,0,.65,.7,.7,ink],[0,11.8,0,.4,1.6,.4,orange]
-    ]);
+  // Far silhouettes stay outside the play area and leave a view down every street.
+  for(let edge=0;edge<4;edge++){
+    const horizontal=edge<2,sign=edge%2?1:-1;
+    const lanes=horizontal?roads:avenues;
+    for(let i=0;i<21;i++){
+      const a=i*8-80,index=i+edge*31;
+      const street=lanes.some(n=>Math.abs(n-a)<9)||horizontal&&Math.abs(a+45)<9;
+      const back=sign*(street?98:75+(index*7)%5);
+      const h=8+(index*13+edge*5)%23;
+      const style=(i*3+edge)%4;
+      const color=['#aec2ca','#82a9bc','#d2b098','#9aadb8'][style];
+      box('decor',horizontal?a:back,h/2,horizontal?back:a,7,h,7,color,[],null,style,'skyline');
+    }
+    if(edge!==2)for(const lane of lanes){
+      box('decor',horizontal?lane:sign*77,.012,horizontal?sign*77:lane,
+        horizontal?11:34,.01,horizontal?34:11,'#455463',[],null,0,'outlet');
+    }
   }
+  // Continue both banks up to the lock gates. Only distant scenery lives
+  // past z = ±60. Leave both the water and the three street outlets open.
+  for(const side of [-1,1]){
+    box('decor',-45,1.42,90.5*side,13,2.84,1,ink,[],null,0,'lock');
+    for(const x of [-51,-39])box('decor',x,.33,75*side,.41,.66,30,steel,[],null,0,'pier');
+    for(const [i,x] of [-56,-34,1,26,53].entries()){
+      for(let layer=0;layer<1+(i+(side>0?1:0))%3;layer++)
+        box('decor',x,1.3+layer*2.6,66*side,7.5,2.6,2.7,paint[(i+layer)%paint.length],[],null,layer,'stack');
+    }
+  }
+  // Crane rigs stay behind the map edge. They belong to the skyline,
+  // never to the collider or damage lists.
+  for(const x of [-32.5,29])box('decor',x,13,-62.25,7.4,26,4.2,orange,[],null,0,'crane');
 }

@@ -13,9 +13,3 @@ export function configureStage4Lighting(app,{mobile=false}={}){
  const rim=new pc.Entity('Stage4WarmRim');rim.addComponent('light',{type:'directional',color:new pc.Color(1,.38,.2),intensity:mobile?.22:.32,castShadows:false});rim.setEulerAngles(12,118,0);app.root.addChild(rim);
  return {sun,fill,rim,profile:mobile?'mobile':'high'};
 }
-
-export function createStage4Sky(app){
- const dome=new pc.Entity('Stage4SkyDome');const m=new pc.StandardMaterial();m.diffuse=new pc.Color(.16,.36,.62);m.emissive=new pc.Color(.07,.19,.38);m.emissiveIntensity=.72;m.cull=pc.CULLFACE_FRONT;m.useLighting=false;m.update();dome.addComponent('render',{type:'sphere',material:m});dome.setLocalScale(1200,800,1200);app.root.addChild(dome);
- const horizon=new pc.Entity('Stage4HorizonGlow');const glow=new pc.StandardMaterial();glow.diffuse=new pc.Color(.92,.38,.18);glow.emissive=new pc.Color(.55,.16,.08);glow.emissiveIntensity=.62;glow.useLighting=false;glow.cull=pc.CULLFACE_NONE;glow.update();horizon.addComponent('render',{type:'cylinder',material:glow});horizon.setPosition(0,18,0);horizon.setLocalScale(620,.18,620);app.root.addChild(horizon);
- return dome;
-}

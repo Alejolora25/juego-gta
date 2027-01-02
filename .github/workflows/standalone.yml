@@ -1,0 +1,38 @@
+name: Standalone candidate
+on:
+  workflow_dispatch:
+  push:
+    branches: ['feat/zona-cero-v3']
+    paths: ['tools/standalone.mjs', 'tools/offline-check.mjs', 'tools/portable.mjs', 'tools/local-site-check.mjs', 'tools/hosting-check.mjs', 'tools/capability-probe.mjs', 'package.json', '.github/workflows/standalone.yml']
+permissions:
+  contents: read
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '22'
+      - run: npm ci && npm run build:offline
+      - run: npx playwright install --with-deps chromium
+      - run: node tools/offline-check.mjs
+      - run: node tools/local-site-check.mjs
+      - uses: actions/upload-artifact@v6
+        with:
+          name: informe-alojamiento-local
+          path: hosting-results/
+          retention-days: 14
+      - uses: actions/upload-artifact@v6
+        with:
+          name: zona-cero-web-local
+          path: dist-local/
+          retention-days: 14
+      - uses: actions/upload-artifact@v6
+        with:
+          name: zona-cero-sin-conexion
+          path: offline/
+          retention-days: 14
