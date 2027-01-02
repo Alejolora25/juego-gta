@@ -88,3 +88,45 @@ test('touch comfort survives reload and unavailable vibration, with a blocked sa
     expect(errors).toEqual([]);
   }finally{await page.close();}
 });
+
+test('rotation returns the trigger to a new thumb before the old contact ends',async({browser})=>{
+  test.setTimeout(85000);
+  const page=await browser.newPage({viewport:{width:740,height:360},hasTouch:true,isMobile:true});
+  try{
+    await page.addInitScript(()=>{
+      const query=window.matchMedia.bind(window);
+      window.matchMedia=media=>{
+        const result=query(media);
+        if(media==='(orientation: portrait)')window.testOrientation=result;
+        return result;
+      };
+    });
+    await page.goto(site+'?qa&profile=low&seed=25');
+    await page.tap('#start');
+    await page.waitForFunction(()=>window.inspectRange().position[1]<2);
+    const session=await page.context().newCDPSession(page);
+    const send=(type,touchPoints)=>session.send('Input.dispatchTouchEvent',{type,touchPoints});
+    const box=await page.locator('#fire').boundingBox();
+    const first={id:1,x:box.x+box.width*.45,y:box.y+box.height/2};
+    await page.evaluate(()=>{
+      document.querySelector('#fire').addEventListener('pointerdown',e=>window.firstThumb=e.pointerId,{once:true});
+    });
+    await send('touchStart',[first]);
+    await page.waitForFunction(()=>window.inspectRange().shots===1&&window.inspectRange().reload===0);
+    // Simulate the media change, not touchend. Keep the original CDP
+    // contact alive through the second press, even on desktop Chromium.
+    const capture=await page.evaluate(()=>{
+      const fire=document.querySelector('#fire');
+      const has=()=>fire.hasPointerCapture(window.firstThumb);
+      const before=has();
+      window.testOrientation.dispatchEvent(new Event('change'));
+      return [before,has()];
+    });
+    expect(capture).toEqual([true,false]);
+    await send('touchStart',[first,{...first,x:first.x+12,id:2}]);
+    await send('touchEnd',[]);
+    await page.waitForFunction(()=>window.inspectRange().shots>=2&&window.inspectRange().reload===0);
+    expect(await page.evaluate(()=>window.inspectRange().shots)).toBe(2);
+    console.log('ROTATED_TRIGGER',capture,2);
+  }finally{await page.close();}
+});

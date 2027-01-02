@@ -10,7 +10,7 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 
 | Sección V3 | Avance | Evidencia y pendiente |
 |---|---:|---|
-| 1. Misión | 94 % | Alpha 80 comprobada en Linux. Validación de alpha 81 en curso |
+| 1. Misión | 94 % | Alpha 85 validada en Chromium. Alpha 87 en pruebas |
 | 2. Experiencia Xiaomi | 72 % | Formulario comprobado en Chromium móvil emulado. Falta propietario |
 | 3. Referencia física | 92 % | Ocho registros de V2 disponibles en el banco. Sin JSON originales |
 | 4. Retirada | 100 % | Fuera del producto y recuperación documentada |
@@ -24,24 +24,24 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 | 12. Iluminación | 90 % | Contactos móviles en el mismo lote. Capturas de Visual 113 comprobadas |
 | 13. Sonido | 96 % | CANOPY_FALL en CI 530 midió un solo evento de follaje. Falta escucha física |
 | 14. Pulso 25 | 94 % | Visual 128 confirma aro trasero, brillo y ocular sin cubrir la mira |
-| 15. Escenarios | 96 % | Visual 138 sin líneas verticales. Falta revisar de perfil el árbol junto al contenedor |
+| 15. Escenarios | 97 % | Visual 140 muestra el árbol tras disiparse el polvo |
 | 16. Jugabilidad | 96 % | Quinto disparo, deshacer doble y marcas entre pestañas aprobados en CI 519 |
 | 17. Controles | 98 % | CI 527 confirmó postura mantenida y desactivación. Pendiente teléfono |
 | 18. Perfiles | 90 % | CI 456 y Standalone 27 verifican personalización |
-| 19. Optimización | 94 % | Ahorro inicial de 1.984 triángulos de molduras. Aislar el coste de copas en otra vista |
-| 20. Benchmarks | 99 % | Control de interrupción de partida prolongada implementado, pendiente Chromium |
+| 19. Optimización | 95 % | CI 533 desde la avenida midió 30.782 → 30.670 triángulos con 54 envíos. Falta GPU real |
+| 20. Benchmarks | 99 % | CI 533 pasó continuidad y detección de cortes. Falta ensayo térmico |
 | 21. Metas de rendimiento | 35 % | Objetivos por comprobar en teléfono y ordenador |
 | 22. Web | 97 % | Laboratorio 7 aprobado en Edge, WebKit y Firefox Linux. Pendientes navegadores físicos |
 | 23. Dependencias | 94 % | Standalone 26 valida motores locales, tres codificaciones y visita con caché |
-| 24. QA | 97 % | CI 529 falló en distancia al volver. Nueva medición comparativa en ejecución |
+| 24. QA | 97 % | CI 533 verde, contacto tras giro en curso |
 | 25. Evidencias | 98 % | Comparación de Pulso, pausa, terminal e impacto en README. Falta hardware |
-| 26. GitHub | 97 % | 2f1c5e8 confirmado en rama y borrador |
+| 26. GitHub | 97 % | 07d6caa confirmado en borrador y rama |
 | 27. Documentación | 98 % | Requisitos y criterios V3 persistentes junto con los 32 estados |
 | 28. Fases | 82 % | En validación y distribución, quedan pruebas físicas y de alojamiento |
 | 29. Continuidad | 92 % | Requisitos enlazados en AGENTS, evidencia y commits verificados |
 | 30. Aceptación | 62 % | Validación del propietario y rendimiento pendientes |
 | 31. Informe | 93 % | Mediciones en software y distribución actualizadas. Faltan datos físicos |
-| 32. Alojamiento | 93 % | Standalone 82 confirma visita fría y caliente local, motores Brotli 1.301.389 bytes. Faltan proveedores |
+| 32. Alojamiento | 94 % | Standalone 91 revisa manifiesto, cabeceras, caché y visitas locales. Falta HTTPS externo |
 
 ## Fases del Prompt Maestro V3
 
@@ -73,7 +73,7 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 
 ## Fase actual y siguiente tarea
 
-Comparar coupeDetail y lamps de Visual 139 con alpha 86. Comprobar WRECK_SHADE y el inventario de distribución.
+Comprobar ROTATED_TRIGGER, WRECK_SHADE y artefactos del último SHA. Comparar las tomas de Puerto y conservar las evidencias.
 
 ### Superficies de la terminal · registro inicial 55920a4
 
@@ -758,3 +758,7 @@ dd3352a confirmado en rama y borrador. Se genera un inventario SHA-256 fuera de 
 ### Contacto de los neumáticos · alpha 86 · base 2f1c5e8
 
 Visual 139 mostró que la sombra amplia se desvanecía antes del borde de las ruedas en coupeDetail. Se añaden cuatro apoyos por coche estacionado en Street shade, 40 triángulos en todo el Puerto, sin otra textura ni entidad. El ensayo de desprendimiento exige retirar los seis planos y recuperar la cuenta al reiniciar. Pendiente comparación de cámara fija y regresión.
+
+### Recuperar controles táctiles tras una interrupción · alpha 87 · base 07d6caa
+
+07d6caa confirmado en rama y PR. Visual 140 muestra la copa apoyada junto al contenedor y el tronco sobre el bordillo. Visual 141 muestra apoyos bajo las ruedas. Standalone 91 pasó con 40 archivos, 5.165.900 bytes, 30 recursos de aplicación a cero bytes transferidos en caliente. CI 529 a 532 fallaron solo por la cámara de distancia. CI 533 pasó 68 Node y 55 Chromium, incluidos techo, pausa, serie continua y vegetación. Al rotar o pausar se liberan explícitamente las capturas de puntero. Nueva regresión CDP con dos contactos y cambio simulado de orientación aún sin validar.

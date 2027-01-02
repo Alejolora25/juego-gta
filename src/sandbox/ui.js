@@ -14,6 +14,10 @@ export function createUI() {
   let drag = null, triggerDrag = null;
   let stick = null;
   const held = new Set();
+  const owners = new Map();
+  function release(element,id){
+    if(element.hasPointerCapture(id))element.releasePointerCapture(id);
+  }
   let latched=false,physicalCrouch=false;
 
   // Restore ergonomics only for play. Lab runs always start from defaults.
@@ -207,6 +211,12 @@ export function createUI() {
     stance(physicalCrouch);
   }
   function stop() {
+    // A rotated screen or pause doesn't always end an Android pointer.
+    // Drop ownership now so another thumb can use the button immediately.
+    if(drag)release(canvas,drag.id);
+    if(stick)release(byId('stick'),stick.id);
+    for(const [button,id] of owners)release(button,id);
+    owners.clear();
     drag = triggerDrag = stick = null;
     keys.clear();
     held.clear();
@@ -282,7 +292,7 @@ export function createUI() {
   if(touch){
     const orientation=matchMedia('(orientation: portrait)');
     orientation.addEventListener('change',()=>{
-      if(stick||drag||triggerDrag||held.size)stop();
+      if(stick||drag||owners.size)stop();
     });
   }
   window.addEventListener('blur', pause);
@@ -380,12 +390,12 @@ export function createUI() {
   pad.onlostpointercapture = e => {if(stick?.id!==e.pointerId)return;stick = null;pad.firstElementChild.style.transform = '';move();};
   for (const id of ['run','crouch','fire','jump']) {
     const button = byId(id);
-    let owner=null;
     if(id==='fire')button.onpointermove=canvas.onpointermove;
     button.onpointerdown = e => {
-      if(input.paused||(owner!==null&&button.hasPointerCapture(owner)))return;
-      owner=e.pointerId;
+      if(input.paused||owners.has(button))return;
+      const owner=e.pointerId;
       button.setPointerCapture(owner);
+      owners.set(button,owner);
       // A second thumb can track a target during reload without firing twice.
       if(id==='fire'&&e.pointerType==='touch'){
         if(drag)drag.aimOnly=true;
@@ -396,10 +406,10 @@ export function createUI() {
       if (id === 'jump' || id === 'fire') input[id] = true;
       move();
     };
-    button.onlostpointercapture = e => {
-      if(e.pointerId!==owner)return;
-      if(triggerDrag?.id===owner)triggerDrag=null;
-      owner=null;
+    button.onpointercancel = button.onpointerup = button.onlostpointercapture = e => {
+      if(e.pointerId!==owners.get(button))return;
+      if(triggerDrag?.id===e.pointerId)triggerDrag=null;
+      owners.delete(button);
       held.delete(id);
       move();
     };
