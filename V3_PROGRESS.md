@@ -35,7 +35,7 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 | 23. Dependencias | 94 % | Standalone 26 valida motores locales, tres codificaciones y visita con caché |
 | 24. QA | 98 % | CI 538 pasó 70 Node y 56 Chromium |
 | 25. Evidencias | 98 % | README incluye las cinco capturas recuperadas del Puerto |
-| 26. GitHub | 97 % | de39afa y las dos capturas adicionales guardadas en GitHub |
+| 26. GitHub | 97 % | 60964d3 confirmado en rama y PR #2 sin modificar la V2 |
 | 27. Documentación | 98 % | Requisitos y criterios V3 persistentes junto con los 32 estados |
 | 28. Fases | 82 % | En validación y distribución, quedan pruebas físicas y de alojamiento |
 | 29. Continuidad | 92 % | Requisitos enlazados en AGENTS, evidencia y commits verificados |
@@ -73,7 +73,7 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 
 ## Fase actual y siguiente tarea
 
-Comprobar LOW_CEILING, STEP_LAND y PORTRAIT_RELOAD en CI, y revisar el último paquete sin conexión y la instalación de WebKit.
+Revisar Continuous recovery y CI de alpha 90. Confirmar instalación WebKit, paquete y capturas en Actions.
 
 ### Superficies de la terminal · registro inicial 55920a4
 
@@ -786,3 +786,7 @@ e0b816f confirmado en rama y borrador, incluidas las cinco fotos con sus SHA ori
 ### Alpha 90 · pasos y balanceo a velocidad analógica · base de39afa
 
 de39afa confirmado en rama y PR, Standalone 94 aprobado. Mobile profile matrix 10 verificó los picos de CPU, tiempos de cuadro y recuperación con Chromium, Firefox y Edge. WebKit sigue instalando dependencias. Ahora se acumula el avance real en suelo tras cada paso Rapier. Una inclinación corta de la palanca escala la cadencia y el balanceo. Los pasos se detienen al quedar bloqueado o volar. Se amplió la prueba de techo bajo con palanca al 35 %, recorrido libre, bloqueo y vuelo. Pendiente validación Web Audio y Rapier.
+
+### Alpha 90 · evacuación de cuerpos y partículas en reinicios · base 60964d3
+
+60964d3 confirmado en la rama y el PR #2. Se amplía el ensayo de duración para activar tres árboles del Puerto en un mismo intervalo. Deben permanecer dos copas como máximo en Bajo. Se comprueban los topes de 52 partículas y 38 escombros, el número de mallas, la memoria de geometría, los colisionadores y las voces después de reiniciar. Pendiente prueba sobre el paquete estático.

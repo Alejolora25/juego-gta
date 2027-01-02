@@ -113,6 +113,7 @@ try{
       return {blockBytes,returnHz:window.returnCutoffs(),vehicles:state.carsBroken,wrecks:state.wrecks,wheels:state.wheels,
         cargo:state.cargo.length,attempt:state.attemptScore,shots:state.shots,air:state.airRecord,
         flags:state.targets,points:state.destroyed*10+state.collapses*250+state.carsBroken*50,
+        trees:window.qaTrees().length,leaves:state.activeLeaves,
         particles:state.particles,submitted:state.submittedParticles,score:state.score,
         traces:state.traces,rubbleLifted:state.rubbleLifted,rubbleLandings:state.rubbleLandings,
         dropping:state.droppingPiles,audio:{...window.connectedAudio},cells:blocks.length,hidden:blocks.filter(n=>!n.enabled).length,
@@ -133,11 +134,15 @@ try{
   do{
     const collapse=i%3===2;
     const truck=i%3===1;
-    await page.evaluate(([full,truck])=>{
+    // Alternate a single breach with three distant trees. On Low the
+    // third crown must retire the oldest compound before the reset.
+    const trees=i%6===3;
+    await page.evaluate(([full,truck,trees])=>{
       if(full)for(const [x,z] of [[0,.14],[0,-9],[-4,-8],[4,-8],[-4,-2]])window.qaHit(x,.45,z);
+      else if(trees)for(const x of [-32,-12,54])window.qaHit(x,1.4,48);
       else if(truck)window.qaHit(26.8,2.6,7.95);
       else window.qaHit(0,1.6,.14);
-    },[collapse,truck]);
+    },[collapse,truck,trees]);
     // Alternate an interrupted fall with a fully landed upper group.
     const complete=collapse&&i%6===5;
     await page.waitForFunction(([full,land])=>{
@@ -148,6 +153,10 @@ try{
     assert.ok(hit.hidden>0);
     assert.equal(hit.score,hit.points);
     if(truck)assert.deepEqual([hit.vehicles,hit.wrecks,hit.wheels,hit.cargo],[1,1,2,1]);
+    if(trees){
+      assert.equal(hit.trees,2);
+      assert.ok(hit.leaves>0&&hit.particles<=52&&hit.debris<=38);
+    }
     if(collapse)assert.ok(hit.retainedPanels>=8);
     if(complete){
       // Interrupt a second interaction while the batch is moving. A live
@@ -174,7 +183,7 @@ try{
       if(i===5)early=await census();
     }
     const heap=await session.send('Runtime.getHeapUsage');
-    samples.push({i,t,collapse,hit,restored,checkpoint,heap});
+    samples.push({i,t,collapse,trees,hit,restored,checkpoint,heap});
     if(checkpoint||i===0){
       await save();
       console.log('CHECKPOINT',i,Math.round(t),heap.usedSize,JSON.stringify(restored));
@@ -186,7 +195,7 @@ try{
       restored.rubbleLifted+restored.rubbleLandings+restored.dropping,0);
     assert.equal(restored.cells,result.setup.initial.cells);
     assert.equal(restored.blockBytes,result.setup.initial.blockBytes);
-    for(const key of ['vehicles','wrecks','wheels','cargo','flags','attempt','shots','air','points'])
+    for(const key of ['trees','leaves','vehicles','wrecks','wheels','cargo','flags','attempt','shots','air','points'])
       assert.equal(restored[key],0,key+' persisted after reset');
     assert.equal(restored.colliders,result.setup.initial.colliders);
     assert.equal(restored.hidden+restored.debris+restored.groups+restored.sections+restored.piles,0);
@@ -196,10 +205,11 @@ try{
     assert.deepEqual(errors,[]);
     i++;
   }while(performance.now()-begin<seconds*1000);
+  assert.ok(samples.some(x=>x.trees),'Missing tree eviction and reset');
   result.frameRows=await page.evaluate(()=>window.rangeReport().rows.length);
   assert.equal(result.frameRows,0);
   result.elapsedSeconds=(performance.now()-begin)/1000;
-  result.summary={cycles:i,truckResets:samples.filter(x=>x.hit.cargo>0).length,
+  result.summary={cycles:i,treeResets:samples.filter(x=>x.trees).length,truckResets:samples.filter(x=>x.hit.cargo>0).length,
     blockBytes:result.setup.initial.blockBytes,
     peakSampledVoices:Math.max(...samples.map(s=>s.hit.audio.effects)),
     peakSampledFilters:Math.max(...samples.map(s=>s.hit.audio.filters)),
