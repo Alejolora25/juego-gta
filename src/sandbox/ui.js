@@ -145,6 +145,64 @@ export function createUI() {
       if([...el.options].some(o=>o.value===options.get(key)))el.value=options.get(key);
     }
   }
+  // Preserve explicit shadow choices independently of the forced Low preset.
+  const shadowChoices=new Map();
+  const graphicsKey='zona-cero:graphics:1';
+  const remember=byId('rememberGraphics');
+  const graphicsNote=byId('graphicsNote');
+  const graphicsKeys=[...knobs,'effects','filterLevel','shadowSize','adaptive','profile'];
+  const canRemember=!fixed&&!options.has('profile');
+  byId('rememberRow').hidden=!canRemember;
+  function graphicsStatus(message){
+    graphicsNote.hidden=!message;
+    graphicsNote.textContent=message;
+  }
+  function storeGraphics(){
+    try{
+      if(!remember.checked){
+        localStorage.removeItem(graphicsKey);
+        graphicsStatus('Al volver se usará el perfil automático.');
+        return;
+      }
+      const prefs={shadows:Object.fromEntries(shadowChoices)};
+      for(const key of graphicsKeys){
+        const el=byId(key);
+        prefs[key]=el.type==='range'?+el.value:el.type==='checkbox'?el.checked:el.value;
+      }
+      localStorage.setItem(graphicsKey,JSON.stringify(prefs));
+      graphicsStatus('Gráficos guardados en este navegador.');
+    }catch{
+      graphicsStatus('No se pudo actualizar la preferencia guardada. Los cambios se aplican a esta partida.');
+    }
+  }
+  if(canRemember){
+    try{
+      const prefs=JSON.parse(localStorage.getItem(graphicsKey));
+      if(prefs&&[...profile.options].some(o=>o.value===prefs.profile)){
+        for(const key of graphicsKeys){
+          const el=byId(key),v=prefs[key];
+          if(el.options){
+            if([...el.options].some(o=>o.value===v))el.value=v;
+          }else{
+            if(el.type==='checkbox'&&typeof v==='boolean')el.checked=v;
+            if(el.type==='range'&&Number.isFinite(v))el.value=String(v);
+            el.oninput();
+          }
+        }
+        for(const {value} of profile.options){
+          if(typeof prefs.shadows?.[value]==='boolean')shadowChoices.set(value,prefs.shadows[value]);
+        }
+        remember.checked=true;
+      }
+    }catch{graphicsStatus('No se pudieron leer los gráficos guardados.');}
+    remember.onchange=storeGraphics;
+    byId('options').addEventListener('change',event=>{
+      if(remember.checked&&[...graphicsKeys,'shadows','low'].includes(event.target.id))storeGraphics();
+    });
+  }
+  byId('shadows').addEventListener('change',()=>{
+    if(!settings.low)shadowChoices.set(profile.value,byId('shadows').checked);
+  });
   function selectQuality(){
     settings.profile=profile.value;
     const constrained=touch&&((navigator.deviceMemory??8)<=4||devicePixelRatio>2);
@@ -162,7 +220,8 @@ export function createUI() {
     }
     syncAdaptive();
     byId('custom').hidden=mode!=='custom';
-    settings.shadows=byId('shadows').checked=mode==='high'||mode==='ultra'||mode==='custom';
+    const defaultShadows=mode==='high'||mode==='ultra'||mode==='custom';
+    settings.shadows=byId('shadows').checked=!settings.low&&(shadowChoices.get(profile.value)??defaultShadows);
     byId('shadows').disabled=settings.low;
   }
   byId('scale').addEventListener('input',()=>{

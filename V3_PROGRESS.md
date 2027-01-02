@@ -10,14 +10,14 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 
 | Sección V3 | Avance | Evidencia y pendiente |
 |---|---:|---|
-| 1. Misión | 94 % | Alpha 90 en verificación de sonido y tacto |
+| 1. Misión | 94 % | Alpha 91 con memoria gráfica opcional en verificación |
 | 2. Experiencia Xiaomi | 72 % | Formulario comprobado en Chromium móvil emulado. Falta propietario |
 | 3. Referencia física | 92 % | Ocho registros de V2 disponibles en el banco. Sin JSON originales |
 | 4. Retirada | 100 % | Fuera del producto y recuperación documentada |
 | 5. Elección tecnológica | 90 % | Conservar PlayCanvas y Rapier según ADR 0003 |
 | 6. Reutilización | 76 % | Licencias e investigación registradas, arte propio |
 | 7. Laboratorio | 81 % | Laboratorio 10 aprobado con tres motores y exportación. Falta GPU real |
-| 8. Destrucción | 98 % | Cuerpos compuestos y fragmentación comprobados. Árboles desprendibles en validación |
+| 8. Destrucción | 98 % | CI 540 y Continuous recovery 11 validan caída y reciclaje de árboles |
 | 9. Edificios | 92 % | Nuevos reflejos y perfiles verificados en Visual 129, incluso al caer |
 | 10. Vehículos | 96 % | Contacto de los cuatro neumáticos validado en Visual 141 y CI 538 |
 | 11. Efectos | 97 % | Visual 143 confirma fuego más corto y hojas sobre el Puerto |
@@ -27,15 +27,15 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 | 15. Escenarios | 97 % | Visual 140 muestra el árbol tras disiparse el polvo |
 | 16. Jugabilidad | 96 % | Quinto disparo, deshacer doble y marcas entre pestañas aprobados en CI 519 |
 | 17. Controles | 98 % | Giro simulado aprobado. En prueba cambio de tamaño con orden en espera |
-| 18. Perfiles | 90 % | CI 456 y Standalone 27 verifican personalización |
+| 18. Perfiles | 92 % | Memoria de gráficos por navegador en prueba |
 | 19. Optimización | 95 % | CI 533 desde la avenida midió 30.782 → 30.670 triángulos con 54 envíos. Falta GPU real |
 | 20. Benchmarks | 99 % | Auditoría de series continuas en pruebas, sin mediciones térmicas físicas |
 | 21. Metas de rendimiento | 35 % | Objetivos por comprobar en teléfono y ordenador |
 | 22. Web | 98 % | Linux, cuatro navegadores y segunda recarga aprobados en laboratorio 9. Pendiente hardware |
 | 23. Dependencias | 94 % | Standalone 26 valida motores locales, tres codificaciones y visita con caché |
 | 24. QA | 98 % | CI 538 pasó 70 Node y 56 Chromium |
-| 25. Evidencias | 98 % | README incluye las cinco capturas recuperadas del Puerto |
-| 26. GitHub | 97 % | 60964d3 confirmado en rama y PR #2 sin modificar la V2 |
+| 25. Evidencias | 98 % | Siete imágenes verificadas por SHA en docs/compare |
+| 26. GitHub | 97 % | 31e97db confirmado en rama y PR #2 |
 | 27. Documentación | 98 % | Requisitos y criterios V3 persistentes junto con los 32 estados |
 | 28. Fases | 82 % | En validación y distribución, quedan pruebas físicas y de alojamiento |
 | 29. Continuidad | 92 % | Requisitos enlazados en AGENTS, evidencia y commits verificados |
@@ -73,7 +73,7 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 
 ## Fase actual y siguiente tarea
 
-Revisar Continuous recovery y CI de alpha 90. Confirmar instalación WebKit, paquete y capturas en Actions.
+Validar preferencias en Chromium, cierres de CI 541–545 y WebKit 10. Revisar interfaz móvil y paquete portátil. Falta medición física.
 
 ### Superficies de la terminal · registro inicial 55920a4
 
@@ -790,3 +790,7 @@ de39afa confirmado en rama y PR, Standalone 94 aprobado. Mobile profile matrix 1
 ### Alpha 90 · evacuación de cuerpos y partículas en reinicios · base 60964d3
 
 60964d3 confirmado en la rama y el PR #2. Se amplía el ensayo de duración para activar tres árboles del Puerto en un mismo intervalo. Deben permanecer dos copas como máximo en Bajo. Se comprueban los topes de 52 partículas y 38 escombros, el número de mallas, la memoria de geometría, los colisionadores y las voces después de reiniciar. Pendiente prueba sobre el paquete estático.
+
+### Alpha 91 · preferencias gráficas de partida · base 31e97db
+
+31e97db verificado en rama y PR. Continuous recovery 11 pasó 64 ciclos, 11 con tres árboles y 21 con camión. Volvieron a cero los efectos de audio activos y quedaron 74 VAO vivos en cada muestra estable. CI 540 pasó 70 Node y 56 Chromium con 10 hojas registradas. Standalone 95 aprobó 40 archivos. Siete imágenes verificadas en GitHub. La elección explícita de sombras ahora se conserva por perfil al cambiar entre ellos. Recordar gráficos guarda rangos personalizados, filtro, resolución de sombras, efectos y escala dinámica solo con consentimiento, aislados de enlaces de perfil, QA y diagnóstico. Se añadieron pruebas de recarga, aislamiento, olvido y escritura denegada.
