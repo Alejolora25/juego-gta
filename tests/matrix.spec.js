@@ -159,6 +159,23 @@ test('one mobile session repairs two breaches and a collapse without reloading',
       expect(r.summary.endBatches).toBe(r.initial.batches);
       expect(r.summary.totalElapsedMs).toBeGreaterThan(reports[i-1]?.summary.totalElapsedMs??0);
     }
+    // Read the same three cycles twice. A damaged cycle number cannot be
+    // relabelled as the next measurement or complete a truncated session.
+    await page.reload();
+    await page.tap('#recover');
+    await expect(page.locator('tbody tr')).toHaveCount(3);
+    await page.evaluate(()=>{
+      const key='zona-cero:series:1:';
+      const active=sessionStorage.getItem(key+'active');
+      const prefix=active==='next'?key+'next:':key;
+      const row=JSON.parse(sessionStorage.getItem(prefix+'2'));
+      row.summary.cycle=2;
+      sessionStorage.setItem(prefix+'2',JSON.stringify(row));
+    });
+    await page.reload();
+    await page.tap('#recover');
+    await expect(page.locator('tbody tr')).toHaveCount(2);
+    await expect(page.locator('#message')).toContainText('2 de 3. Copia incompleta');
     expect(errors).toEqual([]);
   }finally{await page.close();}
 });

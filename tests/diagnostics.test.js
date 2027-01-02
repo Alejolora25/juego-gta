@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {collectTimers,recoverableSummary,resetSchedule,submittedTriangles,presetPrefix,measuredPeak,pollTimer,fieldCheckpoint,fieldSummary,fieldProfiles,fieldCases,sameWorkload,gpuTiming,framePacing,drift,resetTiming,generator,summary,script} from '../src/sandbox/diagnostics.js';
+import {nextCycle,collectTimers,recoverableSummary,resetSchedule,submittedTriangles,presetPrefix,measuredPeak,pollTimer,fieldCheckpoint,fieldSummary,fieldProfiles,fieldCases,sameWorkload,gpuTiming,framePacing,drift,resetTiming,generator,summary,script} from '../src/sandbox/diagnostics.js';
 
 test('sampling reports elapsed time, percentiles and deterministic random streams',()=>{
   const a=generator(25),b=generator(25);
@@ -317,4 +317,22 @@ test('malformed optional timings cannot poison a restored table',()=>{
     {gpuSamples:1,gpuTimerAvailable:false,gpuMeanMs:2,gpuP95Ms:3},{gpuSamples:1},{gpuSamples:13},{gpuSamples:0,gpuMeanMs:2},
     {gpuP95Ms:'9'},{peakPostResetMs:[]},{v2Fps:{}},{p99:10},{fps:0}])
     assert.equal(check(invalid),false);
+});
+
+test('continuous play rejects missing cycles, disrupted resets and workload changes',()=>{
+  const sample=n=>({case:'endurance',done:true,status:'complete',valid:true,exercised:true,
+    build:'test',seed:25,initial:{scale:.72},summary:{cycle:n,pattern:n%3?'breach':'collapse',
+      resetScheduleValid:true,resets:1,totalElapsedMs:n*6000,measuredSteps:360,width:557,height:213}});
+  const a=sample(1),b=sample(2);
+  assert.ok(nextCycle(null,a)&&nextCycle(a,b)&&nextCycle(b,sample(3)));
+  assert.equal(nextCycle(null,b),false);
+  assert.equal(nextCycle(a,a),false);
+  assert.equal(nextCycle(a,sample(3)),false);
+  for(const diff of [{width:556},{measuredSteps:359},{totalElapsedMs:6000},
+    {resetScheduleValid:false},{pattern:'collapse'},{resets:0}]){
+    assert.equal(nextCycle(a,{...b,summary:{...b.summary,...diff}}),false);
+  }
+  for(const diff of [{lostContext:true},{exercised:false},{valid:false},{status:'interrupted'},{initial:{scale:.9}}]){
+    assert.equal(nextCycle(a,{...b,...diff}),false);
+  }
 });

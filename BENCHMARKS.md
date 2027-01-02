@@ -146,3 +146,7 @@ Conservar seriesId y seriesIndex al manejar los resúmenes persistidos. La prueb
 ## Cobertura del temporizador GPU
 
 La tabla cuenta los fotogramas con tiempo GPU y el total observado. Un valor de 0 / 90 significa que faltan las 90 lecturas. Una lectura real de 0 ms sí cuenta. JSON y CSV de la serie incluyen gpuSamples y gpuMissingFrames. Las consultas WebGL se recogen por orden de emisión hasta la primera no disponible. Las que aún están pendientes al terminar siguen sin medición. Los percentiles GPU describen únicamente las muestras recuperadas. No sustituyen la cadencia ni los tiempos de CPU y física. Si una fila de la copia tiene tiempos ilegibles, solo se recupera el prefijo válido.
+
+### Continuidad de la partida prolongada
+
+Cada ciclo nuevo debe completar 360 pasos y un reinicio programado. La secuencia de dos brechas y un derrumbe se verifica antes de guardar cada resumen. Si faltan ciclos, se repiten, cambia la resolución entre ciclos o el motor no ejecuta la acción, la serie se interrumpe y conserva el tramo válido. Tras recargar se pueden exportar resúmenes anteriores. Inicia una partida nueva para medir otra sesión continua.

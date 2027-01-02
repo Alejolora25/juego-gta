@@ -29,13 +29,13 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 | 17. Controles | 98 % | CI 527 confirmó postura mantenida y desactivación. Pendiente teléfono |
 | 18. Perfiles | 90 % | CI 456 y Standalone 27 verifican personalización |
 | 19. Optimización | 94 % | Vértices de arbolado reducidos. Pendiente contraste WebGL y GPU móvil |
-| 20. Benchmarks | 99 % | Matriz 7 recuperada. Tendencias de P99 y control de cobertura GPU en CI |
+| 20. Benchmarks | 99 % | Control de interrupción de partida prolongada implementado, pendiente Chromium |
 | 21. Metas de rendimiento | 35 % | Objetivos por comprobar en teléfono y ordenador |
 | 22. Web | 97 % | Laboratorio 7 aprobado en Edge, WebKit y Firefox Linux. Pendientes navegadores físicos |
 | 23. Dependencias | 94 % | Standalone 26 valida motores locales, tres codificaciones y visita con caché |
 | 24. QA | 98 % | CI 527 aprobó 67 Node y 54 Chromium. Laboratorio 7 completo |
 | 25. Evidencias | 98 % | Comparación de Pulso, pausa, terminal e impacto en README. Falta hardware |
-| 26. GitHub | 97 % | 684c9dc confirmado en rama y borrador |
+| 26. GitHub | 97 % | a222dc6 confirmado en rama y borrador |
 | 27. Documentación | 98 % | Requisitos y criterios V3 persistentes junto con los 32 estados |
 | 28. Fases | 82 % | En validación y distribución, quedan pruebas físicas y de alojamiento |
 | 29. Continuidad | 92 % | Requisitos enlazados en AGENTS, evidencia y commits verificados |
@@ -73,7 +73,7 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 
 ## Fase actual y siguiente tarea
 
-Validar la comparación de la nueva textura, árboles caídos y audio. Leer CI de alpha 81 a 84. Conservar pendientes la escucha real y las mediciones en teléfono.
+Verificar CI de los ciclos, evidencias de arbolado y ZIP. Documentar comparación WebGL y estado de compatibilidad. Hardware pendiente.
 
 ### Superficies de la terminal · registro inicial 55920a4
 
@@ -738,3 +738,7 @@ d7d8469 confirmado en rama y PR #2. Standalone 86 aprobado. En lugar de borrar l
 ### Textura lateral del arbolado · alpha 84 · base 684c9dc
 
 684c9dc verificado en rama y PR. Al comparar las vistas trees de Visual 134 y 136 aparecían líneas verticales nuevas. La proyección superior comprimía el dibujo entre los dos anillos laterales. Se separan sus coordenadas sobre el mismo atlas. Prueba V8 del área UV normalizada de los 1.680 triángulos del núcleo sobre 15 copas, mínimo del doble del área de 0,015 a 0,099 y cero triángulos por debajo de 0,05 frente a 840. La malla completa conserva 4.320 vértices y 3.990 triángulos.
+
+### Secuencia de la partida continua · alpha 85 · base a222dc6
+
+a222dc6 confirmado. CI 528 pasó 67 Node y 54 Chromium. La cola de informes del mundo continuo retiene hasta ocho ciclos. Si se pierde uno, el contador podía marcar la serie completa de todos modos. Ahora se verifican el índice esperado, patrón, 360 pasos, acción, reinicio, tiempo acumulado y carga comparable antes de aceptar cada ciclo. Al recuperar se conserva el tramo anterior a una repetición. 23 pruebas de diagnóstico pasaron en V8. El ensayo táctil de tres ciclos ahora vuelve a abrir la copia y daña el último índice para comprobar que recupera solo los dos primeros.

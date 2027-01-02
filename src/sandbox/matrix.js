@@ -1,5 +1,5 @@
 import {reviewForm} from './review.js';
-import {recoverableSummary,presetPrefix,cases,xiaomiReference,referenceSeries,validCheckpoint,drift,fieldCases,fieldProfiles,fieldSummary,fieldCheckpoint} from './diagnostics.js';
+import {nextCycle,recoverableSummary,presetPrefix,cases,xiaomiReference,referenceSeries,validCheckpoint,drift,fieldCases,fieldProfiles,fieldSummary,fieldCheckpoint} from './diagnostics.js';
 const $=id=>document.getElementById(id);
 const names=['Reposo','Exploración','Disparo','Serie de disparos','Brecha','Derrumbe','Escombros','Reinicios'];
 const labels=['Automático','Bajo','Medio','Alto','Ultra','Personalizado'];
@@ -169,6 +169,12 @@ $('recover').onclick=()=>{
       if(i&&(r.seriesId!==saved[0].seriesId||r.seriesTarget!==saved[0].seriesTarget||
           r.build!==saved[0].build||!!r.fieldRun!==!!saved[0].fieldRun||
           !!r.referenceRun!==!!saved[0].referenceRun))break;
+      if(r.case==='endurance'||saved[0]?.case==='endurance'){
+        // Legacy exports predate resetScheduleValid. Always validate the
+        // sequence, then use full validation for instrumented sessions.
+        if(r.case!=='endurance'||r.summary.cycle!==i+1||
+          (r.summary.resetScheduleValid!=null&&!nextCycle(saved.at(-1),r)))break;
+      }
       if(r.fieldRun||r.referenceRun){
         // Older reports without matching measurement rules remain exportable.
         // Only stop for a misplaced trial. canResume validates measurements.
@@ -445,6 +451,10 @@ function run(resuming){
       if(continuous&&started){
         for(const report of win.takeCycles?.()??[]){
           watchdog=performance.now();
+          if(!nextCycle(results.at(-1),report)){
+            return finish('Partida interrumpida en el ciclo '+(results.length+1)+
+              '. La secuencia, los reinicios o la resolución cambiaron. Se conservan los ciclos válidos.');
+          }
           const elapsed=report.summary.totalElapsedMs;
           append(report,elapsed);
           $('progress').textContent=results.length+' ciclos · '+Math.floor(elapsed/1000)+' s · '+profile;

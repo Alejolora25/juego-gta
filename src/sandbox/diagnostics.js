@@ -148,6 +148,18 @@ export function validCheckpoint(reports,{build,browser,dpr}){
 
 // Continuous runs keep one world. Compare matching workloads rather than
 // comparing the first breach with the final, more expensive collapse.
+export function nextCycle(previous,report){
+  const s=report?.summary;
+  const n=previous?previous.summary.cycle+1:1;
+  return report?.case==='endurance'&&s?.cycle===n&&s.pattern===(n%3?'breach':'collapse')&&
+    report.done===true&&report.status==='complete'&&report.valid===true&&report.exercised===true&&
+    !report.lostContext&&s.measuredSteps===360&&s.resetScheduleValid===true&&s.resets===1&&
+    Number.isFinite(s.totalElapsedMs)&&s.totalElapsedMs>(previous?.summary.totalElapsedMs??0)&&
+    (!previous||previous.build===report.build&&previous.seed===report.seed&&
+      previous.summary.width===s.width&&previous.summary.height===s.height&&
+      sameWorkload(previous.initial,report.initial));
+}
+
 export function drift(reports,current){
   const s=current.summary;
   const usable=r=>r.valid&&!r.lostContext&&(!r.status||r.status==='complete')&&
