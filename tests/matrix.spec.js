@@ -149,6 +149,7 @@ test('one mobile session repairs two breaches and a collapse without reloading',
       expect(r.summary.measuredSteps).toBe(360);
       expect(r.summary.simulatedMs).toBeCloseTo(6000,5);
       expect(r.summary.deltaFps).toBeNull();
+      expect(r.summary.deltaP99Ms).toBeNull();
       expect(r.summary.peakTraces).toBeGreaterThan(0);
       expect(r.summary.resets).toBe(1);
       expect(r.summary.scheduledResets).toBe(1);

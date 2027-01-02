@@ -99,7 +99,7 @@ test('all eight Xiaomi V2 readings stay gated on scenario, quality, resolution a
 test('session trends require six comparable cycles and preserve unavailable readings',()=>{
   const row=(cycle,fps)=>({seed:25,valid:true,initial:{effective:'low',scenario:'port'},
     summary:{cycle,fps,pattern:'breach',stableResolution:true,width:557,height:213,
-      p95:80-fps,peakPostResetMs:90-fps,endHeap:null}});
+      p95:80-fps,p99:105-fps,peakPostResetMs:90-fps,endHeap:null}});
   const data=[60,59,62,40,51].map((fps,i)=>row(i+1,fps));
   const end=row(6,50);
   const other=row(7,8);
@@ -111,7 +111,12 @@ test('session trends require six comparable cycles and preserve unavailable read
   const modified=row(7,50);
   modified.initial.gravity=8;
   assert.equal(drift(data,modified),null);
-  assert.deepEqual(drift([...data,other,wide,bad],end),{samples:6,fps:-10,p95:10,heap:null,reset:10});
+  assert.deepEqual(drift([...data,other,wide,bad],end),{samples:6,fps:-10,p95:10,p99:10,heap:null,reset:10});
+  assert.equal(drift([...data,data[4]],end),null);
+  assert.equal(drift([data[1],data[0],...data.slice(2)],end),null);
+  assert.equal(drift(data,{...end,status:'interrupted'}),null);
+  assert.equal(drift(data,{...end,adapter:{acceleration:'software'}}),null);
+  assert.equal(drift(data,{...end,summary:{...end.summary,p99:null}}).p99,null);
   assert.equal(drift(data,bad),null);
 });
 
@@ -308,7 +313,8 @@ test('malformed optional timings cannot poison a restored table',()=>{
   assert.ok(check({gpuSamples:0,gpuMeanMs:null}));
   assert.ok(check({gpuSamples:1,gpuMeanMs:0,gpuP95Ms:0}));
   assert.ok(check({}));
-  for(const invalid of [{gpuSamples:13},{gpuSamples:0,gpuMeanMs:2},
+  for(const invalid of [{gpuSamples:2,gpuMissingFrames:11,gpuMeanMs:2,gpuP95Ms:3},
+    {gpuSamples:1,gpuTimerAvailable:false,gpuMeanMs:2,gpuP95Ms:3},{gpuSamples:1},{gpuSamples:13},{gpuSamples:0,gpuMeanMs:2},
     {gpuP95Ms:'9'},{peakPostResetMs:[]},{v2Fps:{}},{p99:10},{fps:0}])
     assert.equal(check(invalid),false);
 });

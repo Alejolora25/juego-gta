@@ -351,14 +351,14 @@ function append(report,elapsedMs,recovered=false){
   const delta=drift(results,report);
   Object.assign(summary,{
     matchedCycles:delta?.samples??null,deltaFps:delta?.fps??null,
-    deltaP95Ms:delta?.p95??null,deltaHeapBytes:delta?.heap??null,
+    deltaP95Ms:delta?.p95??null,deltaP99Ms:delta?.p99??null,deltaHeapBytes:delta?.heap??null,
     deltaPostResetMs:delta?.reset??null
   });
   if(delta){
     const signed=v=>v==null?'—':(v>0?'+':'')+v.toFixed(1);
     const name=pattern==='breach'?'Brechas':'Derrumbes';
     $(pattern).textContent=name+' · '+width+' × '+height+' · '+delta.samples+' ciclos · '+
-      signed(delta.fps)+' FPS · '+signed(delta.p95)+' ms P95 · '+signed(delta.reset)+' ms tras reinicio';
+      signed(delta.fps)+' FPS · '+signed(delta.p95)+' ms P95 · '+signed(delta.p99)+' ms P99 · '+signed(delta.reset)+' ms tras reinicio';
     $('trends').hidden=false;
   }
   if(!recovered)report.referenceRun=referenceMode;

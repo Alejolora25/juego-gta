@@ -10,7 +10,7 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 
 | Sección V3 | Avance | Evidencia y pendiente |
 |---|---:|---|
-| 1. Misión | 93 % | Alpha 78 verificada sin conexión. Alpha 79 en pruebas |
+| 1. Misión | 94 % | Alpha 80 comprobada en Linux. Validación de alpha 81 en curso |
 | 2. Experiencia Xiaomi | 72 % | Formulario comprobado en Chromium móvil emulado. Falta propietario |
 | 3. Referencia física | 92 % | Ocho registros de V2 disponibles en el banco. Sin JSON originales |
 | 4. Retirada | 100 % | Fuera del producto y recuperación documentada |
@@ -20,22 +20,22 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 | 8. Destrucción | 98 % | Visual 123 confirma caída y acumulación en la terminal pese a quedar cristales |
 | 9. Edificios | 92 % | Nuevos reflejos y perfiles verificados en Visual 129, incluso al caer |
 | 10. Vehículos | 96 % | Visual 120 y laboratorio ABBA con 49 envíos. Revisión física pendiente |
-| 11. Efectos | 96 % | Visual 124 revisado. Estelas, fuego y humo remanente en terminal y vehículo |
+| 11. Efectos | 97 % | Visual 133 confirma caída y polvo limitado. Falta valoración física |
 | 12. Iluminación | 90 % | Contactos móviles en el mismo lote. Capturas de Visual 113 comprobadas |
 | 13. Sonido | 96 % | Retorno confirmado en 64 ciclos. Falta escucha física de la mezcla |
 | 14. Pulso 25 | 94 % | Visual 128 confirma aro trasero, brillo y ocular sin cubrir la mira |
 | 15. Escenarios | 95 % | Visual 92 confirma grúas, esclusas y canal en Chromium |
 | 16. Jugabilidad | 96 % | Quinto disparo, deshacer doble y marcas entre pestañas aprobados en CI 519 |
-| 17. Controles | 97 % | Techo aprobado en CI 523. Recuperación de postura táctil en validación |
+| 17. Controles | 98 % | CI 527 confirmó postura mantenida y desactivación. Pendiente teléfono |
 | 18. Perfiles | 90 % | CI 456 y Standalone 27 verifican personalización |
 | 19. Optimización | 93 % | ABBA de vehículos verificado con 49 llamadas. FPS físicos pendientes |
-| 20. Benchmarks | 99 % | Matriz móvil 7. Cobertura GPU contrastada entre exportaciones y 9 resúmenes recuperados |
+| 20. Benchmarks | 99 % | Matriz 7 recuperada. Tendencias de P99 y control de cobertura GPU en CI |
 | 21. Metas de rendimiento | 35 % | Objetivos por comprobar en teléfono y ordenador |
-| 22. Web | 96 % | Laboratorio con Edge estable, WebKit y Firefox en curso. Pendientes iOS y Android físicos |
+| 22. Web | 97 % | Laboratorio 7 aprobado en Edge, WebKit y Firefox Linux. Pendientes navegadores físicos |
 | 23. Dependencias | 94 % | Standalone 26 valida motores locales, tres codificaciones y visita con caché |
-| 24. QA | 97 % | CI 523 superó 67 Node y 54 Chromium. Validar polvo y agachado táctil |
+| 24. QA | 98 % | CI 527 aprobó 67 Node y 54 Chromium. Laboratorio 7 completo |
 | 25. Evidencias | 98 % | Comparación de Pulso, pausa, terminal e impacto en README. Falta hardware |
-| 26. GitHub | 97 % | a393145 confirmado en rama y borrador |
+| 26. GitHub | 97 % | 1e2ce6b confirmado en rama y PR #2 en borrador |
 | 27. Documentación | 98 % | Requisitos y criterios V3 persistentes junto con los 32 estados |
 | 28. Fases | 82 % | En validación y distribución, quedan pruebas físicas y de alojamiento |
 | 29. Continuidad | 92 % | Requisitos enlazados en AGENTS, evidencia y commits verificados |
@@ -60,7 +60,7 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 | 10. Optimización | 83 % | Mallas locales, reactivación, descarte de caras y ensayo prolongado. Falta P99 en Xiaomi |
 | 11. Jugabilidad | 86 % | Dos mapas, Libre, 1.500 puntos, Trío y Corte aéreo desde el menú y la pausa. Pendiente evaluación del jugador |
 | 12. Benchmarks | 98 % | Ocho casos más reparación, perfiles, sesión continua, JSON y CSV. Pendiente matriz térmica real |
-| 13. Validación | 90 % | Recuperación WebGL, Chromium, Firefox y WebKit Linux. Faltan Edge, Android, Safari y GPU física |
+| 13. Validación | 92 % | Recuperación WebGL, Chromium, Edge, Firefox y WebKit Linux. Faltan Android, Safari y GPU física |
 | 14. Distribución | 90 % | HTML portátil y sitio dist en Actions. Sección 32 parcialmente validada. Falta HTTPS de prueba independiente |
 | 15. Perfeccionamiento | 65 % | En curso. Contrastar cada iteración con capturas y pruebas de usuario |
 
@@ -73,7 +73,7 @@ Candidata de desarrollo. Media simple redondeada de las 32 estimaciones de cober
 
 ## Fase actual y siguiente tarea
 
-Verificar los tres trabajos de Browser compatibility lab, CI 524 a 526, capturas y Standalone 84. Después, contrastar el equipo físico con la compilación comprobada.
+Comprobar las exportaciones de alpha 81, el ZIP portátil y la recuperación en dispositivo. Seguir con mejoras perceptibles y contraste en Xiaomi.
 
 ### Superficies de la terminal · registro inicial 55920a4
 
@@ -722,3 +722,7 @@ bf3f0d4 confirmado en rama y PR. CI 521 pasó 67 Node y 53 Chromium. Mobile prof
 ### Cobertura independiente de navegadores · laboratorio 7 · base a393145
 
 a393145 confirmado en rama y PR. CI 522 pasó 67 Node y 54 Chromium, Standalone 83 aprobado. Se incorpora el canal estable de Edge para Linux mediante Playwright a la matriz de navegadores. Se exige Edg/ en el agente y se registra el adaptador. La copia instalada queda en el runner. Pruebas de deshacer en pausa, puntuación exacta de 510 en el Patio y límite de polvo secundario en los tres navegadores. Falta ejecución, sin afirmar rendimiento de GPU física.
+
+### Integridad de los ensayos prolongados · alpha 81 · base 1e2ce6b
+
+1e2ce6b confirmado en rama y borrador. CI 527 pasó 67 Node y 54 Chromium, incluido agachado al deshacer en pausa y liberación de postura. Laboratorio 7, ejecución 53150508393, pasó tras reintentar solo Firefox por cancelación durante la descarga de dependencias. Edge estable 159 (SwiftShader), Firefox (Mesa) y WebKit en Linux con software solicitado y adaptador enmascarado. Los tres restauraron Puerto y Trío, 510 puntos, diez piezas levantadas, máximo de 12 partículas de asentamiento y 89 colisionadores tras reiniciar. Visual 133 confirma caída y polvo. Standalone 84 tiene ambos ZIP disponibles. Revisados los 12 archivos de evidencia de bf3f0d4. No se pudo recuperar el disco de la sesión anterior. El diagnóstico continuo ahora muestra y exporta la diferencia de medianas de P99. Omite ciclos interrumpidos o de otro adaptador y rechaza secuencias repetidas o desordenadas. Recuperación estricta de cobertura GPU incoherente. 22 pruebas lógicas ejecutadas en V8 con dobles de Node, pendiente CI de estos cambios.

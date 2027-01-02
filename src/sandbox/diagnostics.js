@@ -150,12 +150,20 @@ export function validCheckpoint(reports,{build,browser,dpr}){
 // comparing the first breach with the final, more expensive collapse.
 export function drift(reports,current){
   const s=current.summary;
-  if(!s.cycle||!current.valid||!s.stableResolution||s.stableSettings===false)return null;
-  const peers=reports.filter(r=>r.valid&&r.summary.cycle&&r.summary.stableResolution&&r.summary.stableSettings!==false&&
-    r.build===current.build&&sameWorkload(r.initial,current.initial)&&
-    r.summary.pattern===s.pattern&&r.initial.scenario===current.initial.scenario&&
-    !!r.initial.dusk===!!current.initial.dusk&&r.initial.effective===current.initial.effective&&r.summary.width===s.width&&
-    r.summary.height===s.height&&r.seed===current.seed);
+  const usable=r=>r.valid&&!r.lostContext&&(!r.status||r.status==='complete')&&
+    Number.isSafeInteger(r.summary.cycle)&&r.summary.cycle>0&&r.summary.stableResolution&&r.summary.stableSettings!==false;
+  if(!usable(current))return null;
+  const peers=[];
+  for(const r of reports){
+    if(!usable(r)||r.summary.pattern!==s.pattern||r.build!==current.build||
+      r.summary.width!==s.width||r.summary.height!==s.height||r.seed!==current.seed||
+      r.browser!==current.browser||r.dpr!==current.dpr||r.adapter?.api!==current.adapter?.api||
+      r.adapter?.renderer!==current.adapter?.renderer||r.adapter?.acceleration!==current.adapter?.acceleration||
+      !sameWorkload(r.initial,current.initial))continue;
+    // Duplicated or reordered cycle numbers do not describe one continuous run.
+    if(r.summary.cycle>=s.cycle||r.summary.cycle<=peers.at(-1)?.summary.cycle)return null;
+    peers.push(r);
+  }
   peers.push(current);
   if(peers.length<6)return null;
   function change(field){
@@ -166,7 +174,7 @@ export function drift(reports,current){
     const early=median(peers.slice(0,3)),late=median(peers.slice(-3));
     return early==null||late==null?null:late-early;
   }
-  return {samples:peers.length,fps:change('fps'),p95:change('p95'),
+  return {samples:peers.length,fps:change('fps'),p95:change('p95'),p99:change('p99'),
     heap:change('endHeap'),reset:change('peakPostResetMs')};
 }
 
@@ -209,7 +217,9 @@ export function recoverableSummary(r){
   }
   if(s.frames!=null&&(!Number.isSafeInteger(s.frames)||s.frames<1))return false;
   if(s.gpuSamples!=null&&(!Number.isSafeInteger(s.gpuSamples)||s.gpuSamples<0||
-    s.gpuSamples>s.frames||s.gpuSamples===0&&(s.gpuMeanMs!=null||s.gpuP95Ms!=null)))return false;
+    s.frames==null||s.gpuSamples>s.frames||s.gpuSamples===0&&(s.gpuMeanMs!=null||s.gpuP95Ms!=null)||
+    s.gpuSamples>0&&(s.gpuTimerAvailable===false||s.gpuMeanMs==null||s.gpuP95Ms==null)))return false;
+  if(s.gpuMissingFrames!=null&&(s.gpuSamples==null||s.gpuMissingFrames!==s.frames-s.gpuSamples))return false;
   return true;
 }
 
